@@ -3,6 +3,7 @@ import { indentWithTab } from '@codemirror/commands';
 import { Annotation, Compartment, EditorState, StateEffect, StateField, Transaction } from '@codemirror/state';
 import { Decoration, keymap, type DecorationSet, type ViewUpdate } from '@codemirror/view';
 import { countCommonEndCharacters, countCommonStartCharacters } from './common-text.ts';
+import { sourceHighlighting } from './source-highlight.ts';
 
 // viewer.js is a plain script: the library's function getSelection(root) and window.getSelection are one global. This line replaces both.
 // ponytail: valid only while the editor is not in a shadow root; load viewer.js in its own scope if another browser name breaks.
@@ -44,6 +45,7 @@ export class SourceEditor extends EventTarget {
             basicSetup,
             keymap.of([indentWithTab]),
             EditorView.lineWrapping,
+            sourceHighlighting,
             selectedLineField,
             this.readOnlyCompartment.of(EditorState.readOnly.of(false)),
             EditorView.updateListener.of((update) => this.dispatchInputForUserEdit(update)),

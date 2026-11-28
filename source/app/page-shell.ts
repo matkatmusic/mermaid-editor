@@ -10,8 +10,8 @@ import { insertClassEditorDialog } from "../views/classes-window/class-editor-di
 import { insertClassesWindow } from "../views/classes-window/classes-window-markup.ts";
 import { insertWalkBackDialog } from "../views/inspector/walk-back-dialog-markup.ts";
 
-const sharedStyle = `  :root { --bg: #fff; --bg-light: #f5f5f5; --bg-card: #fafafa; --text: #000; --text-quiet: #666; --line: #ccc; --line-soft: #ddd; --border-strong: #333; --border-input: #555; --border-mid: #888; --error: red; --select-stroke: #1565c0; --preview-stroke: #ef6c00; --mask: rgba(0,0,0,0.55); }
-  body.dark { color-scheme: dark; --bg: #1e1e1e; --bg-light: #2b2b2b; --bg-card: #2b2b2b; --text: #e6e6e6; --text-quiet: #a0a0a0; --line: #555; --line-soft: #555; --border-strong: #999; --border-input: #999; --border-mid: #999; --error: #ff6b6b; --select-stroke: #64b5f6; --preview-stroke: #ffb74d; --mask: rgba(255,255,255,0.55); }
+const sharedStyle = `  :root { --bg: #fff; --bg-light: #f5f5f5; --bg-card: #fafafa; --text: #000; --text-quiet: #666; --line: #ccc; --line-soft: #ddd; --border-strong: #333; --border-input: #555; --border-mid: #888; --error: red; --select-stroke: #1565c0; --preview-stroke: #ef6c00; --mask: rgba(0,0,0,0.55); --tok-comment: #6e7781; --tok-keyword: #8250df; --tok-block-name: #0550ae; --tok-block-text: #116329; }
+  body.dark { color-scheme: dark; --bg: #1e1e1e; --bg-light: #2b2b2b; --bg-card: #2b2b2b; --text: #e6e6e6; --text-quiet: #a0a0a0; --line: #555; --line-soft: #555; --border-strong: #999; --border-input: #999; --border-mid: #999; --error: #ff6b6b; --select-stroke: #64b5f6; --preview-stroke: #ffb74d; --mask: rgba(255,255,255,0.55); --tok-comment: #8b949e; --tok-keyword: #d2a8ff; --tok-block-name: #79c0ff; --tok-block-text: #7ee787; }
   body { margin: 0; display: flex; flex-direction: column; height: 100vh; font-family: sans-serif; background: var(--bg); color: var(--text); }
   #main { flex: 1; display: flex; min-height: 0; }
   #workspace { flex: 1 1 auto; min-width: 0; display: flex; min-height: 0; }
