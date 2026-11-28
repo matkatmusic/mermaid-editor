@@ -62,7 +62,8 @@ test("test_export_all_paths_button_writes_one_numbered_file_per_path", async () 
   // Step: the click locks the source editor and the node text input, and leaves Walk back usable, until the writing stops.
   // const whileWriting = await executeExpression("document.getElementById('exportAllPathsBtn').click(), JSON.stringify({ isReadOnly: document.getElementById('code').readOnly, walkBackInert: !!document.getElementById('walkBackBtn').closest('[inert]'), nodeTextInert: !!document.getElementById('nodeTextInput').closest('[inert]') })").then(JSON.parse);
   // const whileWriting = await executeExpression<string>("document.getElementById('exportAllPathsBtn').click(), JSON.stringify({ isReadOnly: document.getElementById('code').readOnly, walkBackInert: !!document.getElementById('walkBackBtn').closest('[inert]'), nodeTextInert: !!document.getElementById('nodeTextInput').closest('[inert]') })").then(JSON.parse);
-  const whileWriting = await executeExpression<string>("document.getElementById('exportAllPathsBtn').click(), JSON.stringify({ isReadOnly: document.getElementById('code').readOnly, walkBackInert: !!document.getElementById('walkBackBtn').closest('[inert]'), nodeTextInert: !!document.getElementById('nodeTextInput').closest('[inert]') })").then((json) => JSON.parse(json) as { isReadOnly: boolean; walkBackInert: boolean; nodeTextInert: boolean });
+  // const whileWriting = await executeExpression<string>("document.getElementById('exportAllPathsBtn').click(), JSON.stringify({ isReadOnly: document.getElementById('code').readOnly, walkBackInert: !!document.getElementById('walkBackBtn').closest('[inert]'), nodeTextInert: !!document.getElementById('nodeTextInput').closest('[inert]') })").then((json) => JSON.parse(json) as { isReadOnly: boolean; walkBackInert: boolean; nodeTextInert: boolean });
+  const whileWriting = await executeExpression<string>("document.getElementById('exportAllPathsBtn').click(), JSON.stringify({ isReadOnly: codeBox.readOnly, walkBackInert: !!document.getElementById('walkBackBtn').closest('[inert]'), nodeTextInert: !!document.getElementById('nodeTextInput').closest('[inert]') })").then((json) => JSON.parse(json) as { isReadOnly: boolean; walkBackInert: boolean; nodeTextInert: boolean });
   assert.deepEqual(whileWriting, { isReadOnly: true, walkBackInert: false, nodeTextInert: true });
   // await waitMilliseconds(1000);
     await waitForExpression("!document.getElementById('exportAllPathsBtn').disabled");
@@ -72,7 +73,8 @@ test("test_export_all_paths_button_writes_one_numbered_file_per_path", async () 
   const pathNames = names.filter((name) => name.startsWith("loop-demo-path-"));
   assert.deepEqual(pathNames, ["loop-demo-path-0.mmd", "loop-demo-path-1.mmd"]);
   assert.equal(await executeExpression("document.getElementById('status').textContent"), "Wrote 2 paths");
-  assert.equal(await executeExpression("document.getElementById('code').readOnly"), false);
+  // assert.equal(await executeExpression("document.getElementById('code').readOnly"), false);
+  assert.equal(await executeExpression("codeBox.readOnly"), false);
   // Step: the looping path lists both answers it took.
   const loopPath = await fetch(`http://localhost:${SERVER_PORT}/api/diagrams/loop-demo-path-1.mmd`).then((r) => r.text());
   assert.ok(loopPath.startsWith("%% Decisions made:\n%%   Done? -> No\n%%   Done? -> Yes\nflowchart TD\n"), loopPath);

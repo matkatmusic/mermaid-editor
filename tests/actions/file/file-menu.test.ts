@@ -175,7 +175,8 @@ test('test_canceling_the_open_dialog_logs_a_message_and_leaves_the_diagram_uncha
     // const messages = [];
     window.messages = [];
     // const before = document.getElementById('code').value;
-    window.before = document.getElementById('code').value;
+    // window.before = document.getElementById('code').value;
+    window.before = codeBox.value;
     window.fetch = async (url, opts) => url === '/api/open-file' ? new Response(null, { status: 204 }) : originalFetch(url, opts);
     console.log = (...args) => { messages.push(args.join(' ')); };
     document.getElementById('openFileBtn').click();
@@ -185,7 +186,8 @@ test('test_canceling_the_open_dialog_logs_a_message_and_leaves_the_diagram_uncha
   const result = await executeExpression<string>(`(() => {
     window.fetch = originalFetch;
     console.log = originalLog;
-    return JSON.stringify({ messages, unchanged: document.getElementById('code').value === before });
+    // return JSON.stringify({ messages, unchanged: document.getElementById('code').value === before });
+    return JSON.stringify({ messages, unchanged: codeBox.value === before });
   })()`).then((text) => JSON.parse(text) as { messages: string[]; unchanged: boolean });
   // Step: the cancel is logged once and nothing else changes.
   assert.ok(result.messages.includes('User canceled Open File'));

@@ -23,7 +23,8 @@ async function getTextSelectionState(): Promise<{ codeBoxStart: number; codeBoxE
     const json: string = await executeExpression(`JSON.stringify({
         codeBoxStart: codeBox.selectionStart,
         codeBoxEnd: codeBox.selectionEnd,
-        codeBoxIsFocused: document.activeElement === codeBox,
+        // codeBoxIsFocused: document.activeElement === codeBox,
+        codeBoxIsFocused: document.getElementById('code').contains(document.activeElement),
         pageSelectionLength: window.getSelection().toString().length,
     })`);
     // return JSON.parse(json);
