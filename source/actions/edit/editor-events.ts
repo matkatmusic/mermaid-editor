@@ -1,5 +1,6 @@
 // import { codeBox, diagramBox, outputBox, phoneDiagramBox } from '../../app/dom.ts';
-import { codeBox, copyIdOnSelectBtn, diagramBox, outputBox, phoneDiagramBox } from '../../app/dom.ts';
+// import { codeBox, copyIdOnSelectBtn, diagramBox, outputBox, phoneDiagramBox } from '../../app/dom.ts';
+import { codeBox, copyIdOnSelectToggle, diagramBox, outputBox, phoneDiagramBox } from '../../app/dom.ts';
 import { getNodeId } from '../../views/main-diagram/render-helpers.ts';
 import { selectEditorNode } from './editor-actions.ts';
 import { getEditorGraph } from '../../model/editor-graph.ts';
@@ -28,7 +29,8 @@ import { filterDownstreamView, handlePhoneTapInPathView, isNodeDrawn } from '../
 async function copyNodeIdsOnSelect(event: MouseEvent, ids: string[]) {
   // Only the user's click copies; a click that the program makes does not.
   if (event.isTrusted) {
-    if (copyIdOnSelectBtn.getAttribute('aria-pressed') === 'true') {
+    // if (copyIdOnSelectBtn.getAttribute('aria-pressed') === 'true') {
+    if (copyIdOnSelectToggle.checked) {
       if (ids.length)
         await navigator.clipboard.writeText(ids.join('\n'));
     }

@@ -1,7 +1,8 @@
 declare const mermaid: import('mermaid').Mermaid;
 // import { darkModeToggle, functionsOnlyToggle } from '../../app/dom.ts';
 // import { darkModeToggle, drawer, drawerToggle, functionsOnlyToggle } from '../../app/dom.ts';
-import { copyIdOnSelectBtn, darkModeToggle, drawer, drawerToggle, functionsOnlyToggle } from '../../app/dom.ts';
+// import { copyIdOnSelectBtn, darkModeToggle, drawer, drawerToggle, functionsOnlyToggle } from '../../app/dom.ts';
+import { copyIdOnSelectToggle, darkModeToggle, drawer, drawerToggle, functionsOnlyToggle } from '../../app/dom.ts';
 import { setDrawerOpen } from '../../views/editor-drawer/drawer-open.ts';
 import { state } from '../../app/state.ts';
 import { getMermaidOptions, render } from '../../views/main-diagram/render.ts';
@@ -27,11 +28,16 @@ drawerToggle.addEventListener('click', toggleDrawer);
 
 const COPY_ID_STORAGE_KEY = 'copyIdOnSelect';
 // A missing key means on.
-copyIdOnSelectBtn.setAttribute('aria-pressed', String(localStorage.getItem(COPY_ID_STORAGE_KEY) !== 'false'));
+// copyIdOnSelectBtn.setAttribute('aria-pressed', String(localStorage.getItem(COPY_ID_STORAGE_KEY) !== 'false'));
+copyIdOnSelectToggle.checked = localStorage.getItem(COPY_ID_STORAGE_KEY) !== 'false';
 
-function toggleCopyIdOnSelect() {
-  const isOn = copyIdOnSelectBtn.getAttribute('aria-pressed') !== 'true';
-  copyIdOnSelectBtn.setAttribute('aria-pressed', String(isOn));
-  localStorage.setItem(COPY_ID_STORAGE_KEY, String(isOn));
+// function toggleCopyIdOnSelect() {
+//   const isOn = copyIdOnSelectBtn.getAttribute('aria-pressed') !== 'true';
+//   copyIdOnSelectBtn.setAttribute('aria-pressed', String(isOn));
+//   localStorage.setItem(COPY_ID_STORAGE_KEY, String(isOn));
+// }
+// copyIdOnSelectBtn.addEventListener('click', toggleCopyIdOnSelect);
+function storeCopyIdOnSelectToggle() {
+  localStorage.setItem(COPY_ID_STORAGE_KEY, String(copyIdOnSelectToggle.checked));
 }
-copyIdOnSelectBtn.addEventListener('click', toggleCopyIdOnSelect);
+copyIdOnSelectToggle.addEventListener('change', storeCopyIdOnSelectToggle);

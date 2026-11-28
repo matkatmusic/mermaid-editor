@@ -13,6 +13,8 @@ const TOLERANCE_PX = 1.5;
 async function loadSource(source: string) {
     await resetEditorFixture();
     await setEditorSource(source);
+    // The overlay scrollbar of #output covers text at the pane edge, so elementFromPoint there returns #output.
+    await executeExpression("document.getElementById('output').style.scrollbarWidth = 'none'");
     // await waitMilliseconds(1500);
 }
 type TextLineReport = { nodeId: string; text: string; problems: string[] };

@@ -2,7 +2,7 @@ export const headerBarStyle = `  /* #header { display: flex; gap: 8px; align-ite
   /* The toolbar wraps to a second line instead of making the page wider than the window. */
   #header { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--line); }
   #header button, #header select { padding: 6px 10px; }
-  #copyIdOnSelectBtn[aria-pressed="true"] { background: var(--select-stroke); border-color: var(--select-stroke); color: var(--bg); }
+  /* #copyIdOnSelectBtn[aria-pressed="true"] { background: var(--select-stroke); border-color: var(--select-stroke); color: var(--bg); } */
   #fileMenu { position: relative; }
   #fileMenu > summary { cursor: pointer; padding: 6px 10px; list-style: none; }
   #fileMenu[open] > #fileMenuItems { position: absolute; top: 100%; left: 0; z-index: 30; display: flex; flex-direction: column; gap: 4px; padding: 4px; background: var(--bg); border: 1px solid var(--line); box-shadow: 0 2px 6px rgba(0,0,0,0.2); }
@@ -56,7 +56,8 @@ export const headerBarMarkup = `<div id="header">
     <output id="zoomLevel" aria-live="polite">100%</output>
   </div>
   <label><input type="checkbox" id="functionsOnlyToggle"> Functions only</label>
-  <button id="copyIdOnSelectBtn" type="button" aria-pressed="true">Copy ID on select</button>
+  <!-- <button id="copyIdOnSelectBtn" type="button" aria-pressed="true">Copy ID on select</button> -->
+  <label><input type="checkbox" id="copyIdOnSelectToggle" checked> Copy ID on select</label>
   <button id="exportAllPathsBtn" type="button">Export all paths</button>
   <!-- <button id="onePathViewBtn" type="button" aria-pressed="false">One path view</button> -->
   <select id="pathViewSelect" aria-label="View">
