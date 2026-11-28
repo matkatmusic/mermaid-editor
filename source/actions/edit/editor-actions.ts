@@ -12,6 +12,7 @@ import { saveDiagram } from '../file/diagram-save.ts';
 import { renderNodeInspector } from '../../views/inspector/node-inspector.ts';
 import { renderSourceLines } from '../../views/editor-drawer/source-lines.ts';
 import { refreshSearchMatches } from '../navigation/node-search.ts';
+import { updateHistoryButtons } from '../../views/header-bar/history-buttons.ts';
 
 declare global {
   interface Window {
@@ -30,6 +31,7 @@ export async function applyEditorSource(source: string, options?: { recordHistor
     state.editorHistory.push(source);
     state.editorHistoryIndex = state.editorHistory.length - 1;
   }
+  updateHistoryButtons();
   await render();
   const hasSaveTarget = !!state.currentName || !!state.openedFileHandle || !!state.loadedPath;
   if (!hasSaveTarget)

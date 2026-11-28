@@ -12,6 +12,9 @@ export const headerBarStyle = `  /* #header { display: flex; gap: 8px; align-ite
   #searchInput { padding: 6px 28px 6px 8px; }
   #header #searchClearBtn { position: absolute; right: 2px; padding: 0 6px; border: none; background: none; cursor: pointer; font-size: 16px; line-height: 1; }
   #zoomLevel { min-width: 4ch; text-align: right; font-variant-numeric: tabular-nums; }
+  #editorHistoryControls { display: inline-flex; padding: 0 4px; border-radius: 10px; background: var(--bg-light); }
+  #header #editorHistoryControls button { display: inline-flex; border: none; background: none; color: var(--text); cursor: pointer; }
+  #header #editorHistoryControls button:disabled { opacity: 0.35; cursor: default; }
   #status { font-size: 12px; color: var(--text-quiet); padding: 0 12px; }`;
 
 export const headerBarMarkup = `<div id="header">
@@ -43,8 +46,12 @@ export const headerBarMarkup = `<div id="header">
   </div>
   <!-- <label><input type="checkbox" id="darkModeToggle" checked> Dark mode</label> -->
   <button id="lightDarkModeBtn" type="button" title="Dark/Light">dark</button>
-  <button id="editorUndoBtn" aria-label="Undo edit">&#8630;</button>
-  <button id="editorRedoBtn" aria-label="Redo edit">&#8631;</button>
+  <!-- <button id="editorUndoBtn" aria-label="Undo edit">&#8630;</button> -->
+  <!-- <button id="editorRedoBtn" aria-label="Redo edit">&#8631;</button> -->
+  <div id="editorHistoryControls">
+    <button id="editorUndoBtn" type="button" aria-label="Undo edit" title="Undo" disabled><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+    <button id="editorRedoBtn" type="button" aria-label="Redo edit" title="Redo" disabled><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
+  </div>
   <span>Decisions:</span>
   <button id="previousDecisionBtn" aria-label="Previous decision" title="Previous decision">&larr;</button>
   <button id="nextDecisionBtn" aria-label="Next decision" title="Next decision">&rarr;</button>

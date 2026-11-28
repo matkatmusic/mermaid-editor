@@ -11,6 +11,7 @@ import { state } from '../../app/state.ts';
 // import { findRoots } from '../../model/phone-render.ts';
 import { buildChosenPathSource } from '../../model/path-export.ts';
 import { selectPathFolder, writeToOpenedFileFolder, writeToServerDiagrams } from './path-write.ts';
+import { updateHistoryButtons } from '../../views/header-bar/history-buttons.ts';
 
 export async function writeAllPaths() {
   const sources: string[] = [];
@@ -69,8 +70,9 @@ function enableDiagramEdits() {
   (openFileBtn as HTMLButtonElement).disabled = false;
   selectBox.disabled = false;
   (classesMenuBtn as HTMLButtonElement).disabled = false;
-  (document.getElementById('editorUndoBtn') as HTMLButtonElement).disabled = false;
-  (document.getElementById('editorRedoBtn') as HTMLButtonElement).disabled = false;
+  // (document.getElementById('editorUndoBtn') as HTMLButtonElement).disabled = false;
+  // (document.getElementById('editorRedoBtn') as HTMLButtonElement).disabled = false;
+  updateHistoryButtons();
   nodeActions.inert = false;
   nodeTextInput.inert = false;
   nodeClassRow.inert = false;

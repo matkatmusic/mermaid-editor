@@ -6,6 +6,8 @@ import { SourceEditor } from '../views/editor-drawer/source-editor.ts';
 
 // export const darkModeToggle = document.getElementById('darkModeToggle') as HTMLInputElement;
 export const lightDarkModeBtn = document.getElementById('lightDarkModeBtn') as HTMLButtonElement;
+export const editorUndoBtn = document.getElementById('editorUndoBtn') as HTMLButtonElement;
+export const editorRedoBtn = document.getElementById('editorRedoBtn') as HTMLButtonElement;
 // export const codeBox = document.getElementById('code') as HTMLTextAreaElement;
 // export const sourceGutter = document.getElementById('sourceGutter')!;
 export const codeBox = new SourceEditor(document.getElementById('code')!);

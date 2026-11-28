@@ -69,7 +69,9 @@ test("test_delete_key_does_nothing_while_focus_is_in_the_node_text_input", async
 test("test_delete_key_does_nothing_while_focus_is_outside_the_diagram_view", async () => {
   await startDeleteTest(FOUR_BLOCKS);
   await clickNodeWithMouse("B_B");
-  await executeExpression("document.getElementById('editorUndoBtn').focus()");
+  // await executeExpression("document.getElementById('editorUndoBtn').focus()");
+  // The undo button is disabled before an edit, and a disabled button cannot take the focus.
+  await executeExpression("document.getElementById('lightDarkModeBtn').focus()");
   await pressKey(KeyName.Delete);
   assert.ok((await readEditorSource()).includes("B_B"));
 });
