@@ -57,7 +57,9 @@ test("test_cmd_s_blocks_the_browser_save_page_dialog", async () => {
 // Task 53
 test("test_cmd_f_puts_the_cursor_in_search_nodes_and_selects_its_text", async () => {
   await startShortcutTest(THREE_BLOCKS);
-  await executeExpression("document.getElementById('searchInput').value = 'hello'; codeBox.focus()");
+  // await executeExpression("document.getElementById('searchInput').value = 'hello'; codeBox.focus()");
+  // Inside the Editor Drawer text, Cmd-F opens the drawer find box: tests/views/editor-drawer/source-find.test.ts.
+  await executeExpression("document.getElementById('searchInput').value = 'hello'; document.activeElement.blur()");
   await pressKey(KeyName.F, Modifier.Meta);
   // const state = await executeExpression("JSON.stringify({ id: document.activeElement.id, start: searchInput.selectionStart, end: searchInput.selectionEnd })");
   const state = await executeExpression<string>("JSON.stringify({ id: document.activeElement.id, start: searchInput.selectionStart, end: searchInput.selectionEnd })");

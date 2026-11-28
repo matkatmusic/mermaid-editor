@@ -137,6 +137,8 @@ function focusSearchOnCmdF(event: KeyboardEvent) {
     return;
   if (event.key.toLowerCase() !== 'f')
     return;
+  if (document.getElementById('code')!.contains(event.target as Node))
+    return;
   event.preventDefault();
   searchInput.focus();
   searchInput.select();

@@ -269,6 +269,8 @@ nodeNotesInput.addEventListener('keydown', writeNodeNoteOnEnter);
 function clearSelectionOnEscape(event: KeyboardEvent) {
   if (event.key !== 'Escape')
     return;
+  if (event.defaultPrevented)
+    return;
   selectEditorNode(null);
 }
 document.addEventListener('keydown', clearSelectionOnEscape);
