@@ -22,6 +22,7 @@ import '../actions/navigation/main-zoom.ts';
 import '../actions/edit/node-resize.ts';
 import '../views/main-diagram/viewport-menu.ts';
 import '../actions/navigation/path-view.ts';
+import '../actions/navigation/source-click.ts';
 
 // render();
 // loadList();

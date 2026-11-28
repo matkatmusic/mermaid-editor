@@ -1,7 +1,8 @@
 import { basicSetup, EditorView } from 'codemirror';
 import { indentWithTab } from '@codemirror/commands';
 import { Annotation, Compartment, EditorState, Prec, StateEffect, StateField, Transaction } from '@codemirror/state';
-import { Decoration, keymap, type DecorationSet, type ViewUpdate } from '@codemirror/view';
+// import { Decoration, keymap, type DecorationSet, type ViewUpdate } from '@codemirror/view';
+import { Decoration, keymap, lineNumbers, type BlockInfo, type DecorationSet, type ViewUpdate } from '@codemirror/view';
 import { countCommonEndCharacters, countCommonStartCharacters } from './common-text.ts';
 import { sourceHighlighting } from './source-highlight.ts';
 
@@ -56,6 +57,8 @@ export class SourceEditor extends EventTarget {
             selectedLineField,
             this.readOnlyCompartment.of(EditorState.readOnly.of(false)),
             EditorView.updateListener.of((update) => this.dispatchInputForUserEdit(update)),
+            lineNumbers({ domEventHandlers: { click: (_view, line) => this.dispatchLineNumberClick(line) } }),
+            EditorView.domEventHandlers({ click: (event, view) => this.dispatchWordClick(event, view) }),
         ];
         this.view = new EditorView({ doc: initialText, extensions, parent: host });
     }
@@ -135,6 +138,27 @@ export class SourceEditor extends EventTarget {
 
     markSelectedLine(lineIndex: number) {
         this.view.dispatch({ effects: selectedLineEffect.of(lineIndex) });
+    }
+
+    private dispatchLineNumberClick(line: BlockInfo) {
+        this.dispatchEvent(new CustomEvent('linenumberclick', { detail: line.from }));
+        return false;
+    }
+
+    private dispatchWordClick(event: MouseEvent, view: EditorView) {
+        // A drag or Shift-click that selects text is not a plain click.
+        if (!view.state.selection.main.empty)
+            return false;
+        // A click on empty space hits the line or the text area, not a word.
+        if ((event.target as HTMLElement).matches('.cm-line, .cm-content'))
+            return false;
+        const position = view.posAtCoords({ x: event.clientX, y: event.clientY });
+        if (position === null)
+            return false;
+        const word = view.state.wordAt(position);
+        if (word)
+            this.dispatchEvent(new CustomEvent('wordclick', { detail: view.state.sliceDoc(word.from, word.to) }));
+        return false;
     }
 
     private dispatchInputForUserEdit(update: ViewUpdate) {
