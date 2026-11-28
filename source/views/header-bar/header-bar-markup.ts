@@ -41,7 +41,8 @@ export const headerBarMarkup = `<div id="header">
     <button id="searchNextBtn" type="button" aria-label="Next search result" hidden>&rsaquo;</button>
     <span id="searchCounter" aria-live="polite" hidden>0 / 0</span>
   </div>
-  <label><input type="checkbox" id="darkModeToggle" checked> Dark mode</label>
+  <!-- <label><input type="checkbox" id="darkModeToggle" checked> Dark mode</label> -->
+  <button id="lightDarkModeBtn" type="button" title="Dark/Light">dark</button>
   <button id="editorUndoBtn" aria-label="Undo edit">&#8630;</button>
   <button id="editorRedoBtn" aria-label="Redo edit">&#8631;</button>
   <span>Decisions:</span>

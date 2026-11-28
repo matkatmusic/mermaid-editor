@@ -1,4 +1,5 @@
-import { codeBox, darkModeToggle } from '../app/dom.ts';
+// import { codeBox, darkModeToggle } from '../app/dom.ts';
+import { codeBox } from '../app/dom.ts';
 // import type { Edge } from '../app/dom.ts';
 import type { Edge } from './editor-types.ts';
 

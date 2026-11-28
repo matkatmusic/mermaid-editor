@@ -40,7 +40,7 @@ async function typeInFindField(fieldName: string, text: string) {
 }
 
 async function setDarkMode(isDark: boolean) {
-    await executeExpression(`(() => { const toggle = document.getElementById('darkModeToggle'); toggle.checked = ${isDark}; toggle.dispatchEvent(new Event('change')); })()`);
+    await executeExpression(`(() => { if (document.body.classList.contains('dark') !== ${isDark}) document.getElementById('lightDarkModeBtn').click(); })()`);
 }
 
 async function readVariableColor(variableName: string) {

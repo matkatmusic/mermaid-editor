@@ -2,7 +2,8 @@ declare const mermaid: import('mermaid').Mermaid;
 // import { darkModeToggle, functionsOnlyToggle } from '../../app/dom.ts';
 // import { darkModeToggle, drawer, drawerToggle, functionsOnlyToggle } from '../../app/dom.ts';
 // import { copyIdOnSelectBtn, darkModeToggle, drawer, drawerToggle, functionsOnlyToggle } from '../../app/dom.ts';
-import { copyIdOnSelectToggle, darkModeToggle, drawer, drawerToggle, functionsOnlyToggle } from '../../app/dom.ts';
+// import { copyIdOnSelectToggle, darkModeToggle, drawer, drawerToggle, functionsOnlyToggle } from '../../app/dom.ts';
+import { copyIdOnSelectToggle, drawer, drawerToggle, functionsOnlyToggle, lightDarkModeBtn } from '../../app/dom.ts';
 import { setDrawerOpen } from '../../views/editor-drawer/drawer-open.ts';
 import { state } from '../../app/state.ts';
 import { getMermaidOptions, render } from '../../views/main-diagram/render.ts';
@@ -12,14 +13,38 @@ function applyFunctionsOnlyToggle() {
   render();
 }
 
-function applyDarkModeToggle() {
-  document.body.classList.toggle('dark', darkModeToggle.checked);
+// function applyDarkModeToggle() {
+//   document.body.classList.toggle('dark', darkModeToggle.checked);
+//   mermaid.initialize(getMermaidOptions());
+//   render();
+// }
+
+functionsOnlyToggle.addEventListener('change', applyFunctionsOnlyToggle);
+// darkModeToggle.addEventListener('change', applyDarkModeToggle);
+
+type ThemeName = 'dark' | 'light';
+
+const THEME_STORAGE_KEY = 'theme';
+
+function showTheme(theme: ThemeName) {
+  document.body.classList.toggle('dark', theme === 'dark');
+  lightDarkModeBtn.textContent = theme;
   mermaid.initialize(getMermaidOptions());
+}
+
+function toggleTheme() {
+  let theme: ThemeName = 'dark';
+  if (document.body.classList.contains('dark'))
+    theme = 'light';
+  localStorage.setItem(THEME_STORAGE_KEY, theme);
+  showTheme(theme);
   render();
 }
 
-functionsOnlyToggle.addEventListener('change', applyFunctionsOnlyToggle);
-darkModeToggle.addEventListener('change', applyDarkModeToggle);
+// A missing key means dark, which the page shows before this line runs.
+if (localStorage.getItem(THEME_STORAGE_KEY) === 'light')
+  showTheme('light');
+lightDarkModeBtn.addEventListener('click', toggleTheme);
 
 function toggleDrawer() {
   setDrawerOpen(drawer.classList.contains('closed'));

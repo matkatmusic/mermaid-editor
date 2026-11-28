@@ -51,7 +51,7 @@ async function assertShownColors(texts: string[], variableName: string) {
 }
 
 async function setDarkMode(isDark: boolean) {
-    await executeExpression(`(() => { const toggle = document.getElementById('darkModeToggle'); toggle.checked = ${isDark}; toggle.dispatchEvent(new Event('change')); })()`);
+    await executeExpression(`(() => { if (document.body.classList.contains('dark') !== ${isDark}) document.getElementById('lightDarkModeBtn').click(); })()`);
 }
 
 async function readFourKindColors() {
