@@ -1,36 +1,45 @@
 // declare const mermaid: any;
-declare const mermaid: import('mermaid').Mermaid;
-import { diagramBox, outputBox, phoneDiagramBox, zoomInBtn, zoomLevel, zoomOutBtn, zoomResetBtn } from '../../app/dom.ts';
-import type { Edge } from '../../app/dom.ts';
-import { MAX_MAIN_ZOOM, MIN_MAIN_ZOOM, /* PHONE_INNER, */ phonePath, state } from '../../app/state.ts';
-import { sliceIds } from '../../model/graph-slice.ts';
-import { chunkSource } from '../../model/diagram-source.ts';
+// declare const mermaid: import('mermaid').Mermaid;
+// import { diagramBox, outputBox, phoneDiagramBox, zoomInBtn, zoomLevel, zoomOutBtn, zoomResetBtn } from '../../app/dom.ts';
+import { diagramBox, outputBox } from '../../app/dom.ts';
+// import type { Edge } from '../../app/dom.ts';
+// import { MAX_MAIN_ZOOM, MIN_MAIN_ZOOM, /* PHONE_INNER, */ phonePath, state } from '../../app/state.ts';
+import { state } from '../../app/state.ts';
+// import { sliceIds } from '../../model/graph-slice.ts';
+// import { chunkSource } from '../../model/diagram-source.ts';
 import { updateOffscreenArrowHeads } from './offscreen-arrow-heads.ts';
+import { updateZoomControls } from '../header-bar/zoom-controls.ts';
+import type { EditorGraph, EditorMetadata, EditorNode } from '../../model/editor-types.ts';
 
-export function viewBoxOf(svgText: string) {
-  const match = svgText.match(/viewBox="[^"]*?\s([\d.]+)\s([\d.]+)"/)!;
-  const [, w, h] = match;
-  return { width: Number(w), height: Number(h) };
-}
+// export async function baseScale(edges: Edge[]) {
+//   const saved = phonePath.splice(0);
+//   const ids = sliceIds(edges);
+//   const source = chunkSource(new Set(ids), [], edges);
+//   phonePath.push(...saved);
+//   const { svg } = await mermaid.render('diagram-scale-' + (state.renderId++), source);
+//   const box = viewBoxOf(svg);
+//   // return Math.min(PHONE_INNER.width / box.width, PHONE_INNER.height / box.height);
+//   const screenWidth = phoneDiagramBox.clientWidth;
+//   const screenHeight = phoneDiagramBox.clientHeight;
+//   return Math.min(screenWidth / box.width, screenHeight / box.height);
+// }
 
-export async function baseScale(edges: Edge[]) {
-  const saved = phonePath.splice(0);
-  const ids = sliceIds(edges);
-  const source = chunkSource(new Set(ids), [], edges);
-  phonePath.push(...saved);
-  const { svg } = await mermaid.render('diagram-scale-' + (state.renderId++), source);
-  const box = viewBoxOf(svg);
-  // return Math.min(PHONE_INNER.width / box.width, PHONE_INNER.height / box.height);
-  const screenWidth = phoneDiagramBox.clientWidth;
-  const screenHeight = phoneDiagramBox.clientHeight;
-  return Math.min(screenWidth / box.width, screenHeight / box.height);
+export function moveNodeToViewportCenter(container: HTMLElement, diagram: Element, id: string) {
+  const node = diagram.querySelector('[id*="flowchart-' + id + '-"]');
+  if (!node)
+    return;
+  const containerRect = container.getBoundingClientRect();
+  const nodeRect = node.getBoundingClientRect();
+  container.scrollLeft += nodeRect.left + nodeRect.width / 2 - containerRect.left - container.clientWidth / 2;
+  container.scrollTop += nodeRect.top + nodeRect.height / 2 - containerRect.top - container.clientHeight / 2;
 }
 
 export function applyMainZoom(preserveViewportCenter = true) {
-  zoomLevel.textContent = `${state.mainZoomPercent}%`;
-  zoomInBtn.disabled = state.mainZoomPercent >= MAX_MAIN_ZOOM;
-  zoomOutBtn.disabled = state.mainZoomPercent <= MIN_MAIN_ZOOM;
-  zoomResetBtn.disabled = state.mainZoomPercent === 100;
+  updateZoomControls();
+  // zoomLevel.textContent = `${state.mainZoomPercent}%`;
+  // zoomInBtn.disabled = state.mainZoomPercent >= MAX_MAIN_ZOOM;
+  // zoomOutBtn.disabled = state.mainZoomPercent <= MIN_MAIN_ZOOM;
+  // zoomResetBtn.disabled = state.mainZoomPercent === 100;
   const svg = diagramBox.querySelector('svg') as SVGSVGElement | null;
   const scale = state.diagramScale;
   const hasSvg = svg !== null;
@@ -63,7 +72,31 @@ export function applyMainZoom(preserveViewportCenter = true) {
   updateOffscreenArrowHeads();
 }
 
-export function setMainZoomPercent(percent: number) {
-  state.mainZoomPercent = Math.max(MIN_MAIN_ZOOM, Math.min(MAX_MAIN_ZOOM, Math.round(percent)));
-  applyMainZoom();
+export function applyMainViewport(metadata: EditorMetadata | null, graph: EditorGraph) {
+  const hasSavedLeft = typeof metadata?.outputScrollLeft === 'number';
+  const hasSavedTop = typeof metadata?.outputScrollTop === 'number';
+  if (hasSavedLeft)
+    outputBox.scrollLeft = metadata.outputScrollLeft!;
+  if (hasSavedTop)
+    outputBox.scrollTop = metadata.outputScrollTop!;
+  if (hasSavedLeft) {
+    if (hasSavedTop)
+      return;
+  }
+  const firstNode = graph.nodes.values().next().value as EditorNode | undefined;
+  if (!firstNode)
+    return;
+  const node = diagramBox.querySelector('[id*="flowchart-' + firstNode.id + '-"]');
+  if (!node)
+    return;
+  const outputRect = outputBox.getBoundingClientRect();
+  const nodeRect = node.getBoundingClientRect();
+  // const nodeLeft = outputBox.scrollLeft + nodeRect.left - outputRect.left;
+  const nodeCenterX = outputBox.scrollLeft + nodeRect.left + nodeRect.width / 2 - outputRect.left;
+  const nodeTop = outputBox.scrollTop + nodeRect.top - outputRect.top;
+  if (!hasSavedLeft)
+    // outputBox.scrollLeft = Math.max(0, nodeLeft - 12);
+    outputBox.scrollLeft = Math.max(0, nodeCenterX - outputBox.clientWidth / 2);
+  if (!hasSavedTop)
+    outputBox.scrollTop = Math.max(0, nodeTop - 12);
 }

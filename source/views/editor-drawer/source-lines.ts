@@ -1,5 +1,7 @@
-import { codeBox, sourceGutter } from '../../app/dom.ts';
+import { codeBox, drawer, drawerToggle, sourceGutter } from '../../app/dom.ts';
 import { state } from '../../app/state.ts';
+import type { SearchMatch } from '../../model/source-search.ts';
+import { findNodeLineIndex } from '../../model/editor-parse.ts';
 
 export function measureSourceLines() {
   const style = getComputedStyle(codeBox);
@@ -32,17 +34,6 @@ function renderGutter(tops: number[], end: number) {
   sourceGutter.scrollTop = codeBox.scrollTop;
 }
 
-function findNodeLineIndex(lines: string[], id: string) {
-  for (let i = 0; i < lines.length; i++) {
-    const trimmed = lines[i].trim();
-    const startsWithId = trimmed.startsWith(id);
-    const isNodeDefinition = startsWithId && ['[', '{', '('].includes(trimmed.charAt(id.length));
-    if (isNodeDefinition)
-      return i;
-  }
-  return -1;
-}
-
 function renderSelectedLineBand(tops: number[], end: number) {
   const id = state.selectedEditorNodeId;
   const lineIndex = id ? findNodeLineIndex(codeBox.value.split('\n'), id) : -1;
@@ -62,6 +53,48 @@ export function renderSourceLines() {
   const { tops, end } = measureSourceLines();
   renderGutter(tops, end);
   renderSelectedLineBand(tops, end);
+}
+
+export function showMatchInSourceEditor(match: SearchMatch) {
+  const isDrawerClosed = drawer.classList.contains('closed');
+  if (isDrawerClosed)
+    drawerToggle.click();
+  // setSelectionRange on an unfocused textarea keeps the cursor in the Search box.
+  codeBox.setSelectionRange(match.start, match.end);
+  const lineIndex = codeBox.value.slice(0, match.start).split('\n').length - 1;
+  const { tops } = measureSourceLines();
+  codeBox.scrollTop = tops[lineIndex] - parseFloat(getComputedStyle(codeBox).paddingTop);
+}
+
+function setCodeBoxScrollToLine(lineNum: number) {
+  const { tops } = measureSourceLines();
+  codeBox.scrollTop = tops[lineNum] - parseFloat(getComputedStyle(codeBox).paddingTop);
+}
+
+export function selectNodeSourceLine(id: string) {
+  const lines = codeBox.value.split('\n');
+  let start = 0;
+  for (let i = 0; i < lines.length; i++) {
+    const trimmed = lines[i].trim();
+    const startsWithId = trimmed.startsWith(id);
+    const isNodeDefinition = startsWithId && ['[', '{', '('].includes(trimmed.charAt(id.length));
+    if (isNodeDefinition) {
+      // if (!drawer.classList.contains('closed')) {
+      //   const fullText = codeBox.value;
+      //   codeBox.value = fullText.slice(0, start + lines[i].length);
+      //   codeBox.scrollTop = codeBox.scrollHeight;
+      //   codeBox.value = fullText;
+      // }
+      const isDrawerOpen = !drawer.classList.contains('closed');
+      if (isDrawerOpen)
+        setCodeBoxScrollToLine(i);
+      codeBox.focus({ preventScroll: true });
+      codeBox.setSelectionRange(start, start + lines[i].length);
+      codeBox.blur();
+      return;
+    }
+    start += lines[i].length + 1;
+  }
 }
 
 function syncGutterScroll() {

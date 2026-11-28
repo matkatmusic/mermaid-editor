@@ -2,6 +2,7 @@ import { parsePropsLine } from './node-props.ts';
 import type { EditorEdge, EditorGraph } from './editor-types.ts';
 import { getDeclarationSuffix } from './editor-parse.ts';
 import { CLASS_LINE_RE } from './class-lines.ts';
+import { parseEditorGraph } from './editor-graph-parse.ts';
 
 // New nodes go before the class block; mermaid drops classes stated before a node's declaration.
 export function buildSourceWithLinesReplaced(graph: EditorGraph, removedLineIndexes: Set<number>, newLines: string[]) {
@@ -86,6 +87,20 @@ export function buildChoiceId(questionId: string, suffix: string) {
   return `Q_CHOICE_${questionId.replace(/^Q_/, '')}_${suffix}`;
 }
 
+export function getChoiceSuffixFromLabel(label: string) {
+  const upperLabel = label.trim().toUpperCase();
+  const underscored = upperLabel.replace(/[^A-Z0-9]+/g, '_');
+  const trimmed = underscored.replace(/^_+|_+$/g, '');
+  return trimmed || 'CHOICE';
+}
+
+export function replaceDeclarationInLine(line: string, id: string, newToken: string) {
+  const escapedId = id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  // A quoted label may hold "]" or "}", so a quoted shape is tried before the plain one.
+  const re = new RegExp(`${escapedId}(\\{\\{"[^"]*"\\}\\}|\\{"[^"]*"\\}|\\["[^"]*"\\]|\\{\\{[^}]*\\}\\}|\\{[^}]*\\}|\\[[^\\]]*\\]|\\(\\[[^\\]]*\\]\\))`);
+  return line.replace(re, newToken);
+}
+
 export function findOutgoingDestination(id: string, graph: EditorGraph) {
   for (const edge of graph.edges) {
     const isOutgoing = edge.from === id;
@@ -140,4 +155,157 @@ export function appendInlineDecl(edge: EditorEdge, keepEndpointId: string, graph
   const isOnEdgeLine = node?.lineIndex === edge.lineIndex;
   if (isOnEdgeLine)
     newLines.push(`  ${keepEndpointId}${getDeclarationSuffix(node!)}`);
+}
+
+export function appendInlineDeclaration(newLines: string[], restoredIds: Set<string>, graph: EditorGraph, edge: EditorEdge, endpointId: string) {
+  const node = graph.nodes.get(endpointId);
+  const isOnEdgeLine = node?.lineIndex === edge.lineIndex;
+  const isNotRestored = !restoredIds.has(endpointId);
+  const shouldRestore = isOnEdgeLine && isNotRestored;
+  if (shouldRestore) {
+    restoredIds.add(endpointId);
+    newLines.push(`  ${endpointId}${getDeclarationSuffix(node!)}`);
+  }
+}
+
+export function buildChoiceRemovedSource(graph: EditorGraph, id: string) {
+  const node = graph.nodes.get(id);
+  const removedLineIndexes = new Set<number>();
+  const newLines: string[] = [];
+  if (node)
+    removedLineIndexes.add(node.lineIndex);
+  for (const edge of graph.edges) {
+    const touchesRemoved = edge.from === id || edge.to === id;
+    if (!touchesRemoved)
+      continue;
+    removedLineIndexes.add(edge.lineIndex);
+    const otherEndpoint = edge.from === id ? edge.to : edge.from;
+    if (otherEndpoint !== id)
+      appendInlineDecl(edge, otherEndpoint, graph, newLines);
+  }
+  return buildSourceWithLinesReplaced(graph, removedLineIndexes, newLines);
+}
+
+export function buildBlockRemovedSource(graph: EditorGraph, id: string) {
+  const node = graph.nodes.get(id);
+  const removedLineIndexes = new Set<number>();
+  const newLines: string[] = [];
+  const predecessors: string[] = [];
+  const successors: string[] = [];
+  if (node)
+    removedLineIndexes.add(node.lineIndex);
+  for (const edge of graph.edges) {
+    const touchesRemoved = edge.from === id || edge.to === id;
+    if (!touchesRemoved)
+      continue;
+    removedLineIndexes.add(edge.lineIndex);
+    if (edge.from === id) {
+      successors.push(edge.to);
+      appendInlineDecl(edge, edge.to, graph, newLines);
+    }
+    else {
+      predecessors.push(edge.from);
+      appendInlineDecl(edge, edge.from, graph, newLines);
+    }
+  }
+  for (const predecessor of predecessors)
+    for (const successor of successors)
+      newLines.push(`  ${predecessor} --> ${successor}`);
+  return buildSourceWithLinesReplaced(graph, removedLineIndexes, newLines);
+}
+
+export function buildQuestionRemovedSource(graph: EditorGraph, questionId: string, choices: string[], index: number) {
+  const removedLineIndexes = new Set<number>();
+  const newLines: string[] = [];
+  const qNode = graph.nodes.get(questionId);
+  if (qNode)
+    removedLineIndexes.add(qNode.lineIndex);
+  const predecessors: string[] = [];
+  for (const edge of graph.edges) {
+    if (edge.to !== questionId)
+      continue;
+    predecessors.push(edge.from);
+    removedLineIndexes.add(edge.lineIndex);
+    appendInlineDecl(edge, edge.from, graph, newLines);
+  }
+  let keepSuccessor = choices[index];
+  for (const edge of graph.edges) {
+    if (edge.from !== questionId)
+      continue;
+    removedLineIndexes.add(edge.lineIndex);
+    const targetNode = graph.nodes.get(edge.to);
+    const isImmediateChoice = targetNode?.kind === 'choice';
+    if (!isImmediateChoice) {
+      appendInlineDecl(edge, edge.to, graph, newLines);
+      continue;
+    }
+    removedLineIndexes.add(targetNode!.lineIndex);
+    for (const inner of graph.edges) {
+      if (inner.from !== edge.to)
+        continue;
+      removedLineIndexes.add(inner.lineIndex);
+      if (edge.to === keepSuccessor) {
+        appendInlineDecl(inner, inner.to, graph, newLines);
+        keepSuccessor = inner.to;
+      }
+    }
+  }
+  if (keepSuccessor) {
+    for (const predecessor of predecessors)
+      newLines.push(`  ${predecessor} --> ${keepSuccessor}`);
+  }
+  return buildSourceWithLinesReplaced(graph, removedLineIndexes, newLines);
+}
+
+export function buildChoicesRemovedSource(graph: EditorGraph, questionId: string) {
+  const removedLineIndexes = new Set<number>();
+  const newLines: string[] = [];
+  for (const edge of graph.edges) {
+    if (edge.from !== questionId)
+      continue;
+    removedLineIndexes.add(edge.lineIndex);
+    const targetNode = graph.nodes.get(edge.to);
+    const isImmediateChoice = targetNode?.kind === 'choice';
+    if (!isImmediateChoice) {
+      appendInlineDecl(edge, edge.to, graph, newLines);
+      continue;
+    }
+    const choiceNodeId = edge.to;
+    removedLineIndexes.add(targetNode!.lineIndex);
+    for (const inner of graph.edges) {
+      if (inner === edge)
+        continue;
+      const touchesChoice = inner.from === choiceNodeId || inner.to === choiceNodeId;
+      if (!touchesChoice)
+        continue;
+      removedLineIndexes.add(inner.lineIndex);
+      const otherEndpoint = inner.from === choiceNodeId ? inner.to : inner.from;
+      if (otherEndpoint !== choiceNodeId)
+        appendInlineDecl(inner, otherEndpoint, graph, newLines);
+    }
+  }
+  return buildSourceWithLinesReplaced(graph, removedLineIndexes, newLines);
+}
+
+// function buildSourceWithNodesRemoved(ids: string[]) {
+export function buildSourceWithNodesRemoved(source: string, ids: string[]): string {
+  // let source = codeBox.value;
+  for (const id of ids) {
+    const { graph, problems } = parseEditorGraph(source);
+    if (problems.length)
+      throw new Error(problems.join('; '));
+    const node = graph.nodes.get(id);
+    // An earlier removal in this same delete can already have taken this node away.
+    if (!node)
+      continue;
+    if (node.kind === 'question') {
+      const choices = graph.edges.filter((edge) => edge.from === id).map((edge) => edge.to);
+      source = buildQuestionRemovedSource(graph, id, choices, 0);
+    }
+    else if (node.kind === 'choice')
+      source = buildChoiceRemovedSource(graph, id);
+    else
+      source = buildBlockRemovedSource(graph, id);
+  }
+  return source;
 }

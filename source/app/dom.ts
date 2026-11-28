@@ -1,26 +1,9 @@
 import './page-shell.ts';
-import { LABEL_MARGIN_X } from '../model/node-size.ts';
+// import { LABEL_MARGIN_X } from '../model/node-size.ts';
 // declare const mermaid: any;
-declare const mermaid: import('mermaid').Mermaid;
+// declare const mermaid: import('mermaid').Mermaid;
 
-export type Edge = [string, string];
-
-// mermaid.initialize({ startOnLoad: false });
-// mermaid.initialize({ startOnLoad: false, suppressErrorRendering: true, maxTextSize: 1000000 });
 export const darkModeToggle = document.getElementById('darkModeToggle') as HTMLInputElement;
-// A label wraps at 80 "0" characters of the Mermaid label font, as an IDE wraps its lines.
-const getLabelWrapWidthInPixels = () => {
-    const probe = document.createElement('div');
-    probe.style.cssText = 'position:absolute;visibility:hidden;font:16px "trebuchet ms", verdana, arial, sans-serif;width:80ch';
-    document.body.appendChild(probe);
-    const width = probe.getBoundingClientRect().width;
-    probe.remove();
-    // Mermaid measures a label without its negative side margins, so the wrap width is 80 characters minus both margins.
-    return width - 2 * LABEL_MARGIN_X;
-};
-// export const getMermaidOptions = () => ({ startOnLoad: false, suppressErrorRendering: true, maxTextSize: 1000000, flowchart: { wrappingWidth: getLabelWrapWidthInPixels(), minNodeWidth: 0 }, theme: darkModeToggle.checked ? 'dark' : 'default', themeVariables: darkModeToggle.checked ? { primaryColor: '#ececff', nodeBkg: '#ececff', mainBkg: '#ececff', primaryTextColor: '#000', nodeTextColor: '#000', primaryBorderColor: '#9370db', nodeBorder: '#9370db' } : {} });
-export const getMermaidOptions = () => ({ startOnLoad: false, suppressErrorRendering: true, maxTextSize: 1000000, flowchart: { wrappingWidth: getLabelWrapWidthInPixels(), minNodeWidth: 0 }, theme: darkModeToggle.checked ? 'dark' as const : 'default' as const, themeVariables: darkModeToggle.checked ? { primaryColor: '#ececff', nodeBkg: '#ececff', mainBkg: '#ececff', primaryTextColor: '#000', nodeTextColor: '#000', primaryBorderColor: '#9370db', nodeBorder: '#9370db' } : {} });
-mermaid.initialize(getMermaidOptions());
 export const codeBox = document.getElementById('code') as HTMLTextAreaElement;
 export const sourceGutter = document.getElementById('sourceGutter')!;
 export const diagramBox = document.getElementById('diagram')!;
@@ -120,3 +103,16 @@ export const searchCounter = document.getElementById('searchCounter')!;
 export const viewportMenu = document.getElementById('viewportMenu')!;
 export const addDecisionBlockMenuBtn = document.getElementById('addDecisionBlockMenuBtn') as HTMLButtonElement;
 export const addStaticBlockMenuBtn = document.getElementById('addStaticBlockMenuBtn') as HTMLButtonElement;
+
+export function isTextBoxTarget(target: EventTarget | null) {
+    const element = target as HTMLElement;
+    const isInput = element.tagName === 'INPUT';
+    const isTextarea = element.tagName === 'TEXTAREA';
+    const isSelect = element.tagName === 'SELECT';
+    return isInput || isTextarea || isSelect || element.isContentEditable;
+}
+
+// Clicking a node leaves focus on the page body, so the diagram view is the body or the scrolling output box.
+export function isDiagramViewTarget(target: EventTarget | null) {
+    return target === document.body || outputBox.contains(target as Node);
+}

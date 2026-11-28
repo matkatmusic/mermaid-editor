@@ -1,6 +1,8 @@
-import type { Edge } from '../app/dom.ts';
+// import type { Edge } from '../app/dom.ts';
+import type { Edge } from './editor-types.ts';
 import type { EditorGraph } from './editor-types.ts';
-import { state } from '../app/state.ts';
+// import { state } from '../app/state.ts';
+import { phonePath, state } from '../app/state.ts';
 import { siblingIds, sliceIds } from './graph-slice.ts';
 import { buildHistoryRows, type Row } from './phone-render.ts';
 
@@ -70,5 +72,6 @@ export function buildRows(edges: Edge[], graph: EditorGraph): Row[] {
   const hasPreviewChoice = !state.functionsOnly && !!state.phonePreviewChoiceId;
   if (hasPreviewChoice)
     return buildPreviewRows(edges, graph);
-  return buildHistoryRows(edges, graph);
+  // return buildHistoryRows(edges, graph);
+  return buildHistoryRows(edges, graph, phonePath, state.phoneStartNodeId);
 }

@@ -9,7 +9,8 @@ import { PATH_VIEW_SOURCE, clickButtonWithMouse, dispatchClickWithMouse, loadPat
 // import { walkPaths } from '../path-view-model.ts';
 import { findNeighbourDigits, walkDigitPath } from '../../../source/model/path-view-model.ts';
 import type { PathDiagram } from '../../../source/model/path-view-model.ts';
-import type { Edge } from '../../../source/app/dom.ts';
+// import type { Edge } from '../../../source/app/dom.ts';
+import type { Edge } from '../../../source/model/editor-types.ts';
 
 registerBrowserHooks(import.meta.url, openEditorDrawer);
 

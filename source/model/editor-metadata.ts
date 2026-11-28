@@ -1,14 +1,8 @@
 import { EDITOR_METADATA_FENCE, EDITOR_METADATA_WARNING } from './editor-types.ts';
 import type { EditorMetadata } from './editor-types.ts';
-import { state } from '../app/state.ts';
-import { outputBox } from '../app/dom.ts';
+// import { state } from '../app/state.ts';
+// import { outputBox } from '../app/dom.ts';
 import { buildSourceWithPropsLines, FILE_FORMAT_VERSION } from './file-format.ts';
-
-declare global {
-  interface Window {
-    editorActionPromise: Promise<void>;
-  }
-}
 
 export function splitEditorMetadata(source: string) {
   const headerPattern = /(?:^|\r?\n)%%%%====\r?\n%% DO NOT MODIFY - AUTOMATICALLY GENERATED DURING EVERY SAVE\r?\n%% (\{[^\r\n]*\})\r?\n%%%%====/g;
@@ -43,14 +37,19 @@ export function splitEditorMetadata(source: string) {
   return { source: source.replace(headerPattern, '').replace(/\s+$/, ''), metadata };
 }
 
-export function buildSourceWithMetadata(source: string) {
+// export function buildSourceWithMetadata(source: string) {
+export function buildSourceWithMetadata(source: string, viewState: Required<Pick<EditorMetadata, 'lastSelectedNodeId' | 'outputScrollLeft' | 'outputScrollTop' | 'mainZoomPercent'>>) {
   const body = splitEditorMetadata(source).source;
   const metadata: EditorMetadata = {
     fileFormatVersion: FILE_FORMAT_VERSION,
-    lastSelectedNodeId: state.selectedEditorNodeId,
-    outputScrollLeft: outputBox.scrollLeft,
-    outputScrollTop: outputBox.scrollTop,
-    mainZoomPercent: state.mainZoomPercent,
+    // lastSelectedNodeId: state.selectedEditorNodeId,
+    // outputScrollLeft: outputBox.scrollLeft,
+    // outputScrollTop: outputBox.scrollTop,
+    // mainZoomPercent: state.mainZoomPercent,
+    lastSelectedNodeId: viewState.lastSelectedNodeId,
+    outputScrollLeft: viewState.outputScrollLeft,
+    outputScrollTop: viewState.outputScrollTop,
+    mainZoomPercent: viewState.mainZoomPercent,
     // Retired: typeColors/nodeTypes metadata is no longer written; color lives in classDef/class lines.
     // typeColors: state.typeColors,
     // nodeTypes: state.nodeTypes,
@@ -86,11 +85,3 @@ export function getStringRecord(value: unknown) {
 export function applyTypeMetadata(metadata: EditorMetadata | null) {
   // No-op: colors now come from classDef/class lines, not saved metadata.
 }
-
-export function setEditorActionPromise(promise: Promise<void>) {
-  state.editorActionPromise = promise;
-  // (window as any).editorActionPromise = promise;
-  window.editorActionPromise = promise;
-}
-
-setEditorActionPromise(Promise.resolve());

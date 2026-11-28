@@ -1,5 +1,6 @@
 import { codeBox, phoneDiagramBox } from '../../app/dom.ts';
-import type { Edge } from '../../app/dom.ts';
+// import type { Edge } from '../../app/dom.ts';
+import type { Edge } from '../../model/editor-types.ts';
 import type { EditorGraph, EditorNode } from '../../model/editor-types.ts';
 import { phonePath, state } from '../../app/state.ts';
 import { choicesOf } from '../../model/graph-slice.ts';
@@ -10,8 +11,9 @@ import { buildRows } from '../../model/phone-rows.ts';
 import { decodeLabelQuotes } from '../../model/editor-parse.ts';
 import { getNodeAlign } from '../../model/node-align.ts';
 import { CODE_BLOCK_STYLE, CODE_LINE_BREAK_PATTERN, FENCED_CODE_BLOCK_PATTERN } from '../../model/label-code.ts';
-import { isViewLimitingEdits } from '../../model/path-view-model.ts';
-import { findUndoDecisionId } from '../../actions/navigation/path-view.ts';
+// import { isViewLimitingEdits } from '../../model/path-view-model.ts';
+// import { findUndoDecisionId } from '../../actions/navigation/path-view.ts';
+import { findUndoDecisionId, isViewLimitingEdits } from '../../model/path-view-model.ts';
 
 // How long after a click the phone keeps the animated border on the clicked node; matches the CSS animation length.
 const PHONE_CLICKED_BORDER_MS = 3000;
@@ -138,8 +140,10 @@ function buildTopBarHtml(edges: Edge[], graph: EditorGraph, rowCount: number) {
 
 export function renderPhone(edges: Edge[], graph: EditorGraph) {
   classIndex = buildClassStyleIndex(codeBox.value);
-  if (isPhoneShowingHistory()) {
-    if (isPhoneAwaitingStartNode(edges)) {
+  // if (isPhoneShowingHistory()) {
+  if (isPhoneShowingHistory(state)) {
+    // if (isPhoneAwaitingStartNode(edges)) {
+    if (isPhoneAwaitingStartNode(edges, phonePath, state.phoneStartNodeId)) {
       // phoneDiagramBox.innerHTML = '<div id="phoneStartPrompt">Select a starting node to walk a path through that diagram</div>';
       // phoneDiagramBox.innerHTML = `${buildTopBarHtml(graph, 0)}<div id="phoneStartPrompt">Select a starting node to walk a path through that diagram</div>`;
       phoneDiagramBox.innerHTML = `${buildTopBarHtml(edges, graph, 0)}<div id="phoneStartPrompt">Select a starting node to walk a path through that diagram</div>`;

@@ -9,3 +9,17 @@
 // test("test_decision_search_counts_a_question_fed_by_a_decision_as_a_feeding_choice", () => {
 //   assert.ok(source.includes("const isAnswerKind = isChoice || isQuestion;"));
 // });
+
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { findTrail } from "./decision-search.ts";
+
+test("test_find_trail_follows_only_the_chosen_answer_at_a_fork", () => {
+  const bright = findTrail([['Q_A', 'B_B'], ['Q_A', 'B_C'], ['B_B', 'B_D'], ['B_C', 'B_E']], new Set(['B_C']));
+  assert.deepEqual([...bright], ['Q_A', 'B_C', 'B_E']);
+});
+
+test("test_find_trail_stops_at_a_fork_with_no_chosen_answer_and_keeps_every_option", () => {
+  const bright = findTrail([['Q_A', 'B_B'], ['Q_A', 'B_C'], ['B_B', 'B_D']], new Set());
+  assert.deepEqual([...bright], ['Q_A', 'B_B', 'B_C']);
+});

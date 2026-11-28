@@ -1,14 +1,17 @@
-import { codeBox, diagramBox, drawer, outputBox, phoneDiagramBox } from '../../app/dom.ts';
+import { codeBox, diagramBox, outputBox, phoneDiagramBox } from '../../app/dom.ts';
 import { getNodeId } from '../../views/main-diagram/render-helpers.ts';
 import { selectEditorNode } from './editor-actions.ts';
 import { getEditorGraph } from '../../model/editor-graph.ts';
 import { phonePath, state } from '../../app/state.ts';
 import { render } from '../../views/main-diagram/render.ts';
-import { findAnswersLeadingTo, isPhoneShowingHistory, selectPhonePathToNode } from '../../model/phone-render.ts';
+// import { findAnswersLeadingTo, isPhoneShowingHistory, selectPhonePathToNode } from '../../model/phone-render.ts';
+import { isPhoneShowingHistory } from '../../model/phone-render.ts';
+import { findAnswersLeadingTo, selectPhonePathToNode } from '../navigation/decision-nav.ts';
 import { parseEdges } from '../../model/diagram-source.ts';
 import { parentOf } from '../../model/graph-slice.ts';
-import { writeChosenPath } from '../../model/path-export.ts';
-import { measureSourceLines } from '../../views/editor-drawer/source-lines.ts';
+// import { writeChosenPath } from '../../model/path-export.ts';
+import { writeChosenPath } from '../file/path-write.ts';
+import { selectNodeSourceLine } from '../../views/editor-drawer/source-lines.ts';
 import { saveEditorViewState } from '../file/editor-view-state.ts';
 import { connectNodesWithShiftClick } from './editor-connect.ts';
 import { toggleNodeInSelection } from './editor-multiselect.ts';
@@ -19,37 +22,6 @@ import './editor-class-events.ts';
 import './editor-classes-dialog.ts';
 // import { filterDownstreamView } from './path-view.ts';
 import { filterDownstreamView, handlePhoneTapInPathView, isNodeDrawn } from '../navigation/path-view.ts';
-
-function setCodeBoxScrollToLine(lineNum: number) {
-  const { tops } = measureSourceLines();
-  codeBox.scrollTop = tops[lineNum] - parseFloat(getComputedStyle(codeBox).paddingTop);
-}
-
-function selectNodeSourceLine(id: string) {
-  const lines = codeBox.value.split('\n');
-  let start = 0;
-  for (let i = 0; i < lines.length; i++) {
-    const trimmed = lines[i].trim();
-    const startsWithId = trimmed.startsWith(id);
-    const isNodeDefinition = startsWithId && ['[', '{', '('].includes(trimmed.charAt(id.length));
-    if (isNodeDefinition) {
-      // if (!drawer.classList.contains('closed')) {
-      //   const fullText = codeBox.value;
-      //   codeBox.value = fullText.slice(0, start + lines[i].length);
-      //   codeBox.scrollTop = codeBox.scrollHeight;
-      //   codeBox.value = fullText;
-      // }
-      const isDrawerOpen = !drawer.classList.contains('closed');
-      if (isDrawerOpen)
-        setCodeBoxScrollToLine(i);
-      codeBox.focus({ preventScroll: true });
-      codeBox.setSelectionRange(start, start + lines[i].length);
-      codeBox.blur();
-      return;
-    }
-    start += lines[i].length + 1;
-  }
-}
 
 const selectClickedNode = (event: MouseEvent) => {
   if (refuseMoveWhileNodeNameIsInvalid())
@@ -121,7 +93,8 @@ const selectPhoneChoice = async (event: MouseEvent) => {
   else if (target.dataset.choose) {
     const choiceId = target.dataset.choose;
     // A main-view jump shows a decision off the phone's path; rebuild the path so the history walk reaches it.
-    const isShowingHistory = isPhoneShowingHistory();
+    // const isShowingHistory = isPhoneShowingHistory();
+    const isShowingHistory = isPhoneShowingHistory(state);
     if (!isShowingHistory) {
       const edges = parseEdges(codeBox.value);
       const answers = findAnswersLeadingTo(parentOf(choiceId, edges), edges, getEditorGraph());

@@ -1,28 +1,69 @@
-import type { EditorGraph, EditorNode } from '../../model/editor-types.ts';
+// import type { EditorGraph, EditorNode } from '../../model/editor-types.ts';
+// import type { EditorGraph } from '../../model/editor-types.ts';
+import type { Edge, EditorGraph } from '../../model/editor-types.ts';
 import { getEditorGraph } from '../../model/editor-graph.ts';
-import { state } from '../../app/state.ts';
-import { decisionCounter, diagramBox, outputBox } from '../../app/dom.ts';
-import { reportEditorValidationError } from '../../views/main-diagram/render-helpers.ts';
-import { setStatus } from '../../views/header-bar/diagram-io.ts';
+// import { state } from '../../app/state.ts';
+// import { phonePath, state } from '../../app/state.ts';
+import { chosenAnswers, phonePath, state } from '../../app/state.ts';
+// import type { Edge } from '../../app/dom.ts';
+import { parentOf } from '../../model/graph-slice.ts';
+import { findRoots } from '../../model/path-view-model.ts';
+import { findAnswersFromRoot } from '../../model/phone-render.ts';
+// import { decisionCounter, diagramBox, outputBox } from '../../app/dom.ts';
+// import { diagramBox, outputBox } from '../../app/dom.ts';
+// import { codeBox, diagramBox, isDiagramViewTarget, isTextBoxTarget, nextDecisionBtn, outputBox, previousDecisionBtn } from '../../app/dom.ts';
+import { codeBox, diagramBox, isDiagramViewTarget, isTextBoxTarget, nextDecisionBtn, outputBox, phoneDiagramBox, previousDecisionBtn } from '../../app/dom.ts';
+import { parseEditorGraph } from '../../model/editor-graph-parse.ts';
+import { refuseMoveWhileNodeNameIsInvalid } from '../edit/editor-rename.ts';
+import { saveEditorViewState } from '../file/editor-view-state.ts';
+// import { reportEditorValidationError } from '../../views/main-diagram/render-helpers.ts';
+import { applyPathHighlight, reportEditorValidationError } from '../../views/main-diagram/render-helpers.ts';
+// import { setStatus } from '../../views/header-bar/diagram-io.ts';
+import { setStatus, showDecisionCounter } from '../../views/header-bar/diagram-io.ts';
 import { selectEditorNode } from '../edit/editor-actions.ts';
 import { render } from '../../views/main-diagram/render.ts';
-import { findNearestFeedingChoice } from '../../model/decision-search.ts';
+// import { findNearestFeedingChoice } from '../../model/decision-search.ts';
+import { findNearestFeedingChoice, listDecisionNodes } from '../../model/decision-search.ts';
 import { isNodeDrawn } from './path-view.ts';
+import { moveNodeToViewportCenter } from '../../views/main-diagram/zoom.ts';
 
-function compareLineIndex(a: EditorNode, b: EditorNode) {
-  return a.lineIndex - b.lineIndex;
+// A click on any main-view node: the phone shows the path from a start node to it, then walks on to the next open decision.
+export function selectPhonePathToNode(nodeId: string, edges: Edge[], graph: EditorGraph) {
+  const isChoice = graph.nodes.get(nodeId)?.kind === 'choice';
+  const targetId = isChoice ? parentOf(nodeId, edges) : nodeId;
+  let startNodeId: string | undefined;
+  let answers: string[] | undefined;
+  for (const root of findRoots(edges)) {
+    answers = findAnswersFromRoot(root, targetId, edges, graph);
+    if (answers) {
+      startNodeId = root;
+      break;
+    }
+  }
+  if (!answers)
+    throw new Error(`No phone path leads from a start node to ${nodeId}`);
+  phonePath.length = 0;
+  phonePath.push(...answers);
+  if (isChoice)
+    phonePath.push(nodeId);
+  state.phoneStartNodeId = startNodeId!;
+  state.phoneClickedNodeId = nodeId;
+  state.phoneClickedAtMs = Date.now();
+  state.phoneFocusNodeId = null;
+  state.phoneFocusUsesDecisionContext = false;
+  state.phonePreviewChoiceId = null;
 }
 
-export function listDecisionNodes(graph: EditorGraph) {
-  // editorGraph only exposes validated, standalone declarations. A question is therefore exactly a standalone brace-shaped decision for navigation.
-  const decisions: EditorNode[] = [];
-  for (const node of graph.nodes.values()) {
-    const isQuestion = node.kind === 'question';
-    if (isQuestion)
-      decisions.push(node);
+// Shortest answer list that buildHistoryRows walks from any start node to questionId.
+export function findAnswersLeadingTo(questionId: string, edges: Edge[], graph: EditorGraph): string[] {
+  for (const root of findRoots(edges)) {
+    const answers = findAnswersFromRoot(root, questionId, edges, graph);
+    if (answers) {
+      state.phoneStartNodeId = root;
+      return answers;
+    }
   }
-  decisions.sort(compareLineIndex);
-  return decisions;
+  throw new Error(`No phone path leads from the start to ${questionId}`);
 }
 
 export function clearInvalidPhonePreview(graph: EditorGraph) {
@@ -46,7 +87,8 @@ export function updateDecisionCounter(graph: EditorGraph) {
   const decisions = listDecisionNodes(graph);
   if (decisions.length === 0) {
     state.currentDecisionId = null;
-    decisionCounter.textContent = '0 / 0';
+    // decisionCounter.textContent = '0 / 0';
+    showDecisionCounter(0, 0);
     return decisions;
   }
   let hasCurrentDecision = false;
@@ -76,18 +118,9 @@ export function updateDecisionCounter(graph: EditorGraph) {
       break;
     }
   }
-  decisionCounter.textContent = `${current} / ${decisions.length}`;
+  // decisionCounter.textContent = `${current} / ${decisions.length}`;
+  showDecisionCounter(current, decisions.length);
   return decisions;
-}
-
-export function moveNodeToViewportCenter(container: HTMLElement, diagram: Element, id: string) {
-  const node = diagram.querySelector('[id*="flowchart-' + id + '-"]');
-  if (!node)
-    return;
-  const containerRect = container.getBoundingClientRect();
-  const nodeRect = node.getBoundingClientRect();
-  container.scrollLeft += nodeRect.left + nodeRect.width / 2 - containerRect.left - container.clientWidth / 2;
-  container.scrollTop += nodeRect.top + nodeRect.height / 2 - containerRect.top - container.clientHeight / 2;
 }
 
 export async function moveToDecision(step: 1 | -1) {
@@ -139,3 +172,74 @@ export async function moveToDecision(step: 1 | -1) {
   updateDecisionCounter(graph);
   moveNodeToViewportCenter(outputBox, diagramBox, decision.id);
 }
+
+function selectPreviousDecision() {
+  moveToDecision(-1);
+}
+previousDecisionBtn.addEventListener('click', selectPreviousDecision);
+
+function selectNextDecision() {
+  moveToDecision(1);
+}
+nextDecisionBtn.addEventListener('click', selectNextDecision);
+
+function resetChosenPath() {
+  chosenAnswers.clear();
+  phonePath.length = 0;
+  state.phoneFocusNodeId = null;
+  state.phoneFocusUsesDecisionContext = false;
+  state.phonePreviewChoiceId = null;
+  state.phoneStartNodeId = null;
+  applyPathHighlight();
+  render();
+  outputBox.scrollTo({ top: 0, behavior: 'smooth' });
+  phoneDiagramBox.querySelector('#phoneHistory')?.scrollTo({ top: 0, behavior: 'smooth' });
+}
+document.getElementById('resetBtn')!.addEventListener('click', resetChosenPath);
+
+function selectNeighborNodeOnArrowKey(event: KeyboardEvent) {
+  const isArrowUp = event.key === 'ArrowUp';
+  const isArrowDown = event.key === 'ArrowDown';
+  if (!isArrowUp && !isArrowDown)
+    return;
+  if (!isDiagramViewTarget(event.target))
+    return;
+  const selectedId = state.selectedEditorNodeId;
+  if (!selectedId)
+    return;
+  if (refuseMoveWhileNodeNameIsInvalid())
+    return;
+  const { graph, problems } = parseEditorGraph(codeBox.value);
+  if (problems.length)
+    throw new Error(problems.join('; '));
+  // const neighborEdge = isArrowDown
+  //   ? graph.edges.find((edge) => edge.from === selectedId)
+  //   : graph.edges.find((edge) => edge.to === selectedId);
+  // A view leaves some blocks out; the arrow keys skip them.
+  const isStepDown = (edge: { from: string; to: string }) => edge.from === selectedId && isNodeDrawn(edge.to);
+  const isStepUp = (edge: { from: string; to: string }) => edge.to === selectedId && isNodeDrawn(edge.from);
+  const neighborEdge = graph.edges.find(isArrowDown ? isStepDown : isStepUp);
+  if (!neighborEdge)
+    return;
+  event.preventDefault();
+  const neighborId = isArrowDown ? neighborEdge.to : neighborEdge.from;
+  selectEditorNode(neighborId);
+  moveNodeToViewportCenter(outputBox, diagramBox, neighborId);
+  saveEditorViewState();
+}
+document.addEventListener('keydown', selectNeighborNodeOnArrowKey);
+
+function moveToQuestionOnAngleBracket(event: KeyboardEvent) {
+  const isNext = event.key === '>';
+  const isPrevious = event.key === '<';
+  if (!isNext && !isPrevious)
+    return;
+  if (isTextBoxTarget(event.target))
+    return;
+  event.preventDefault();
+  if (isNext)
+    nextDecisionBtn.click();
+  else
+    previousDecisionBtn.click();
+}
+document.addEventListener('keydown', moveToQuestionOnAngleBracket);

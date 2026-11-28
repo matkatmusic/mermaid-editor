@@ -1,5 +1,6 @@
 import { codeBox } from '../app/dom.ts';
-import type { Edge } from '../app/dom.ts';
+// import type { Edge } from '../app/dom.ts';
+import type { Edge } from './editor-types.ts';
 import { phonePath, state } from '../app/state.ts';
 import { choicesOf } from './path-view-model.ts';
 

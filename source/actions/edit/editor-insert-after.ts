@@ -1,13 +1,16 @@
 import type { EditorEdge, EditorGraph } from '../../model/editor-types.ts';
-import { buildChoiceId, buildSourceWithLinesReplaced, findOutgoingDestination, getNextEditorId, replaceOutgoing } from '../../model/source-edit.ts';
+// import { buildChoiceId, buildSourceWithLinesReplaced, findOutgoingDestination, getNextEditorId, replaceOutgoing } from '../../model/source-edit.ts';
+import { appendInlineDeclaration, buildChoiceId, buildSourceWithLinesReplaced, findOutgoingDestination, getNextEditorId, replaceOutgoing } from '../../model/source-edit.ts';
 import { applyEditorSource, selectEditorNode } from './editor-actions.ts';
 import { state } from '../../app/state.ts';
 import { setInspectorTextFocus } from '../../views/inspector/node-inspector-focus.ts';
 import { getEditorGraph } from '../../model/editor-graph.ts';
-import { getDeclarationSuffix } from '../../model/editor-parse.ts';
-import { setEditorActionPromise } from '../../model/editor-metadata.ts';
+// import { getDeclarationSuffix } from '../../model/editor-parse.ts';
+// import { setEditorActionPromise } from '../../model/editor-metadata.ts';
+import { setEditorActionPromise } from './editor-actions.ts';
 import { diagramBox, outputBox } from '../../app/dom.ts';
-import { moveNodeToViewportCenter } from '../navigation/decision-nav.ts';
+// import { moveNodeToViewportCenter } from '../navigation/decision-nav.ts';
+import { moveNodeToViewportCenter } from '../../views/main-diagram/zoom.ts';
 import { isViewLimitingEdits } from '../../model/path-view-model.ts';
 
 export async function createStaticAfter(sourceId: string, graph: EditorGraph) {
@@ -31,17 +34,6 @@ export async function insertStaticAfterNode(sourceId: string, graph: EditorGraph
   selectEditorNode(staticId);
   moveNodeToViewportCenter(outputBox, diagramBox, staticId);
   setInspectorTextFocus();
-}
-
-export function appendInlineDeclaration(newLines: string[], restoredIds: Set<string>, graph: EditorGraph, edge: EditorEdge, endpointId: string) {
-  const node = graph.nodes.get(endpointId);
-  const isOnEdgeLine = node?.lineIndex === edge.lineIndex;
-  const isNotRestored = !restoredIds.has(endpointId);
-  const shouldRestore = isOnEdgeLine && isNotRestored;
-  if (shouldRestore) {
-    restoredIds.add(endpointId);
-    newLines.push(`  ${endpointId}${getDeclarationSuffix(node!)}`);
-  }
 }
 
 export async function insertDecisionAfterNode(sourceId: string, graph: EditorGraph) {

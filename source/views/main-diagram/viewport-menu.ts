@@ -1,6 +1,8 @@
-import { addDecisionBlockMenuBtn, addStaticBlockMenuBtn, outputBox, viewportMenu } from '../../app/dom.ts';
-import { appendEditorAction } from '../../actions/edit/editor-actions.ts';
-import { addStandaloneDecisionBlock, addStandaloneStaticBlock } from '../../actions/edit/editor-add-standalone.ts';
+// import { addDecisionBlockMenuBtn, addStaticBlockMenuBtn, outputBox, viewportMenu } from '../../app/dom.ts';
+import { outputBox, viewportMenu } from '../../app/dom.ts';
+// import { appendEditorAction } from '../../actions/edit/editor-actions.ts';
+// import { addStandaloneDecisionBlock, addStandaloneStaticBlock } from '../../actions/edit/editor-add-standalone.ts';
+import '../../actions/edit/editor-add-standalone.ts';
 import { refuseEditInPathView } from '../../actions/navigation/path-view.ts';
 
 function openViewportMenu(event: MouseEvent) {
@@ -21,16 +23,6 @@ function closeViewportMenuOnEscape(event: KeyboardEvent) {
     closeViewportMenu();
 }
 
-function addDecisionBlockFromMenu() {
-  appendEditorAction(addStandaloneDecisionBlock);
-}
-
-function addStaticBlockFromMenu() {
-  appendEditorAction(addStandaloneStaticBlock);
-}
-
 outputBox.addEventListener('contextmenu', openViewportMenu);
-addDecisionBlockMenuBtn.addEventListener('click', addDecisionBlockFromMenu);
-addStaticBlockMenuBtn.addEventListener('click', addStaticBlockFromMenu);
 document.addEventListener('click', closeViewportMenu);
 document.addEventListener('keydown', closeViewportMenuOnEscape);

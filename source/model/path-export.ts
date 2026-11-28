@@ -1,20 +1,22 @@
-import { codeBox } from '../app/dom.ts';
-import { parseEdges } from './diagram-source.ts';
-import { getEditorGraph } from './editor-graph.ts';
+// import { codeBox } from '../app/dom.ts';
+// import { parseEdges } from './diagram-source.ts';
+// import { getEditorGraph } from './editor-graph.ts';
 // import { decodeLabelQuotes, getDeclarationSuffix } from './editor-parse.ts';
 import { decodeLabelQuotes } from './editor-parse.ts';
 import { buildHistoryRows } from './phone-render.ts';
-import { state } from '../app/state.ts';
-import { writeToOpenedFileFolder, writeToServerDiagrams } from '../actions/file/path-write.ts';
 // import { buildClassStyleIndex } from './class-style-index.ts';
 // import { buildClassLines } from './subset-source.ts';
 // import { buildPropsLine } from './node-props.ts';
 import { buildPathSource } from './subset-source.ts';
 import type { EditorGraph } from './editor-types.ts';
+// import type { Edge } from '../app/dom.ts';
+import type { Edge } from './editor-types.ts';
 
 // Node ids the phone history shows, in order; choices that were not taken are left out.
-export function getChosenPathIds(): string[] {
-  const rows = buildHistoryRows(parseEdges(codeBox.value), getEditorGraph());
+// export function getChosenPathIds(): string[] {
+//   const rows = buildHistoryRows(parseEdges(codeBox.value), getEditorGraph());
+export function getChosenPathIds(edges: Edge[], graph: EditorGraph, answers: string[], startNodeId: string | null): string[] {
+  const rows = buildHistoryRows(edges, graph, answers, startNodeId);
   const ids: string[] = [];
   for (const row of rows) {
     const isAlreadyListed = ids[ids.length - 1] === row.id;
@@ -25,6 +27,22 @@ export function getChosenPathIds(): string[] {
       ids.push(row.chosenChoiceId);
   }
   return ids;
+}
+
+// <base>-path-<N>.mmd, where N is one more than the highest N already in the folder (0 when none).
+export function findNextPathFileName(baseName: string, existingNames: string[]): string {
+  const escapedBaseName = baseName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const pattern = new RegExp(`^${escapedBaseName}-path-(\\d+)\\.mmd$`);
+  let nextNumber = 0;
+  for (const name of existingNames) {
+    const match = name.match(pattern);
+    if (!match)
+      continue;
+    const usedNumber = Number(match[1]);
+    if (usedNumber >= nextNumber)
+      nextNumber = usedNumber + 1;
+  }
+  return `${baseName}-path-${nextNumber}.mmd`;
 }
 
 function getPlainLabel(id: string, graph: EditorGraph) {
@@ -70,7 +88,8 @@ function buildDecisionComment(ids: string[], graph: EditorGraph): string[] {
 //   return lines;
 // }
 
-export function buildChosenPathSource(ids: string[]): string {
+// export function buildChosenPathSource(ids: string[]): string {
+export function buildChosenPathSource(ids: string[], graph: EditorGraph): string {
   // const graph = getEditorGraph();
   // const lines = [...buildDecisionComment(ids, graph), 'flowchart TD'];
   // const declaredIds = new Set<string>();
@@ -94,18 +113,6 @@ export function buildChosenPathSource(ids: string[]): string {
   // //     lines.push(buildSizeLine(id, size.width, size.height));
   // // }
   // return lines.join('\n') + '\n';
-  const graph = getEditorGraph();
+  // const graph = getEditorGraph();
   return [...buildDecisionComment(ids, graph), buildPathSource(graph, ids)].join('\n');
-}
-
-export async function writeChosenPath() {
-  const source = buildChosenPathSource(getChosenPathIds());
-  if (state.currentName) {
-    await writeToServerDiagrams(state.currentName, source);
-    return;
-  }
-  const openedFileName = state.openedFileHandle?.name ?? state.loadedPath?.split('/').pop();
-  if (!openedFileName)
-    throw new Error('Save the diagram before writing a chosen path');
-  await writeToOpenedFileFolder(openedFileName, source);
 }

@@ -1,6 +1,7 @@
 // declare const mermaid: any;
 declare const mermaid: import('mermaid').Mermaid;
-import { codeBox, darkModeToggle, decisionCounter, diagramBox, errorBox, errorLog, functionsOnlyToggle, getMermaidOptions, outputBox } from '../../app/dom.ts';
+// import { codeBox, darkModeToggle, decisionCounter, diagramBox, errorBox, errorLog, functionsOnlyToggle, getMermaidOptions, outputBox } from '../../app/dom.ts';
+import { codeBox, darkModeToggle, decisionCounter, diagramBox, errorBox, errorLog, outputBox } from '../../app/dom.ts';
 import { getEditorGraph } from '../../model/editor-graph.ts';
 import { clearInvalidPhonePreview, updateDecisionCounter } from '../../actions/navigation/decision-nav.ts';
 import { parseEdges } from '../../model/diagram-source.ts';
@@ -9,16 +10,35 @@ import { moveClassLinesToEnd } from '../../model/class-lines.ts';
 import { sliceIds } from '../../model/graph-slice.ts';
 import { phonePath, state } from '../../app/state.ts';
 import { applyNodeTypeColors, applyNoteDots } from './node-type-colors.ts';
-import { renderEditorSelection } from '../../actions/edit/editor-actions.ts';
+// import { renderEditorSelection } from '../../actions/edit/editor-actions.ts';
+import { renderEditorSelection } from './render-helpers.ts';
 import { applyPathHighlight, reportEditorValidationError } from './render-helpers.ts';
-import { /* baseScale, */ viewBoxOf } from './zoom.ts';
+// import { /* baseScale, */ viewBoxOf } from './zoom.ts';
+import { viewBoxOf } from '../../model/svg-view-box.ts';
 import { renderPhone } from '../phone/phone-html.ts';
 import { updateNodeInspectorPosition } from '../inspector/node-inspector-focus.ts';
 import { renderSourceLines } from '../editor-drawer/source-lines.ts';
 import { buildSourceWithCodeTags } from '../../model/label-code.ts';
-import { buildSourceWithSizeWrappers } from '../../model/node-size.ts';
+// import { buildSourceWithSizeWrappers } from '../../model/node-size.ts';
+import { buildSourceWithSizeWrappers, LABEL_MARGIN_X } from '../../model/node-size.ts';
 import { updateOffscreenArrowHeads } from './offscreen-arrow-heads.ts';
 import { buildMainViewSource } from '../../actions/navigation/path-view.ts';
+
+// A label wraps at 80 "0" characters of the Mermaid label font, as an IDE wraps its lines.
+const getLabelWrapWidthInPixels = () => {
+    const probe = document.createElement('div');
+    probe.style.cssText = 'position:absolute;visibility:hidden;font:16px "trebuchet ms", verdana, arial, sans-serif;width:80ch';
+    document.body.appendChild(probe);
+    const width = probe.getBoundingClientRect().width;
+    probe.remove();
+    // Mermaid measures a label without its negative side margins, so the wrap width is 80 characters minus both margins.
+    return width - 2 * LABEL_MARGIN_X;
+};
+// export const getMermaidOptions = () => ({ startOnLoad: false, suppressErrorRendering: true, maxTextSize: 1000000, flowchart: { wrappingWidth: getLabelWrapWidthInPixels(), minNodeWidth: 0 }, theme: darkModeToggle.checked ? 'dark' : 'default', themeVariables: darkModeToggle.checked ? { primaryColor: '#ececff', nodeBkg: '#ececff', mainBkg: '#ececff', primaryTextColor: '#000', nodeTextColor: '#000', primaryBorderColor: '#9370db', nodeBorder: '#9370db' } : {} });
+export const getMermaidOptions = () => ({ startOnLoad: false, suppressErrorRendering: true, maxTextSize: 1000000, flowchart: { wrappingWidth: getLabelWrapWidthInPixels(), minNodeWidth: 0 }, theme: darkModeToggle.checked ? 'dark' as const : 'default' as const, themeVariables: darkModeToggle.checked ? { primaryColor: '#ececff', nodeBkg: '#ececff', mainBkg: '#ececff', primaryTextColor: '#000', nodeTextColor: '#000', primaryBorderColor: '#9370db', nodeBorder: '#9370db' } : {} });
+// mermaid.initialize({ startOnLoad: false });
+// mermaid.initialize({ startOnLoad: false, suppressErrorRendering: true, maxTextSize: 1000000 });
+mermaid.initialize(getMermaidOptions());
 
 let outputPointerHeld: Promise<void> | null = null;
 function holdNewDrawingUntilPointerIsUp() {
@@ -134,17 +154,3 @@ export async function render() {
     reportEditorValidationError(err);
   }
 }
-
-function applyFunctionsOnlyToggle() {
-  state.functionsOnly = functionsOnlyToggle.checked;
-  render();
-}
-
-function applyDarkModeToggle() {
-  document.body.classList.toggle('dark', darkModeToggle.checked);
-  mermaid.initialize(getMermaidOptions());
-  render();
-}
-
-functionsOnlyToggle.addEventListener('change', applyFunctionsOnlyToggle);
-darkModeToggle.addEventListener('change', applyDarkModeToggle);

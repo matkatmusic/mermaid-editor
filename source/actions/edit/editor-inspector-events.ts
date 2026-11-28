@@ -1,9 +1,12 @@
-import { checkTypedNodeName, commitNodeName, isNodeNameBoxInvalid, refuseMoveWhileNodeNameIsInvalid } from './editor-rename.ts';
-import { decisionShapeSwitch, destinationSelect, nodeAlignRow, nodeInspectorActions, nodeNameInput, nodeNotesInput, nodeTextInput, outputBox, walkBackBtn, walkBackCancelBtn, walkBackChoices, walkBackDialog } from '../../app/dom.ts';
-import { getNodeId } from '../../views/main-diagram/render-helpers.ts';
-import { selectEditorNode } from './editor-actions.ts';
+// import { checkTypedNodeName, commitNodeName, isNodeNameBoxInvalid, refuseMoveWhileNodeNameIsInvalid } from './editor-rename.ts';
+import { checkTypedNodeName, commitNodeName, refuseMoveWhileNodeNameIsInvalid } from './editor-rename.ts';
+import { isNodeNameBoxInvalid } from '../../views/inspector/node-inspector.ts';
+import { decisionShapeSwitch, destinationSelect, nodeAlignRow, nodeInspectorActions, nodeNameInput, nodeNotesInput, nodeTextInput, outputBox, walkBackBtn, walkBackChoices, walkBackDialog } from '../../app/dom.ts';
+import { getNodeId, isPointInsideLabelText } from '../../views/main-diagram/render-helpers.ts';
+// import { selectEditorNode } from './editor-actions.ts';
+import { selectEditorNode, setEditorActionPromise } from './editor-actions.ts';
 import { getEditorGraph } from '../../model/editor-graph.ts';
-import { setEditorActionPromise } from '../../model/editor-metadata.ts';
+// import { setEditorActionPromise } from '../../model/editor-metadata.ts';
 import { NEW_DECISION_DESTINATION, NEW_STATIC_DESTINATION, state } from '../../app/state.ts';
 import { addBlockAfter, addChoice, addQuestionAfter } from './editor-add.ts';
 import { insertDecisionBefore, insertStaticBefore } from './editor-insert-before.ts';
@@ -12,35 +15,14 @@ import { applyQuestionRemoval, clearQuestionRemoval, moveRemovalPreview, removeQ
 import { applyEditorRedo, applyEditorUndo } from './editor-history.ts';
 import { applyDestination, applyDestinationSelection, updateDecisionShape, updateNodeNote, updateNodeText } from './editor-commit.ts';
 import { addChoiceOnDecision, insertDecisionAfterNode, insertStaticAfterNode } from './editor-insert-after.ts';
-import { updateNodeInspectorPosition } from '../../views/inspector/node-inspector-focus.ts';
-import { getOneLineLabel } from '../../model/editor-parse.ts';
+// import { getOneLineLabel } from '../../model/editor-parse.ts';
+import { openWalkBackDialog } from '../../views/inspector/walk-back-dialog.ts';
 import { setNodeAlignment, setNodeJustification } from './editor-node-align.ts';
 import { resetNodeSize } from './editor-node-size.ts';
 import type { Alignment, Justification } from '../../model/node-align.ts';
 import { isViewLimitingEdits } from '../../model/path-view-model.ts';
 import { isNodeDrawn } from '../navigation/path-view.ts';
 
-// The bounding box of all text lines of the label; the size wrapper that fills a sized block is not text.
-function isPointInsideLabelText(nodeEl: Element, x: number, y: number) {
-  let left = Infinity;
-  let right = -Infinity;
-  let top = Infinity;
-  let bottom = -Infinity;
-  const walker = document.createTreeWalker(nodeEl.querySelector('.nodeLabel')!, NodeFilter.SHOW_TEXT);
-  for (let current = walker.nextNode(); current; current = walker.nextNode()) {
-    const range = document.createRange();
-    range.selectNodeContents(current);
-    for (const rect of range.getClientRects()) {
-      if (rect.width === 0)
-        continue;
-      left = Math.min(left, rect.left);
-      right = Math.max(right, rect.right);
-      top = Math.min(top, rect.top);
-      bottom = Math.max(bottom, rect.bottom);
-    }
-  }
-  return x >= left && x <= right && y >= top && y <= bottom;
-}
 // The first click of a double click selects the node, the inspector grows and the diagram moves up to about 12 px.
 // So "on the text" is decided at the first press, where the user aimed, not at the double click.
 let firstPress: { nodeId: string; isOnText: boolean } | null = null;
@@ -148,16 +130,17 @@ function walkBackFromSelectedNode() {
     selectEditorNode(parentIds[0]);
     return;
   }
-  const choiceButtons = parentIds.map((id) => {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'phone-choice';
-    button.dataset.nodeId = id;
-    button.textContent = getOneLineLabel(graph.nodes.get(id)!.label);
-    return button;
-  });
-  walkBackChoices.replaceChildren(...choiceButtons);
-  walkBackDialog.showModal();
+  // const choiceButtons = parentIds.map((id) => {
+  //   const button = document.createElement('button');
+  //   button.type = 'button';
+  //   button.className = 'phone-choice';
+  //   button.dataset.nodeId = id;
+  //   button.textContent = getOneLineLabel(graph.nodes.get(id)!.label);
+  //   return button;
+  // });
+  // walkBackChoices.replaceChildren(...choiceButtons);
+  // walkBackDialog.showModal();
+  openWalkBackDialog(graph, parentIds);
 }
 walkBackBtn.addEventListener('click', walkBackFromSelectedNode);
 function selectWalkBackChoice(event: MouseEvent) {
@@ -168,10 +151,6 @@ function selectWalkBackChoice(event: MouseEvent) {
   selectEditorNode(button.dataset.nodeId!);
 }
 walkBackChoices.addEventListener('click', selectWalkBackChoice);
-function closeWalkBackDialog() {
-  walkBackDialog.close();
-}
-walkBackCancelBtn.addEventListener('click', closeWalkBackDialog);
 function writeNodeTextOnCommitKey(event: KeyboardEvent) {
   const isEnter = event.key === 'Enter';
   const isTab = event.key === 'Tab';
@@ -241,13 +220,6 @@ function renameNodeOnCommitKey(event: KeyboardEvent) {
   commitNodeName();
 }
 nodeNameInput.addEventListener('keydown', renameNodeOnCommitKey);
-// The coding standard for node names is capitals and underscores, so the box forces it while the user types.
-function forceNodeNameFormat() {
-  const { selectionStart, selectionEnd } = nodeNameInput;
-  nodeNameInput.value = nodeNameInput.value.toUpperCase().replace(/ /g, '_');
-  nodeNameInput.setSelectionRange(selectionStart, selectionEnd);
-}
-nodeNameInput.addEventListener('input', forceNodeNameFormat);
 nodeNameInput.addEventListener('input', checkTypedNodeName);
 // Click-away renames too; after a pointer press the rename waits for the click to land.
 function renameNodeOnChange() {
@@ -300,5 +272,3 @@ function clearSelectionOnEscape(event: KeyboardEvent) {
   selectEditorNode(null);
 }
 document.addEventListener('keydown', clearSelectionOnEscape);
-outputBox.addEventListener('scroll', updateNodeInspectorPosition);
-window.addEventListener('resize', updateNodeInspectorPosition);

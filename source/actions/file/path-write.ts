@@ -1,26 +1,14 @@
 import { setStatus } from '../../views/header-bar/diagram-io.ts';
-import { state } from '../../app/state.ts';
+import { phonePath, state } from '../../app/state.ts';
+import { buildChosenPathSource, findNextPathFileName, getChosenPathIds } from '../../model/path-export.ts';
+import { codeBox } from '../../app/dom.ts';
+import { parseEdges } from '../../model/diagram-source.ts';
+import { getEditorGraph } from '../../model/editor-graph.ts';
 
 declare global {
   interface Window {
     showDirectoryPicker(options: { mode: 'readwrite' }): Promise<FileSystemDirectoryHandle>;
   }
-}
-
-// <base>-path-<N>.mmd, where N is one more than the highest N already in the folder (0 when none).
-export function findNextPathFileName(baseName: string, existingNames: string[]): string {
-  const escapedBaseName = baseName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const pattern = new RegExp(`^${escapedBaseName}-path-(\\d+)\\.mmd$`);
-  let nextNumber = 0;
-  for (const name of existingNames) {
-    const match = name.match(pattern);
-    if (!match)
-      continue;
-    const usedNumber = Number(match[1]);
-    if (usedNumber >= nextNumber)
-      nextNumber = usedNumber + 1;
-  }
-  return `${baseName}-path-${nextNumber}.mmd`;
 }
 
 export async function writeToServerDiagrams(diagramName: string, source: string) {
@@ -67,4 +55,19 @@ export async function writeToOpenedFileFolder(openedFileName: string, source: st
   await writable.write(source);
   await writable.close();
   setStatus('Wrote ' + fileName);
+}
+
+export async function writeChosenPath() {
+  // const source = buildChosenPathSource(getChosenPathIds());
+  const graph = getEditorGraph();
+  const ids = getChosenPathIds(parseEdges(codeBox.value), graph, phonePath, state.phoneStartNodeId);
+  const source = buildChosenPathSource(ids, graph);
+  if (state.currentName) {
+    await writeToServerDiagrams(state.currentName, source);
+    return;
+  }
+  const openedFileName = state.openedFileHandle?.name ?? state.loadedPath?.split('/').pop();
+  if (!openedFileName)
+    throw new Error('Save the diagram before writing a chosen path');
+  await writeToOpenedFileFolder(openedFileName, source);
 }

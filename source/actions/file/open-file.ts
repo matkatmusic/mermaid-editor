@@ -1,11 +1,16 @@
 import { state } from '../../app/state.ts';
 import { applyTypeMetadata, buildSourceInCurrentFileFormat, splitEditorMetadata } from '../../model/editor-metadata.ts';
-import { codeBox, selectBox, statusBox } from '../../app/dom.ts';
-import { applyMainViewport, loadList, resetEditorHistory, setDrawerOpen } from '../../views/header-bar/diagram-io.ts';
+// import { codeBox, selectBox, statusBox } from '../../app/dom.ts';
+import { codeBox, openFileBtn, selectBox, statusBox } from '../../app/dom.ts';
+// import { applyMainViewport, loadList, resetEditorHistory, setDrawerOpen } from '../../views/header-bar/diagram-io.ts';
+import { loadList } from '../../views/header-bar/diagram-io.ts';
+import { resetEditorHistory } from '../edit/editor-history.ts';
+import { setDrawerOpen } from '../../views/editor-drawer/drawer-open.ts';
 import { render } from '../../views/main-diagram/render.ts';
 import { selectEditorNode } from '../edit/editor-actions.ts';
 import { getEditorGraph } from '../../model/editor-graph.ts';
-import { applyMainZoom } from '../../views/main-diagram/zoom.ts';
+// import { applyMainZoom } from '../../views/main-diagram/zoom.ts';
+import { applyMainViewport, applyMainZoom } from '../../views/main-diagram/zoom.ts';
 import { createDiagramWatcher, setLastSavedDiagramText } from './diagram-save.ts';
 
 // The server opens the macOS file dialog, so the full path is known.
@@ -32,6 +37,7 @@ export async function openFileFromDialog() {
   const { path, text }: { path: string; text: string } = await openResponse.json();
   showOpenedFile(path, text);
 }
+openFileBtn.addEventListener('click', openFileFromDialog);
 
 export async function showOpenedFile(path: string, text: string) {
   // First, so a file that cannot be read throws before the save target changes.

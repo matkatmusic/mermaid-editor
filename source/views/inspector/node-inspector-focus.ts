@@ -1,4 +1,4 @@
-import { destinationInput, nodeInspector, nodeTextInput } from '../../app/dom.ts';
+import { destinationInput, nodeInspector, nodeTextInput, outputBox } from '../../app/dom.ts';
 
 export function updateNodeInspectorPosition() {
   // The widget now sits in the page layout under #output.
@@ -10,6 +10,8 @@ export function updateNodeInspectorPosition() {
   // nodeInspector.style.left = drawerRect.right + 'px';
   // nodeInspector.style.top = mainRect.top + 'px';
 }
+outputBox.addEventListener('scroll', updateNodeInspectorPosition);
+window.addEventListener('resize', updateNodeInspectorPosition);
 
 export function setInspectorTextFocus() {
   nodeTextInput.focus();

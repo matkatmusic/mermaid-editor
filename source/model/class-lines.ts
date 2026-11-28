@@ -10,6 +10,18 @@ export interface ClassDef {
 export const CLASSDEF_LINE_RE = /^(\s*)classDef\s+(\S+)\s+(.+?)\s*$/;
 export const CLASS_LINE_RE = /^(\s*)class\s+(\S+)\s+(\S+)\s*$/;
 
+// The classes every new document starts with.
+export const DEFAULT_CLASS_LINES = [
+  '  classDef information fill:#ffffff,stroke:#000000',
+  '  classDef Decision fill:#ffff00,stroke:#000000',
+  '  classDef Yes-path fill:#00ff00,stroke:#000000',
+  '  classDef No-path fill:#ff0000,stroke:#000000',
+  '  classDef Checkpoint fill:#ff8000,stroke:#000000',
+  '  classDef Action fill:#fc00ff,stroke:#000000',
+  '  classDef Question fill:#79d4fb,stroke:#000000',
+  '  classDef Answer fill:#5df9b5,stroke:#000000',
+];
+
 // Mermaid drops a class when its `class` line comes before the node definition, so Mermaid gets the class lines last.
 export function moveClassLinesToEnd(source: string): string {
   const otherLines: string[] = [];

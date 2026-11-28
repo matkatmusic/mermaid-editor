@@ -2,8 +2,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseEditorGraph } from './editor-graph-parse.ts';
 // import { buildSubsetSource } from './subset-source.ts';
-import { buildPathSource, buildSubsetSource } from './subset-source.ts';
-import type { Edge } from '../app/dom.ts';
+// import { buildPathSource, buildSubsetSource } from './subset-source.ts';
+import { buildDownstreamSource, buildOnePathSource, buildPathSource, buildSubsetSource } from './subset-source.ts';
+// import type { Edge } from '../app/dom.ts';
+import type { Edge } from './editor-types.ts';
+import type { PathView } from './path-view-model.ts';
 
 const SOURCE = [
     'flowchart LR',
@@ -77,4 +80,67 @@ test('test_path_source_declares_each_block_once_and_each_arrow_once', () => {
     // The path goes round the loop back to Q_ASK.
     const pathSource = buildPathSource(parseEditorGraph(SOURCE).graph, ['B_START', 'Q_ASK', 'Q_CHOICE_YES', 'Q_ASK']);
     assert.equal(pathSource, buildShownSubset());
+});
+
+const BRANCH_SOURCE = [
+    'flowchart LR',
+    '  B_START["Start"]',
+    '  Q_ASK{"Ask?"}',
+    '  Q_CHOICE_YES["Yes"]',
+    '  Q_CHOICE_NO["No"]',
+    '  B_END["End"]',
+    '  B_START --> Q_ASK',
+    '  Q_ASK --> Q_CHOICE_YES',
+    '  Q_ASK --> Q_CHOICE_NO',
+    '  Q_CHOICE_NO --> B_END',
+].join('\n');
+
+function buildSecondChoiceView(): PathView {
+    return { kind: 'onePath', clickedIds: [], clickHistory: [], startDigit: 0, decisionDigits: { Q_ASK: 1 }, pathIds: null, shownNodeIds: [], protectedIds: [] };
+}
+
+test('test_one_path_source_returns_the_path_that_the_view_digits_name', () => {
+    const { graph } = parseEditorGraph(BRANCH_SOURCE);
+    const result = buildOnePathSource(buildSecondChoiceView(), graph);
+    const pathIds = ['B_START', 'Q_ASK', 'Q_CHOICE_NO', 'B_END'];
+    assert.deepEqual(result.pathIds, pathIds);
+    assert.deepEqual(result.shownNodeIds, pathIds);
+    assert.deepEqual(result.protectedIds, pathIds);
+    assert.deepEqual(result.digits, [0, 1]);
+    assert.deepEqual(result.diagram.decisionIds, ['Q_ASK']);
+    assert.equal(result.source, buildPathSource(graph, pathIds));
+});
+
+test('test_one_path_source_writes_no_view_field', () => {
+    const view = buildSecondChoiceView();
+    buildOnePathSource(view, parseEditorGraph(BRANCH_SOURCE).graph);
+    assert.deepEqual(view, buildSecondChoiceView());
+});
+
+test('test_downstream_source_with_no_route_returns_the_whole_source', () => {
+    const { graph } = parseEditorGraph(BRANCH_SOURCE);
+    assert.deepEqual(buildDownstreamSource(BRANCH_SOURCE, graph, []), {
+        source: BRANCH_SOURCE,
+        pathIds: null,
+        shownNodeIds: ['B_START', 'Q_ASK', 'Q_CHOICE_YES', 'Q_CHOICE_NO', 'B_END'],
+        protectedIds: [],
+        hasNoPathNumber: false,
+    });
+});
+
+test('test_downstream_source_shows_the_route_and_every_block_after_it', () => {
+    const { graph } = parseEditorGraph(BRANCH_SOURCE);
+    const routeIds = ['B_START', 'Q_ASK', 'Q_CHOICE_NO'];
+    const result = buildDownstreamSource(BRANCH_SOURCE, graph, routeIds);
+    assert.deepEqual(result.pathIds, null);
+    assert.deepEqual(result.shownNodeIds, ['B_START', 'Q_ASK', 'Q_CHOICE_NO', 'B_END']);
+    assert.deepEqual(result.protectedIds, routeIds);
+    assert.equal(result.hasNoPathNumber, false);
+    assert.ok(!result.source.includes('Q_CHOICE_YES'));
+});
+
+test('test_downstream_source_reports_a_route_with_no_path_number', () => {
+    // No path number draws a route that does not begin at a start block.
+    const { graph } = parseEditorGraph(BRANCH_SOURCE);
+    assert.equal(buildDownstreamSource(BRANCH_SOURCE, graph, ['Q_ASK', 'Q_CHOICE_NO']).hasNoPathNumber, true);
 });

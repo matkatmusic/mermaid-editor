@@ -1,9 +1,11 @@
 import { state } from '../../app/state.ts';
 import { getEditorGraph } from '../../model/editor-graph.ts';
 import { getDeclarationSuffix } from '../../model/editor-parse.ts';
-import { setEditorActionPromise } from '../../model/editor-metadata.ts';
-import { appendInlineDecl, buildChoiceId, buildSourceWithLinesReplaced, getNextEditorId } from '../../model/source-edit.ts';
-import { applyEditorSource } from './editor-actions.ts';
+// import { setEditorActionPromise } from '../../model/editor-metadata.ts';
+// import { appendInlineDecl, buildChoiceId, buildSourceWithLinesReplaced, getNextEditorId } from '../../model/source-edit.ts';
+import { appendInlineDecl, buildChoiceId, buildSourceWithLinesReplaced, getChoiceSuffixFromLabel, getNextEditorId } from '../../model/source-edit.ts';
+// import { applyEditorSource } from './editor-actions.ts';
+import { applyEditorSource, setEditorActionPromise } from './editor-actions.ts';
 import type { EditorEdge } from '../../model/editor-types.ts';
 
 export function addQuestionAfter() {
@@ -62,13 +64,6 @@ export function addBlockAfter() {
   for (const successor of successors)
     newLines.push(`  ${bId} --> ${successor}`);
   setEditorActionPromise(applyEditorSource(buildSourceWithLinesReplaced(graph, removedLineIndexes, newLines)));
-}
-
-export function getChoiceSuffixFromLabel(label: string) {
-  const upperLabel = label.trim().toUpperCase();
-  const underscored = upperLabel.replace(/[^A-Z0-9]+/g, '_');
-  const trimmed = underscored.replace(/^_+|_+$/g, '');
-  return trimmed || 'CHOICE';
 }
 
 export function addChoice() {

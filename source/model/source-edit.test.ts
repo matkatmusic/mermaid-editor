@@ -4,7 +4,8 @@ import assert from "node:assert/strict";
 // import { join } from "node:path";
 
 import { parseEditorGraph } from "./editor-graph-parse.ts";
-import { buildSourceWithLinesReplaced, removeOutgoing } from "./source-edit.ts";
+import { buildSourceWithNodesRemoved } from "./source-edit.ts";
+import { buildChoicesRemovedSource, buildSourceWithLinesReplaced, removeOutgoing } from "./source-edit.ts";
 
 // const source = readFileSync(join(import.meta.dirname, "source-edit.ts"), "utf8");
 
@@ -48,6 +49,28 @@ test("test_remove_outgoing_keeps_the_label_of_a_kept_chained_segment", () => {
   // Scenario: a labeled segment that stays on the chained line keeps its label.
   const { graph } = parseEditorGraph(`${declarations}\n  Q1 -- "why" --> Q_CHOICE1 --> Q2`);
   assert.equal(removeOutgoing("Q_CHOICE1", graph), `${declarations}\n  Q1 -- "why" --> Q_CHOICE1`);
+});
+
+test("test_removing_choices_removes_each_choice_block_and_its_edges", () => {
+  // Scenario: Q1 leads to a choice; the choice block and both edge lines go, and Q2 stays.
+  const { graph } = parseEditorGraph(`${declarations}\n  Q1 --> Q_CHOICE1\n  Q_CHOICE1 --> Q2`);
+  assert.equal(buildChoicesRemovedSource(graph, "Q1"), 'flowchart TD\n  Q1{"one"}\n  Q2{"two"}\n  Q3{"three"}');
+});
+
+test("test_removing_choices_keeps_a_target_that_is_not_a_choice", () => {
+  // Scenario: Q1 leads straight to a question; only the edge line goes.
+  const { graph } = parseEditorGraph(`${declarations}\n  Q1 --> Q2`);
+  assert.equal(buildChoicesRemovedSource(graph, "Q1"), declarations);
+});
+
+test("test_removing_nodes_removes_each_named_block_from_the_source_text", () => {
+  // Scenario: two of three lone blocks are named; only the third block stays.
+  assert.equal(buildSourceWithNodesRemoved('flowchart TD\n  B_A["A"]\n  B_B["B"]\n  B_C["C"]', ["B_A", "B_B"]), 'flowchart TD\n  B_C["C"]');
+});
+
+test("test_removing_nodes_skips_a_node_that_is_not_in_the_source", () => {
+  // Scenario: the id names no node, so the source text comes back unchanged.
+  assert.equal(buildSourceWithNodesRemoved('flowchart TD\n  B_A["A"]', ["B_B"]), 'flowchart TD\n  B_A["A"]');
 });
 
 // Disabled for task #127: tests that only check source text are not wanted.

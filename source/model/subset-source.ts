@@ -1,8 +1,11 @@
 import { buildClassStyleIndex } from './class-style-index.ts';
 import { getDeclarationSuffix } from './editor-parse.ts';
 import { parsePropsLine } from './node-props.ts';
-import { buildPathEdges } from './path-view-model.ts';
-import type { Edge } from '../app/dom.ts';
+// import { buildPathEdges } from './path-view-model.ts';
+import { buildPathDiagram, buildPathEdges, findRouteDigits, listRouteAndDownstreamEdges, listViewDigits, walkDigitPath } from './path-view-model.ts';
+import type { PathDiagram, PathView } from './path-view-model.ts';
+// import type { Edge } from '../app/dom.ts';
+import type { Edge } from './editor-types.ts';
 import type { EditorGraph } from './editor-types.ts';
 
 // Copies each used classDef line verbatim, then one class line per class for the declared nodes.
@@ -49,4 +52,51 @@ export function buildSubsetSource(graph: EditorGraph, nodeIds: string[], edges: 
 // The diagram of one path, for the view on screen and for the exported path files.
 export function buildPathSource(graph: EditorGraph, pathIds: string[]): string {
     return buildSubsetSource(graph, [...new Set(pathIds)], buildPathEdges(pathIds));
+}
+
+export interface PathViewSource {
+    source: string;
+    pathIds: string[] | null;
+    shownNodeIds: string[];
+    protectedIds: string[];
+}
+
+export interface OnePathSource extends PathViewSource {
+    diagram: PathDiagram;
+    digits: number[];
+}
+
+export interface DownstreamSource extends PathViewSource {
+    hasNoPathNumber: boolean;
+}
+
+export function buildOnePathSource(view: PathView, graph: EditorGraph): OnePathSource {
+    const diagram = buildPathDiagram(graph);
+    const path = walkDigitPath(diagram, listViewDigits(view, diagram));
+    return {
+        source: buildPathSource(graph, path.pathIds),
+        pathIds: path.pathIds,
+        shownNodeIds: [...new Set(path.pathIds)],
+        protectedIds: path.pathIds,
+        diagram,
+        digits: path.digits,
+    };
+}
+
+// The clicked route from a start block, then every block after the latest clicked block.
+export function buildDownstreamSource(wholeSource: string, graph: EditorGraph, routeIds: string[]): DownstreamSource {
+    if (!routeIds.length)
+        return { source: wholeSource, pathIds: null, shownNodeIds: [...graph.nodes.keys()], protectedIds: [], hasNoPathNumber: false };
+    const edges: Edge[] = graph.edges.map((edge) => [edge.from, edge.to]);
+    // The same arrows as print-path.ts prints with --includeAfter.
+    const shownEdges = listRouteAndDownstreamEdges(routeIds, edges);
+    const shownNodeIds = [...new Set([...routeIds, ...shownEdges.flat()])];
+    return {
+        source: buildSubsetSource(graph, shownNodeIds, shownEdges),
+        pathIds: null,
+        shownNodeIds,
+        protectedIds: routeIds,
+        // The copy command needs a path number, and some routes have none.
+        hasNoPathNumber: findRouteDigits(buildPathDiagram(graph), routeIds) === null,
+    };
 }

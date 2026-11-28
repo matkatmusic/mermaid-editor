@@ -1,5 +1,6 @@
 import { classesCloseBtn, classesDialog, classesError, classesList, classesMenuBtn, classesNewBtn, codeBox } from '../../app/dom.ts';
-import { setEditorActionPromise } from '../../model/editor-metadata.ts';
+// import { setEditorActionPromise } from '../../model/editor-metadata.ts';
+import { setEditorActionPromise } from './editor-actions.ts';
 import { removeClass, renameClass, setClassColors } from './class-defs.ts';
 import { parseClassDefs } from '../../model/class-lines.ts';
 import { openClassEditor } from './editor-class-events.ts';

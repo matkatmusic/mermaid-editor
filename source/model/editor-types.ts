@@ -19,6 +19,8 @@ export interface EditorNode {
 // export const ALIGN_PREFIX = '%% ==align==:';
 export const PROPS_PREFIX = '%% ==props==:';
 
+export type Edge = [string, string];
+
 export interface EditorEdge {
   from: string;
   to: string;

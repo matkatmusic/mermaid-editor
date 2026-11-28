@@ -1,33 +1,12 @@
-import { classEditorCancelBtn, classEditorCreateBtn, classEditorDialog, classEditorError, classEditorFill, classEditorName, classEditorStroke, classPickerBtn, classPickerList, classesDialog, codeBox } from '../../app/dom.ts';
-import { setEditorActionPromise } from '../../model/editor-metadata.ts';
+import { classEditorCreateBtn, classEditorDialog, classEditorError, classEditorFill, classEditorName, classEditorStroke, classPickerBtn, classPickerList, classesDialog, codeBox } from '../../app/dom.ts';
+// import { setEditorActionPromise } from '../../model/editor-metadata.ts';
+import { setEditorActionPromise } from './editor-actions.ts';
 import { createClass, setNodeClass } from './class-defs.ts';
 import { findClassDef } from '../../model/class-lines.ts';
 import { renderClassesDialog } from '../../views/classes-window/editor-classes-render.ts';
+import '../../views/classes-window/class-editor-dialog.ts';
 
 // Class picker (node inspector "Class" row)
-function placeClassPickerListInsideWindow() {
-  classPickerList.style.maxHeight = 'none';
-  const listHeight = classPickerList.scrollHeight + 2;
-  const buttonRect = classPickerBtn.getBoundingClientRect();
-  const spaceAbove = buttonRect.top - 8;
-  const spaceBelow = window.innerHeight - buttonRect.bottom - 8;
-  let opensUpward = spaceAbove >= spaceBelow;
-  if (listHeight <= spaceAbove)
-    opensUpward = true;
-  classPickerList.style.top = opensUpward ? 'auto' : '100%';
-  classPickerList.style.bottom = opensUpward ? '100%' : 'auto';
-  classPickerList.style.maxHeight = `${Math.max(opensUpward ? spaceAbove : spaceBelow, 0)}px`;
-}
-function toggleClassPickerList() {
-  classPickerList.hidden = !classPickerList.hidden;
-  if (!classPickerList.hidden)
-    placeClassPickerListInsideWindow();
-}
-function clearClassPickerOnOutsideClick(event: MouseEvent) {
-  const insidePicker = (event.target as HTMLElement).closest('#classPicker');
-  if (!insidePicker)
-    classPickerList.hidden = true;
-}
 function selectClassPickerRow(event: MouseEvent) {
   const button = (event.target as HTMLElement).closest<HTMLButtonElement>('button.class-picker-row');
   if (!button)
@@ -41,8 +20,6 @@ function selectClassPickerRow(event: MouseEvent) {
   else if (button.dataset.classNew !== undefined)
     openClassEditor(nodeId);
 }
-classPickerBtn.addEventListener('click', toggleClassPickerList);
-document.addEventListener('click', clearClassPickerOnOutsideClick);
 classPickerList.addEventListener('click', selectClassPickerRow);
 
 // Class editor dialog (create a new class, optionally assigning it to a node)
@@ -55,10 +32,6 @@ export function openClassEditor(assignToNodeId: string | null) {
   classEditorStroke.value = '#000000';
   classEditorError.textContent = '';
   classEditorDialog.showModal();
-}
-
-function closeClassEditor() {
-  classEditorDialog.close();
 }
 
 function createClassFromEditor() {
@@ -89,5 +62,4 @@ function createClassFromEditor() {
   classEditorDialog.close();
 }
 
-classEditorCancelBtn.addEventListener('click', closeClassEditor);
 classEditorCreateBtn.addEventListener('click', createClassFromEditor);

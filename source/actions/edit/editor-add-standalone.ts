@@ -1,4 +1,6 @@
-import { applyEditorSource, selectEditorNode } from './editor-actions.ts';
+// import { applyEditorSource, selectEditorNode } from './editor-actions.ts';
+import { appendEditorAction, applyEditorSource, selectEditorNode } from './editor-actions.ts';
+import { addDecisionBlockMenuBtn, addStaticBlockMenuBtn } from '../../app/dom.ts';
 import { getEditorGraph } from '../../model/editor-graph.ts';
 import { setInspectorTextFocus } from '../../views/inspector/node-inspector-focus.ts';
 import { buildChoiceId, buildSourceWithLinesReplaced, getNextEditorId } from '../../model/source-edit.ts';
@@ -28,3 +30,14 @@ export async function addStandaloneDecisionBlock() {
   selectEditorNode(decisionId);
   setInspectorTextFocus();
 }
+
+function addDecisionBlockFromMenu() {
+  appendEditorAction(addStandaloneDecisionBlock);
+}
+
+function addStaticBlockFromMenu() {
+  appendEditorAction(addStandaloneStaticBlock);
+}
+
+addDecisionBlockMenuBtn.addEventListener('click', addDecisionBlockFromMenu);
+addStaticBlockMenuBtn.addEventListener('click', addStaticBlockFromMenu);

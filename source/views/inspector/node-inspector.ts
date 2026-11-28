@@ -1,8 +1,11 @@
 import { INSPECTOR_TITLES } from '../../model/editor-types.ts';
 import type { EditorGraph } from '../../model/editor-types.ts';
 import { getEditorGraph } from '../../model/editor-graph.ts';
-import { getNodeNamePart, getParentQuestionId, showNameCheck } from '../../actions/edit/editor-rename.ts';
-import { decisionShapeRow, decisionShapeSwitch, nodeKindChoiceBox, nodeKindQuestionBox, nodeKindStaticBox, nodeNameInput, nodeParentLabel, destinationRow, destinationSelect, nodeAlignRow, nodeClassRow, nodeInspector, nodeInspectorActions, nodeInspectorControls, nodeInspectorDismissBtn, nodeInspectorRemovalPreview, nodeInspectorTitle, nodeNotesInput, nodeNotesRow, nodeTextInput, walkBackBtn } from '../../app/dom.ts';
+// import { getNodeNamePart, getParentQuestionId, showNameCheck } from '../../actions/edit/editor-rename.ts';
+import { checkNodeName, getNodeNamePart, getParentQuestionId } from '../../model/node-name.ts';
+import type { NameCheck } from '../../model/node-name.ts';
+// import { decisionShapeRow, decisionShapeSwitch, nodeKindChoiceBox, nodeKindQuestionBox, nodeKindStaticBox, nodeNameInput, nodeParentLabel, destinationRow, destinationSelect, nodeAlignRow, nodeClassRow, nodeInspector, nodeInspectorActions, nodeInspectorControls, nodeInspectorDismissBtn, nodeInspectorRemovalPreview, nodeInspectorTitle, nodeNotesInput, nodeNotesRow, nodeTextInput, walkBackBtn } from '../../app/dom.ts';
+import { decisionShapeRow, decisionShapeSwitch, inspectorNotice, nodeKindChoiceBox, nodeKindQuestionBox, nodeKindStaticBox, nodeNameCheck, nodeNameInput, nodeParentLabel, destinationRow, destinationSelect, nodeAlignRow, nodeClassRow, nodeInspector, nodeInspectorActions, nodeInspectorControls, nodeInspectorDismissBtn, nodeInspectorRemovalPreview, nodeInspectorTitle, nodeNotesInput, nodeNotesRow, nodeTextInput, walkBackBtn } from '../../app/dom.ts';
 import { NEW_DECISION_DESTINATION, NEW_STATIC_DESTINATION, state } from '../../app/state.ts';
 import { findOutgoingDestination } from '../../model/source-edit.ts';
 import { decodeLabelLineBreaks, decodeLabelQuotes, getOneLineLabel } from '../../model/editor-parse.ts';
@@ -11,15 +14,10 @@ import { getNodeAlign } from '../../model/node-align.ts';
 import { clearInspectorFocus, updateNodeInspectorPosition } from './node-inspector-focus.ts';
 import { applyInspectorExtraHeight } from './inspector-resize.ts';
 import { showDestinationInInput } from './destination-picker.ts';
-import { disableRefusedButtons } from '../../actions/navigation/path-view.ts';
-import { isViewLimitingEdits } from '../../model/path-view-model.ts';
-
-export function replaceDeclarationInLine(line: string, id: string, newToken: string) {
-  const escapedId = id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  // A quoted label may hold "]" or "}", so a quoted shape is tried before the plain one.
-  const re = new RegExp(`${escapedId}(\\{\\{"[^"]*"\\}\\}|\\{"[^"]*"\\}|\\["[^"]*"\\]|\\{\\{[^}]*\\}\\}|\\{[^}]*\\}|\\[[^\\]]*\\]|\\(\\[[^\\]]*\\]\\))`);
-  return line.replace(re, newToken);
-}
+// import { disableRefusedButtons } from '../../actions/navigation/path-view.ts';
+// import { isViewLimitingEdits } from '../../model/path-view-model.ts';
+import { findViewEditRefusal, isViewLimitingEdits } from '../../model/path-view-model.ts';
+import type { ViewEdit } from '../../model/path-view-model.ts';
 
 // function beginInlineEdit(nodeEl: Element, id: string, kind: EditorNodeKind) {
 //   const label = nodeEl.querySelector('.nodeLabel') as HTMLElement | null;
@@ -52,6 +50,35 @@ export function replaceDeclarationInLine(line: string, id: string, newToken: str
 //   label.addEventListener('blur', commit, { once: true });
 // }
 
+export function showNameCheck(check: NameCheck) {
+  const isError = 'error' in check;
+  nodeNameCheck.textContent = isError ? check.error : `result: ${check.fullId}`;
+  nodeNameCheck.classList.toggle('error', isError);
+}
+
+export function isNodeNameBoxInvalid() {
+  if (nodeInspector.hidden)
+    return false;
+  const graph = getEditorGraph();
+  const node = graph.nodes.get(state.selectedEditorNodeId ?? '');
+  if (!node)
+    return false;
+  return 'error' in checkNodeName(graph, node, nodeNameInput.value);
+}
+
+let hideNoticeTimer: ReturnType<typeof setTimeout> | undefined;
+
+export function showInspectorNotice(text: string) {
+  inspectorNotice.textContent = text;
+  inspectorNotice.hidden = false;
+  clearTimeout(hideNoticeTimer);
+  hideNoticeTimer = setTimeout(hideInspectorNotice, 4000);
+}
+
+function hideInspectorNotice() {
+  inspectorNotice.hidden = true;
+}
+
 export function createInspectorActionButton(action: string, label: string, spanTwoColumns = false) {
   const button = document.createElement('button');
   button.type = 'button';
@@ -59,6 +86,36 @@ export function createInspectorActionButton(action: string, label: string, spanT
   button.textContent = label;
   button.classList.toggle('span-2', spanTwoColumns);
   return button;
+}
+
+// The coding standard for node names is capitals and underscores, so the box forces it while the user types.
+function forceNodeNameFormat() {
+  const { selectionStart, selectionEnd } = nodeNameInput;
+  nodeNameInput.value = nodeNameInput.value.toUpperCase().replace(/ /g, '_');
+  nodeNameInput.setSelectionRange(selectionStart, selectionEnd);
+}
+nodeNameInput.addEventListener('input', forceNodeNameFormat);
+
+// The inspector buttons that a view can refuse; a button that is not listed is always allowed.
+const VIEW_EDIT_BY_ACTION: Record<string, ViewEdit> = {
+  'remove': 'removeNode',
+  'remove-choices': 'removeChoices',
+  'add-choice': 'addChoice',
+  'add-static-after': 'addStaticAfter',
+  'insert-static-after': 'insertStaticAfter',
+};
+
+function disableRefusedButtons(buttons: HTMLButtonElement[], graph: EditorGraph, nodeId: string) {
+  for (const button of buttons) {
+    const edit = VIEW_EDIT_BY_ACTION[button.dataset.action!];
+    if (!edit)
+      continue;
+    const refusal = findViewEditRefusal(state.pathView, graph, edit, nodeId);
+    if (!refusal)
+      continue;
+    button.disabled = true;
+    button.title = refusal;
+  }
 }
 
 export function renderNodeInspector() {

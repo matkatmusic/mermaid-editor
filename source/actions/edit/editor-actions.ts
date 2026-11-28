@@ -1,7 +1,10 @@
 // declare const mermaid: any;
 declare const mermaid: import('mermaid').Mermaid;
-import { buildSourceWithMetadata, setEditorActionPromise } from '../../model/editor-metadata.ts';
-import { codeBox, diagramBox, multiSelectBadge, nodeActions, selectedNodeBox } from '../../app/dom.ts';
+// import { buildSourceWithMetadata, setEditorActionPromise } from '../../model/editor-metadata.ts';
+import { buildSourceWithMetadata } from '../../model/editor-metadata.ts';
+// import { codeBox, nodeActions, selectedNodeBox } from '../../app/dom.ts';
+import { codeBox, nodeActions, outputBox, selectedNodeBox } from '../../app/dom.ts';
+import { renderEditorSelection } from '../../views/main-diagram/render-helpers.ts';
 import { state } from '../../app/state.ts';
 import { render } from '../../views/main-diagram/render.ts';
 import { saveDiagram } from '../file/diagram-save.ts';
@@ -10,8 +13,15 @@ import { renderNodeInspector } from '../../views/inspector/node-inspector.ts';
 import { renderSourceLines } from '../../views/editor-drawer/source-lines.ts';
 import { refreshSearchMatches } from '../navigation/node-search.ts';
 
+declare global {
+  interface Window {
+    editorActionPromise: Promise<void>;
+  }
+}
+
 export async function applyEditorSource(source: string, options?: { recordHistory?: boolean }) {
-  source = buildSourceWithMetadata(source);
+  // source = buildSourceWithMetadata(source);
+  source = buildSourceWithMetadata(source, { lastSelectedNodeId: state.selectedEditorNodeId, outputScrollLeft: outputBox.scrollLeft, outputScrollTop: outputBox.scrollTop, mainZoomPercent: state.mainZoomPercent });
   await mermaid.parse(source);
   codeBox.value = source;
   const recordHistory = options?.recordHistory !== false;
@@ -66,29 +76,16 @@ export function selectEditorNode(id: string | null) {
   renderNodeInspector();
 }
 
-export function renderEditorSelection() {
-  for (const el of diagramBox.querySelectorAll('.editor-selected'))
-    el.classList.remove('editor-selected');
-  for (const el of diagramBox.querySelectorAll('.editor-preview'))
-    el.classList.remove('editor-preview');
-  multiSelectBadge.hidden = state.multiSelectedNodeIds.length < 2;
-  multiSelectBadge.textContent = `selected: ${state.multiSelectedNodeIds.length} nodes`;
-  const selectedIds = state.selectedEditorNodeId ? [state.selectedEditorNodeId] : state.multiSelectedNodeIds;
-  for (const selectedId of selectedIds) {
-    const el = diagramBox.querySelector('[id*="flowchart-' + selectedId + '-"]');
-    if (el)
-      el.classList.add('editor-selected');
-  }
-  if (state.pendingRemoval) {
-    const target = state.pendingRemoval.choices[state.pendingRemoval.index];
-    const el = diagramBox.querySelector('[id*="flowchart-' + target + '-"]');
-    if (el)
-      el.classList.add('editor-preview');
-  }
-}
-
 export function renderRemovalPreview() {
   renderEditorSelection();
   renderNodeInspector();
 }
+
+export function setEditorActionPromise(promise: Promise<void>) {
+  state.editorActionPromise = promise;
+  // (window as any).editorActionPromise = promise;
+  window.editorActionPromise = promise;
+}
+
+setEditorActionPromise(Promise.resolve());
 

@@ -1,13 +1,16 @@
 import { state } from '../../app/state.ts';
 import { getEditorGraph } from '../../model/editor-graph.ts';
 import { getDeclarationSuffix } from '../../model/editor-parse.ts';
-import { setEditorActionPromise } from '../../model/editor-metadata.ts';
-import { appendInlineDecl, buildChoiceId, buildSourceWithLinesReplaced, getNextEditorId } from '../../model/source-edit.ts';
-import { applyEditorSource } from './editor-actions.ts';
-import { appendInlineDeclaration } from './editor-insert-after.ts';
+// import { setEditorActionPromise } from '../../model/editor-metadata.ts';
+// import { appendInlineDecl, buildChoiceId, buildSourceWithLinesReplaced, getNextEditorId } from '../../model/source-edit.ts';
+import { appendInlineDecl, appendInlineDeclaration, buildChoiceId, buildSourceWithLinesReplaced, getNextEditorId } from '../../model/source-edit.ts';
+// import { applyEditorSource } from './editor-actions.ts';
+import { applyEditorSource, setEditorActionPromise } from './editor-actions.ts';
+// import { appendInlineDeclaration } from './editor-insert-after.ts';
 import type { EditorEdge } from '../../model/editor-types.ts';
 import { diagramBox, outputBox } from '../../app/dom.ts';
-import { moveNodeToViewportCenter } from '../navigation/decision-nav.ts';
+// import { moveNodeToViewportCenter } from '../navigation/decision-nav.ts';
+import { moveNodeToViewportCenter } from '../../views/main-diagram/zoom.ts';
 
 export function insertStaticBefore() {
   if (!state.selectedEditorNodeId)

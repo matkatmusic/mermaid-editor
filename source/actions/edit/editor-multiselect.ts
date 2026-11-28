@@ -1,5 +1,7 @@
 import { state } from '../../app/state.ts';
-import { renderEditorSelection, selectEditorNode } from './editor-actions.ts';
+// import { renderEditorSelection, selectEditorNode } from './editor-actions.ts';
+import { selectEditorNode } from './editor-actions.ts';
+import { renderEditorSelection } from '../../views/main-diagram/render-helpers.ts';
 
 export function getSelectedNodeIds(): string[] {
   if (state.multiSelectedNodeIds.length)

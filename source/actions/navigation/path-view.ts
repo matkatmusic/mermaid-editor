@@ -1,18 +1,24 @@
 // import { diagramBox, fullDiagramBtn, functionsOnlyToggle, nextViewPathBtn, onePathViewBtn, outputBox, pathViewControls, previousViewPathBtn, viewPathLabel, codeBox } from './dom.ts';
 // import { diagramBox, fullDiagramBtn, functionsOnlyToggle, nextViewPathBtn, onePathViewBtn, outputBox, pathViewControls, previousViewPathBtn, viewPathLabel, codeBox, downstreamViewBtn, downstreamViewControls, backDownstreamViewBtn, resetDownstreamViewBtn } from './dom.ts';
-import { diagramBox, fullDiagramBtn, functionsOnlyToggle, nextViewPathBtn, onePathViewBtn, outputBox, pathViewControls, previousViewPathBtn, viewPathLabel, codeBox, downstreamViewBtn, downstreamViewControls, backDownstreamViewBtn, resetDownstreamViewBtn, copyPathCommandBtn, copyDownstreamCommandBtn } from '../../app/dom.ts';
-import type { Edge } from '../../app/dom.ts';
-import { moveNodeToViewportCenter } from './decision-nav.ts';
+// import { diagramBox, fullDiagramBtn, functionsOnlyToggle, nextViewPathBtn, onePathViewBtn, outputBox, pathViewControls, previousViewPathBtn, viewPathLabel, codeBox, downstreamViewBtn, downstreamViewControls, backDownstreamViewBtn, resetDownstreamViewBtn, copyPathCommandBtn, copyDownstreamCommandBtn } from '../../app/dom.ts';
+import { diagramBox, fullDiagramBtn, nextViewPathBtn, onePathViewBtn, outputBox, previousViewPathBtn, codeBox, downstreamViewBtn, backDownstreamViewBtn, resetDownstreamViewBtn, copyPathCommandBtn, copyDownstreamCommandBtn } from '../../app/dom.ts';
+// import type { Edge } from '../../app/dom.ts';
+import type { Edge } from '../../model/editor-types.ts';
+// import { moveNodeToViewportCenter } from './decision-nav.ts';
+import { moveNodeToViewportCenter } from '../../views/main-diagram/zoom.ts';
 import { filterToFunctions } from '../../model/function-routing.ts';
 import { getEditorGraph } from '../../model/editor-graph.ts';
-import { showInspectorNotice } from '../edit/editor-rename.ts';
-import { renderNodeInspector } from '../../views/inspector/node-inspector.ts';
+// import { showInspectorNotice } from '../edit/editor-rename.ts';
+// import { renderNodeInspector } from '../../views/inspector/node-inspector.ts';
+import { renderNodeInspector, showInspectorNotice } from '../../views/inspector/node-inspector.ts';
+import { renderPathNumber, renderPathViewControls } from '../../views/header-bar/path-view-controls.ts';
 // import { buildPathEdges, findPathByNumber } from './path-view-model.ts';
 // import { buildPathEdges, findPathByNumber, findViewEditRefusal } from './path-view-model.ts';
 // import type { ViewEdit } from './path-view-model.ts';
 // import { findNeighbourDigits, findViewEditRefusal, listDigitMaximums, walkDigitPath } from './path-view-model.ts';
 // import { addFilterClick, buildPathEdges, collectDownstreamEdges, findNeighbourDigits, findShortestRouteIds, findViewEditRefusal, isViewLimitingEdits, listDigitMaximums, walkDigitPath } from './path-view-model.ts';
-import { addFilterClick, buildPathDiagram, findNeighbourDigits, findRouteDigits, findShortestRouteIds, findViewEditRefusal, formatPathNumber, isViewLimitingEdits, listDigitMaximums, listRouteAndDownstreamEdges, walkDigitPath } from '../../model/path-view-model.ts';
+// import { addFilterClick, buildPathDiagram, findNeighbourDigits, findRouteDigits, findShortestRouteIds, findViewEditRefusal, formatPathNumber, isViewLimitingEdits, listDigitMaximums, listRouteAndDownstreamEdges, walkDigitPath } from '../../model/path-view-model.ts';
+import { addFilterClick, buildPathDiagram, findNeighbourDigits, findRouteDigits, findShortestRouteIds, findUndoDecisionId, findViewEditRefusal, formatPathNumber, isViewLimitingEdits, listViewDigits } from '../../model/path-view-model.ts';
 import type { PathDiagram, PathView, ViewEdit } from '../../model/path-view-model.ts';
 // import { findRoots } from './phone-render.ts';
 // import { findRoots, findRouteIdsToNode } from './phone-render.ts';
@@ -24,7 +30,8 @@ import { choicesOf, parentOf } from '../../model/graph-slice.ts';
 import { saveEditorViewState } from '../file/editor-view-state.ts';
 // import { buildSubsetSource } from './subset-source.ts';
 // import { buildPathSource } from './subset-source.ts';
-import { buildPathSource, buildSubsetSource } from '../../model/subset-source.ts';
+// import { buildPathSource, buildSubsetSource } from '../../model/subset-source.ts';
+import { buildDownstreamSource, buildOnePathSource } from '../../model/subset-source.ts';
 import { selectEditorNode } from '../edit/editor-actions.ts';
 import type { EditorGraph } from '../../model/editor-types.ts';
 
@@ -66,13 +73,6 @@ import type { EditorGraph } from '../../model/editor-types.ts';
 //     return { startIds: findRoots(edges), edges, decisionIds };
 // }
 
-// The view's number in this diagram. A digit that names no choice any more becomes 0.
-function listViewDigits(view: PathView, diagram: PathDiagram): number[] {
-    const maximums = listDigitMaximums(diagram);
-    const storedDigits = [view.startDigit, ...diagram.decisionIds.map((id) => view.decisionDigits[id] ?? 0)];
-    return storedDigits.map((digit, i) => digit > maximums[i] ? 0 : digit);
-}
-
 // Digits are stored by decision id, so an edit keeps the digit of each decision that stays.
 function storeViewDigits(view: PathView, diagram: PathDiagram, digits: number[]) {
     view.startDigit = digits[0];
@@ -87,31 +87,6 @@ function storeViewDigits(view: PathView, diagram: PathDiagram, digits: number[])
 //     onePathViewBtn.disabled = state.functionsOnly;
 //     functionsOnlyToggle.disabled = !!view;
 // }
-
-function renderPathViewControls() {
-    const view = state.pathView;
-    const isOnePath = view?.kind === 'onePath';
-    const isDownstream = view?.kind === 'downstream';
-    pathViewControls.hidden = !isOnePath;
-    onePathViewBtn.setAttribute('aria-pressed', String(isOnePath));
-    onePathViewBtn.disabled = state.functionsOnly || isDownstream;
-    downstreamViewControls.hidden = !isDownstream;
-    downstreamViewBtn.setAttribute('aria-pressed', String(isDownstream));
-    downstreamViewBtn.disabled = state.functionsOnly || isOnePath;
-    backDownstreamViewBtn.disabled = !view?.clickHistory.length;
-    functionsOnlyToggle.disabled = !!view;
-    // A copy button needs a file for the command, and the downstream one needs a clicked route.
-    const hasFile = !!state.loadedPath;
-    copyPathCommandBtn.disabled = !hasFile;
-    copyDownstreamCommandBtn.disabled = !hasFile || !view?.clickedIds.length;
-}
-
-function renderPathNumber(diagram: PathDiagram, digits: number[]) {
-    // viewPathLabel.textContent = `Path 0x${digits.map((digit) => digit.toString(16).toUpperCase()).join('')}`;
-    viewPathLabel.textContent = `Path ${formatPathNumber(digits)}`;
-    previousViewPathBtn.disabled = !findNeighbourDigits(diagram, digits, -1);
-    nextViewPathBtn.disabled = !findNeighbourDigits(diagram, digits, 1);
-}
 
 // // The diagram text the main view draws: the whole file, or the blocks and arrows of the shown path.
 // export function buildMainViewSource(graph: EditorGraph): string {
@@ -132,16 +107,16 @@ function renderPathNumber(diagram: PathDiagram, digits: number[]) {
 //     return buildPathSource(graph, path.pathIds);
 // }
 
-function buildOnePathSource(view: PathView, graph: EditorGraph): string {
-    const diagram = buildPathDiagram(graph);
-    const path = walkDigitPath(diagram, listViewDigits(view, diagram));
-    storeViewDigits(view, diagram, path.digits);
-    view.pathIds = path.pathIds;
-    view.shownNodeIds = [...new Set(path.pathIds)];
-    view.protectedIds = path.pathIds;
-    renderPathNumber(diagram, path.digits);
-    return buildPathSource(graph, path.pathIds);
-}
+// function buildOnePathSource(view: PathView, graph: EditorGraph): string {
+//     const diagram = buildPathDiagram(graph);
+//     const path = walkDigitPath(diagram, listViewDigits(view, diagram));
+//     storeViewDigits(view, diagram, path.digits);
+//     view.pathIds = path.pathIds;
+//     view.shownNodeIds = [...new Set(path.pathIds)];
+//     view.protectedIds = path.pathIds;
+//     renderPathNumber(diagram, path.digits);
+//     return buildPathSource(graph, path.pathIds);
+// }
 
 // An edit or an undo that takes a clicked block away turns the view off.
 function closeViewWithRemovedBlock(graph: EditorGraph) {
@@ -157,33 +132,33 @@ function closeViewWithRemovedBlock(graph: EditorGraph) {
     }
 }
 
-// The clicked route from a start block, then every block after the latest clicked block.
-function buildDownstreamSource(view: PathView, graph: EditorGraph): string {
-    view.pathIds = null;
-    if (!view.clickedIds.length) {
-        view.shownNodeIds = [...graph.nodes.keys()];
-        view.protectedIds = [];
-        return codeBox.value;
-    }
-    const edges: Edge[] = graph.edges.map((edge) => [edge.from, edge.to]);
-    const routeIds = findRouteIdsToNode(view.clickedIds[0], edges, graph);
-    for (let i = 1; i < view.clickedIds.length; i++)
-        routeIds.push(...findShortestRouteIds(view.clickedIds[i - 1], view.clickedIds[i], edges).slice(1));
-    // const latestId = view.clickedIds[view.clickedIds.length - 1];
-    // // A map by arrow keeps each arrow once.
-    // const shownEdgesByKey = new Map<string, Edge>();
-    // for (const edge of [...buildPathEdges(routeIds), ...collectDownstreamEdges(latestId, edges)])
-    //     shownEdgesByKey.set(edge.join(' '), edge);
-    // const shownEdges = [...shownEdgesByKey.values()];
-    // The same arrows as print-path.ts prints with --includeAfter.
-    const shownEdges = listRouteAndDownstreamEdges(routeIds, edges);
-    view.shownNodeIds = [...new Set([...routeIds, ...shownEdges.flat()])];
-    view.protectedIds = routeIds;
-    // The copy command needs a path number, and some routes have none.
-    if (findRouteDigits(buildPathDiagram(graph), routeIds) === null)
-        copyDownstreamCommandBtn.disabled = true;
-    return buildSubsetSource(graph, view.shownNodeIds, shownEdges);
-}
+// // The clicked route from a start block, then every block after the latest clicked block.
+// function buildDownstreamSource(view: PathView, graph: EditorGraph): string {
+//     view.pathIds = null;
+//     if (!view.clickedIds.length) {
+//         view.shownNodeIds = [...graph.nodes.keys()];
+//         view.protectedIds = [];
+//         return codeBox.value;
+//     }
+//     const edges: Edge[] = graph.edges.map((edge) => [edge.from, edge.to]);
+//     const routeIds = findRouteIdsToNode(view.clickedIds[0], edges, graph);
+//     for (let i = 1; i < view.clickedIds.length; i++)
+//         routeIds.push(...findShortestRouteIds(view.clickedIds[i - 1], view.clickedIds[i], edges).slice(1));
+//     // const latestId = view.clickedIds[view.clickedIds.length - 1];
+//     // // A map by arrow keeps each arrow once.
+//     // const shownEdgesByKey = new Map<string, Edge>();
+//     // for (const edge of [...buildPathEdges(routeIds), ...collectDownstreamEdges(latestId, edges)])
+//     //     shownEdgesByKey.set(edge.join(' '), edge);
+//     // const shownEdges = [...shownEdgesByKey.values()];
+//     // The same arrows as print-path.ts prints with --includeAfter.
+//     const shownEdges = listRouteAndDownstreamEdges(routeIds, edges);
+//     view.shownNodeIds = [...new Set([...routeIds, ...shownEdges.flat()])];
+//     view.protectedIds = routeIds;
+//     // The copy command needs a path number, and some routes have none.
+//     if (findRouteDigits(buildPathDiagram(graph), routeIds) === null)
+//         copyDownstreamCommandBtn.disabled = true;
+//     return buildSubsetSource(graph, view.shownNodeIds, shownEdges);
+// }
 
 // False only for a block that the view on screen leaves out.
 export function isNodeDrawn(id: string) {
@@ -215,33 +190,37 @@ export function buildMainViewSource(graph: EditorGraph): string {
     // if (view.kind === 'downstream')
     //     return buildDownstreamSource(view, graph);
     // return buildOnePathSource(view, graph);
-    const source = view.kind === 'downstream' ? buildDownstreamSource(view, graph) : buildOnePathSource(view, graph);
+    // const source = view.kind === 'downstream' ? buildDownstreamSource(view, graph) : buildOnePathSource(view, graph);
+    let source: string;
+    if (view.kind === 'downstream') {
+        let routeIds: string[] = [];
+        if (view.clickedIds.length) {
+            const edges: Edge[] = graph.edges.map((edge) => [edge.from, edge.to]);
+            routeIds = findRouteIdsToNode(view.clickedIds[0], edges, graph);
+            for (let i = 1; i < view.clickedIds.length; i++)
+                routeIds.push(...findShortestRouteIds(view.clickedIds[i - 1], view.clickedIds[i], edges).slice(1));
+        }
+        const downstream = buildDownstreamSource(codeBox.value, graph, routeIds);
+        view.pathIds = downstream.pathIds;
+        view.shownNodeIds = downstream.shownNodeIds;
+        view.protectedIds = downstream.protectedIds;
+        if (downstream.hasNoPathNumber)
+            copyDownstreamCommandBtn.disabled = true;
+        source = downstream.source;
+    }
+    else {
+        const onePath = buildOnePathSource(view, graph);
+        storeViewDigits(view, onePath.diagram, onePath.digits);
+        view.pathIds = onePath.pathIds;
+        view.shownNodeIds = onePath.shownNodeIds;
+        view.protectedIds = onePath.protectedIds;
+        renderPathNumber(onePath.diagram, onePath.digits);
+        source = onePath.source;
+    }
     // With no filter the phone view stays as it is.
     if (isViewLimitingEdits(view))
         showRouteInPhone(view, graph);
     return source;
-}
-
-// The inspector buttons that a view can refuse; a button that is not listed is always allowed.
-const VIEW_EDIT_BY_ACTION: Record<string, ViewEdit> = {
-    'remove': 'removeNode',
-    'remove-choices': 'removeChoices',
-    'add-choice': 'addChoice',
-    'add-static-after': 'addStaticAfter',
-    'insert-static-after': 'insertStaticAfter',
-};
-
-export function disableRefusedButtons(buttons: HTMLButtonElement[], graph: EditorGraph, nodeId: string) {
-    for (const button of buttons) {
-        const edit = VIEW_EDIT_BY_ACTION[button.dataset.action!];
-        if (!edit)
-            continue;
-        const refusal = findViewEditRefusal(state.pathView, graph, edit, nodeId);
-        if (!refusal)
-            continue;
-        button.disabled = true;
-        button.title = refusal;
-    }
 }
 
 // True when the view on screen refuses the edit; the pop-up says why.
@@ -387,13 +366,6 @@ async function renderAfterPhoneTap() {
         selectEditorNode(null);
     else
         renderNodeInspector();
-}
-
-// The last decision on the one path that does not take its first choice. The start digit does not count.
-export function findUndoDecisionId(view: PathView, graph: EditorGraph): string | undefined {
-    const answeredIds = view.protectedIds.slice(0, -1).filter((id) => graph.nodes.get(id)!.kind === 'question');
-    const changedIds = answeredIds.filter((id) => view.decisionDigits[id] !== 0);
-    return changedIds[changedIds.length - 1];
 }
 
 // A tap on a phone button while a view is on. False means the button works as it does without a view.

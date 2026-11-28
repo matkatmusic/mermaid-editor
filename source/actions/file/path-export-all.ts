@@ -1,57 +1,16 @@
 import { classesMenuBtn, codeBox, destinationRow, nodeActions, nodeAlignRow, nodeClassRow, nodeInspectorActions, nodeInspectorRemovalPreview, nodeTextInput, openFileBtn, phoneDiagramBox, selectBox } from '../../app/dom.ts';
-import type { Edge } from '../../app/dom.ts';
+// import type { Edge } from '../../app/dom.ts';
+import type { Edge } from '../../model/editor-types.ts';
 // import { parseEdges } from './diagram-source.ts';
 // import { findUnusedChoices } from './path-view-model.ts';
-import { findUnusedChoices, isViewLimitingEdits } from '../../model/path-view-model.ts';
+// import { findUnusedChoices, isViewLimitingEdits } from '../../model/path-view-model.ts';
+import { isViewLimitingEdits, listAllPathIds } from '../../model/path-view-model.ts';
 import { getEditorGraph } from '../../model/editor-graph.ts';
 import { setStatus } from '../../views/header-bar/diagram-io.ts';
 import { state } from '../../app/state.ts';
-import { findRoots } from '../../model/phone-render.ts';
+// import { findRoots } from '../../model/phone-render.ts';
 import { buildChosenPathSource } from '../../model/path-export.ts';
 import { selectPathFolder, writeToOpenedFileFolder, writeToServerDiagrams } from './path-write.ts';
-
-// Depth first: each edge is used once per path; a path ends where no unused edge leaves the node.
-function collectPaths(path: string[], usedEdges: Set<string>, edges: Edge[], paths: string[][]) {
-  // const current = path[path.length - 1];
-  // let hasUnusedEdge = false;
-  // for (const [from, to] of edges) {
-  //   const edgeKey = `${from}->${to}`;
-  //   const isUnusedOutgoing = from === current && !usedEdges.has(edgeKey);
-  //   if (!isUnusedOutgoing)
-  //     continue;
-  //   hasUnusedEdge = true;
-  //   usedEdges.add(edgeKey);
-  //   path.push(to);
-  //   collectPaths(path, usedEdges, edges, paths);
-  //   path.pop();
-  //   usedEdges.delete(edgeKey);
-  // }
-  // if (!hasUnusedEdge)
-  //   paths.push([...path]);
-  const current = path[path.length - 1];
-  const unusedChoices = findUnusedChoices(current, usedEdges, edges);
-  for (const to of unusedChoices) {
-    const edgeKey = `${current}->${to}`;
-    usedEdges.add(edgeKey);
-    path.push(to);
-    collectPaths(path, usedEdges, edges, paths);
-    path.pop();
-    usedEdges.delete(edgeKey);
-  }
-  if (!unusedChoices.length)
-    paths.push([...path]);
-}
-
-export function listAllPathIds(edges: Edge[]): string[][] {
-  const startNodes = findRoots(edges);
-  const allPaths: string[][] = [];
-  for (const startNode of startNodes) {
-    const paths: string[][] = [];
-    collectPaths([startNode], new Set(), edges, paths);
-    allPaths.push(...paths);
-  }
-  return allPaths;
-}
 
 export async function writeAllPaths() {
   const sources: string[] = [];
@@ -59,7 +18,8 @@ export async function writeAllPaths() {
   // The parsed graph reads an arrow with a label; parseEdges does not.
   const edges: Edge[] = getEditorGraph().edges.map((edge) => [edge.from, edge.to]);
   for (const ids of listAllPathIds(edges))
-    sources.push(buildChosenPathSource(ids));
+    // sources.push(buildChosenPathSource(ids));
+    sources.push(buildChosenPathSource(ids, getEditorGraph()));
   if (state.currentName) {
     setStatus(`Writing 0/${sources.length} paths`);
     for (let writtenCount = 1; writtenCount <= sources.length; writtenCount++) {

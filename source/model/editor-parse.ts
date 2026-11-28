@@ -143,3 +143,26 @@ export function getDeclarationSuffix(node: EditorNode) {
     return `["${node.label}"]`;
   return `["${node.label}"]`;
 }
+
+export function isBlockOrChoiceId(id: string) {
+    const isBlock = id.startsWith('B_');
+    const isChoice = id.startsWith('Q_CHOICE_');
+    return isBlock || isChoice;
+}
+
+export function isDecisionId(id: string) {
+    const isQuestion = id.startsWith('Q_');
+    const isChoice = id.startsWith('Q_CHOICE_');
+    return isQuestion && !isChoice;
+}
+
+export function findNodeLineIndex(lines: string[], id: string) {
+  for (let i = 0; i < lines.length; i++) {
+    const trimmed = lines[i].trim();
+    const startsWithId = trimmed.startsWith(id);
+    const isNodeDefinition = startsWithId && ['[', '{', '('].includes(trimmed.charAt(id.length));
+    if (isNodeDefinition)
+      return i;
+  }
+  return -1;
+}

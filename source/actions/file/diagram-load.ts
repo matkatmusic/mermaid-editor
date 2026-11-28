@@ -1,12 +1,18 @@
-import { codeBox, statusBox } from '../../app/dom.ts';
+// import { codeBox, statusBox } from '../../app/dom.ts';
+import { codeBox, selectBox, statusBox } from '../../app/dom.ts';
 import { phonePath, state } from '../../app/state.ts';
 import { selectEditorNode } from '../edit/editor-actions.ts';
 import type { EditorGraph } from '../../model/editor-types.ts';
 import { getEditorGraph } from '../../model/editor-graph.ts';
 import { applyTypeMetadata, buildSourceInCurrentFileFormat, splitEditorMetadata } from '../../model/editor-metadata.ts';
 import { render } from '../../views/main-diagram/render.ts';
-import { applyMainZoom } from '../../views/main-diagram/zoom.ts';
-import { applyMainViewport, loadList, resetEditorHistory } from '../../views/header-bar/diagram-io.ts';
+// import { applyMainZoom } from '../../views/main-diagram/zoom.ts';
+// import { applyMainViewport, loadList, resetEditorHistory } from '../../views/header-bar/diagram-io.ts';
+import { applyMainViewport, applyMainZoom } from '../../views/main-diagram/zoom.ts';
+import { loadList } from '../../views/header-bar/diagram-io.ts';
+import { resetEditorHistory } from '../edit/editor-history.ts';
+import { setDrawerOpen } from '../../views/editor-drawer/drawer-open.ts';
+import { DEFAULT_CLASS_LINES } from '../../model/class-lines.ts';
 import { createDiagramWatcher, setLastSavedDiagramText } from './diagram-save.ts';
 
 export async function loadDiagram(name: string) {
@@ -58,3 +64,41 @@ export async function loadDiagram(name: string) {
   createDiagramWatcher(name);
   // await rewriteDecisionsAsHexagons();
 }
+
+async function resetEditorToNewDiagram() {
+  if (state.watcher) {
+    state.watcher.close();
+    state.watcher = null;
+  }
+  state.currentName = null;
+  state.openedFileHandle = null;
+  state.loadedPath = null;
+  sessionStorage.removeItem('tabOpenedFile');
+  statusBox.textContent = '';
+  state.phoneFocusNodeId = null;
+  state.phoneFocusUsesDecisionContext = false;
+  state.phonePreviewChoiceId = null;
+  state.diagramScale = null;
+  state.pathView = null;
+  codeBox.readOnly = false;
+  state.currentDecisionId = null;
+  applyTypeMetadata(null);
+  // codeBox.value = 'flowchart TD\n  B_NEW[New idea]';
+  codeBox.value = ['flowchart TD', '  B_NEW[New idea]', ...DEFAULT_CLASS_LINES].join('\n');
+  resetEditorHistory(codeBox.value);
+  await render();
+  applyMainViewport(null, getEditorGraph());
+  loadList();
+  setDrawerOpen(true);
+}
+document.getElementById('newBtn')!.addEventListener('click', resetEditorToNewDiagram);
+
+function loadSelectedDiagram() {
+  loadDiagram(selectBox.value);
+}
+selectBox.addEventListener('change', loadSelectedDiagram);
+
+function closeFileMenu() {
+  (document.getElementById('fileMenu') as HTMLDetailsElement).open = false;
+}
+document.getElementById('fileMenuItems')!.addEventListener('click', closeFileMenu);

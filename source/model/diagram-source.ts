@@ -1,5 +1,6 @@
 import { codeBox, darkModeToggle } from '../app/dom.ts';
-import type { Edge } from '../app/dom.ts';
+// import type { Edge } from '../app/dom.ts';
+import type { Edge } from './editor-types.ts';
 
 export function chunkSource(shown: Set<string>, siblings: string[], edges: Edge[]) {
   const initiallyHidden = [];

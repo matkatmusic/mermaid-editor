@@ -11,9 +11,10 @@ import { buildClassStyleIndex, findNodeStyle } from '../../model/class-style-ind
 // import { state } from './state.ts';
 // import type { EditorNode } from './editor-types.ts';
 
-export function getEditorNodeKind(id: string, graph: EditorGraph) {
-  return graph.nodes.get(id)?.kind;
-}
+// Dead code: no caller.
+// export function getEditorNodeKind(id: string, graph: EditorGraph) {
+//   return graph.nodes.get(id)?.kind;
+// }
 
 // export function effectiveNodeType(node: EditorNode) {
 //   if (node.kind === 'question')

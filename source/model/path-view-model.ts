@@ -1,4 +1,5 @@
-import type { Edge } from '../app/dom.ts';
+// import type { Edge } from '../app/dom.ts';
+import type { Edge } from './editor-types.ts';
 import type { EditorGraph } from './editor-types.ts';
 
 // Each arrow between two neighbor blocks of the path, once.
@@ -344,6 +345,49 @@ export function findRoots(edges: Edge[]): string[] {
     return [...new Set(startIds)];
 }
 
+// Depth first: each edge is used once per path; a path ends where no unused edge leaves the node.
+function collectPaths(path: string[], usedEdges: Set<string>, edges: Edge[], paths: string[][]) {
+  // const current = path[path.length - 1];
+  // let hasUnusedEdge = false;
+  // for (const [from, to] of edges) {
+  //   const edgeKey = `${from}->${to}`;
+  //   const isUnusedOutgoing = from === current && !usedEdges.has(edgeKey);
+  //   if (!isUnusedOutgoing)
+  //     continue;
+  //   hasUnusedEdge = true;
+  //   usedEdges.add(edgeKey);
+  //   path.push(to);
+  //   collectPaths(path, usedEdges, edges, paths);
+  //   path.pop();
+  //   usedEdges.delete(edgeKey);
+  // }
+  // if (!hasUnusedEdge)
+  //   paths.push([...path]);
+  const current = path[path.length - 1];
+  const unusedChoices = findUnusedChoices(current, usedEdges, edges);
+  for (const to of unusedChoices) {
+    const edgeKey = `${current}->${to}`;
+    usedEdges.add(edgeKey);
+    path.push(to);
+    collectPaths(path, usedEdges, edges, paths);
+    path.pop();
+    usedEdges.delete(edgeKey);
+  }
+  if (!unusedChoices.length)
+    paths.push([...path]);
+}
+
+export function listAllPathIds(edges: Edge[]): string[][] {
+  const startNodes = findRoots(edges);
+  const allPaths: string[][] = [];
+  for (const startNode of startNodes) {
+    const paths: string[][] = [];
+    collectPaths([startNode], new Set(), edges, paths);
+    allPaths.push(...paths);
+  }
+  return allPaths;
+}
+
 export function buildPathDiagram(graph: EditorGraph): PathDiagram {
     const edges: Edge[] = graph.edges.map((edge) => [edge.from, edge.to]);
     const decisionIds = [...graph.nodes.values()].filter((node) => node.kind === 'question').map((node) => node.id);
@@ -420,4 +464,18 @@ export function findRouteDigits(diagram: PathDiagram, routeIds: string[]): numbe
             return null;
     }
     return digits;
+}
+
+// The view's number in this diagram. A digit that names no choice any more becomes 0.
+export function listViewDigits(view: PathView, diagram: PathDiagram): number[] {
+    const maximums = listDigitMaximums(diagram);
+    const storedDigits = [view.startDigit, ...diagram.decisionIds.map((id) => view.decisionDigits[id] ?? 0)];
+    return storedDigits.map((digit, i) => digit > maximums[i] ? 0 : digit);
+}
+
+// The last decision on the one path that does not take its first choice. The start digit does not count.
+export function findUndoDecisionId(view: PathView, graph: EditorGraph): string | undefined {
+    const answeredIds = view.protectedIds.slice(0, -1).filter((id) => graph.nodes.get(id)!.kind === 'question');
+    const changedIds = answeredIds.filter((id) => view.decisionDigits[id] !== 0);
+    return changedIds[changedIds.length - 1];
 }

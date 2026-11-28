@@ -1,5 +1,6 @@
 import { codeBox } from '../../app/dom.ts';
-import { setDrawerOpen } from '../header-bar/diagram-io.ts';
+// import { setDrawerOpen } from '../header-bar/diagram-io.ts';
+import { setDrawerOpen } from './drawer-open.ts';
 import { measureSourceLines } from './source-lines.ts';
 
 function selectSourceLine(lineNumber: number) {

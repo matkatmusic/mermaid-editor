@@ -2,7 +2,9 @@ import { codeBox } from '../../app/dom.ts';
 import { state } from '../../app/state.ts';
 import { applyTypeMetadata, buildSourceInCurrentFileFormat, splitEditorMetadata } from '../../model/editor-metadata.ts';
 import { render } from '../../views/main-diagram/render.ts';
-import { loadList, resetEditorHistory, setStatus } from '../../views/header-bar/diagram-io.ts';
+// import { loadList, resetEditorHistory, setStatus } from '../../views/header-bar/diagram-io.ts';
+import { loadList, setStatus } from '../../views/header-bar/diagram-io.ts';
+import { resetEditorHistory } from '../edit/editor-history.ts';
 // import { rewriteDecisionsAsHexagons } from './editor-actions.ts';
 
 declare global {
@@ -149,3 +151,14 @@ export async function saveDiagram() {
       createDiagramWatcher(name);
   }
 }
+document.getElementById('saveBtn')!.addEventListener('click', saveDiagram);
+
+function saveOnCmdS(event: KeyboardEvent) {
+  if (!event.metaKey)
+    return;
+  if (event.key.toLowerCase() !== 's')
+    return;
+  event.preventDefault();
+  document.getElementById('saveBtn')!.click();
+}
+document.addEventListener('keydown', saveOnCmdS);

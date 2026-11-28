@@ -1,6 +1,7 @@
 import { state } from '../../app/state.ts';
 import { getEditorGraph } from '../../model/editor-graph.ts';
-import { setEditorActionPromise } from '../../model/editor-metadata.ts';
+// import { setEditorActionPromise } from '../../model/editor-metadata.ts';
+import { setEditorActionPromise } from './editor-actions.ts';
 import { buildSourceWithLinesReplaced } from '../../model/source-edit.ts';
 import { applyEditorSource, selectEditorNode } from './editor-actions.ts';
 import { refuseEditInPathView } from '../navigation/path-view.ts';
