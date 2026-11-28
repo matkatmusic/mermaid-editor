@@ -123,6 +123,25 @@ test("test_second_escape_after_the_find_panel_closes_clears_the_selected_block",
     assert.equal(await executeExpression("selectedEditorNodeId"), null);
 });
 
+test("test_second_escape_clears_the_selected_block_when_a_found_match_is_selected", async () => {
+    // Scenario: 2 presses of Escape are enough after a find with a match.
+    await startFindTest();
+    await dispatchNodeClick("B_A");
+    await openFindPanelFromSource();
+    await typeInFindField("search", "Old label");
+    await executeExpression(`document.querySelector('${FIND_PANEL} input[name=search]').select()`);
+    await pressKey(KeyName.Enter);
+    // Step: the editor holds the found match as its text selection.
+    assert.equal(await executeExpression("codeBox.value.slice(codeBox.selectionStart, codeBox.selectionEnd)"), "Old label");
+    // Step: the first Escape closes the find box and keeps the selected block.
+    await pressKey(KeyName.Escape);
+    assert.equal(await countFindPanels(), 0);
+    assert.equal(await executeExpression("selectedEditorNodeId"), "B_A");
+    // Step: the second Escape clears the selected block.
+    await pressKey(KeyName.Escape);
+    assert.equal(await executeExpression("selectedEditorNodeId"), null);
+});
+
 test("test_find_box_colors_follow_light_and_dark_mode", async () => {
     // Scenario: the find box has the page colors in both modes.
     await startFindTest();

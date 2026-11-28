@@ -1,6 +1,6 @@
 import { basicSetup, EditorView } from 'codemirror';
 import { indentWithTab } from '@codemirror/commands';
-import { Annotation, Compartment, EditorState, StateEffect, StateField, Transaction } from '@codemirror/state';
+import { Annotation, Compartment, EditorState, Prec, StateEffect, StateField, Transaction } from '@codemirror/state';
 import { Decoration, keymap, type DecorationSet, type ViewUpdate } from '@codemirror/view';
 import { countCommonEndCharacters, countCommonStartCharacters } from './common-text.ts';
 import { sourceHighlighting } from './source-highlight.ts';
@@ -33,6 +33,12 @@ const selectedLineField = StateField.define<DecorationSet>({
     provide: (field) => EditorView.decorations.from(field),
 });
 
+// Runs before the library's Escape, which would take the key to remove the text selection.
+function removeTextSelectionAndPassKey(view: EditorView) {
+    view.dispatch({ selection: { anchor: view.state.selection.main.head } });
+    return false;
+}
+
 export class SourceEditor extends EventTarget {
     private readonly view: EditorView;
     private readonly readOnlyCompartment = new Compartment();
@@ -44,6 +50,7 @@ export class SourceEditor extends EventTarget {
         const extensions = [
             basicSetup,
             keymap.of([indentWithTab]),
+            Prec.highest(keymap.of([{ key: 'Escape', run: removeTextSelectionAndPassKey }])),
             EditorView.lineWrapping,
             sourceHighlighting,
             selectedLineField,
