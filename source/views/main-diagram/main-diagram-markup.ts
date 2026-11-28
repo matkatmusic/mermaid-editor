@@ -13,9 +13,12 @@ export const mainDiagramStyle = `  #output { flex: 1; min-width: 0; height: 100%
   /* #diagram .nodeLabel[contenteditable="true"] { outline: 2px solid #1565c0; background: #fff; } */
   #multiSelectBadge { position: absolute; top: 8px; left: 8px; z-index: 2147483647; pointer-events: none; padding: 4px 10px; border-radius: 12px; background: var(--select-stroke); color: #fff; font: 13px/1.3 sans-serif; }
   #centerColumn > #output { flex: 1; min-height: 0; height: auto; }
-  .note-dot { stroke: #fff; stroke-width: 1.5; pointer-events: none; }`;
+  .note-dot { stroke: #fff; stroke-width: 1.5; pointer-events: none; }
+  /* The pulse is the one of the Phone view (phone-markup.ts): 4 times 0.75 s is the 3 s that the popup shows. */
+  #notInDiagramPopup { position: absolute; transform: translate(-50%, -50%); z-index: 1000; pointer-events: none; white-space: nowrap; padding: 10px 18px; border-radius: 8px; background: var(--bg-card); color: var(--text); border: 1px solid var(--line); font: 16px/1.3 sans-serif; animation: phone-clicked-pulse 0.75s ease-in-out 4; }`;
 
 export const mainDiagramMarkup = `    <div id="multiSelectBadge" hidden></div>
+    <div id="notInDiagramPopup" hidden></div>
     <div id="output">
       <div id="diagram"></div>
       <div id="error"></div>

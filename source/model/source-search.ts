@@ -1,8 +1,38 @@
 import type { EditorGraph } from './editor-types.ts';
 import { parseEditorGraph } from './editor-graph-parse.ts';
 import { parsePropsLine } from './node-props.ts';
+import { CLASSDEF_LINE_RE, CLASS_LINE_RE, isCommented } from './class-lines.ts';
 
 export type SearchMatch = { start: number; end: number };
+
+// Why the diagram draws no block for a search match.
+// A const object, because erasableSyntaxOnly in tsconfig.json refuses enum syntax.
+export const NotInDiagramReason = {
+    Comment: "comment",
+    HiddenByViewType: "hidden by view type",
+    ClassLine: "class line",
+    StyleLine: "style line",
+    SubgraphLine: "subgraph line",
+    NotABlock: "not a block",
+} as const;
+export type NotInDiagramReason = (typeof NotInDiagramReason)[keyof typeof NotInDiagramReason];
+
+// For a match that names no block.
+export function findNoBlockReason(source: string, match: SearchMatch) {
+    const lineIndex = source.slice(0, match.start).split('\n').length - 1;
+    const line = source.split('\n')[lineIndex].trim();
+    if (isCommented(line))
+        return NotInDiagramReason.Comment;
+    if (CLASS_LINE_RE.test(line))
+        return NotInDiagramReason.ClassLine;
+    if (CLASSDEF_LINE_RE.test(line))
+        return NotInDiagramReason.ClassLine;
+    if (line.startsWith('style '))
+        return NotInDiagramReason.StyleLine;
+    if (line.startsWith('subgraph '))
+        return NotInDiagramReason.SubgraphLine;
+    return NotInDiagramReason.NotABlock;
+}
 
 // function findSourceMatches(query: string) {
 export function findSourceMatches(source: string, query: string) {
@@ -35,6 +65,9 @@ export function findNodeIdAtMatch(source: string, graph: EditorGraph, match: Sea
         if (isNode)
             return propsLine.blockId;
     }
+    // A comment line draws nothing, even when it names a block. A props line holds live settings, so it is checked first.
+    if (isCommented(line))
+        return undefined;
     const parts: { id: string; start: number; end: number }[] = [];
     let partStart = 0;
     const arrows = [...line.matchAll(/-->|---|==>|-\.->/g)];

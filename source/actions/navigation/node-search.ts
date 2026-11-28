@@ -7,9 +7,11 @@ import { render } from '../../views/main-diagram/render.ts';
 import { moveNodeToViewportCenter } from '../../views/main-diagram/zoom.ts';
 import { showMatchInSourceEditor } from '../../views/editor-drawer/source-lines.ts';
 import { isNodeDrawn } from './path-view.ts';
-import { findNodeIdAtMatch, findShownMatchIndex, findSourceMatches } from '../../model/source-search.ts';
+// import { findNodeIdAtMatch, findShownMatchIndex, findSourceMatches } from '../../model/source-search.ts';
+import { NotInDiagramReason, findNoBlockReason, findNodeIdAtMatch, findShownMatchIndex, findSourceMatches } from '../../model/source-search.ts';
 import type { SearchMatch } from '../../model/source-search.ts';
 import { updateSearchControls } from '../../views/header-bar/search-controls.ts';
+import { hideNotInDiagramPopup, showNotInDiagramPopup } from '../../views/main-diagram/not-in-diagram-popup.ts';
 
 let searchMatches: SearchMatch[] = [];
 let searchIndex = 0;
@@ -34,6 +36,7 @@ let searchRunId = 0;
 
 async function moveToSearchMatch() {
   const runId = ++searchRunId;
+  hideNotInDiagramPopup();
   const match = searchMatches[searchIndex];
   showMatchInSourceEditor(match);
   const { graph, problems } = parseEditorGraph(codeBox.value);
@@ -42,8 +45,12 @@ async function moveToSearchMatch() {
     return;
   // const id = findNodeIdAtMatch(graph, match);
   const id = findNodeIdAtMatch(codeBox.value, graph, match);
-  if (!id)
+  // if (!id)
+  //   return;
+  if (!id) {
+    showNotInDiagramPopup(findNoBlockReason(codeBox.value, match));
     return;
+  }
   selectEditorNode(id);
   await render();
   // A newer keypress or cycle click started its own jump while this render awaited; that one wins.
@@ -59,13 +66,18 @@ export async function executeSearch() {
   searchIndex = 0;
   // updateSearchControls();
   updateSearchControls(searchMatches.length, searchIndex);
+  hideNotInDiagramPopup();
   if (searchMatches.length === 0)
     return;
   // await moveToSearchMatch();
   // const shownIndex = findShownMatchIndex(0, 1);
   const shownIndex = findShownMatchIndex(codeBox.value, searchMatches, 0, 1, isNodeDrawn);
-  if (shownIndex === undefined)
+  // if (shownIndex === undefined)
+  //   return;
+  if (shownIndex === undefined) {
+    showNotInDiagramPopup(NotInDiagramReason.HiddenByViewType);
     return;
+  }
   searchIndex = shownIndex;
   // updateSearchControls();
   updateSearchControls(searchMatches.length, searchIndex);
@@ -87,8 +99,12 @@ export async function moveSearchSelection(step: 1 | -1) {
   // await moveToSearchMatch();
   // const shownIndex = findShownMatchIndex(searchIndex + step, step);
   const shownIndex = findShownMatchIndex(codeBox.value, searchMatches, searchIndex + step, step, isNodeDrawn);
-  if (shownIndex === undefined)
+  // if (shownIndex === undefined)
+  //   return;
+  if (shownIndex === undefined) {
+    showNotInDiagramPopup(NotInDiagramReason.HiddenByViewType);
     return;
+  }
   searchIndex = shownIndex;
   // updateSearchControls();
   updateSearchControls(searchMatches.length, searchIndex);
@@ -100,6 +116,7 @@ export function clearSearch() {
   searchMatches = [];
   searchIndex = 0;
   searchRunId++;
+  hideNotInDiagramPopup();
   // updateSearchControls();
   updateSearchControls(searchMatches.length, searchIndex);
 }

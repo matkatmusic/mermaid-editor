@@ -2,7 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { mainDiagramStyle, insertMainDiagram } from "./main-diagram-markup.ts";
 
-const MAIN_DIAGRAM_IDS = "multiSelectBadge output diagram error".split(" ");
+// const MAIN_DIAGRAM_IDS = "multiSelectBadge output diagram error".split(" ");
+const MAIN_DIAGRAM_IDS = "multiSelectBadge notInDiagramPopup output diagram error".split(" ");
 
 test("test_insertMainDiagram_adds_its_style_and_its_elements", () => {
     // Scenario: insertMainDiagram puts its own style and its own markup on the page.
