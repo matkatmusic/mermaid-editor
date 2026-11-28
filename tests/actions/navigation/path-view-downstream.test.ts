@@ -6,7 +6,8 @@ import { executeExpression, send, waitForEditorAction, waitForExpression } from 
 import { openEditorDrawer, resetEditorFixture, setEditorSource } from '../../editor-helpers.ts';
 import { clickInspectorAction } from '../../inspector-helpers.ts';
 import { KeyName, Modifier, clickNodeWithMouse, pressKey } from '../../real-input.ts';
-import { PATH_VIEW_SOURCE, clickButtonWithMouse, readErrorLog, readShownNodeIds } from '../../path-view-helpers.ts';
+// import { PATH_VIEW_SOURCE, clickButtonWithMouse, readErrorLog, readShownNodeIds } from '../../path-view-helpers.ts';
+import { PATH_VIEW_SOURCE, PathViewChoice, choosePathView, clickButtonWithMouse, readErrorLog, readShownNodeIds } from '../../path-view-helpers.ts';
 
 registerBrowserHooks(import.meta.url, openEditorDrawer);
 
@@ -22,7 +23,8 @@ async function loadFullDiagram() {
 
 async function turnToggleOn() {
     await loadFullDiagram();
-    await clickButtonWithMouse('#downstreamViewBtn');
+    // await clickButtonWithMouse('#downstreamViewBtn');
+    await choosePathView(PathViewChoice.Downstream);
 }
 
 async function clickFilter(id: string) {
@@ -57,7 +59,8 @@ function readSource(): Promise<string> {
 }
 
 function readTogglePressed(): Promise<string> {
-    return executeExpression("document.getElementById('downstreamViewBtn').getAttribute('aria-pressed')");
+    // return executeExpression("document.getElementById('downstreamViewBtn').getAttribute('aria-pressed')");
+    return executeExpression("String(document.getElementById('pathViewSelect').value === 'downstream')");
 }
 
 async function assertShown(expectedIds: string[]) {
@@ -195,7 +198,8 @@ test('test_reset_button_clears_the_history', async () => {
 test('test_downstream_toggle_off_restores_the_full_diagram', async () => {
     await turnToggleOn();
     await clickFilter('B_YES');
-    await clickButtonWithMouse('#downstreamViewBtn');
+    // await clickButtonWithMouse('#downstreamViewBtn');
+    await choosePathView(PathViewChoice.All);
     await assertShown(ALL_NODE_IDS);
     await assertViewIsOff();
 });
@@ -204,7 +208,8 @@ test('test_downstream_view_shows_no_path_buttons', async () => {
     await turnToggleOn();
     await clickFilter('B_YES');
     assert.equal(await executeExpression("document.getElementById('pathViewControls').hidden"), true);
-    assert.equal(await isDisabled('#onePathViewBtn'), true);
+    // The view menu replaced the rule "one view disables the button of the other view".
+    // assert.equal(await isDisabled('#onePathViewBtn'), true);
 });
 
 test('test_filter_click_selects_the_block', async () => {
@@ -325,7 +330,8 @@ test('test_export_with_no_filter_leaves_the_source_editor_unlocked', async () =>
     await fetch(`http://localhost:${SERVER_PORT}/api/diagrams/downstream-export.mmd`, { method: 'PUT', body: PATH_VIEW_SOURCE });
     await executeExpression("loadDiagram('downstream-export.mmd')");
     // await waitMilliseconds(500);
-    await clickButtonWithMouse('#downstreamViewBtn');
+    // await clickButtonWithMouse('#downstreamViewBtn');
+    await choosePathView(PathViewChoice.Downstream);
     await executeExpression("document.getElementById('exportAllPathsBtn').click()");
     // await waitMilliseconds(1500);
     await waitForExpression("document.getElementById('status').textContent === 'Wrote 2 paths'");

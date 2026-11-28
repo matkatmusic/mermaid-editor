@@ -3,6 +3,15 @@
 import { executeAndWaitForRender, executeExpression, send } from './cdp.ts';
 import { resetEditorFixture } from './editor-helpers.ts';
 
+// The option values of the view menu in the header bar.
+export const PathViewChoice = { All: 'all', Downstream: 'downstream', OnePath: 'onePath' } as const;
+type PathViewChoiceValue = (typeof PathViewChoice)[keyof typeof PathViewChoice];
+
+// A user's choice in the view menu: the menu has the focus and fires one change event.
+export async function choosePathView(choice: PathViewChoiceValue) {
+    await executeAndWaitForRender(() => executeExpression(`(() => { const menu = document.getElementById('pathViewSelect'); menu.focus(); menu.value = '${choice}'; menu.dispatchEvent(new Event('change', { bubbles: true })); })()`));
+}
+
 // Two paths and one decision.
 export const PATH_VIEW_SOURCE = [
     'flowchart TD',

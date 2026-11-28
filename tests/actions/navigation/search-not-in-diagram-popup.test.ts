@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../../browser-harness.ts";
 import { executeExpression, waitMilliseconds } from "../../cdp.ts";
 import { openEditorDrawer, selectEditorNode, setEditorSource, resetEditorFixture } from "../../editor-helpers.ts";
-import { PATH_VIEW_SOURCE, clickButtonWithMouse, dispatchClickWithMouse } from "../../path-view-helpers.ts";
+// import { PATH_VIEW_SOURCE, clickButtonWithMouse, dispatchClickWithMouse } from "../../path-view-helpers.ts";
+import { PATH_VIEW_SOURCE, PathViewChoice, choosePathView, dispatchClickWithMouse } from "../../path-view-helpers.ts";
 import { nodeIsInMainView, searchState, typeSearch } from "../../search-helpers.ts";
 
 registerBrowserHooks(import.meta.url, openEditorDrawer);
@@ -47,7 +48,8 @@ async function startPopupSearch(query: string, source: string = POPUP_SOURCE) {
 async function startPathViewSearch(query: string) {
     await resetEditorFixture();
     await setEditorSource(PATH_VIEW_SOURCE);
-    await clickButtonWithMouse('#onePathViewBtn');
+    // await clickButtonWithMouse('#onePathViewBtn');
+    await choosePathView(PathViewChoice.OnePath);
     await typeSearch('');
     await typeSearch(query);
 }

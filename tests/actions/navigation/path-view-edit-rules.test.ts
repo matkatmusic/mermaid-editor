@@ -6,7 +6,8 @@ import { executeAndWaitForRender, executeExpression, send, waitForEditorAction, 
 import { dispatchNodeClick, openEditorDrawer, resetEditorFixture, setEditorSource } from '../../editor-helpers.ts';
 import { clickInspectorAction } from '../../inspector-helpers.ts';
 import { KeyName, Modifier, clickNodeWithMouse, pressKey } from '../../real-input.ts';
-import { PATH_VIEW_SOURCE, clickButtonWithMouse, readErrorLog } from '../../path-view-helpers.ts';
+// import { PATH_VIEW_SOURCE, clickButtonWithMouse, readErrorLog } from '../../path-view-helpers.ts';
+import { PATH_VIEW_SOURCE, PathViewChoice, choosePathView, readErrorLog } from '../../path-view-helpers.ts';
 
 registerBrowserHooks(import.meta.url, openEditorDrawer);
 
@@ -19,7 +20,8 @@ async function loadFullDiagram() {
 
 async function turnViewOn() {
     await loadFullDiagram();
-    await clickButtonWithMouse('#onePathViewBtn');
+    // await clickButtonWithMouse('#onePathViewBtn');
+    await choosePathView(PathViewChoice.OnePath);
 }
 
 async function selectBlock(id: string) {
@@ -85,14 +87,16 @@ test('test_turning_the_view_on_disables_the_buttons_of_the_selected_block', asyn
     await loadFullDiagram();
     await selectBlock('Q_ASK');
     assert.equal(await isActionDisabled('remove'), false);
-    await clickButtonWithMouse('#onePathViewBtn');
+    // await clickButtonWithMouse('#onePathViewBtn');
+    await choosePathView(PathViewChoice.OnePath);
     assert.equal(await isActionDisabled('remove'), true);
 });
 
 test('test_turning_the_view_off_enables_the_buttons_of_the_selected_block', async () => {
     await turnViewOn();
     await selectBlock('Q_ASK');
-    await clickButtonWithMouse('#fullDiagramBtn');
+    // await clickButtonWithMouse('#fullDiagramBtn');
+    await choosePathView(PathViewChoice.All);
     assert.equal(await isActionDisabled('remove'), false);
 });
 
@@ -167,7 +171,8 @@ test('test_source_editor_is_read_only_while_a_view_is_on', async () => {
 
 test('test_source_editor_accepts_typing_after_the_view_turns_off', async () => {
     await turnViewOn();
-    await clickButtonWithMouse('#fullDiagramBtn');
+    // await clickButtonWithMouse('#fullDiagramBtn');
+    await choosePathView(PathViewChoice.All);
     assert.equal(await isSourceReadOnly(), false);
 });
 
@@ -197,7 +202,8 @@ test('test_source_editor_stays_read_only_after_an_export_in_a_view', async () =>
     await fetch(`http://localhost:${SERVER_PORT}/api/diagrams/view-export.mmd`, { method: 'PUT', body: PATH_VIEW_SOURCE });
     await executeExpression("loadDiagram('view-export.mmd')");
     // await waitMilliseconds(500);
-    await clickButtonWithMouse('#onePathViewBtn');
+    // await clickButtonWithMouse('#onePathViewBtn');
+    await choosePathView(PathViewChoice.OnePath);
     await executeExpression("document.getElementById('exportAllPathsBtn').click()");
     // await waitMilliseconds(1500);
     await waitForExpression(`document.getElementById('status').textContent === 'Wrote 2 paths' && !document.getElementById('exportAllPathsBtn').disabled`);

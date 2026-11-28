@@ -1,4 +1,5 @@
-import { backDownstreamViewBtn, copyDownstreamCommandBtn, copyPathCommandBtn, downstreamViewBtn, downstreamViewControls, functionsOnlyToggle, nextViewPathBtn, onePathViewBtn, pathViewControls, previousViewPathBtn, viewPathLabel } from '../../app/dom.ts';
+// import { backDownstreamViewBtn, copyDownstreamCommandBtn, copyPathCommandBtn, downstreamViewBtn, downstreamViewControls, functionsOnlyToggle, nextViewPathBtn, onePathViewBtn, pathViewControls, previousViewPathBtn, viewPathLabel } from '../../app/dom.ts';
+import { backDownstreamViewBtn, copyDownstreamCommandBtn, copyPathCommandBtn, downstreamViewControls, functionsOnlyToggle, nextViewPathBtn, pathViewControls, pathViewSelect, previousViewPathBtn, viewPathLabel } from '../../app/dom.ts';
 import { state } from '../../app/state.ts';
 import { findNeighbourDigits, formatPathNumber } from '../../model/path-view-model.ts';
 import type { PathDiagram } from '../../model/path-view-model.ts';
@@ -8,11 +9,13 @@ export function renderPathViewControls() {
     const isOnePath = view?.kind === 'onePath';
     const isDownstream = view?.kind === 'downstream';
     pathViewControls.hidden = !isOnePath;
-    onePathViewBtn.setAttribute('aria-pressed', String(isOnePath));
-    onePathViewBtn.disabled = state.functionsOnly || isDownstream;
+    // onePathViewBtn.setAttribute('aria-pressed', String(isOnePath));
+    // onePathViewBtn.disabled = state.functionsOnly || isDownstream;
     downstreamViewControls.hidden = !isDownstream;
-    downstreamViewBtn.setAttribute('aria-pressed', String(isDownstream));
-    downstreamViewBtn.disabled = state.functionsOnly || isOnePath;
+    // downstreamViewBtn.setAttribute('aria-pressed', String(isDownstream));
+    // downstreamViewBtn.disabled = state.functionsOnly || isOnePath;
+    pathViewSelect.value = view?.kind ?? 'all';
+    pathViewSelect.disabled = state.functionsOnly;
     backDownstreamViewBtn.disabled = !view?.clickHistory.length;
     functionsOnlyToggle.disabled = !!view;
     // A copy button needs a file for the command, and the downstream one needs a clicked route.

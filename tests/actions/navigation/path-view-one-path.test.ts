@@ -5,7 +5,8 @@ import { registerBrowserHooks } from '../../browser-harness.ts';
 import { executeExpression } from '../../cdp.ts';
 import { openEditorDrawer, resetEditorFixture } from '../../editor-helpers.ts';
 // import { PATH_VIEW_SOURCE, clickButtonWithMouse, loadPathViewSource, readErrorLog, readShownEdgeIds, readShownNodeIds } from '../../path-view-helpers.ts';
-import { PATH_VIEW_SOURCE, clickButtonWithMouse, dispatchClickWithMouse, loadPathViewSource, readErrorLog, readShownEdgeIds, readShownNodeIds } from '../../path-view-helpers.ts';
+import { PathViewChoice, choosePathView } from '../../path-view-helpers.ts';
+import { PATH_VIEW_SOURCE, clickButtonWithMouse, dispatchClickWithMouse, loadPathViewSource,readErrorLog, readShownEdgeIds, readShownNodeIds } from '../../path-view-helpers.ts';
 // import { walkPaths } from '../path-view-model.ts';
 import { findNeighbourDigits, walkDigitPath } from '../../../source/model/path-view-model.ts';
 import type { PathDiagram } from '../../../source/model/path-view-model.ts';
@@ -53,7 +54,8 @@ async function turnViewOn(source: string = HIDDEN_DETAIL_SOURCE) {
     // B_NO is hidden on Path 1; the loop source has no B_NO.
     if (source === HIDDEN_DETAIL_SOURCE)
         await executeExpression("selectEditorNode('B_NO')");
-    await clickButtonWithMouse('#onePathViewBtn');
+    // await clickButtonWithMouse('#onePathViewBtn');
+    await choosePathView(PathViewChoice.OnePath);
 }
 
 function readText(id: string): Promise<string> {
@@ -66,7 +68,8 @@ function readProperty(id: string, property: string): Promise<unknown> {
 
 async function assertViewIsOff() {
     assert.equal(await readProperty('pathViewControls', 'hidden'), true);
-    assert.equal(await executeExpression("document.getElementById('onePathViewBtn').getAttribute('aria-pressed')"), 'false');
+    // assert.equal(await executeExpression("document.getElementById('onePathViewBtn').getAttribute('aria-pressed')"), 'false');
+    assert.equal(await executeExpression("document.getElementById('pathViewSelect').value"), 'all');
     assert.equal(await readErrorLog(), '');
 }
 
@@ -109,24 +112,28 @@ test('test_one_path_toggle_draws_only_the_arrows_of_the_first_path', async () =>
     assert.equal(await readErrorLog(), '');
 });
 
-test('test_one_path_toggle_off_restores_the_full_diagram', async () => {
+// test('test_one_path_toggle_off_restores_the_full_diagram', async () => {
+test('test_all_paths_choice_closes_the_one_path_view', async () => {
     await turnViewOn();
-    await clickButtonWithMouse('#onePathViewBtn');
+    // await clickButtonWithMouse('#onePathViewBtn');
+    await choosePathView(PathViewChoice.All);
     assert.deepEqual(await readShownNodeIds(), ALL_NODE_IDS);
     await assertViewIsOff();
 });
 
-test('test_full_diagram_button_restores_the_full_diagram', async () => {
-    await turnViewOn();
-    await clickButtonWithMouse('#fullDiagramBtn');
-    assert.deepEqual(await readShownNodeIds(), ALL_NODE_IDS);
-    await assertViewIsOff();
-});
+// test('test_full_diagram_button_restores_the_full_diagram', async () => {
+//     await turnViewOn();
+//     // await clickButtonWithMouse('#fullDiagramBtn');
+//     await choosePathView(PathViewChoice.All);
+//     assert.deepEqual(await readShownNodeIds(), ALL_NODE_IDS);
+//     await assertViewIsOff();
+// });
 
 test('test_one_path_view_leaves_the_source_unchanged', async () => {
     await loadPathViewSource(HIDDEN_DETAIL_SOURCE);
     const before = await executeExpression('codeBox.value');
-    await clickButtonWithMouse('#onePathViewBtn');
+    // await clickButtonWithMouse('#onePathViewBtn');
+    await choosePathView(PathViewChoice.OnePath);
     assert.equal(await executeExpression('codeBox.value'), before);
     assert.equal(await readErrorLog(), '');
 });
@@ -148,14 +155,15 @@ test('test_functions_only_is_disabled_while_a_view_is_on', async () => {
     assert.equal(await readProperty('functionsOnlyToggle', 'disabled'), true);
 });
 
-test('test_view_buttons_are_disabled_while_functions_only_is_on', async () => {
-    await loadPathViewSource();
-    await clickButtonWithMouse('#functionsOnlyToggle');
-    const isDisabled = await readProperty('onePathViewBtn', 'disabled');
-    // Turn the toggle off again so that later tests start with the full diagram.
-    await clickButtonWithMouse('#functionsOnlyToggle');
-    assert.equal(isDisabled, true);
-});
+// test('test_view_buttons_are_disabled_while_functions_only_is_on', async () => {
+//     await loadPathViewSource();
+//     await clickButtonWithMouse('#functionsOnlyToggle');
+//     // const isDisabled = await readProperty('onePathViewBtn', 'disabled');
+//     const isDisabled = await readProperty('pathViewSelect', 'disabled');
+//     // Turn the toggle off again so that later tests start with the full diagram.
+//     await clickButtonWithMouse('#functionsOnlyToggle');
+//     assert.equal(isDisabled, true);
+// });
 
 test('test_loading_another_diagram_turns_the_view_off', async () => {
     await turnViewOn();

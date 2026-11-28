@@ -5,7 +5,8 @@ import { registerBrowserHooks } from '../../browser-harness.ts';
 import { executeAndWaitForRender, executeExpression } from '../../cdp.ts';
 import { openEditorDrawer, resetEditorFixture, setEditorSource } from '../../editor-helpers.ts';
 import { clickNodeWithMouse } from '../../real-input.ts';
-import { PATH_VIEW_SOURCE, clickButtonWithMouse, readErrorLog, readShownNodeIds } from '../../path-view-helpers.ts';
+// import { PATH_VIEW_SOURCE, clickButtonWithMouse, readErrorLog, readShownNodeIds } from '../../path-view-helpers.ts';
+import { PATH_VIEW_SOURCE, PathViewChoice, choosePathView, clickButtonWithMouse, readErrorLog, readShownNodeIds } from '../../path-view-helpers.ts';
 
 registerBrowserHooks(import.meta.url, openEditorDrawer);
 
@@ -38,12 +39,14 @@ async function loadFullDiagram(source: string = PATH_VIEW_SOURCE) {
 
 async function turnOnePathViewOn(source: string = PATH_VIEW_SOURCE) {
     await loadFullDiagram(source);
-    await clickButtonWithMouse('#onePathViewBtn');
+    // await clickButtonWithMouse('#onePathViewBtn');
+    await choosePathView(PathViewChoice.OnePath);
 }
 
 async function turnDownstreamToggleOn() {
     await loadFullDiagram();
-    await clickButtonWithMouse('#downstreamViewBtn');
+    // await clickButtonWithMouse('#downstreamViewBtn');
+    await choosePathView(PathViewChoice.Downstream);
 }
 
 async function clickBlock(id: string) {
@@ -143,7 +146,8 @@ test('test_phone_view_in_the_downstream_view_stops_at_the_latest_clicked_block_w
 test('test_downstream_toggle_with_no_filter_leaves_the_phone_view_unchanged', async () => {
     await loadFullDiagram();
     const before = await readPhoneIds('[data-node-id]');
-    await clickButtonWithMouse('#downstreamViewBtn');
+    // await clickButtonWithMouse('#downstreamViewBtn');
+    await choosePathView(PathViewChoice.Downstream);
     assert.deepEqual(await readPhoneIds('[data-node-id]'), before);
 });
 
@@ -225,13 +229,15 @@ test('test_phone_reset_with_a_filter_does_the_view_reset', async () => {
     await tapPhone('[data-reset-decisions]');
     // assert.deepEqual(await readJson('[pathView.clickedIds, pathView.clickHistory]'), [[], []]);
     assert.deepEqual(await readJson<[string[], string[][]]>('[pathView.clickedIds, pathView.clickHistory]'), [[], []]);
-    assert.equal(await executeExpression("document.getElementById('downstreamViewBtn').getAttribute('aria-pressed')"), 'true');
+    // assert.equal(await executeExpression("document.getElementById('downstreamViewBtn').getAttribute('aria-pressed')"), 'true');
+    assert.equal(await executeExpression("document.getElementById('pathViewSelect').value"), 'downstream');
 });
 
 test('test_phone_undo_with_no_filter_removes_the_last_phone_answer', async () => {
     await loadFullDiagram();
     await tapPhone(CHOOSE_YES);
-    await clickButtonWithMouse('#downstreamViewBtn');
+    // await clickButtonWithMouse('#downstreamViewBtn');
+    await choosePathView(PathViewChoice.Downstream);
     await tapPhone('[data-undo]');
     assert.deepEqual(await readPhoneIds('.phone-choice-chosen'), []);
     // assert.deepEqual(await readJson('pathView.clickedIds'), []);
@@ -280,7 +286,8 @@ function isPhoneButtonDisabled(selector: string): Promise<boolean> {
 test('test_phone_revert_tap_with_no_filter_starts_no_filter', async () => {
     await loadFullDiagram();
     await tapPhone(CHOOSE_YES);
-    await clickButtonWithMouse('#downstreamViewBtn');
+    // await clickButtonWithMouse('#downstreamViewBtn');
+    await choosePathView(PathViewChoice.Downstream);
     await tapPhone(REVERT_TO_NO);
     // assert.deepEqual(await readJson('pathView.clickedIds'), []);
     assert.deepEqual(await readJson<string[]>('pathView.clickedIds'), []);

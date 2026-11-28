@@ -1,7 +1,8 @@
 // import { diagramBox, fullDiagramBtn, functionsOnlyToggle, nextViewPathBtn, onePathViewBtn, outputBox, pathViewControls, previousViewPathBtn, viewPathLabel, codeBox } from './dom.ts';
 // import { diagramBox, fullDiagramBtn, functionsOnlyToggle, nextViewPathBtn, onePathViewBtn, outputBox, pathViewControls, previousViewPathBtn, viewPathLabel, codeBox, downstreamViewBtn, downstreamViewControls, backDownstreamViewBtn, resetDownstreamViewBtn } from './dom.ts';
 // import { diagramBox, fullDiagramBtn, functionsOnlyToggle, nextViewPathBtn, onePathViewBtn, outputBox, pathViewControls, previousViewPathBtn, viewPathLabel, codeBox, downstreamViewBtn, downstreamViewControls, backDownstreamViewBtn, resetDownstreamViewBtn, copyPathCommandBtn, copyDownstreamCommandBtn } from '../../app/dom.ts';
-import { diagramBox, fullDiagramBtn, nextViewPathBtn, onePathViewBtn, outputBox, previousViewPathBtn, codeBox, downstreamViewBtn, backDownstreamViewBtn, resetDownstreamViewBtn, copyPathCommandBtn, copyDownstreamCommandBtn } from '../../app/dom.ts';
+// import { diagramBox, fullDiagramBtn, nextViewPathBtn, onePathViewBtn, outputBox, previousViewPathBtn, codeBox, downstreamViewBtn, backDownstreamViewBtn, resetDownstreamViewBtn, copyPathCommandBtn, copyDownstreamCommandBtn } from '../../app/dom.ts';
+import { diagramBox, nextViewPathBtn, outputBox, pathViewSelect, previousViewPathBtn, codeBox, backDownstreamViewBtn, resetDownstreamViewBtn, copyPathCommandBtn, copyDownstreamCommandBtn } from '../../app/dom.ts';
 // import type { Edge } from '../../app/dom.ts';
 import type { Edge } from '../../model/editor-types.ts';
 // import { moveNodeToViewportCenter } from './decision-nav.ts';
@@ -245,11 +246,12 @@ async function closePathView() {
         moveNodeToViewportCenter(outputBox, diagramBox, state.selectedEditorNodeId);
 }
 
-async function toggleOnePathView() {
-    if (state.pathView) {
-        await closePathView();
-        return;
-    }
+// async function toggleOnePathView() {
+async function openOnePathView() {
+    // if (state.pathView) {
+    //     await closePathView();
+    //     return;
+    // }
     // state.pathView = { kind: 'onePath', anchorId: null, pathNumber: 1, pathIds: null, shownNodeIds: [], protectedIds: [] };
     // state.pathView = { kind: 'onePath', anchorId: null, startDigit: 0, decisionDigits: {}, pathIds: null, shownNodeIds: [], protectedIds: [] };
     state.pathView = { kind: 'onePath', clickedIds: [], clickHistory: [], startDigit: 0, decisionDigits: {}, pathIds: null, shownNodeIds: [], protectedIds: [] };
@@ -293,14 +295,29 @@ function showNextViewPath() {
     moveToViewPath(1);
 }
 
-async function toggleDownstreamView() {
-    if (state.pathView) {
-        await closePathView();
-        return;
-    }
+// async function toggleDownstreamView() {
+async function openDownstreamView() {
+    // if (state.pathView) {
+    //     await closePathView();
+    //     return;
+    // }
     state.pathView = { kind: 'downstream', clickedIds: [], clickHistory: [], startDigit: 0, decisionDigits: {}, pathIds: null, shownNodeIds: [], protectedIds: [] };
     await render();
     renderNodeInspector();
+}
+
+// A change from one view to the other closes the first view, then opens the second.
+async function applyPathViewChoice() {
+    // Read the choice first: closing a view draws the page, which sets the menu again.
+    const choice = pathViewSelect.value;
+    // The menu gives up the focus, so keys work at once and an arrow key does not change the view.
+    pathViewSelect.blur();
+    if (state.pathView)
+        await closePathView();
+    if (choice === 'onePath')
+        await openOnePathView();
+    if (choice === 'downstream')
+        await openDownstreamView();
 }
 
 // A plain click on a block in the downstream view.
@@ -474,10 +491,11 @@ function copyDownstreamCommand() {
 
 copyPathCommandBtn.addEventListener('click', copyOnePathCommand);
 copyDownstreamCommandBtn.addEventListener('click', copyDownstreamCommand);
-onePathViewBtn.addEventListener('click', toggleOnePathView);
-fullDiagramBtn.addEventListener('click', closePathView);
+// onePathViewBtn.addEventListener('click', toggleOnePathView);
+// fullDiagramBtn.addEventListener('click', closePathView);
+pathViewSelect.addEventListener('change', applyPathViewChoice);
 previousViewPathBtn.addEventListener('click', showPreviousViewPath);
 nextViewPathBtn.addEventListener('click', showNextViewPath);
-downstreamViewBtn.addEventListener('click', toggleDownstreamView);
+// downstreamViewBtn.addEventListener('click', toggleDownstreamView);
 backDownstreamViewBtn.addEventListener('click', undoFilterClick);
 resetDownstreamViewBtn.addEventListener('click', resetDownstreamFilter);

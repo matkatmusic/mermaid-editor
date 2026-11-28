@@ -56,15 +56,20 @@ export const headerBarMarkup = `<div id="header">
   </div>
   <label><input type="checkbox" id="functionsOnlyToggle"> Functions only</label>
   <button id="exportAllPathsBtn" type="button">Export all paths</button>
-  <button id="onePathViewBtn" type="button" aria-pressed="false">One path view</button>
+  <!-- <button id="onePathViewBtn" type="button" aria-pressed="false">One path view</button> -->
+  <select id="pathViewSelect" aria-label="View">
+    <option value="all">All paths (full diagram)</option>
+    <option value="downstream">Downstream Only from clicked</option>
+    <option value="onePath">One Path at a time (&lt; &gt; to cycle)</option>
+  </select>
   <span id="pathViewControls" hidden>
     <button id="previousViewPathBtn" type="button" aria-label="Previous path">&lt;</button>
     <output id="viewPathLabel" aria-live="polite"></output>
     <button id="nextViewPathBtn" type="button" aria-label="Next path">&gt;</button>
     <button id="copyPathCommandBtn" type="button">Copy command</button>
-    <button id="fullDiagramBtn" type="button">Show full diagram</button>
+    <!-- <button id="fullDiagramBtn" type="button">Show full diagram</button> -->
   </span>
-  <button id="downstreamViewBtn" type="button" aria-pressed="false">Downstream</button>
+  <!-- <button id="downstreamViewBtn" type="button" aria-pressed="false">Downstream</button> -->
   <span id="downstreamViewControls" hidden>
     <button id="backDownstreamViewBtn" type="button">Back</button>
     <button id="resetDownstreamViewBtn" type="button">Reset</button>

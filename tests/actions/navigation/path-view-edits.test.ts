@@ -7,7 +7,8 @@ import { openEditorDrawer, resetEditorFixture, setEditorSource } from '../../edi
 import { EDITOR_FIXTURE_NAME } from '../../fixtures.ts';
 import { clickInspectorAction } from '../../inspector-helpers.ts';
 import { KeyName, clickNodeWithMouse, pressKey } from '../../real-input.ts';
-import { PATH_VIEW_SOURCE, clickButtonWithMouse, readErrorLog, readShownEdgeIds, readShownNodeIds } from '../../path-view-helpers.ts';
+// import { PATH_VIEW_SOURCE, clickButtonWithMouse, readErrorLog, readShownEdgeIds, readShownNodeIds } from '../../path-view-helpers.ts';
+import { PATH_VIEW_SOURCE, PathViewChoice, choosePathView, clickButtonWithMouse, readErrorLog, readShownEdgeIds, readShownNodeIds } from '../../path-view-helpers.ts';
 
 registerBrowserHooks(import.meta.url, openEditorDrawer);
 
@@ -26,7 +27,8 @@ async function turnViewOn(source: string = PATH_VIEW_SOURCE) {
     await resetEditorFixture();
     await setEditorSource(source);
     // await waitMilliseconds(500);
-    await clickButtonWithMouse('#onePathViewBtn');
+    // await clickButtonWithMouse('#onePathViewBtn');
+    await choosePathView(PathViewChoice.OnePath);
 }
 
 async function selectBlock(id: string) {
