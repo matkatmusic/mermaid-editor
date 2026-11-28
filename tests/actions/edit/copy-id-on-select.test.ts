@@ -1,0 +1,131 @@
+import { afterEach, test } from 'node:test';
+import assert from 'node:assert/strict';
+import { registerBrowserHooks, SERVER_PORT } from '../../browser-harness.ts';
+import { executeExpression, send, waitForEditorAction, waitForExpression, waitForFunction } from '../../cdp.ts';
+import { dispatchNodeClick, openEditorDrawer, resetEditorFixture, selectEditorNode, setEditorSource } from '../../editor-helpers.ts';
+import { clickNodeWithMouse, Modifier } from '../../real-input.ts';
+import { dispatchClickWithMouse } from '../../path-view-helpers.ts';
+import { typeSearch } from '../../search-helpers.ts';
+
+registerBrowserHooks(import.meta.url);
+
+const STORAGE_KEY = 'copyIdOnSelect';
+const THREE_BLOCKS = 'flowchart TD\n  B_A["A"]\n  B_B["B"]\n  B_C["C"]\n  B_A --> B_B';
+
+// All test files share one Chrome, so no test leaves the key behind.
+function removeStoredToggle() {
+    return executeExpression(`localStorage.removeItem('${STORAGE_KEY}')`);
+}
+
+afterEach(removeStoredToggle);
+
+async function reloadPage() {
+    await send('Page.navigate', { url: `http://localhost:${SERVER_PORT}` });
+    await waitForFunction('loadDiagram');
+    await waitForExpression('state.watcher !== null');
+}
+
+async function startCopyTest() {
+    await removeStoredToggle();
+    await reloadPage();
+    await openEditorDrawer();
+    await resetEditorFixture();
+    await setEditorSource(THREE_BLOCKS);
+    await selectEditorNode(null);
+    // The test reads what the page writes to the clipboard.
+    await executeExpression('window.copied = []; navigator.clipboard.writeText = async (text) => { window.copied.push(text); };');
+}
+
+async function readCopiedTexts(): Promise<string[]> {
+    return JSON.parse(await executeExpression<string>('JSON.stringify(window.copied)'));
+}
+
+function clearCopiedTexts() {
+    return executeExpression('window.copied = []');
+}
+
+function readTogglePressed() {
+    return executeExpression("document.getElementById('copyIdOnSelectBtn').getAttribute('aria-pressed')");
+}
+
+test('test_copy_id_on_select_is_on_at_first_load', async () => {
+    await startCopyTest();
+    assert.equal(await readTogglePressed(), 'true');
+});
+
+test('test_click_on_a_block_copies_its_id_when_on', async () => {
+    await startCopyTest();
+    await clickNodeWithMouse('B_B');
+    assert.deepEqual(await readCopiedTexts(), ['B_B']);
+});
+
+test('test_click_on_a_block_copies_nothing_when_off', async () => {
+    await startCopyTest();
+    await dispatchClickWithMouse('#copyIdOnSelectBtn');
+    await clickNodeWithMouse('B_B');
+    assert.deepEqual(await readCopiedTexts(), []);
+});
+
+test('test_click_that_the_program_makes_copies_nothing', async () => {
+    await startCopyTest();
+    await dispatchNodeClick('B_B');
+    assert.equal(await executeExpression('state.selectedEditorNodeId'), 'B_B');
+    assert.deepEqual(await readCopiedTexts(), []);
+});
+
+test('test_search_selection_copies_nothing', async () => {
+    await startCopyTest();
+    await typeSearch('B_C');
+    assert.equal(await executeExpression('state.selectedEditorNodeId'), 'B_C');
+    assert.deepEqual(await readCopiedTexts(), []);
+});
+
+test('test_command_click_on_a_second_block_copies_both_ids_in_click_order', async () => {
+    await startCopyTest();
+    await clickNodeWithMouse('B_C');
+    await clearCopiedTexts();
+    await clickNodeWithMouse('B_A', Modifier.Meta);
+    assert.deepEqual(await readCopiedTexts(), ['B_C\nB_A']);
+});
+
+test('test_command_click_that_takes_a_block_out_copies_the_ids_that_stay', async () => {
+    await startCopyTest();
+    await clickNodeWithMouse('B_A');
+    await clickNodeWithMouse('B_B', Modifier.Meta);
+    await clickNodeWithMouse('B_C', Modifier.Meta);
+    await clearCopiedTexts();
+    await clickNodeWithMouse('B_B', Modifier.Meta);
+    assert.deepEqual(await readCopiedTexts(), ['B_A\nB_C']);
+});
+
+test('test_command_click_that_takes_out_the_last_block_copies_nothing', async () => {
+    await startCopyTest();
+    await clickNodeWithMouse('B_A');
+    await clearCopiedTexts();
+    await clickNodeWithMouse('B_A', Modifier.Meta);
+    assert.equal(await executeExpression('state.selectedEditorNodeId'), null);
+    assert.deepEqual(await readCopiedTexts(), []);
+});
+
+test('test_first_shift_click_copies_the_id', async () => {
+    await startCopyTest();
+    await clickNodeWithMouse('B_B', Modifier.Shift);
+    assert.deepEqual(await readCopiedTexts(), ['B_B']);
+});
+
+test('test_connecting_shift_click_copies_nothing', async () => {
+    await startCopyTest();
+    await clickNodeWithMouse('B_A');
+    await clearCopiedTexts();
+    await clickNodeWithMouse('B_C', Modifier.Shift);
+    await waitForEditorAction();
+    assert.match(await executeExpression<string>('codeBox.value'), /B_A --> B_C/);
+    assert.deepEqual(await readCopiedTexts(), []);
+});
+
+test('test_copy_id_on_select_off_state_survives_a_reload', async () => {
+    await startCopyTest();
+    await dispatchClickWithMouse('#copyIdOnSelectBtn');
+    await reloadPage();
+    assert.equal(await readTogglePressed(), 'false');
+});

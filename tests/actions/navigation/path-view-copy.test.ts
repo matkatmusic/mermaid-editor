@@ -113,6 +113,8 @@ test('test_downstream_copy_button_copies_the_command_for_the_clicked_route', asy
     // await clickButtonWithMouse('#downstreamViewBtn');
     await choosePathView(PathViewChoice.Downstream);
     await clickFilter('B_NO');
+    // The block click copies the block ID; this test reads only what the button copies.
+    await executeExpression('window.copied = []');
     // await clickButtonWithMouse('#copyDownstreamCommandBtn');
     await dispatchClickWithMouse('#copyDownstreamCommandBtn');
     await waitForExpression('window.copied.length > 0');
@@ -126,6 +128,8 @@ test('test_copied_downstream_command_prints_the_blocks_on_screen', async () => {
     await clickFilter('Q_ASK');
     await clickFilter('B_NO');
     const shownIds = await readShownNodeIds();
+    // The block clicks copy the block IDs; this test reads only what the button copies.
+    await executeExpression('window.copied = []');
     // await clickButtonWithMouse('#copyDownstreamCommandBtn');
     await dispatchClickWithMouse('#copyDownstreamCommandBtn');
     await waitForExpression('window.copied.length > 0');
