@@ -4,26 +4,32 @@ import { getEditorGraph } from '../../model/editor-graph.ts';
 // import { appendInlineDecl, buildSourceWithLinesReplaced } from '../../model/source-edit.ts';
 import { buildBlockRemovedSource, buildChoiceRemovedSource, buildChoicesRemovedSource } from '../../model/source-edit.ts';
 // import { applyEditorSource, selectEditorNode } from './editor-actions.ts';
-import { applyEditorSource, selectEditorNode, setEditorActionPromise } from './editor-actions.ts';
+// import { applyEditorSource, selectEditorNode, setEditorActionPromise } from './editor-actions.ts';
+import { selectEditorNode, setEditorActionPromise } from './editor-actions.ts';
+import { applyRemovalAndSelectNeighbor } from './editor-remove-select.ts';
 
 export function removeChoice() {
   if (!state.selectedEditorNodeId)
     return;
   const graph = getEditorGraph();
+  const removedId = state.selectedEditorNodeId;
   const newSource = buildChoiceRemovedSource(graph, state.selectedEditorNodeId);
   // Clear selection before committing so the saved metadata doesn't point at the node this removes.
   selectEditorNode(null);
-  setEditorActionPromise(applyEditorSource(newSource));
+  // setEditorActionPromise(applyEditorSource(newSource));
+  setEditorActionPromise(applyRemovalAndSelectNeighbor(newSource, removedId));
 }
 
 export function removeBlock() {
   if (!state.selectedEditorNodeId)
     return;
   const graph = getEditorGraph();
+  const removedId = state.selectedEditorNodeId;
   const newSource = buildBlockRemovedSource(graph, state.selectedEditorNodeId);
   // Clear selection before committing so the saved metadata doesn't point at the node this removes.
   selectEditorNode(null);
-  setEditorActionPromise(applyEditorSource(newSource));
+  // setEditorActionPromise(applyEditorSource(newSource));
+  setEditorActionPromise(applyRemovalAndSelectNeighbor(newSource, removedId));
 }
 
 export function removeChoices() {
@@ -58,5 +64,6 @@ export function removeChoices() {
   //   }
   // }
   // setEditorActionPromise(applyEditorSource(buildSourceWithLinesReplaced(graph, removedLineIndexes, newLines)));
-  setEditorActionPromise(applyEditorSource(buildChoicesRemovedSource(graph, questionId)));
+  // setEditorActionPromise(applyEditorSource(buildChoicesRemovedSource(graph, questionId)));
+  setEditorActionPromise(applyRemovalAndSelectNeighbor(buildChoicesRemovedSource(graph, questionId), questionId));
 }

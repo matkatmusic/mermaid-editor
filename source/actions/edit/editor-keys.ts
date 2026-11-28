@@ -3,7 +3,9 @@ import { codeBox, isDiagramViewTarget, isTextBoxTarget } from '../../app/dom.ts'
 // import { moveNodeToViewportCenter } from '../navigation/decision-nav.ts';
 // import { state } from '../../app/state.ts';
 // import { saveEditorViewState } from '../file/editor-view-state.ts';
-import { applyEditorSource, executeEditorAction, selectEditorNode } from './editor-actions.ts';
+// import { applyEditorSource, executeEditorAction, selectEditorNode } from './editor-actions.ts';
+import { executeEditorAction, selectEditorNode } from './editor-actions.ts';
+import { applyRemovalAndSelectNeighbor } from './editor-remove-select.ts';
 // import { parseEditorGraph } from '../../model/editor-graph-parse.ts';
 import { applyEditorRedo, applyEditorUndo } from './editor-history.ts';
 import { getSelectedNodeIds } from './editor-multiselect.ts';
@@ -34,7 +36,9 @@ function removeSelectedNodesOnDeleteKey(event: KeyboardEvent) {
   const newSource = buildSourceWithNodesRemoved(codeBox.value, selectedIds);
   // Clear selection before committing so the saved metadata doesn't point at a removed node.
   selectEditorNode(null);
-  executeEditorAction(() => applyEditorSource(newSource));
+  // executeEditorAction(() => applyEditorSource(newSource));
+  const lastClickedId = selectedIds[selectedIds.length - 1];
+  executeEditorAction(() => applyRemovalAndSelectNeighbor(newSource, lastClickedId));
 }
 document.addEventListener('keydown', removeSelectedNodesOnDeleteKey);
 

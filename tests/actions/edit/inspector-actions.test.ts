@@ -44,7 +44,9 @@ test('test_inspector_remove_button_dispatches_removal_by_node_kind', async () =>
   // let source = await executeExpression('codeBox.value');
   let source = await executeExpression<string>('codeBox.value');
   assert.ok(!source.includes('B_LetGo["Let it go"]'));
-  assert.equal((await inspectorState()).hidden, true);
+  // assert.equal((await inspectorState()).hidden, true);
+  // A removal now selects the parent of the removed block.
+  assert.equal(await executeExpression('state.selectedEditorNodeId'), 'Q_CHOICE_Q1_NEW2');
   await assertEditorSourceIsSavedAndValid();
 
   // Step: Remove on an explicit choice node orphans its downstream path.
@@ -55,7 +57,8 @@ test('test_inspector_remove_button_dispatches_removal_by_node_kind', async () =>
   source = await executeExpression<string>('codeBox.value');
   assert.ok(!source.includes('Q_CHOICE_Q1_NEW2["No"]'));
   assert.ok(source.includes('B_LetGo["Let it go"]'));
-  assert.equal((await inspectorState()).hidden, true);
+  // assert.equal((await inspectorState()).hidden, true);
+  assert.equal(await executeExpression('state.selectedEditorNodeId'), 'Q_Q1');
   await assertEditorSourceIsSavedAndValid();
 
   // Step: Remove on a Decision enters the replacement-path preview instead of committing immediately.
