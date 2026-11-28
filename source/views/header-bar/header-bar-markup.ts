@@ -6,7 +6,10 @@ export const headerBarStyle = `  /* #header { display: flex; gap: 8px; align-ite
   #fileMenu { position: relative; }
   #fileMenu > summary { cursor: pointer; padding: 6px 10px; list-style: none; }
   #fileMenu[open] > #fileMenuItems { position: absolute; top: 100%; left: 0; z-index: 30; display: flex; flex-direction: column; gap: 4px; padding: 4px; background: var(--bg); border: 1px solid var(--line); box-shadow: 0 2px 6px rgba(0,0,0,0.2); }
-  #mainZoomControls { display: inline-flex; gap: 4px; align-items: center; white-space: nowrap; }
+  /* #mainZoomControls { display: inline-flex; gap: 4px; align-items: center; white-space: nowrap; } */
+  #mainZoomControls { position: relative; border-radius: 10px; background: var(--bg-light); }
+  #zoomLevel { cursor: pointer; padding: 6px 12px; list-style: none; }
+  #mainZoomControls[open] > #zoomMenuItems { position: absolute; top: 100%; left: 0; z-index: 30; display: flex; flex-direction: column; gap: 4px; padding: 4px; white-space: nowrap; background: var(--bg); border: 1px solid var(--line); box-shadow: 0 2px 6px rgba(0,0,0,0.2); }
   #searchControls { display: inline-flex; gap: 4px; align-items: center; white-space: nowrap; }
   #searchBox { position: relative; display: inline-flex; align-items: center; }
   #searchInput { padding: 6px 28px 6px 8px; }
@@ -56,13 +59,22 @@ export const headerBarMarkup = `<div id="header">
   <button id="previousDecisionBtn" aria-label="Previous decision" title="Previous decision">&larr;</button>
   <button id="nextDecisionBtn" aria-label="Next decision" title="Next decision">&rarr;</button>
   <span id="decisionCounter" aria-live="polite">0 / 0</span>
-  <div id="mainZoomControls" role="group" aria-label="Main diagram zoom">
+  <!-- <div id="mainZoomControls" role="group" aria-label="Main diagram zoom"> -->
     <!-- <span>Zoom:</span> -->
-    <button id="zoomInBtn" type="button" aria-label="Zoom main diagram in">+</button>
-    <button id="zoomOutBtn" type="button" aria-label="Zoom main diagram out">−</button>
-    <button id="zoomResetBtn" type="button" aria-label="Reset main diagram zoom to 100%">100%</button>
-    <output id="zoomLevel" aria-live="polite">100%</output>
-  </div>
+    <!-- <button id="zoomInBtn" type="button" aria-label="Zoom main diagram in">+</button> -->
+    <!-- <button id="zoomOutBtn" type="button" aria-label="Zoom main diagram out">−</button> -->
+    <!-- <button id="zoomResetBtn" type="button" aria-label="Reset main diagram zoom to 100%">100%</button> -->
+    <!-- <output id="zoomLevel" aria-live="polite">100%</output> -->
+  <!-- </div> -->
+  <details id="mainZoomControls">
+    <summary id="zoomLevel" title="Zoom" aria-live="polite">100%</summary>
+    <div id="zoomMenuItems">
+      <button id="zoomInBtn" type="button">Zoom in</button>
+      <button id="zoomOutBtn" type="button">Zoom out</button>
+      <button id="zoomToFitBtn" type="button">Zoom to fit</button>
+      <button id="zoomResetBtn" type="button">Reset Zoom</button>
+    </div>
+  </details>
   <label><input type="checkbox" id="functionsOnlyToggle"> Functions only</label>
   <!-- <button id="copyIdOnSelectBtn" type="button" aria-pressed="true">Copy ID on select</button> -->
   <label><input type="checkbox" id="copyIdOnSelectToggle" checked> Copy ID on select</label>

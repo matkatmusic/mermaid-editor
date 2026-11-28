@@ -2,7 +2,7 @@
 import { MAIN_ZOOM_STEP, MAX_MAIN_ZOOM, MIN_MAIN_ZOOM, state } from '../../app/state.ts';
 import { applyMainZoom } from '../../views/main-diagram/zoom.ts';
 // import { zoomInBtn, zoomOutBtn } from '../../app/dom.ts';
-import { zoomInBtn, zoomOutBtn, zoomResetBtn } from '../../app/dom.ts';
+import { diagramBox, outputBox, zoomInBtn, zoomOutBtn, zoomResetBtn } from '../../app/dom.ts';
 
 export function setMainZoomPercent(percent: number) {
     state.mainZoomPercent = Math.max(MIN_MAIN_ZOOM, Math.min(MAX_MAIN_ZOOM, Math.round(percent)));
@@ -23,6 +23,28 @@ function resetZoom() {
     setMainZoomPercent(100);
 }
 zoomResetBtn.addEventListener('click', resetZoom);
+
+const FIT_MARGIN_BOTH_SIDES_PX = 24;
+
+// Fit skips the MIN_MAIN_ZOOM clamp: the whole diagram must fit, however large it is.
+function zoomToFit() {
+    const svg = diagramBox.querySelector('svg')!;
+    const widthShare = (outputBox.clientWidth - FIT_MARGIN_BOTH_SIDES_PX) / (svg.viewBox.baseVal.width * state.diagramScale!);
+    const heightShare = (outputBox.clientHeight - FIT_MARGIN_BOTH_SIDES_PX) / (svg.viewBox.baseVal.height * state.diagramScale!);
+    const fitPercent = Math.floor(Math.min(widthShare, heightShare) * 100);
+    state.mainZoomPercent = Math.max(1, Math.min(MAX_MAIN_ZOOM, fitPercent));
+    applyMainZoom();
+    const svgRect = svg.getBoundingClientRect();
+    const paneRect = outputBox.getBoundingClientRect();
+    outputBox.scrollLeft += svgRect.left + svgRect.width / 2 - paneRect.left - outputBox.clientWidth / 2;
+    outputBox.scrollTop += svgRect.top + svgRect.height / 2 - paneRect.top - outputBox.clientHeight / 2;
+}
+document.getElementById('zoomToFitBtn')!.addEventListener('click', zoomToFit);
+
+function closeZoomMenu() {
+    (document.getElementById('mainZoomControls') as HTMLDetailsElement).open = false;
+}
+document.getElementById('zoomMenuItems')!.addEventListener('click', closeZoomMenu);
 
 function zoomOnCmdPlusMinus(event: KeyboardEvent) {
     if (!event.metaKey)

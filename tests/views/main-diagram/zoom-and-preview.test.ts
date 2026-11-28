@@ -61,7 +61,8 @@ test('test_header_zoom_controls_resize_only_the_main_mermaid_diagram', async () 
   })())`).then((json) => JSON.parse(json) as { regularWidth: number; regularHeight: number; outputWidth: number; drawerWidth: number; level: string; buttons: string[] });
   // })())`).then(JSON.parse);
   const initial = await dimensions();
-  assert.deepEqual(initial.buttons, ['zoomInBtn', 'zoomOutBtn', 'zoomResetBtn']);
+  // assert.deepEqual(initial.buttons, ['zoomInBtn', 'zoomOutBtn', 'zoomResetBtn']);
+  assert.deepEqual(initial.buttons, ['zoomInBtn', 'zoomOutBtn', 'zoomToFitBtn', 'zoomResetBtn']);
   assert.equal(initial.level, '100%');
 
   await executeExpression("document.getElementById('zoomInBtn').click()");

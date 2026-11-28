@@ -3,7 +3,8 @@ import type { PendingRemoval } from '../model/editor-types.ts';
 import type { PathView } from '../model/path-view-model.ts';
 
 export const MAIN_ZOOM_STEP = 10;
-export const MIN_MAIN_ZOOM = 20;
+// export const MIN_MAIN_ZOOM = 20;
+export const MIN_MAIN_ZOOM = 5;
 export const MAX_MAIN_ZOOM = 400;
 // export const chosenAnswers = new Set();
 export const chosenAnswers = new Set<string>();
