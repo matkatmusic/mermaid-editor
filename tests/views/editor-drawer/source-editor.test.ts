@@ -39,6 +39,30 @@ test("test_source_editor_shows_one_line_number_per_line", async () => {
     assert.deepEqual(JSON.parse(json) as string[], Array.from({ length: lineCount }, (_, index) => String(index + 1)));
 });
 
+test("test_editor_line_and_line_number_are_drawn_at_12_pixels", async () => {
+    // Scenario: the drawer text and its line numbers have the small font.
+    await resetEditorFixture();
+    await setEditorSource(TWO_BLOCKS);
+    await waitForTwoFrames();
+    // Step: read the drawn size of one text line.
+    const lineSize = await executeExpression("getComputedStyle(document.querySelector('#code .cm-line')).fontSize");
+    // Step: read the drawn size of one shown line number.
+    const numberSize = await executeExpression("getComputedStyle([...document.querySelectorAll('#code .cm-lineNumbers .cm-gutterElement')].find((element) => element.style.visibility !== 'hidden')).fontSize");
+    assert.deepEqual([lineSize, numberSize], ["12px", "12px"]);
+});
+
+test("test_line_number_top_equals_the_line_top", async () => {
+    // Scenario: each line number sits on the same height as its text line.
+    await resetEditorFixture();
+    await setEditorSource(TWO_BLOCKS);
+    await waitForTwoFrames();
+    // Step: both lists are in line order; the hidden number is not shown.
+    const json = await executeExpression<string>("JSON.stringify((() => { const numbers = [...document.querySelectorAll('#code .cm-lineNumbers .cm-gutterElement')].filter((element) => element.style.visibility !== 'hidden'); return [...document.querySelectorAll('#code .cm-line')].map((line, index) => Math.abs(line.getBoundingClientRect().top - numbers[index].getBoundingClientRect().top)); })())");
+    const distances = JSON.parse(json) as number[];
+    assert.equal(distances.length, 4);
+    assert.ok(distances.every((distance) => distance <= 1), json);
+});
+
 test("test_line_number_lines_up_with_the_first_row_of_a_wrapped_line", async () => {
     // Scenario: the number of a wrapped line sits at the top of that line.
     await loadScrollFixture();
