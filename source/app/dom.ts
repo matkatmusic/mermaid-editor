@@ -1,11 +1,13 @@
 import './page-shell.ts';
+import { SourceEditor } from '../views/editor-drawer/source-editor.ts';
 // import { LABEL_MARGIN_X } from '../model/node-size.ts';
 // declare const mermaid: any;
 // declare const mermaid: import('mermaid').Mermaid;
 
 export const darkModeToggle = document.getElementById('darkModeToggle') as HTMLInputElement;
-export const codeBox = document.getElementById('code') as HTMLTextAreaElement;
-export const sourceGutter = document.getElementById('sourceGutter')!;
+// export const codeBox = document.getElementById('code') as HTMLTextAreaElement;
+// export const sourceGutter = document.getElementById('sourceGutter')!;
+export const codeBox = new SourceEditor(document.getElementById('code')!);
 export const diagramBox = document.getElementById('diagram')!;
 export const errorBox = document.getElementById('error')!;
 export const errorLog = document.getElementById('errorLog')!;

@@ -1,7 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../../browser-harness.ts";
-import { executeExpression, send, waitForRender } from "../../cdp.ts";
+// import { executeExpression, send, waitForRender } from "../../cdp.ts";
+import { executeExpression, send, waitForExpression, waitForRender } from "../../cdp.ts";
 import { openEditorDrawer, resetEditorFixture, setEditorSource } from "../../editor-helpers.ts";
 
 registerBrowserHooks(import.meta.url, openEditorDrawer);
@@ -50,13 +51,16 @@ test("test_clicking_a_line_link_in_the_error_log_focuses_the_source_editor_and_s
   await startErrorLinkTest();
   await clickLinkWithMouse("errorLog");
   const selection = await readSourceSelection();
-  assert.equal(selection.activeId, "code");
+  // The focused element is inside the source editor.
+  // assert.equal(selection.activeId, "code");
+  assert.equal(await executeExpression("document.getElementById('code').contains(document.activeElement)"), true);
   assert.equal(selection.selectedText, selection.lineText);
 });
 
 test("test_clicking_a_line_link_scrolls_the_source_editor_to_that_line", async () => {
   await startErrorLinkTest();
   await clickLinkWithMouse("errorLog");
+  await waitForExpression("codeBox.scrollTop > 0");
   const selection = await readSourceSelection();
   assert.ok(selection.scrollTop > 0);
 });

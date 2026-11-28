@@ -2,7 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../../browser-harness.ts";
 // import { executeExpression, send, waitForRender, waitMilliseconds } from "../../cdp.ts";
-import { executeAndWaitForRender, executeExpression, send, waitForRender } from "../../cdp.ts";
+// import { executeAndWaitForRender, executeExpression, send, waitForRender } from "../../cdp.ts";
+import { executeAndWaitForRender, executeExpression, send, waitForExpression, waitForRender } from "../../cdp.ts";
 import { openEditorDrawer } from "../../editor-helpers.ts";
 import { SEARCH_FIXTURE } from "../../fixtures.ts";
 import { nodeIsInMainView, searchState, startSearchTest } from "../../search-helpers.ts";
@@ -99,6 +100,7 @@ test("test_search_scrolls_the_source_editor_to_a_match_far_down", async () => {
   await executeExpression(`codeBox.value = ${JSON.stringify(SEARCH_FIXTURE + "\n" + fillerLines + "\n%% zebra")}; codeBox.scrollTop = 0;`);
   await typeIntoSearchBox("zebra");
   assert.equal((await searchState()).counter, "1 / 1");
+  await waitForExpression("codeBox.scrollTop > 0");
   assert.ok(await executeExpression("codeBox.scrollTop > 0"));
 });
 

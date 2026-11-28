@@ -74,28 +74,36 @@ export async function getOutputScrollTop() {
 
 // export async function measureSourceLineBounds(lineIndex: number) {
 export async function measureSourceLineBounds(lineIndex: number): Promise<{ top: number; bottom: number; lineHeight: number }> {
-  // Measure one soft-wrapped source line with a hidden copy of the textarea text.
-  // return executeExpression(`JSON.stringify((() => {
+  // // Measure one soft-wrapped source line with a hidden copy of the textarea text.
+  // // return executeExpression(`JSON.stringify((() => {
+  // return executeExpression<string>(`JSON.stringify((() => {
+  //   const style = getComputedStyle(codeBox);
+  //   const mirror = document.createElement('div');
+  //   for (const name of ['fontFamily', 'fontSize', 'lineHeight', 'letterSpacing', 'tabSize', 'paddingTop', 'paddingBottom', 'paddingLeft', 'paddingRight', 'borderLeftWidth', 'borderRightWidth', 'boxSizing'])
+  //     mirror.style[name] = style[name];
+  //   mirror.style.position = 'absolute';
+  //   mirror.style.visibility = 'hidden';
+  //   mirror.style.width = codeBox.clientWidth + 'px';
+  //   mirror.style.whiteSpace = 'pre-wrap';
+  //   mirror.style.overflowWrap = 'break-word';
+  //   const lines = codeBox.value.split('\\n');
+  //   mirror.textContent = lines.slice(0, ${lineIndex}).map((line) => line + '\\n').join('');
+  //   const marker = document.createElement('span');
+  //   marker.textContent = lines[${lineIndex}] || '.';
+  //   mirror.appendChild(marker);
+  //   document.body.appendChild(mirror);
+  //   const top = marker.offsetTop;
+  //   const bottom = top + marker.offsetHeight;
+  //   mirror.remove();
+  //   return { top, bottom, lineHeight: parseFloat(style.lineHeight) || parseFloat(style.fontSize) * 1.2 };
+  // })())`).then(JSON.parse);
+  // Top and bottom of one source line, measured from the top of the editor text.
   return executeExpression<string>(`JSON.stringify((() => {
-    const style = getComputedStyle(codeBox);
-    const mirror = document.createElement('div');
-    for (const name of ['fontFamily', 'fontSize', 'lineHeight', 'letterSpacing', 'tabSize', 'paddingTop', 'paddingBottom', 'paddingLeft', 'paddingRight', 'borderLeftWidth', 'borderRightWidth', 'boxSizing'])
-      mirror.style[name] = style[name];
-    mirror.style.position = 'absolute';
-    mirror.style.visibility = 'hidden';
-    mirror.style.width = codeBox.clientWidth + 'px';
-    mirror.style.whiteSpace = 'pre-wrap';
-    mirror.style.overflowWrap = 'break-word';
-    const lines = codeBox.value.split('\\n');
-    mirror.textContent = lines.slice(0, ${lineIndex}).map((line) => line + '\\n').join('');
-    const marker = document.createElement('span');
-    marker.textContent = lines[${lineIndex}] || '.';
-    mirror.appendChild(marker);
-    document.body.appendChild(mirror);
-    const top = marker.offsetTop;
-    const bottom = top + marker.offsetHeight;
-    mirror.remove();
-    return { top, bottom, lineHeight: parseFloat(style.lineHeight) || parseFloat(style.fontSize) * 1.2 };
+    const text = codeBox.value.split('\\n')[${lineIndex}];
+    const line = [...document.querySelectorAll('#code .cm-line')].find((element) => element.textContent === text);
+    const contentTop = document.querySelector('#code .cm-content').getBoundingClientRect().top;
+    const rect = line.getBoundingClientRect();
+    return { top: rect.top - contentTop, bottom: rect.bottom - contentTop, lineHeight: parseFloat(getComputedStyle(line).lineHeight) };
   })())`).then(JSON.parse);
 }
 

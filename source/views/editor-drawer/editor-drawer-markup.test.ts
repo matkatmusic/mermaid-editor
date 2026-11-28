@@ -2,7 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { editorDrawerStyle, insertEditorDrawer } from "./editor-drawer-markup.ts";
 
-const EDITOR_DRAWER_IDS = "drawer editor codeRow sourceGutter code errorLog drawerToggle".split(" ");
+// const EDITOR_DRAWER_IDS = "drawer editor codeRow sourceGutter code errorLog drawerToggle".split(" ");
+const EDITOR_DRAWER_IDS = "drawer editor codeRow code errorLog drawerToggle".split(" ");
 
 test("test_insertEditorDrawer_adds_its_style_and_its_elements", () => {
     // Scenario: insertEditorDrawer puts its own style and its own markup on the page.

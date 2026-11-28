@@ -1,7 +1,7 @@
 import { codeBox } from '../../app/dom.ts';
 // import { setDrawerOpen } from '../header-bar/diagram-io.ts';
 import { setDrawerOpen } from './drawer-open.ts';
-import { measureSourceLines } from './source-lines.ts';
+// import { measureSourceLines } from './source-lines.ts';
 
 function selectSourceLine(lineNumber: number) {
   const lines = codeBox.value.split('\n');
@@ -9,9 +9,11 @@ function selectSourceLine(lineNumber: number) {
   for (let i = 0; i < lineNumber - 1; i++)
     start += lines[i].length + 1;
   setDrawerOpen(true);
-  const { tops } = measureSourceLines();
-  codeBox.scrollTop = tops[lineNumber - 1] - parseFloat(getComputedStyle(codeBox).paddingTop);
-  codeBox.focus({ preventScroll: true });
+  // const { tops } = measureSourceLines();
+  // codeBox.scrollTop = tops[lineNumber - 1] - parseFloat(getComputedStyle(codeBox).paddingTop);
+  codeBox.setScrollToLine(lineNumber - 1);
+  // codeBox.focus({ preventScroll: true });
+  codeBox.focus();
   codeBox.setSelectionRange(start, start + lines[lineNumber - 1].length);
 }
 

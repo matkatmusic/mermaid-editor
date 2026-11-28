@@ -2,10 +2,23 @@ export const editorDrawerStyle = `  #drawer { display: flex; height: 100%; borde
   #drawer.closed { border-right: none; }
   #editor { display: flex; flex-direction: column; width: 320px; height: 100%; }
   #codeRow { display: flex; flex: 1; min-height: 0; }
-  #sourceGutter { flex: none; width: 44px; overflow: hidden; box-sizing: border-box; background: var(--bg-light); color: var(--text-quiet); border-right: 1px solid var(--line); font-family: monospace; font-size: 14px; user-select: none; }
-  #sourceGutter div { position: relative; }
-  #sourceGutter span { position: absolute; right: 6px; }
-  #code { /* width: 320px; height: 100%; */ flex: 1; min-width: 0; box-sizing: border-box; padding: 12px; font-family: monospace; font-size: 14px; border: none; resize: none; background-attachment: local; background-repeat: no-repeat; }
+  /* #sourceGutter { flex: none; width: 44px; overflow: hidden; box-sizing: border-box; background: var(--bg-light); color: var(--text-quiet); border-right: 1px solid var(--line); font-family: monospace; font-size: 14px; user-select: none; } */
+  /* #sourceGutter div { position: relative; } */
+  /* #sourceGutter span { position: absolute; right: 6px; } */
+  /* #code { flex: 1; min-width: 0; box-sizing: border-box; padding: 12px; font-family: monospace; font-size: 14px; border: none; resize: none; background-attachment: local; background-repeat: no-repeat; } */
+  #code { flex: 1; min-width: 0; min-height: 0; }
+  #code > .cm-editor { height: 100%; background: var(--bg); color: var(--text); font-size: 14px; }
+  #code .cm-scroller { overflow: auto; font-family: monospace; }
+  #code .cm-gutters { background: var(--bg-light); color: var(--text-quiet); border-right: 1px solid var(--line); }
+  #code .cm-activeLineGutter { background: var(--line-soft); }
+  #code .cm-activeLine { background: transparent; }
+  #code .cm-cursor { border-left-color: var(--text); }
+  #code .cm-selectionBackground, #code .cm-focused .cm-selectionBackground { background: var(--line-soft); }
+  #code .cm-selectedNodeLine { background: color-mix(in srgb, var(--select-stroke) 25%, transparent); }
+  #code .cm-panels { background: var(--bg-light); color: var(--text); border-color: var(--line); }
+  #code .cm-textfield { background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 4px; }
+  #code .cm-panel.cm-search button { width: auto; font-size: 13px; padding: 2px 8px; background: var(--bg-light); background-image: none; color: var(--text); border: 1px solid var(--line); border-radius: 4px; }
+  #code .cm-panel.cm-search button[name=close] { background: transparent; border: none; color: var(--text); font-size: 18px; }
   /* #drawer.closed #code { display: none; } */
   #drawer.closed #editor { display: none; }
   #errorLog { display: none; }
@@ -16,9 +29,10 @@ export const editorDrawerStyle = `  #drawer { display: flex; height: 100%; borde
 export const editorDrawerMarkup = `    <div id="drawer" class="closed">
       <div id="editor">
         <div id="codeRow">
-          <div id="sourceGutter" aria-hidden="true"></div>
-          <textarea id="code">flowchart TD
-  B_NEW[New idea]</textarea>
+          <!-- <div id="sourceGutter" aria-hidden="true"></div> -->
+          <!-- <textarea id="code">: the source editor (source-editor.ts) fills this element -->
+          <div id="code">flowchart TD
+  B_NEW[New idea]</div>
         </div>
         <pre id="errorLog"></pre>
       </div>
