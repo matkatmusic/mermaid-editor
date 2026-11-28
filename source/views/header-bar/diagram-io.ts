@@ -9,13 +9,16 @@ export function setStatus(text: string) {
   statusBox.textContent = text;
   function clearStatusIfUnchanged() {
     if (statusBox.textContent === text)
-      statusBox.textContent = state.loadedPath ?? '';
+      // statusBox.textContent = state.loadedPath ?? '';
+      statusBox.textContent = '';
   }
   setTimeout(clearStatusIfUnchanged, 2000);
 }
 
 export async function loadList() {
-  currentFileName.textContent = state.currentName ?? '';
+  // currentFileName.textContent = state.currentName ?? '';
+  currentFileName.textContent = state.currentName ?? state.loadedPath?.split('/').pop() ?? '';
+  currentFileName.title = state.loadedPath ?? '';
   const listResponse = await fetch('/api/diagrams');
   // const names = await listResponse.json();
   const names: string[] = await listResponse.json();

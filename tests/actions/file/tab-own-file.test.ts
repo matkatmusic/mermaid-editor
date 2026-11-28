@@ -118,9 +118,11 @@ test("test_each_tab_keeps_shows_and_saves_its_own_opened_file", async () => {
     await waitForExpression('state.watcher.readyState === 1'); await waitForExpression('state.watcher.readyState === 1', 5000, tabB.evaluate);
     // Step: each tab shows its own file, text and name.
     assert.match(await executeExpression("codeBox.value"), /B_FILE_ONE/);
-    assert.equal(await executeExpression("document.getElementById('status').textContent"), file1);
+    // assert.equal(await executeExpression("document.getElementById('status').textContent"), file1);
+    assert.equal(await executeExpression("document.getElementById('currentFileName').title"), file1);
     assert.match(await tabB.evaluate("codeBox.value"), /B_FILE_TWO/);
-    assert.equal(await tabB.evaluate("document.getElementById('status').textContent"), file2);
+    // assert.equal(await tabB.evaluate("document.getElementById('status').textContent"), file2);
+    assert.equal(await tabB.evaluate("document.getElementById('currentFileName').title"), file2);
     // Step: an edit saved in tab A writes only file1.
     await executeExpression("codeBox.value += '\\n  B_EDIT_IN_A[\"edit\"]'; document.getElementById('saveBtn').click()");
     // await waitMilliseconds(800);

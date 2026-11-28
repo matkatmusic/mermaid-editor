@@ -50,7 +50,8 @@ export async function showOpenedFile(path: string, text: string) {
   // state.openedFileHandle = fileHandle;
   state.openedFileHandle = null;
   state.loadedPath = path;
-  statusBox.textContent = path;
+  // statusBox.textContent = path;
+  statusBox.textContent = '';
   state.pathFolderHandle = null;
   state.pathView = null;
   codeBox.readOnly = false;

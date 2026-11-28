@@ -67,13 +67,15 @@ async function readPageAfterFailedLoad(failingLoad: string) {
     await executeExpression(`showOpenedFile(${JSON.stringify(OPEN_PATH)}, 'flowchart TD\\n  B_KEPT["Kept"]')`);
     // await waitMilliseconds(800);
     const failed: boolean = await executeExpression(`${failingLoad}.then(() => false, () => true)`);
-    return { failed, status: await executeExpression("document.getElementById('status').textContent") as string, source: await readCodeBox() };
+    // return { failed, status: await executeExpression("document.getElementById('status').textContent") as string, source: await readCodeBox() };
+    return { failed, shownPath: await executeExpression("document.getElementById('currentFileName').title") as string, source: await readCodeBox() };
 }
 
 test("test_a_failed_open_of_a_broken_file_keeps_the_open_file_as_the_save_target", async () => {
     const page = await readPageAfterFailedLoad(`showOpenedFile('/tmp/file-format-broken.mmd', ${JSON.stringify(BROKEN_SOURCE_WITHOUT_VERSION)})`);
     assert.equal(page.failed, true);
-    assert.equal(page.status, OPEN_PATH);
+    // assert.equal(page.status, OPEN_PATH);
+    assert.equal(page.shownPath, OPEN_PATH);
     assert.ok(page.source.includes("B_KEPT"), page.source);
 });
 

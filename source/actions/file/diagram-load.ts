@@ -31,7 +31,8 @@ export async function loadDiagram(name: string) {
   // sessionStorage.setItem('loadedDiagram', name);
   sessionStorage.setItem('tabOpenedFile', JSON.stringify({ name }));
   state.openedFileHandle = null;
-  statusBox.textContent = state.loadedPath ?? '';
+  // statusBox.textContent = state.loadedPath ?? '';
+  statusBox.textContent = '';
   phonePath.length = 0;
   state.pathView = null;
   codeBox.readOnly = false;
