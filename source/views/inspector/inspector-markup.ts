@@ -110,7 +110,8 @@ export const inspectorMarkup = `<aside id="nodeInspector" role="dialog" aria-lab
   </div>
   <div id="nodeTextNotesRow">
   <div id="nodeTextColumn">
-  <label class="inspector-text-row"><span>Node text:</span><textarea id="nodeTextInput" rows="2"></textarea></label>
+  <!-- <label class="inspector-text-row"><span>Node text:</span><textarea id="nodeTextInput" rows="2"></textarea></label> -->
+  <label class="inspector-text-row"><span>Node text:</span><textarea id="nodeTextInput" rows="3"></textarea></label>
   <div id="nodeTextHint" class="inspector-hint">shift-enter: new line</div>
   </div>
   <div id="nodeNotesRow">

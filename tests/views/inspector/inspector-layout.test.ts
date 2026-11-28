@@ -177,3 +177,23 @@ for (const [kindName, nodeId] of [["static", "B_START"], ["decision", "Q_ASK"], 
     }
   });
 }
+
+test("test_node_text_box_shows_3_full_lines_of_text_at_its_default_height", async () => {
+    // Scenario: a block is selected and the user never dragged the inspector.
+    await resetEditorFixture();
+    await setEditorSource(SOURCE);
+    await clickNodeWithMouse("B_START");
+    // Step: one line of text is the height that one more line adds to the text.
+    const { visibleLines } = JSON.parse(await executeExpression<string>(`JSON.stringify((() => {
+        const input = document.getElementById('nodeTextInput');
+        input.value = Array(8).fill('line').join('\\n');
+        const heightOfEight = input.scrollHeight;
+        input.value = Array(9).fill('line').join('\\n');
+        const lineHeight = input.scrollHeight - heightOfEight;
+        const style = getComputedStyle(input);
+        return { visibleLines: (input.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom)) / lineHeight };
+    })())`)) as { visibleLines: number };
+    // Step: at least 3 lines fit between the paddings, and a 4th line does not.
+    assert.ok(visibleLines >= 3, `${visibleLines} lines`);
+    assert.ok(visibleLines < 4, `${visibleLines} lines`);
+});
