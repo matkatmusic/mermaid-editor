@@ -4,7 +4,8 @@ import assert from "node:assert/strict";
 import { findNodeIdAtMatch, findShownMatchIndex, findSourceMatches } from "./source-search.ts";
 import { parseEditorGraph } from "./editor-graph-parse.ts";
 
-const SOURCE = 'flowchart TD\n    B_A["Start"] --> B_B["End"]';
+// const SOURCE = 'flowchart TD\n    B_A["Start"] --> B_B["End"]';
+const SOURCE = 'flowchart TD\n    B_A["Start"]\n    B_B["End"]';
 
 function isEveryNodeDrawn() {
     return true;

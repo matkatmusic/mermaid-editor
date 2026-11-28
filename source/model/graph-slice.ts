@@ -1,8 +1,9 @@
-import { codeBox } from '../app/dom.ts';
+// import { codeBox } from '../app/dom.ts';
 // import type { Edge } from '../app/dom.ts';
 import type { Edge } from './editor-types.ts';
-import { phonePath, state } from '../app/state.ts';
+// import { phonePath, state } from '../app/state.ts';
 import { choicesOf } from './path-view-model.ts';
+import type { PhoneViewState } from './phone-render.ts';
 
 export function parentOf(id: string, edges: Edge[]) {
   let found: Edge | undefined;
@@ -15,9 +16,11 @@ export function parentOf(id: string, edges: Edge[]) {
   return found![0];
 }
 
-export function labelOf(id: string) {
+// export function labelOf(id: string) {
+export function labelOf(id: string, source: string) {
   const trimmedLines = [];
-  for (const s of codeBox.value.split('\n')) {
+  // for (const s of codeBox.value.split('\n')) {
+  for (const s of source.split('\n')) {
     trimmedLines.push(s.trim());
   }
   const shapePattern = /^[\[{(]/;
@@ -71,12 +74,16 @@ export function contextualDecisionSliceIds(decisionId: string, edges: Edge[]) {
   return ids;
 }
 
-export function sliceIds(edges: Edge[]) {
-  const focusNodeId = state.functionsOnly ? null : state.phoneFocusNodeId;
-  const hasFocusedDecisionContext = focusNodeId !== null && state.phoneFocusUsesDecisionContext;
+// export function sliceIds(edges: Edge[]) {
+export function sliceIds(edges: Edge[], view: PhoneViewState, answers: string[]) {
+  // const focusNodeId = state.functionsOnly ? null : state.phoneFocusNodeId;
+  const focusNodeId = view.functionsOnly ? null : view.phoneFocusNodeId;
+  // const hasFocusedDecisionContext = focusNodeId !== null && state.phoneFocusUsesDecisionContext;
+  const hasFocusedDecisionContext = focusNodeId !== null && view.phoneFocusUsesDecisionContext;
   if (hasFocusedDecisionContext)
     return contextualDecisionSliceIds(focusNodeId, edges);
-  const last = state.functionsOnly ? undefined : state.phonePreviewChoiceId ?? phonePath[phonePath.length - 1];
+  // const last = state.functionsOnly ? undefined : state.phonePreviewChoiceId ?? phonePath[phonePath.length - 1];
+  const last = view.functionsOnly ? undefined : view.phonePreviewChoiceId ?? answers[answers.length - 1];
   const ids = focusNodeId
     ? [focusNodeId]
     : last
@@ -102,8 +109,10 @@ export function sliceIds(edges: Edge[]) {
   }
 }
 
-export function siblingIds(ids: string[], edges: Edge[]) {
-  const hasDecisionContext = state.phoneFocusUsesDecisionContext || state.phonePreviewChoiceId || phonePath.length;
+// export function siblingIds(ids: string[], edges: Edge[]) {
+export function siblingIds(ids: string[], edges: Edge[], view: PhoneViewState, answers: string[]) {
+  // const hasDecisionContext = state.phoneFocusUsesDecisionContext || state.phonePreviewChoiceId || phonePath.length;
+  const hasDecisionContext = view.phoneFocusUsesDecisionContext || view.phonePreviewChoiceId || answers.length;
   if (!hasDecisionContext)
     return [];
   const found = [];

@@ -83,7 +83,8 @@ export async function render() {
     // A view sets the phone path here, so this runs before sliceIds reads it.
     const viewSource = buildMainViewSource(graph);
     // state.currentBottomQ is kept for the main-view decision-focus/preview integration (decision-nav.ts, editor-events.ts); the phone pane itself no longer needs it.
-    const ids = edges.length > 0 ? sliceIds(edges) : [];
+    // const ids = edges.length > 0 ? sliceIds(edges) : [];
+    const ids = edges.length > 0 ? sliceIds(edges, state, phonePath) : [];
     const reversedIds = [...ids].reverse();
     let bottomQ = state.phoneFocusNodeId && graph.nodes.get(state.phoneFocusNodeId)?.kind === 'question'
       ? state.phoneFocusNodeId

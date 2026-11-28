@@ -43,14 +43,18 @@ function buildRowsFromIdSequence(ids: string[], graph: EditorGraph, activeId: st
 
 // Previews a main-view-clicked decision on the phone: masked lead-in, open focus, nothing revert-clickable.
 function buildFocusRows(edges: Edge[], graph: EditorGraph, focusNodeId: string): Row[] {
-  const ids = sliceIds(edges);
-  const siblings = siblingIds(ids, edges);
+  // const ids = sliceIds(edges);
+  // const siblings = siblingIds(ids, edges);
+  const ids = sliceIds(edges, state, phonePath);
+  const siblings = siblingIds(ids, edges, state, phonePath);
   return buildRowsFromIdSequence(ids, graph, focusNodeId, ids[1], siblings);
 }
 
 function buildPreviewRows(edges: Edge[], graph: EditorGraph): Row[] {
-  const ids = sliceIds(edges);
-  const siblings = siblingIds(ids, edges);
+  // const ids = sliceIds(edges);
+  // const siblings = siblingIds(ids, edges);
+  const ids = sliceIds(edges, state, phonePath);
+  const siblings = siblingIds(ids, edges, state, phonePath);
   const reversedIds = [...ids].reverse();
   let activeId: string | undefined;
   for (const id of reversedIds) {
