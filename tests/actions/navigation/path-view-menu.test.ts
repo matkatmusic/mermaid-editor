@@ -87,9 +87,11 @@ test('test_view_menu_shows_all_paths_after_the_program_closes_the_view', async (
 test('test_view_menu_is_disabled_while_functions_only_is_on', async () => {
     await loadFullDiagram();
     // Action: turn functions only on, read the menu, then turn it off for the later tests.
+    await executeExpression(`document.getElementById('viewOptionsMenu').open = true`);
     await clickButtonWithMouse('#functionsOnlyToggle');
     const isDisabled = await executeExpression(`document.getElementById('pathViewSelect').disabled`);
     await clickButtonWithMouse('#functionsOnlyToggle');
+    await executeExpression(`document.getElementById('viewOptionsMenu').open = false`);
     // Check: the menu was disabled.
     assert.equal(isDisabled, true);
 });

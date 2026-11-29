@@ -51,6 +51,13 @@ function readToggleChecked() {
     return executeExpression("document.getElementById('copyIdOnSelectToggle').checked");
 }
 
+// The checkbox sits in the Options menu; the menu closes again so it covers no block.
+async function clickCopyIdToggleInTheMenu() {
+    await executeExpression("document.getElementById('viewOptionsMenu').open = true");
+    await dispatchClickWithMouse('#copyIdOnSelectToggle');
+    await executeExpression("document.getElementById('viewOptionsMenu').open = false");
+}
+
 // The control type and the text of its label.
 function readControlKind(id: string) {
     return executeExpression(`(() => { const control = document.getElementById('${id}'); return [control.type, control.parentElement.tagName, control.parentElement.textContent.trim()].join('|'); })()`);
@@ -79,7 +86,8 @@ test('test_click_on_a_block_copies_its_id_when_on', async () => {
 test('test_click_on_a_block_copies_nothing_when_off', async () => {
     await startCopyTest();
     // await dispatchClickWithMouse('#copyIdOnSelectBtn');
-    await dispatchClickWithMouse('#copyIdOnSelectToggle');
+    // await dispatchClickWithMouse('#copyIdOnSelectToggle');
+    await clickCopyIdToggleInTheMenu();
     await clickNodeWithMouse('B_B');
     assert.deepEqual(await readCopiedTexts(), []);
 });
@@ -144,7 +152,8 @@ test('test_connecting_shift_click_copies_nothing', async () => {
 test('test_copy_id_on_select_off_state_survives_a_reload', async () => {
     await startCopyTest();
     // await dispatchClickWithMouse('#copyIdOnSelectBtn');
-    await dispatchClickWithMouse('#copyIdOnSelectToggle');
+    // await dispatchClickWithMouse('#copyIdOnSelectToggle');
+    await clickCopyIdToggleInTheMenu();
     await reloadPage();
     // assert.equal(await readTogglePressed(), 'false');
     assert.equal(await readToggleChecked(), false);

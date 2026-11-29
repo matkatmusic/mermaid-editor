@@ -99,3 +99,9 @@ async function writeAllPathsWithEditsDisabled() {
 }
 
 document.getElementById('exportAllPathsBtn')!.addEventListener('click', writeAllPathsWithEditsDisabled);
+
+function closeViewOptionsMenu() {
+  (document.getElementById('viewOptionsMenu') as HTMLDetailsElement).open = false;
+}
+
+document.getElementById('exportAllPathsBtn')!.addEventListener('click', closeViewOptionsMenu);

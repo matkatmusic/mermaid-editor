@@ -3,6 +3,7 @@ import { KEY_GROUPS } from "./key-list.ts";
 export const headerBarStyle = `  /* #header { display: flex; gap: 8px; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--line); } */
   /* The toolbar wraps to a second line instead of making the page wider than the window. */
   /* #header { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--line); } */
+  /* #header { position: relative; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 4px 12px; border-bottom: 1px solid var(--line); font-size: 11px; white-space: nowrap; } */
   #header { position: relative; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; padding: 4px 8px; border-bottom: 1px solid var(--line); font-size: 11px; white-space: nowrap; }
   /* #header button, #header select { padding: 6px 10px; } */
   #header button, #header select, #header input { font-size: 11px; }
@@ -35,7 +36,10 @@ export const headerBarStyle = `  /* #header { display: flex; gap: 8px; align-ite
   #header #editorHistoryControls button:disabled { opacity: 0.35; cursor: default; }
   #header #editorHistoryControls svg { width: 14px; height: 14px; }
   /* The closed view menu cuts its longest name short, so the header stays on one line; the open list shows it all. */
-  #header #pathViewSelect { max-width: 165px; }
+  /* #header #pathViewSelect { max-width: 165px; } */
+  #viewOptionsMenu { position: relative; border-radius: 10px; background: var(--bg-light); }
+  #viewOptionsBtn { cursor: pointer; padding: 3px 8px; list-style: none; }
+  #viewOptionsMenu[open] > #viewOptionsMenuItems { position: absolute; top: 100%; left: 0; z-index: 30; display: flex; flex-direction: column; gap: 4px; padding: 4px; white-space: nowrap; background: var(--bg); border: 1px solid var(--line); box-shadow: 0 2px 6px rgba(0,0,0,0.2); }
   #keysMenu { position: relative; border-radius: 10px; background: var(--bg-light); }
   #keysBtn { cursor: pointer; padding: 3px 8px; list-style: none; }
   #keysPopup { position: absolute; top: 100%; right: 0; z-index: 30; max-height: calc(100vh - 60px); overflow: auto; padding: 6px 10px; background: var(--bg); border: 1px solid var(--line); box-shadow: 0 2px 6px rgba(0,0,0,0.2); }
@@ -120,10 +124,18 @@ export const headerBarMarkup = `<div id="header">
     </details>
     <button id="minimapBtn" type="button" aria-label="Minimap" title="Minimap" aria-pressed="false"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15"/><path d="M15 6v15"/></svg></button>
   </div>
-  <label><input type="checkbox" id="functionsOnlyToggle"> Functions only</label>
+  <!-- <label><input type="checkbox" id="functionsOnlyToggle"> Functions only</label> -->
   <!-- <button id="copyIdOnSelectBtn" type="button" aria-pressed="true">Copy ID on select</button> -->
-  <label><input type="checkbox" id="copyIdOnSelectToggle" checked> Copy ID on select</label>
-  <button id="exportAllPathsBtn" type="button">Export all paths</button>
+  <!-- <label><input type="checkbox" id="copyIdOnSelectToggle" checked> Copy ID on select</label> -->
+  <!-- <button id="exportAllPathsBtn" type="button">Export all paths</button> -->
+  <details id="viewOptionsMenu">
+    <summary id="viewOptionsBtn">Options</summary>
+    <div id="viewOptionsMenuItems">
+      <label><input type="checkbox" id="functionsOnlyToggle"> Functions only</label>
+      <label><input type="checkbox" id="copyIdOnSelectToggle" checked> Copy ID on select</label>
+      <button id="exportAllPathsBtn" type="button">Export all paths</button>
+    </div>
+  </details>
   <!-- <button id="onePathViewBtn" type="button" aria-pressed="false">One path view</button> -->
   <select id="pathViewSelect" aria-label="View">
     <option value="all">All paths (full diagram)</option>
