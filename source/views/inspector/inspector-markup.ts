@@ -3,8 +3,10 @@ import { ACTION_ICONS } from './action-icons.ts';
 export const inspectorStyle = `  #nodeActions[inert], #nodeInspector [inert] { opacity: 0.5; }
   /* #nodeInspector { position: fixed; z-index: 20; box-sizing: border-box; width: 320px; padding: 12px 16px 16px; background: var(--bg); border: 1px solid var(--line-soft); border-radius: 22px; box-shadow: 0 4px 16px rgba(0,0,0,0.25); font-family: monospace; } */
   /* #nodeInspector { position: relative; box-sizing: border-box; flex: none; display: flex; flex-direction: column; gap: 8px; padding: 8px; border-top: 1px solid var(--line); font-family: monospace; } */
-  #nodeInspector { position: relative; box-sizing: border-box; flex: none; display: flex; flex-direction: column; gap: 8px; padding: 8px; border-top: 1px solid var(--line); font-family: monospace; font-size: var(--inspector-font-size, 11px); }
-  #nodeInspector input, #nodeInspector select, #nodeInspector textarea, #nodeInspector button { font-size: inherit; }
+  /* #nodeInspector { position: relative; box-sizing: border-box; flex: none; display: flex; flex-direction: column; gap: 8px; padding: 8px; border-top: 1px solid var(--line); font-family: monospace; font-size: var(--inspector-font-size, 11px); } */
+  #nodeInspector { position: relative; box-sizing: border-box; flex: none; display: flex; flex-direction: column; gap: 8px; padding: 8px; border-top: 1px solid var(--line); font-size: var(--inspector-font-size, 11px); }
+  /* #nodeInspector input, #nodeInspector select, #nodeInspector textarea, #nodeInspector button { font-size: inherit; } */
+  #nodeInspector input, #nodeInspector select, #nodeInspector textarea, #nodeInspector button { font-family: inherit; font-size: inherit; }
   /* #nodeInspector[hidden] { visibility: hidden; } */
   #nodeInspector[hidden] { opacity: 0.5; pointer-events: none; }
   #nodeInspector h2 { display: none; }

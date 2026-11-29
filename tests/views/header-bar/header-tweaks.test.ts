@@ -207,6 +207,15 @@ for (const size of [11, 18]) {
     });
 }
 
+test("test_the_node_inspector_labels_and_fields_use_the_font_family_of_the_header_buttons", async () => {
+    await startAtDefaults();
+    await dispatchNodeClick("Q_Q1");
+    // Read the font family of a header button.
+    const headerFontFamily = await executeExpression<string>("getComputedStyle(document.getElementById('viewOptionsBtn')).fontFamily");
+    // Each shown label and field of the inspector has that one font family.
+    assert.deepEqual(await readList("JSON.stringify([...new Set([...document.querySelectorAll('#nodeInspector label, #nodeInspector span, #nodeInspector input, #nodeInspector textarea, #nodeInspector select, #nodeInspector #classPickerBtn')].filter((each) => each.checkVisibility()).map((each) => getComputedStyle(each).fontFamily))])"), [headerFontFamily]);
+});
+
 test("test_the_inspector_font_size_picker_changes_the_labels_and_fields", async () => {
     await startAtDefaults();
     await dispatchNodeClick("Q_Q1");
