@@ -1,7 +1,7 @@
 // import { checkTypedNodeName, commitNodeName, isNodeNameBoxInvalid, refuseMoveWhileNodeNameIsInvalid } from './editor-rename.ts';
 import { checkTypedNodeName, commitNodeName, refuseMoveWhileNodeNameIsInvalid } from './editor-rename.ts';
 import { isNodeNameBoxInvalid } from '../../views/inspector/node-inspector.ts';
-import { decisionShapeSwitch, destinationSelect, nodeAlignRow, nodeInspectorActions, nodeNameInput, nodeNotesInput, nodeTextInput, outputBox, walkBackBtn, walkBackChoices, walkBackDialog } from '../../app/dom.ts';
+import { decisionShapeSwitch, destinationSelect, nodeAlignRow, nodeInspectorActions, nodeLevelSelect, nodeNameInput, nodeNotesInput, nodeTextInput, outputBox, walkBackBtn, walkBackChoices, walkBackDialog } from '../../app/dom.ts';
 import { getNodeId, isPointInsideLabelText } from '../../views/main-diagram/render-helpers.ts';
 // import { selectEditorNode } from './editor-actions.ts';
 import { selectEditorNode, setEditorActionPromise } from './editor-actions.ts';
@@ -13,7 +13,7 @@ import { insertDecisionBefore, insertStaticBefore } from './editor-insert-before
 import { removeBlock, removeChoice, removeChoices } from './editor-remove.ts';
 import { applyQuestionRemoval, clearQuestionRemoval, moveRemovalPreview, removeQuestion } from './editor-remove-question.ts';
 import { applyEditorRedo, applyEditorUndo } from './editor-history.ts';
-import { applyDestination, applyDestinationSelection, updateDecisionShape, updateNodeNote, updateNodeText } from './editor-commit.ts';
+import { applyDestination, applyDestinationSelection, updateDecisionShape, updateNodeLevel, updateNodeNote, updateNodeText } from './editor-commit.ts';
 import { addChoiceOnDecision, insertDecisionAfterNode, insertStaticAfterNode } from './editor-insert-after.ts';
 // import { getOneLineLabel } from '../../model/editor-parse.ts';
 import { openWalkBackDialog } from '../../views/inspector/walk-back-dialog.ts';
@@ -266,6 +266,10 @@ function writeNodeNoteOnEnter(event: KeyboardEvent) {
   updateNodeNote();
 }
 nodeNotesInput.addEventListener('keydown', writeNodeNoteOnEnter);
+function writeNodeLevelOnChange() {
+  updateNodeLevel();
+}
+nodeLevelSelect.addEventListener('change', writeNodeLevelOnChange);
 function clearSelectionOnEscape(event: KeyboardEvent) {
   if (event.key !== 'Escape')
     return;

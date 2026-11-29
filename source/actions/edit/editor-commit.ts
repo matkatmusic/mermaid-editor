@@ -11,7 +11,7 @@ import { getEditorGraph } from '../../model/editor-graph.ts';
 import { moveNodeToViewportCenter } from '../../views/main-diagram/zoom.ts';
 import '../navigation/decision-nav.ts';
 import { createDecisionAfter, createStaticAfter } from './editor-insert-after.ts';
-import { destinationSelect, diagramBox, nodeNotesInput, nodeTextInput, outputBox } from '../../app/dom.ts';
+import { destinationSelect, diagramBox, nodeLevelSelect, nodeNotesInput, nodeTextInput, outputBox } from '../../app/dom.ts';
 import { buildSourceWithNodeProps } from '../../model/node-props.ts';
 import { buildSourceWithoutNodeSize } from '../../model/node-size.ts';
 import { refuseEditInPathView } from '../navigation/path-view.ts';
@@ -62,6 +62,21 @@ export function updateNodeNote(id = state.selectedEditorNodeId, text = nodeNotes
     await applyEditorSource(buildSourceWithNodeProps(graph.lines.join('\n'), node.id, { note }));
   }
   appendEditorAction(applyNodeNoteUpdate);
+}
+
+// An empty choice is "none": the props line then has no level.
+export function updateNodeLevel(id = state.selectedEditorNodeId, choice = nodeLevelSelect.value) {
+  if (!id)
+    return;
+  async function applyNodeLevelUpdate() {
+    const graph = getEditorGraph();
+    const node = graph.nodes.get(id!);
+    if (!node)
+      return;
+    const level = choice ? Number(choice) : undefined;
+    await applyEditorSource(buildSourceWithNodeProps(graph.lines.join('\n'), node.id, { level }));
+  }
+  appendEditorAction(applyNodeLevelUpdate);
 }
 
 export function updateNodeText(id = state.selectedEditorNodeId, text = nodeTextInput.value.trim()) {

@@ -47,6 +47,9 @@ export const inspectorStyle = `  #nodeActions[inert], #nodeInspector [inert] { o
   #inspectorBottomRow { flex-wrap: wrap; }
   #inspectorBottomRow #nodeInspectorControls:not([hidden]) { display: contents; }
   #inspectorBottomRow #nodeClassRow { flex: 1 1 240px; min-width: 0; }
+  #inspectorBottomRow #nodeLevelRow { flex: none; }
+  #nodeLevelRow[hidden] { display: none; }
+  #nodeLevelSelect { padding: 6px 8px; border: 2px solid var(--border-input); border-radius: 4px; background: var(--bg); color: var(--text); font: inherit; }
   /* Retired by task 98 layout change: the align buttons moved into the kind row.
   #nodeAlignRow { order: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 13px; }
   #nodeAlignRow[hidden] { display: none; }
@@ -152,6 +155,7 @@ export const inspectorMarkup = `<aside id="nodeInspector" role="dialog" aria-lab
       <div id="classPickerList" hidden></div>
     </div>
   </div>
+  <label id="nodeLevelRow" class="inspector-text-row"><span>Level:</span><select id="nodeLevelSelect"><option value="">none</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
   <!-- Retired by task 98 layout change: the align buttons moved into #nodeKindRow.
   <div id="nodeAlignRow" hidden>
     <span>Text align</span>

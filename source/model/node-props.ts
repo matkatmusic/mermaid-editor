@@ -3,6 +3,8 @@ import type { Alignment, Justification } from './node-align.ts';
 
 export interface NodeProps {
     blockId: string;
+    // 1 to 5; 5 is the most important level.
+    level?: number;
     alignment?: Alignment;
     justification?: Justification;
     width?: number;
@@ -19,8 +21,10 @@ export function parsePropsLine(line: string): NodeProps | null {
 }
 
 // The keys are named one by one so every line has the same key order; JSON leaves out an undefined value.
-export function buildPropsLine({ blockId, alignment, justification, width, height, note }: NodeProps) {
-    return `${PROPS_PREFIX} ${JSON.stringify({ blockId, alignment, justification, width, height, note })}`;
+// export function buildPropsLine({ blockId, alignment, justification, width, height, note }: NodeProps) {
+//     return `${PROPS_PREFIX} ${JSON.stringify({ blockId, alignment, justification, width, height, note })}`;
+export function buildPropsLine({ blockId, level, alignment, justification, width, height, note }: NodeProps) {
+    return `${PROPS_PREFIX} ${JSON.stringify({ blockId, level, alignment, justification, width, height, note })}`;
 }
 
 export function getNodeProps(lines: string[], id: string): NodeProps {

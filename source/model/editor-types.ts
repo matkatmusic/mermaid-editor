@@ -12,6 +12,8 @@ export interface EditorNode {
   isHexagon: boolean;
   // Node box size in px at 100% zoom, from the node's `%% ==size==:` line; undefined when the node has none.
   size?: { width: number; height: number };
+  // From the node's props line: 1 to 5, 5 is the most important level.
+  level?: number;
 }
 
 // export const NOTE_PREFIX = '%% ==note==:';

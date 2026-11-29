@@ -144,7 +144,8 @@ export function parseEditorGraph(source: string): { graph: EditorGraph; problems
       if (props.height !== undefined)
         size = { width: props.width, height: props.height };
     }
-    nodes.set(id, { id, kind, label: decl.label, note: props?.note ?? '', lineIndex: decl.lineIndex, isHexagon: decl.shape === 'hexagon', size });
+    // nodes.set(id, { id, kind, label: decl.label, note: props?.note ?? '', lineIndex: decl.lineIndex, isHexagon: decl.shape === 'hexagon', size });
+    nodes.set(id, { id, kind, label: decl.label, note: props?.note ?? '', lineIndex: decl.lineIndex, isHexagon: decl.shape === 'hexagon', size, level: props?.level });
   }
   return { graph: { lines, nodes, edges }, problems: uniqueProblems };
 }

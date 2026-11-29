@@ -1,4 +1,4 @@
-import { classesMenuBtn, codeBox, destinationRow, nodeActions, nodeAlignRow, nodeClassRow, nodeInspectorActions, nodeInspectorRemovalPreview, nodeTextInput, openFileBtn, phoneDiagramBox, selectBox } from '../../app/dom.ts';
+import { classesMenuBtn, codeBox, destinationRow, nodeActions, nodeAlignRow, nodeClassRow, nodeInspectorActions, nodeInspectorRemovalPreview, nodeLevelRow, nodeTextInput, openFileBtn, phoneDiagramBox, selectBox } from '../../app/dom.ts';
 // import type { Edge } from '../../app/dom.ts';
 import type { Edge } from '../../model/editor-types.ts';
 // import { parseEdges } from './diagram-source.ts';
@@ -56,6 +56,7 @@ function disableDiagramEdits() {
   nodeActions.inert = true;
   nodeTextInput.inert = true;
   nodeClassRow.inert = true;
+  nodeLevelRow.inert = true;
   nodeAlignRow.inert = true;
   nodeInspectorActions.inert = true;
   destinationRow.inert = true;
@@ -76,6 +77,7 @@ function enableDiagramEdits() {
   nodeActions.inert = false;
   nodeTextInput.inert = false;
   nodeClassRow.inert = false;
+  nodeLevelRow.inert = false;
   nodeAlignRow.inert = false;
   nodeInspectorActions.inert = false;
   destinationRow.inert = false;

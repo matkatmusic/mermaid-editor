@@ -5,7 +5,7 @@ import { getEditorGraph } from '../../model/editor-graph.ts';
 import { checkNodeName, getNodeNamePart, getParentQuestionId } from '../../model/node-name.ts';
 import type { NameCheck } from '../../model/node-name.ts';
 // import { decisionShapeRow, decisionShapeSwitch, nodeKindChoiceBox, nodeKindQuestionBox, nodeKindStaticBox, nodeNameInput, nodeParentLabel, destinationRow, destinationSelect, nodeAlignRow, nodeClassRow, nodeInspector, nodeInspectorActions, nodeInspectorControls, nodeInspectorDismissBtn, nodeInspectorRemovalPreview, nodeInspectorTitle, nodeNotesInput, nodeNotesRow, nodeTextInput, walkBackBtn } from '../../app/dom.ts';
-import { decisionShapeRow, decisionShapeSwitch, inspectorNotice, nodeKindChoiceBox, nodeKindQuestionBox, nodeKindStaticBox, nodeNameCheck, nodeNameInput, nodeParentLabel, destinationRow, destinationSelect, nodeAlignRow, nodeClassRow, nodeInspector, nodeInspectorActions, nodeInspectorControls, nodeInspectorDismissBtn, nodeInspectorRemovalPreview, nodeInspectorTitle, nodeNotesInput, nodeNotesRow, nodeTextInput, walkBackBtn } from '../../app/dom.ts';
+import { decisionShapeRow, decisionShapeSwitch, inspectorNotice, nodeKindChoiceBox, nodeKindQuestionBox, nodeKindStaticBox, nodeNameCheck, nodeNameInput, nodeParentLabel, destinationRow, destinationSelect, nodeAlignRow, nodeClassRow, nodeInspector, nodeInspectorActions, nodeInspectorControls, nodeInspectorDismissBtn, nodeInspectorRemovalPreview, nodeInspectorTitle, nodeNotesInput, nodeNotesRow, nodeTextInput, walkBackBtn, nodeLevelRow, nodeLevelSelect } from '../../app/dom.ts';
 import { NEW_DECISION_DESTINATION, NEW_STATIC_DESTINATION, state } from '../../app/state.ts';
 import { findOutgoingDestination } from '../../model/source-edit.ts';
 import { decodeLabelLineBreaks, decodeLabelQuotes, getOneLineLabel } from '../../model/editor-parse.ts';
@@ -139,6 +139,7 @@ export function renderNodeInspector() {
     nodeAlignRow.hidden = true;
     nodeTextInput.value = '';
     nodeNotesInput.value = '';
+    nodeLevelSelect.value = '';
     clearInspectorFocus();
     return;
   }
@@ -169,6 +170,8 @@ export function renderNodeInspector() {
   // nodeTypeInput.value = node.kind === 'block' ? nodeType : '';
   // nodeTypeColorInput.value = colorForNode(node);
   nodeClassRow.hidden = previewing;
+  nodeLevelRow.hidden = previewing;
+  nodeLevelSelect.value = String(node.level ?? '');
   nodeAlignRow.hidden = previewing;
   nodeNotesRow.hidden = previewing;
   if (!previewing)
