@@ -182,6 +182,16 @@ for (const direction of ["TD", "LR"]) {
     });
 }
 
+test("test_a_drawing_smaller_than_the_limit_gives_a_minimap_panel_of_its_own_size_with_6_pixels_around_it", async () => {
+    await startWithOpenMinimap();
+    await setEditorSource('flowchart TD\n  B_0["Step 0"]');
+    const sizes = await readMinimapSizes();
+    assert.ok(sizes.diagramWidth < 320, JSON.stringify(sizes));
+    assert.ok(sizes.diagramHeight < 224, JSON.stringify(sizes));
+    assert.ok(Math.abs(sizes.panelWidth - sizes.diagramWidth - 12) <= 1, JSON.stringify(sizes));
+    assert.ok(Math.abs(sizes.panelHeight - sizes.diagramHeight - 12) <= 1, JSON.stringify(sizes));
+});
+
 test("test_every_block_and_arrow_of_the_minimap_has_the_same_grey_on_a_darker_grey_panel", async () => {
     await startWithOpenMinimap();
     const colors = await executeExpression<{ panel: string; shapes: string[] }>("(() => ({ panel: getComputedStyle(document.getElementById('minimap')).backgroundColor, shapes: [...new Set([...document.querySelectorAll('#minimapShapes *')].map((each) => getComputedStyle(each).stroke))] }))()");

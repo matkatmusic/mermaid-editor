@@ -42,7 +42,7 @@ export function drawMinimap() {
         return;
     const viewBox = svg.viewBox.baseVal;
     minimapDrawing.setAttribute('viewBox', `${viewBox.x} ${viewBox.y} ${viewBox.width} ${viewBox.height}`);
-    const mapScale = Math.min(MINIMAP_MAX_MAP_WIDTH_PX / viewBox.width, MINIMAP_MAX_MAP_HEIGHT_PX / viewBox.height);
+    const mapScale = Math.min(1, MINIMAP_MAX_MAP_WIDTH_PX / viewBox.width, MINIMAP_MAX_MAP_HEIGHT_PX / viewBox.height);
     minimapDrawing.style.width = viewBox.width * mapScale + 'px';
     minimapDrawing.style.height = viewBox.height * mapScale + 'px';
     const toDiagram = svg.getScreenCTM()!.inverse();
