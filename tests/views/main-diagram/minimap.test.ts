@@ -147,6 +147,41 @@ test("test_a_drag_on_the_minimap_moves_the_main_view", async () => {
     await waitForExpression(isBlockCentered(25));
 });
 
+function readMinimapSizes() {
+    return executeExpression<{ panelWidth: number; panelHeight: number; mapWidth: number; mapHeight: number; diagramWidth: number; diagramHeight: number }>(`(() => {
+        const panel = document.getElementById('minimap').getBoundingClientRect();
+        const map = document.getElementById('minimapDrawing').getBoundingClientRect();
+        const viewBox = document.querySelector('#diagram svg').viewBox.baseVal;
+        return { panelWidth: panel.width, panelHeight: panel.height, mapWidth: map.width, mapHeight: map.height, diagramWidth: viewBox.width, diagramHeight: viewBox.height };
+    })()`);
+}
+
+test("test_a_tall_diagram_gives_a_minimap_panel_that_is_narrower_than_high", async () => {
+    await startWithOpenMinimap();
+    const sizes = await readMinimapSizes();
+    assert.ok(sizes.panelWidth < sizes.panelHeight, JSON.stringify(sizes));
+});
+
+test("test_a_wide_diagram_gives_the_open_minimap_a_panel_that_is_wider_than_high", async () => {
+    await startWithOpenMinimap();
+    await setEditorSource(CHAIN_TEXT.replace("flowchart TD", "flowchart LR"));
+    const sizes = await readMinimapSizes();
+    assert.ok(sizes.panelWidth > sizes.panelHeight, JSON.stringify(sizes));
+});
+
+for (const direction of ["TD", "LR"]) {
+    test(`test_the_minimap_panel_is_the_scaled_${direction}_diagram_with_6_pixels_around_it`, async () => {
+        await startWithOpenMinimap();
+        await setEditorSource(CHAIN_TEXT.replace("flowchart TD", `flowchart ${direction}`));
+        const sizes = await readMinimapSizes();
+        const scale = Math.min(320 / sizes.diagramWidth, 224 / sizes.diagramHeight);
+        assert.ok(Math.abs(sizes.mapWidth - sizes.diagramWidth * scale) <= 1, JSON.stringify(sizes));
+        assert.ok(Math.abs(sizes.mapHeight - sizes.diagramHeight * scale) <= 1, JSON.stringify(sizes));
+        assert.ok(Math.abs(sizes.panelWidth - sizes.mapWidth - 12) <= 1, JSON.stringify(sizes));
+        assert.ok(Math.abs(sizes.panelHeight - sizes.mapHeight - 12) <= 1, JSON.stringify(sizes));
+    });
+}
+
 test("test_every_block_and_arrow_of_the_minimap_has_the_same_grey_on_a_darker_grey_panel", async () => {
     await startWithOpenMinimap();
     const colors = await executeExpression<{ panel: string; shapes: string[] }>("(() => ({ panel: getComputedStyle(document.getElementById('minimap')).backgroundColor, shapes: [...new Set([...document.querySelectorAll('#minimapShapes *')].map((each) => getComputedStyle(each).stroke))] }))()");

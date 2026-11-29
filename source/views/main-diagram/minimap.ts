@@ -2,6 +2,8 @@ import { diagramBox, outputBox } from '../../app/dom.ts';
 
 const MINIMAP_GAP_RIGHT_PX = 16;
 const MINIMAP_GAP_BOTTOM_PX = 12;
+const MINIMAP_MAX_MAP_WIDTH_PX = 320;
+const MINIMAP_MAX_MAP_HEIGHT_PX = 224;
 const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
 
 const minimap = document.getElementById('minimap')!;
@@ -40,6 +42,9 @@ export function drawMinimap() {
         return;
     const viewBox = svg.viewBox.baseVal;
     minimapDrawing.setAttribute('viewBox', `${viewBox.x} ${viewBox.y} ${viewBox.width} ${viewBox.height}`);
+    const mapScale = Math.min(MINIMAP_MAX_MAP_WIDTH_PX / viewBox.width, MINIMAP_MAX_MAP_HEIGHT_PX / viewBox.height);
+    minimapDrawing.style.width = viewBox.width * mapScale + 'px';
+    minimapDrawing.style.height = viewBox.height * mapScale + 'px';
     const toDiagram = svg.getScreenCTM()!.inverse();
     const shapes: SVGElement[] = [];
     for (const path of svg.querySelectorAll<SVGPathElement>('path.flowchart-link')) {
