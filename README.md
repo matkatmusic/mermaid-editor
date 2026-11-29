@@ -37,7 +37,7 @@ You can also run the two parts yourself, each in its own terminal:
 
 ```sh
 bun --watch source/app/server.ts --port 3000
-bun build source/app/viewer.ts --outfile source/app/viewer.js --watch
+bun build source/app/viewer.ts --format=iife --outfile source/app/viewer.js --watch
 ```
 
 ## Node names

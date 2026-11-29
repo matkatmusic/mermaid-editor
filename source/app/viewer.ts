@@ -1,4 +1,8 @@
-import { codeBox } from './dom.ts';
+// import { codeBox } from './dom.ts';
+import { codeBox, errorLog, searchInput } from './dom.ts';
+import { phonePath, state } from './state.ts';
+import { getEditorGraph } from '../model/editor-graph.ts';
+import { pendingSaveCount } from '../actions/file/diagram-save.ts';
 import { getNodeId } from '../views/main-diagram/render-helpers.ts';
 import { selectEditorNode } from '../actions/edit/editor-actions.ts';
 import { addQuestionAfter, addBlockAfter, addChoice } from '../actions/edit/editor-add.ts';
@@ -50,4 +54,8 @@ async function loadLastOpened() {
 }
 loadLastOpened();
 
-Object.assign(window, { render, loadDiagram, showOpenedFile, codeBox, getNodeId, selectEditorNode, addQuestionAfter, addBlockAfter, removeQuestion, removeBlock, addChoice, removeChoice, removeChoices, applyEditorUndo, applyEditorRedo, insertStaticBefore, insertDecisionBefore, listAllPathIds, setNodeSize, findRouteIdsToNode });
+// Object.assign(window, { render, loadDiagram, showOpenedFile, codeBox, getNodeId, selectEditorNode, addQuestionAfter, addBlockAfter, removeQuestion, removeBlock, addChoice, removeChoice, removeChoices, applyEditorUndo, applyEditorRedo, insertStaticBefore, insertDecisionBefore, listAllPathIds, setNodeSize, findRouteIdsToNode });
+// viewer.js is built in its own scope: only these names are on the page, for the tests.
+Object.assign(window, { render, loadDiagram, showOpenedFile, codeBox, getNodeId, selectEditorNode, addQuestionAfter, addBlockAfter, removeQuestion, removeBlock, addChoice, removeChoice, removeChoices, applyEditorUndo, applyEditorRedo, insertStaticBefore, insertDecisionBefore, listAllPathIds, setNodeSize, findRouteIdsToNode, state, phonePath, errorLog, searchInput, getEditorGraph });
+// A getter, because the count changes.
+Object.defineProperty(window, 'pendingSaveCount', { get: () => pendingSaveCount });

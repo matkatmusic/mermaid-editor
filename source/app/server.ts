@@ -33,7 +33,8 @@ function getRequestedOpenedPath(url: URL) {
 
 // stdout is ignored: the first server output must be the 'Mermaid viewer running at' line.
 export function buildViewerBundle() {
-    const build = spawnSync("bun", ["build", "viewer.ts", "--outfile", "viewer.js"], { cwd: EDITOR_DIR, stdio: ["ignore", "ignore", "inherit"] });
+    // const build = spawnSync("bun", ["build", "viewer.ts", "--outfile", "viewer.js"], { cwd: EDITOR_DIR, stdio: ["ignore", "ignore", "inherit"] });
+    const build = spawnSync("bun", ["build", "viewer.ts", "--format=iife", "--outfile", "viewer.js"], { cwd: EDITOR_DIR, stdio: ["ignore", "ignore", "inherit"] });
     if (build.status !== 0)
         throw new Error("viewer.js build failed");
 }

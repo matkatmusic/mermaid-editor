@@ -8,7 +8,7 @@ import { sourceHighlighting } from './source-highlight.ts';
 
 // viewer.js is a plain script: the library's function getSelection(root) and window.getSelection are one global. This line replaces both.
 // ponytail: valid only while the editor is not in a shadow root; load viewer.js in its own scope if another browser name breaks.
-window.getSelection = () => document.getSelection();
+// window.getSelection = () => document.getSelection();
 
 const programWrite = Annotation.define<boolean>();
 const selectedLineEffect = StateEffect.define<number>();

@@ -16,7 +16,8 @@ declare global {
 let lastSavedDiagramText: string | null = null;
 let declinedDiskText: string | null = null;
 let watchedDiagramName: string | null = null;
-let pendingSaveCount = 0;
+// let pendingSaveCount = 0;
+export let pendingSaveCount = 0;
 let saveVersion = 0;
 
 export function setLastSavedDiagramText(text: string) {
