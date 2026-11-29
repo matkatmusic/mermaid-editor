@@ -5,6 +5,7 @@ import { executeExpression } from "../../cdp.ts";
 import { EDITOR_FIXTURE_NAME, editorFixtureSource } from "../../fixtures.ts";
 import { assertEditorSourceIsSavedAndValid, dispatchNodeClick, openEditorDrawer, resetEditorFixture } from "../../editor-helpers.ts";
 import { clickInspectorAction, inspectorState } from "../../inspector-helpers.ts";
+import { splitEditorMetadata } from "../../../source/model/editor-metadata.ts";
 
 registerBrowserHooks(import.meta.url, openEditorDrawer);
 
@@ -35,9 +36,11 @@ test('test_insert_static_block_before_splices_incoming_edges_with_their_labels',
   assert.equal((await inspectorState()).hidden, false);
   // Step: it is a single history entry.
   assert.equal(await executeExpression('editorHistory.length'), historyBefore + 1);
-  // Step: undo restores the original source exactly.
+  // Step: undo restores the original diagram text exactly.
   await executeExpression('window.applyEditorUndo(); window.editorActionPromise');
-  assert.equal(await executeExpression('codeBox.value'), editorFixtureSource);
+  // Task 157: an open now moves the view, so the saved view state differs from the fixture.
+  // assert.equal(await executeExpression('codeBox.value'), editorFixtureSource);
+  assert.equal(splitEditorMetadata(await executeExpression<string>('codeBox.value')).source, splitEditorMetadata(editorFixtureSource).source);
   await assertEditorSourceIsSavedAndValid();
 });
 
@@ -59,7 +62,8 @@ test('test_insert_static_block_before_a_root_node_becomes_the_new_root', async (
   assert.equal((await inspectorState()).hidden, false);
   assert.equal(await executeExpression('editorHistory.length'), historyBefore + 1);
   await executeExpression('window.applyEditorUndo(); window.editorActionPromise');
-  assert.equal(await executeExpression('codeBox.value'), editorFixtureSource);
+  // assert.equal(await executeExpression('codeBox.value'), editorFixtureSource);
+  assert.equal(splitEditorMetadata(await executeExpression<string>('codeBox.value')).source, splitEditorMetadata(editorFixtureSource).source);
   await assertEditorSourceIsSavedAndValid();
 });
 
