@@ -45,14 +45,16 @@ async function measureShownButtons(): Promise<string[]> {
     return JSON.parse(json) as string[];
 }
 
-test("test_every_inspector_picture_button_is_54_pixels_wide_and_44_pixels_high", async () => {
+// test("test_every_inspector_picture_button_is_54_pixels_wide_and_44_pixels_high", async () => {
+test("test_every_inspector_picture_button_is_66_pixels_wide_and_54_pixels_high", async () => {
     // Step: select a decision block; Walk back and its action buttons show.
     await resetEditorFixture();
     await dispatchNodeClick("Q_Q1");
     const actionSizes = await measureShownButtons();
     assert.ok(actionSizes.length > 1);
     for (const size of actionSizes)
-        assert.equal(size, "54 x 44");
+        // assert.equal(size, "54 x 44");
+        assert.equal(size, "66 x 54");
 });
 
 test("test_no_picture_button_shows_during_the_removal_preview", async () => {

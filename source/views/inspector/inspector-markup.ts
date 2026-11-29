@@ -81,7 +81,8 @@ export const inspectorStyle = `  #nodeActions[inert], #nodeInspector [inert] { o
   #nodeInspectorActions svg .plus { stroke-width: 2.5; }
   #nodeInspectorActions svg .cross { stroke: var(--error); stroke-width: 2.5; }
   */
-  #nodeInspectorButtonsRow button { display: flex; align-items: center; justify-content: center; width: 54px; height: 44px; padding: 2px; border: 1px solid var(--line); border-radius: 4px; background: #efefef; }
+  /* #nodeInspectorButtonsRow button { display: flex; align-items: center; justify-content: center; width: 54px; height: 44px; padding: 2px; border: 1px solid var(--line); border-radius: 4px; background: #efefef; } */
+  #nodeInspectorButtonsRow button { display: flex; align-items: center; justify-content: center; width: 66px; height: 54px; padding: 2px; border: 1px solid var(--line); border-radius: 4px; background: #efefef; }
   #nodeInspectorButtonsRow button[hidden] { display: none; }
   #nodeInspectorButtonsRow button:disabled svg { opacity: 0.35; }
   #nodeInspectorButtonsRow svg { width: 100%; height: 100%; fill: none; stroke: #000; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
