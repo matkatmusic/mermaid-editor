@@ -14,6 +14,7 @@ import { getNodeAlign } from '../../model/node-align.ts';
 import { clearInspectorFocus, updateNodeInspectorPosition } from './node-inspector-focus.ts';
 import { applyInspectorExtraHeight } from './inspector-resize.ts';
 import { showDestinationInInput } from './destination-picker.ts';
+import { ACTION_ICONS } from './action-icons.ts';
 // import { disableRefusedButtons } from '../../actions/navigation/path-view.ts';
 // import { isViewLimitingEdits } from '../../model/path-view-model.ts';
 import { findViewEditRefusal, isViewLimitingEdits } from '../../model/path-view-model.ts';
@@ -83,7 +84,10 @@ export function createInspectorActionButton(action: string, label: string, spanT
   const button = document.createElement('button');
   button.type = 'button';
   button.dataset.action = action;
-  button.textContent = label;
+  // button.textContent = label;
+  button.title = label;
+  button.setAttribute('aria-label', label);
+  button.innerHTML = `<svg viewBox="0 0 48 40" aria-hidden="true">${ACTION_ICONS[action]}</svg>`;
   button.classList.toggle('span-2', spanTwoColumns);
   return button;
 }

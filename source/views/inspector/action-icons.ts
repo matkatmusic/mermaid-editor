@@ -1,0 +1,39 @@
+// The pictures of the inspector action buttons, drawn after the user's mockups on a 48 x 40 field.
+// Blue: the selected block. Green: new. Red: removed. Black: kept. inspector-markup.ts holds the colors.
+
+// const ARROW_BETWEEN_BLOCKS = '<path d="M9.5 11V28M7 25l2.5 3.5L12 25"/>';
+const REMOVED_ARROW_BETWEEN_BLOCKS = '<path class="removed" d="M9.5 11V28M7 25l2.5 3.5L12 25"/>';
+const CROSSED_ARROW = `${REMOVED_ARROW_BETWEEN_BLOCKS}<path class="cross" d="M6 16l7 7M13 16l-7 7"/>`;
+const PLUS = '<path class="plus" d="M19.5 15.5v7M16 19h7"/>';
+
+const SELECTED_TOP_BLOCK = '<rect class="selected" x="2" y="2" width="15" height="9" rx="2"/><rect x="2" y="29" width="15" height="9" rx="2"/>';
+const SELECTED_BOTTOM_BLOCK = '<rect x="2" y="2" width="15" height="9" rx="2"/><rect class="selected" x="2" y="29" width="15" height="9" rx="2"/>';
+
+const NEW_STATIC_BLOCK = '<path class="new" d="M17 6.5H36.5V14M34 11l2.5 3 2.5-3"/><rect class="new" x="28" y="15" width="17" height="10" rx="2"/>';
+const RETURN_FROM_STATIC_BLOCK = '<path class="new" d="M36.5 25V33.5H18M21 31l-3 2.5 3 2.5"/>';
+
+const NEW_DECISION = '<path class="new" d="M17 6.5H35V10"/><path class="decision new" d="M35 10l7 6-7 6-7-6z"/><path class="new" d="M28 16H26V25M42 16H44V25"/>';
+const NEW_CHOICES = `${NEW_DECISION}<rect class="new" x="21" y="26" width="10" height="6" rx="1.5"/><rect class="new" x="37" y="26" width="10" height="6" rx="1.5"/>`;
+const NEW_LEADING_CHOICE = '<path class="new" d="M17 6.5H35V10"/><path class="decision new" d="M35 10l7 6-7 6-7-6z"/><path class="new" d="M28 16H26V24"/><rect class="new" x="21" y="25" width="10" height="6" rx="1.5"/>';
+const RETURN_PATH_FROM_CHOICE = 'M26 32V34.5H18M21 32l-3 2.5 3 2.5';
+// The old destination hangs on the new choice.
+const OLD_DESTINATION_AFTER_CHOICE = `<path class="joined new" d="${RETURN_PATH_FROM_CHOICE}"/>`;
+const RETURN_FROM_LEADING_CHOICE = `<path class="new" d="${RETURN_PATH_FROM_CHOICE}"/>`;
+
+// A left footprint on a 5 x 10 field: three toes and a sole.
+const FOOTPRINT = '<circle cx="3.9" cy="1.2" r="1.1"/><circle cx="2" cy="1.1" r="0.75"/><circle cx="0.7" cy="2.2" r="0.65"/><path d="M0.6 4.3C0.6 3 4.9 3 4.9 4.3C4.9 5.7 3.9 6.1 3.9 7.1C3.9 7.9 4.3 8.3 3.9 9.1C3.3 10.1 1.7 10.1 1.3 9.1C1 8.3 1.7 7.5 1.5 6.5C1.3 5.7 0.6 5.3 0.6 4.3Z"/>';
+
+export const ACTION_ICONS: Record<string, string> = {
+    // 'remove': `<rect x="2" y="2" width="15" height="9" rx="2"/><rect x="2" y="29" width="15" height="9" rx="2"/><rect class="selected" x="29" y="15" width="16" height="10" rx="2"/><path class="cross new" d="M17 6.5H37V15M37 25V33.5H18"/><path class="joined new" d="M9.5 11V28M7 25l2.5 3.5L12 25"/><path class="joined plus" d="M19.5 15.5v7M16 19h7"/><path class="cross" d="M30 11l14 18M44 11L30 29"/>`,
+    'remove': '<rect x="6" y="1" width="18" height="7" rx="2"/><path class="removed" d="M15 8V17M12.5 14.5L15 17l2.5-2.5M15 25.5V32M12.5 29.5L15 32l2.5-2.5"/><rect class="selected" x="6" y="18.5" width="18" height="7" rx="2"/><rect x="6" y="32" width="18" height="7" rx="2"/><path class="new" d="M24 4.5H39V35.5H25M28 32.5l-3 3 3 3"/><path class="cross" d="M10 19l10 6M20 19l-10 6"/>',
+    'walk-back': `<rect x="12" y="2" width="17" height="9" rx="2"/><path d="M20.5 11V28M18 25l2.5 3.5L23 25"/><rect class="selected" x="12" y="29" width="17" height="9" rx="2"/><path class="selected" d="M31 33.5H40V28M40 12V6.5H32M35.5 3L32 6.5l3.5 3.5"/><g class="feet"><g transform="translate(34.5 17.5)">${FOOTPRINT}</g><g transform="translate(45.5 12.5) scale(-1 1)">${FOOTPRINT}</g></g>`,
+    'add-choice': '<path class="decision selected" d="M24 2l10 8-10 8-10-8z"/><path d="M14 10H8.5V26M6 23l2.5 3 2.5-3"/><rect x="2" y="28" width="14" height="9" rx="2"/><path class="new" d="M34 10H39.5V26M37 23l2.5 3 2.5-3"/><rect class="new" x="32" y="28" width="14" height="9" rx="2"/><path class="plus" d="M28 19.5v8M24 23.5h8"/>',
+    // 'remove-choices': '<path class="decision selected" d="M24 2l9 7-9 7-9-7z"/><path class="new" d="M15 9H9.5V17M33 9H38.5V17M9.5 25V30M38.5 25V30"/><rect class="new" x="3" y="17" width="13" height="8" rx="1.5"/><rect class="new" x="32" y="17" width="13" height="8" rx="1.5"/><rect x="3" y="30" width="13" height="8" rx="1.5"/><rect x="32" y="30" width="13" height="8" rx="1.5"/><path class="cross" d="M4 15l11 12M15 15L4 27M33 15l11 12M44 15L33 27"/>',
+    'remove-choices': '<path class="decision selected" d="M24 2l9 7-9 7-9-7z"/><path class="removed dashed" d="M15 9H9.5V17M33 9H38.5V17M9.5 25V30M38.5 25V30"/><rect class="removed dashed" x="3" y="17" width="13" height="8" rx="1.5"/><rect class="removed dashed" x="32" y="17" width="13" height="8" rx="1.5"/><rect x="3" y="30" width="13" height="8" rx="1.5"/><rect x="32" y="30" width="13" height="8" rx="1.5"/><path class="cross" d="M4 15l11 12M15 15L4 27M33 15l11 12M44 15L33 27"/>',
+    'add-static-after': `${SELECTED_TOP_BLOCK}${CROSSED_ARROW}${PLUS}${NEW_STATIC_BLOCK}`,
+    'insert-static-after': `${SELECTED_TOP_BLOCK}${CROSSED_ARROW}${PLUS}${NEW_STATIC_BLOCK}${RETURN_FROM_STATIC_BLOCK}`,
+    'insert-static-before': `${SELECTED_BOTTOM_BLOCK}${CROSSED_ARROW}${PLUS}${NEW_STATIC_BLOCK}${RETURN_FROM_STATIC_BLOCK}`,
+    'add-decision-after': `${SELECTED_TOP_BLOCK}${CROSSED_ARROW}${PLUS}${NEW_CHOICES}`,
+    'insert-decision-after': `${SELECTED_TOP_BLOCK}${CROSSED_ARROW}${PLUS}${NEW_CHOICES}${OLD_DESTINATION_AFTER_CHOICE}`,
+    'insert-decision-before': `${SELECTED_BOTTOM_BLOCK}${CROSSED_ARROW}${PLUS}${NEW_LEADING_CHOICE}${RETURN_FROM_LEADING_CHOICE}`,
+};

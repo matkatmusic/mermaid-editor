@@ -1,3 +1,5 @@
+import { ACTION_ICONS } from './action-icons.ts';
+
 export const inspectorStyle = `  #nodeActions[inert], #nodeInspector [inert] { opacity: 0.5; }
   /* #nodeInspector { position: fixed; z-index: 20; box-sizing: border-box; width: 320px; padding: 12px 16px 16px; background: var(--bg); border: 1px solid var(--line-soft); border-radius: 22px; box-shadow: 0 4px 16px rgba(0,0,0,0.25); font-family: monospace; } */
   #nodeInspector { position: relative; box-sizing: border-box; flex: none; display: flex; flex-direction: column; gap: 8px; padding: 8px; border-top: 1px solid var(--line); font-family: monospace; }
@@ -60,6 +62,29 @@ export const inspectorStyle = `  #nodeActions[inert], #nodeInspector [inert] { o
   #classPickerList { top: auto; bottom: 100%; }
   .inspector-grid:not([hidden]) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .inspector-grid button { padding: 2.5px 10px; }
+  /* Task 153 first design, replaced by the user's size and colors:
+  #nodeInspectorActions button { display: flex; align-items: center; justify-content: center; width: 44px; height: 36px; padding: 2px; }
+  #nodeInspectorActions svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  #nodeInspectorActions svg .new { stroke-dasharray: 3 2; }
+  #nodeInspectorActions svg .decision { fill: #e29138; }
+  #nodeInspectorActions svg .selected { stroke: #3fa24a; stroke-width: 2.5; }
+  #nodeInspectorActions svg .joined { stroke: #3fa24a; }
+  #nodeInspectorActions svg .plus { stroke-width: 2.5; }
+  #nodeInspectorActions svg .cross { stroke: var(--error); stroke-width: 2.5; }
+  */
+  #nodeInspectorButtonsRow button { display: flex; align-items: center; justify-content: center; width: 54px; height: 44px; padding: 2px; border: 1px solid var(--line); border-radius: 4px; background: #efefef; }
+  #nodeInspectorButtonsRow button[hidden] { display: none; }
+  #nodeInspectorButtonsRow button:disabled svg { opacity: 0.35; }
+  #nodeInspectorButtonsRow svg { width: 100%; height: 100%; fill: none; stroke: #000; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  #nodeInspectorButtonsRow svg .new { stroke: #2e8b3a; stroke-dasharray: 3 2; }
+  #nodeInspectorButtonsRow svg .dashed { stroke-dasharray: 3 2; }
+  #nodeInspectorButtonsRow svg .decision { fill: #e29138; }
+  #nodeInspectorButtonsRow svg .joined { stroke: #2e8b3a; }
+  #nodeInspectorButtonsRow svg .selected { stroke: #1565c0; stroke-width: 2.5; }
+  #nodeInspectorButtonsRow svg .plus { stroke: #2e8b3a; stroke-width: 2.5; }
+  #nodeInspectorButtonsRow svg .removed { stroke: #d50000; }
+  #nodeInspectorButtonsRow svg .cross { stroke: #d50000; stroke-width: 2.5; }
+  #nodeInspectorButtonsRow svg .feet { fill: #1565c0; stroke: none; }
   .inspector-destination-row:not([hidden]) { display: flex; align-items: center; gap: 6px; }
   .inspector-destination-row select { flex: 1; min-width: 0; padding: 6px 8px; font: inherit; }
   .inspector-destination-row { position: relative; }
@@ -147,7 +172,8 @@ export const inspectorMarkup = `<aside id="nodeInspector" role="dialog" aria-lab
     <label id="destinationRow" class="inspector-destination-row span-2"><span>Destination:</span><input id="destinationInput" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="destinationList" autocomplete="off" spellcheck="false"><select id="destinationSelect" hidden tabindex="-1"></select><div id="destinationList" role="listbox" hidden></div></label>
     <!-- Moved by task 106 into the buttons row: <button id="walkBackBtn" class="span-2">Walk back</button> -->
   </div>
-  <div id="nodeInspectorButtonsRow"><button id="walkBackBtn" type="button" title="Select the node that comes before this node. If more than one node comes before it, a list asks which one.">Walk back</button><div id="nodeInspectorActions" class="inspector-grid"></div></div>
+  <!-- Task 153 replaced the words with a picture: <button id="walkBackBtn" type="button" title="Select the node that comes before this node. If more than one node comes before it, a list asks which one.">Walk back</button> -->
+  <div id="nodeInspectorButtonsRow"><button id="walkBackBtn" type="button" title="Walk back: select the node that comes before this node. If more than one node comes before it, a list asks which one." aria-label="Walk back"><svg viewBox="0 0 48 40" aria-hidden="true">${ACTION_ICONS['walk-back']}</svg></button><div id="nodeInspectorActions" class="inspector-grid"></div></div>
   <div id="nodeInspectorRemovalPreview" class="inspector-grid" hidden>
     <button id="nextRemovalPathBtn">Next replacement path</button>
     <button id="confirmRemoveQuestionBtn">Confirm removal</button>

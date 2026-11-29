@@ -55,7 +55,9 @@ export async function clickInspectorAction(action: string) {
 
 export async function inspectorActions() {
   // return executeExpression(`JSON.stringify(Array.from(document.querySelectorAll('#nodeInspectorActions button')).map(button => ({ action: button.dataset.action, text: button.textContent, spanTwoColumns: button.classList.contains('span-2') })))`).then(JSON.parse);
-  return executeExpression<string>(`JSON.stringify(Array.from(document.querySelectorAll('#nodeInspectorActions button')).map(button => ({ action: button.dataset.action, text: button.textContent, spanTwoColumns: button.classList.contains('span-2') })))`).then((json): { action?: string; text: string; spanTwoColumns: boolean }[] => JSON.parse(json));
+  // return executeExpression<string>(`JSON.stringify(Array.from(document.querySelectorAll('#nodeInspectorActions button')).map(button => ({ action: button.dataset.action, text: button.textContent, spanTwoColumns: button.classList.contains('span-2') })))`).then((json): { action?: string; text: string; spanTwoColumns: boolean }[] => JSON.parse(json));
+  // Task 153: the buttons show pictures, so the tooltip holds the words.
+  return executeExpression<string>(`JSON.stringify(Array.from(document.querySelectorAll('#nodeInspectorActions button')).map(button => ({ action: button.dataset.action, text: button.title, spanTwoColumns: button.classList.contains('span-2') })))`).then((json): { action?: string; text: string; spanTwoColumns: boolean }[] => JSON.parse(json));
 }
 
 export async function inspectorFocus() {
