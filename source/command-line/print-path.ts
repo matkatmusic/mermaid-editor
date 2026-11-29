@@ -6,16 +6,24 @@ import { buildSourceWithPropsLines } from '../model/file-format.ts';
 import { buildPathDiagram, findPrintedRoute, listRouteAndDownstreamEdges, parsePathNumber } from '../model/path-view-model.ts';
 import { buildPathSource, buildSubsetSource } from '../model/subset-source.ts';
 
-const USAGE = 'Usage: bun print-path.ts <diagram.mmd> --path 0x01A [--to <blockId>] [--includeAfter]';
+// const USAGE = 'Usage: bun print-path.ts <diagram.mmd> --path 0x01A [--to <blockId>] [--includeAfter]';
+const USAGE = 'Usage: bun print-path.ts <diagram.mmd> --path 0x01A [--to <blockId> [--fromLevel <1 to 5>]] [--includeAfter]';
 
 const { values, positionals } = parseArgs({
     allowPositionals: true,
-    options: { path: { type: 'string' }, to: { type: 'string' }, includeAfter: { type: 'boolean' } },
+    // options: { path: { type: 'string' }, to: { type: 'string' }, includeAfter: { type: 'boolean' } },
+    options: { path: { type: 'string' }, to: { type: 'string' }, includeAfter: { type: 'boolean' }, fromLevel: { type: 'string' } },
 });
 if (positionals.length !== 1)
     throw new Error(USAGE);
 if (values.path === undefined)
     throw new Error(USAGE);
+if (values.fromLevel !== undefined) {
+    if (values.to === undefined)
+        throw new Error(USAGE);
+    if (!/^[1-5]$/.test(values.fromLevel))
+        throw new Error(USAGE);
+}
 // The conversion turns the lines of an old file format into the lines that the parser reads today.
 const { graph, problems } = parseEditorGraph(buildSourceWithPropsLines(readFileSync(positionals[0], 'utf8')));
 if (problems.length)
@@ -26,7 +34,16 @@ if (values.to !== undefined) {
     if (!graph.nodes.has(values.to))
         throw new Error(`Unknown block ${values.to}`);
 }
-const routeIds = findPrintedRoute(diagram, digits, values.to);
+// const routeIds = findPrintedRoute(diagram, digits, values.to);
+let routeIds = findPrintedRoute(diagram, digits, values.to);
+if (values.fromLevel !== undefined) {
+    const lowestLevel = Number(values.fromLevel);
+    const blocksBeforeTarget = routeIds.slice(0, -1);
+    const startPlace = blocksBeforeTarget.findLastIndex((id) => (graph.nodes.get(id)!.level ?? 0) >= lowestLevel);
+    if (startPlace === -1)
+        throw new Error(`No block of level ${lowestLevel} or a larger number is before ${values.to} on path ${values.path}`);
+    routeIds = routeIds.slice(startPlace);
+}
 if (values.includeAfter) {
     const edges = listRouteAndDownstreamEdges(routeIds, diagram.edges);
     process.stdout.write(buildSubsetSource(graph, [...new Set([...routeIds, ...edges.flat()])], edges));

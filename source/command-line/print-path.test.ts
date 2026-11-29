@@ -98,6 +98,61 @@ test('test_print_path_refuses_a_diagram_with_errors', () => {
     assertFails(['--path', '0x00'], /non-compliant prefix/, 'flowchart TD\n  X_Bad["Bad"]');
 });
 
+// One route: B_ENTRY, B_TOP (5), B_MID (3), B_LOW (1), B_PLAIN, B_TARGET (4), B_AFTER, and back to B_TOP.
+const LEVEL_CHAIN = ['B_ENTRY', 'B_TOP', 'B_MID', 'B_LOW', 'B_PLAIN', 'B_TARGET', 'B_AFTER'];
+const LEVEL_SOURCE = [
+    'flowchart TD',
+    '  %% ==props==: {"blockId":"B_TOP","level":5}',
+    '  %% ==props==: {"blockId":"B_MID","level":3}',
+    '  %% ==props==: {"blockId":"B_LOW","level":1}',
+    '  %% ==props==: {"blockId":"B_TARGET","level":4}',
+    ...LEVEL_CHAIN.map((id) => `  ${id}["${id}"]`),
+    ...LEVEL_CHAIN.slice(1).map((id, place) => `  ${LEVEL_CHAIN[place]} --> ${id}`),
+    '  B_AFTER --> B_TOP',
+].join('\n');
+
+function listPrintedLevelIds(options: string[]) {
+    const result = runCli(['--path', '0x0', ...options], LEVEL_SOURCE);
+    assert.equal(result.status, 0, result.stderr);
+    const { graph, problems } = parseEditorGraph(result.stdout);
+    assert.deepEqual(problems, []);
+    return [...graph.nodes.keys()].sort();
+}
+
+test('test_print_path_from_level_starts_at_the_nearest_block_with_that_level', () => {
+    assert.deepEqual(listPrintedLevelIds(['--to', 'B_TARGET', '--fromLevel', '3']), ['B_LOW', 'B_MID', 'B_PLAIN', 'B_TARGET']);
+});
+
+test('test_print_path_from_level_accepts_a_larger_level_number', () => {
+    assert.deepEqual(listPrintedLevelIds(['--to', 'B_TARGET', '--fromLevel', '2']), ['B_LOW', 'B_MID', 'B_PLAIN', 'B_TARGET']);
+});
+
+test('test_print_path_from_level_passes_a_block_with_no_level', () => {
+    assert.deepEqual(listPrintedLevelIds(['--to', 'B_TARGET', '--fromLevel', '1']), ['B_LOW', 'B_PLAIN', 'B_TARGET']);
+});
+
+test('test_print_path_from_level_does_not_stop_at_the_target_block', () => {
+    assert.deepEqual(listPrintedLevelIds(['--to', 'B_TARGET', '--fromLevel', '4']), ['B_LOW', 'B_MID', 'B_PLAIN', 'B_TARGET', 'B_TOP']);
+});
+
+test('test_print_path_from_level_with_include_after_adds_everything_after_the_target', () => {
+    // The loop shows B_TOP again, although the cut part starts after it.
+    assert.deepEqual(listPrintedLevelIds(['--to', 'B_TARGET', '--fromLevel', '3', '--includeAfter']), ['B_AFTER', 'B_LOW', 'B_MID', 'B_PLAIN', 'B_TARGET', 'B_TOP']);
+});
+
+test('test_print_path_refuses_from_level_when_no_block_before_the_target_has_it', () => {
+    assertFails(['--path', '0x0', '--to', 'B_TOP', '--fromLevel', '1'], /No block of level 1 or a larger number is before B_TOP on path 0x0/, LEVEL_SOURCE);
+});
+
+test('test_print_path_refuses_from_level_without_to', () => {
+    // "error: " first: the error report also quotes source lines, and one of them holds the usage text.
+    assertFails(['--path', '0x0', '--fromLevel', '3'], /error: Usage: bun print-path\.ts/, LEVEL_SOURCE);
+});
+
+test('test_print_path_refuses_a_from_level_outside_1_to_5', () => {
+    assertFails(['--path', '0x0', '--to', 'B_TARGET', '--fromLevel', '6'], /error: Usage: bun print-path\.ts/, LEVEL_SOURCE);
+});
+
 test('test_print_path_without_a_path_number_shows_how_to_use_it', () => {
     assertFails([], /Usage: bun print-path\.ts/);
 });
