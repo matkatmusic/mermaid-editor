@@ -1,7 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../../browser-harness.ts";
-import { executeExpression } from "../../cdp.ts";
+// import { executeExpression } from "../../cdp.ts";
+import { executeExpression, send } from "../../cdp.ts";
 import { dispatchNodeClick, openEditorDrawer, resetEditorFixture } from "../../editor-helpers.ts";
 // import { openEditorDrawer, resetEditorFixture, setEditorSource } from "../../editor-helpers.ts";
 // import { clickNodeWithMouse } from "../../real-input.ts";
@@ -55,6 +56,25 @@ test("test_every_inspector_picture_button_is_66_pixels_wide_and_54_pixels_high",
     for (const size of actionSizes)
         // assert.equal(size, "54 x 44");
         assert.equal(size, "66 x 54");
+});
+
+test("test_in_a_narrow_window_the_picture_buttons_stay_on_one_row_and_get_smaller_in_proportion", async () => {
+    // Step: make the window narrow, with the drawer open and the phone view shown.
+    await resetEditorFixture();
+    await send("Emulation.setDeviceMetricsOverride", { width: 1100, height: 1000, deviceScaleFactor: 1, mobile: false });
+    // Step: select a static block; it shows 7 buttons.
+    await dispatchNodeClick("B_Start");
+    const boxes = JSON.parse(await executeExpression<string>(`JSON.stringify([...document.querySelectorAll('#nodeInspectorButtonsRow button')]
+        .filter((button) => button.getClientRects().length > 0)
+        .map((button) => button.getBoundingClientRect()))`)) as DOMRect[];
+    await send("Emulation.setDeviceMetricsOverride", { width: 1500, height: 1000, deviceScaleFactor: 1, mobile: false });
+    assert.equal(boxes.length, 7);
+    // Each button is on the same row, is narrower than 66 pixels, and keeps the shape of 66 x 54.
+    for (const box of boxes) {
+        assert.equal(box.top, boxes[0]!.top);
+        assert.ok(box.width < 66, `width ${box.width}`);
+        assert.ok(Math.abs(box.height / box.width - 54 / 66) < 0.02, `size ${box.width} x ${box.height}`);
+    }
 });
 
 test("test_no_picture_button_shows_during_the_removal_preview", async () => {
