@@ -8,6 +8,7 @@ import { state } from '../../app/state.ts';
 // import { sliceIds } from '../../model/graph-slice.ts';
 // import { chunkSource } from '../../model/diagram-source.ts';
 import { updateOffscreenArrowHeads } from './offscreen-arrow-heads.ts';
+import { updateMinimapView } from './minimap.ts';
 import { updateZoomControls } from '../header-bar/zoom-controls.ts';
 import type { EditorGraph, EditorMetadata, EditorNode } from '../../model/editor-types.ts';
 
@@ -70,6 +71,7 @@ export function applyMainZoom(preserveViewportCenter = true) {
     }
   }
   updateOffscreenArrowHeads();
+  updateMinimapView();
 }
 
 export function applyMainViewport(metadata: EditorMetadata | null, graph: EditorGraph) {

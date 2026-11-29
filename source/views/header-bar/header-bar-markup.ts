@@ -14,7 +14,11 @@ export const headerBarStyle = `  /* #header { display: flex; gap: 8px; align-ite
   #fileMenu > summary { cursor: pointer; padding: 3px 8px; list-style: none; }
   #fileMenu[open] > #fileMenuItems { position: absolute; top: 100%; left: 0; z-index: 30; display: flex; flex-direction: column; gap: 4px; padding: 4px; background: var(--bg); border: 1px solid var(--line); box-shadow: 0 2px 6px rgba(0,0,0,0.2); }
   /* #mainZoomControls { display: inline-flex; gap: 4px; align-items: center; white-space: nowrap; } */
-  #mainZoomControls { position: relative; border-radius: 10px; background: var(--bg-light); }
+  /* #mainZoomControls { position: relative; border-radius: 10px; background: var(--bg-light); } */
+  #mainZoomControls { position: relative; }
+  #zoomGroup { display: inline-flex; align-items: center; border-radius: 10px; background: var(--bg-light); }
+  #header #minimapBtn { display: inline-flex; padding: 3px 6px; border: none; border-radius: 10px; background: none; color: var(--text); cursor: pointer; }
+  #header #minimapBtn[aria-pressed="true"] { background: var(--line); }
   /* #zoomLevel { cursor: pointer; padding: 6px 12px; list-style: none; } */
   #zoomLevel { cursor: pointer; padding: 3px 8px; list-style: none; }
   #mainZoomControls[open] > #zoomMenuItems { position: absolute; top: 100%; left: 0; z-index: 30; display: flex; flex-direction: column; gap: 4px; padding: 4px; white-space: nowrap; background: var(--bg); border: 1px solid var(--line); box-shadow: 0 2px 6px rgba(0,0,0,0.2); }
@@ -30,6 +34,8 @@ export const headerBarStyle = `  /* #header { display: flex; gap: 8px; align-ite
   #header #editorHistoryControls button { display: inline-flex; border: none; background: none; color: var(--text); cursor: pointer; }
   #header #editorHistoryControls button:disabled { opacity: 0.35; cursor: default; }
   #header #editorHistoryControls svg { width: 14px; height: 14px; }
+  /* The closed view menu cuts its longest name short, so the header stays on one line; the open list shows it all. */
+  #header #pathViewSelect { max-width: 165px; }
   #keysMenu { position: relative; border-radius: 10px; background: var(--bg-light); }
   #keysBtn { cursor: pointer; padding: 3px 8px; list-style: none; }
   #keysPopup { position: absolute; top: 100%; right: 0; z-index: 30; max-height: calc(100vh - 60px); overflow: auto; padding: 6px 10px; background: var(--bg); border: 1px solid var(--line); box-shadow: 0 2px 6px rgba(0,0,0,0.2); }
@@ -102,15 +108,18 @@ export const headerBarMarkup = `<div id="header">
     <!-- <button id="zoomResetBtn" type="button" aria-label="Reset main diagram zoom to 100%">100%</button> -->
     <!-- <output id="zoomLevel" aria-live="polite">100%</output> -->
   <!-- </div> -->
-  <details id="mainZoomControls">
-    <summary id="zoomLevel" title="Zoom" aria-live="polite">100%</summary>
-    <div id="zoomMenuItems">
-      <button id="zoomInBtn" type="button">Zoom in</button>
-      <button id="zoomOutBtn" type="button">Zoom out</button>
-      <button id="zoomToFitBtn" type="button">Zoom to fit</button>
-      <button id="zoomResetBtn" type="button">Reset Zoom</button>
-    </div>
-  </details>
+  <div id="zoomGroup">
+    <details id="mainZoomControls">
+      <summary id="zoomLevel" title="Zoom" aria-live="polite">100%</summary>
+      <div id="zoomMenuItems">
+        <button id="zoomInBtn" type="button">Zoom in</button>
+        <button id="zoomOutBtn" type="button">Zoom out</button>
+        <button id="zoomToFitBtn" type="button">Zoom to fit</button>
+        <button id="zoomResetBtn" type="button">Reset Zoom</button>
+      </div>
+    </details>
+    <button id="minimapBtn" type="button" aria-label="Minimap" title="Minimap" aria-pressed="false"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15"/><path d="M15 6v15"/></svg></button>
+  </div>
   <label><input type="checkbox" id="functionsOnlyToggle"> Functions only</label>
   <!-- <button id="copyIdOnSelectBtn" type="button" aria-pressed="true">Copy ID on select</button> -->
   <label><input type="checkbox" id="copyIdOnSelectToggle" checked> Copy ID on select</label>

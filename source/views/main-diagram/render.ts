@@ -23,6 +23,7 @@ import { buildSourceWithCodeTags } from '../../model/label-code.ts';
 // import { buildSourceWithSizeWrappers } from '../../model/node-size.ts';
 import { buildSourceWithSizeWrappers, LABEL_MARGIN_X } from '../../model/node-size.ts';
 import { updateOffscreenArrowHeads } from './offscreen-arrow-heads.ts';
+import { drawMinimap } from './minimap.ts';
 import { buildMainViewSource } from '../../actions/navigation/path-view.ts';
 
 // A label wraps at 80 "0" characters of the Mermaid label font, as an IDE wraps its lines.
@@ -149,6 +150,7 @@ export async function render() {
     outputBox.scrollTop = regularViewport.top;
     updateNodeInspectorPosition();
     updateOffscreenArrowHeads();
+    drawMinimap();
     errorLog.textContent = '';
     errorLog.classList.remove('open');
   }
