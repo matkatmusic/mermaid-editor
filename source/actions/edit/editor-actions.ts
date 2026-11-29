@@ -22,7 +22,8 @@ declare global {
 
 export async function applyEditorSource(source: string, options?: { recordHistory?: boolean }) {
   // source = buildSourceWithMetadata(source);
-  source = buildSourceWithMetadata(source, { lastSelectedNodeId: state.selectedEditorNodeId, outputScrollLeft: outputBox.scrollLeft, outputScrollTop: outputBox.scrollTop, mainZoomPercent: state.mainZoomPercent });
+  // source = buildSourceWithMetadata(source, { lastSelectedNodeId: state.selectedEditorNodeId, outputScrollLeft: outputBox.scrollLeft, outputScrollTop: outputBox.scrollTop, mainZoomPercent: state.mainZoomPercent });
+  source = buildSourceWithMetadata(source, { lastSelectedNodeId: state.selectedEditorNodeId, outputScrollLeft: outputBox.scrollLeft, outputScrollTop: outputBox.scrollTop, mainZoomPercent: state.mainZoomPercent, phoneViewShown: state.phoneViewShown, drawerFontSizePx: state.drawerFontSizePx, inspectorFontSizePx: state.inspectorFontSizePx });
   await mermaid.parse(source);
   codeBox.value = source;
   const recordHistory = options?.recordHistory !== false;

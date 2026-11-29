@@ -10,7 +10,8 @@ export async function saveEditorViewState() {
   if (!hasSaveTarget)
     return;
   // const sourceWithMetadata = buildSourceWithMetadata(codeBox.value);
-  const sourceWithMetadata = buildSourceWithMetadata(codeBox.value, { lastSelectedNodeId: state.selectedEditorNodeId, outputScrollLeft: outputBox.scrollLeft, outputScrollTop: outputBox.scrollTop, mainZoomPercent: state.mainZoomPercent });
+  // const sourceWithMetadata = buildSourceWithMetadata(codeBox.value, { lastSelectedNodeId: state.selectedEditorNodeId, outputScrollLeft: outputBox.scrollLeft, outputScrollTop: outputBox.scrollTop, mainZoomPercent: state.mainZoomPercent });
+  const sourceWithMetadata = buildSourceWithMetadata(codeBox.value, { lastSelectedNodeId: state.selectedEditorNodeId, outputScrollLeft: outputBox.scrollLeft, outputScrollTop: outputBox.scrollTop, mainZoomPercent: state.mainZoomPercent, phoneViewShown: state.phoneViewShown, drawerFontSizePx: state.drawerFontSizePx, inspectorFontSizePx: state.inspectorFontSizePx });
   if (sourceWithMetadata === codeBox.value)
     return;
   const { scrollTop, selectionStart, selectionEnd } = codeBox;

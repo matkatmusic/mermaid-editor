@@ -26,6 +26,9 @@ export function splitEditorMetadata(source: string) {
         outputScrollLeft: typeof parsed.outputScrollLeft === 'number' ? parsed.outputScrollLeft : undefined,
         outputScrollTop: typeof parsed.outputScrollTop === 'number' ? parsed.outputScrollTop : undefined,
         mainZoomPercent: typeof parsed.mainZoomPercent === 'number' ? parsed.mainZoomPercent : undefined,
+        phoneViewShown: typeof parsed.phoneViewShown === 'boolean' ? parsed.phoneViewShown : undefined,
+        drawerFontSizePx: typeof parsed.drawerFontSizePx === 'number' ? parsed.drawerFontSizePx : undefined,
+        inspectorFontSizePx: typeof parsed.inspectorFontSizePx === 'number' ? parsed.inspectorFontSizePx : undefined,
         typeColors: getStringRecord(parsed.typeColors),
         nodeTypes: getStringRecord(parsed.nodeTypes),
       };
@@ -38,7 +41,8 @@ export function splitEditorMetadata(source: string) {
 }
 
 // export function buildSourceWithMetadata(source: string) {
-export function buildSourceWithMetadata(source: string, viewState: Required<Pick<EditorMetadata, 'lastSelectedNodeId' | 'outputScrollLeft' | 'outputScrollTop' | 'mainZoomPercent'>>) {
+// export function buildSourceWithMetadata(source: string, viewState: Required<Pick<EditorMetadata, 'lastSelectedNodeId' | 'outputScrollLeft' | 'outputScrollTop' | 'mainZoomPercent'>>) {
+export function buildSourceWithMetadata(source: string, viewState: Required<Pick<EditorMetadata, 'lastSelectedNodeId' | 'outputScrollLeft' | 'outputScrollTop' | 'mainZoomPercent' | 'phoneViewShown' | 'drawerFontSizePx' | 'inspectorFontSizePx'>>) {
   const body = splitEditorMetadata(source).source;
   const metadata: EditorMetadata = {
     fileFormatVersion: FILE_FORMAT_VERSION,
@@ -50,6 +54,9 @@ export function buildSourceWithMetadata(source: string, viewState: Required<Pick
     outputScrollLeft: viewState.outputScrollLeft,
     outputScrollTop: viewState.outputScrollTop,
     mainZoomPercent: viewState.mainZoomPercent,
+    phoneViewShown: viewState.phoneViewShown,
+    drawerFontSizePx: viewState.drawerFontSizePx,
+    inspectorFontSizePx: viewState.inspectorFontSizePx,
     // Retired: typeColors/nodeTypes metadata is no longer written; color lives in classDef/class lines.
     // typeColors: state.typeColors,
     // nodeTypes: state.nodeTypes,

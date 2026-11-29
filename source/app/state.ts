@@ -1,5 +1,6 @@
 import { codeBox } from './dom.ts';
 import type { PendingRemoval } from '../model/editor-types.ts';
+import { DEFAULT_DRAWER_FONT_SIZE_PX, DEFAULT_INSPECTOR_FONT_SIZE_PX } from '../model/editor-types.ts';
 import type { PathView } from '../model/path-view-model.ts';
 
 export const MAIN_ZOOM_STEP = 10;
@@ -37,6 +38,10 @@ export const state = {
   phoneClickedAtMs: 0,
   diagramScale: null as number | null,
   mainZoomPercent: 100,
+  // The next three are saved in the diagram file.
+  phoneViewShown: true,
+  drawerFontSizePx: DEFAULT_DRAWER_FONT_SIZE_PX,
+  inspectorFontSizePx: DEFAULT_INSPECTOR_FONT_SIZE_PX,
   functionsOnly: false,
   pathView: null as PathView | null, // the main view draws one path while this is set
   selectedEditorNodeId: null as string | null,

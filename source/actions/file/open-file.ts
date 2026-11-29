@@ -12,6 +12,7 @@ import { getEditorGraph } from '../../model/editor-graph.ts';
 // import { applyMainZoom } from '../../views/main-diagram/zoom.ts';
 import { applyMainViewport, applyMainZoom } from '../../views/main-diagram/zoom.ts';
 import { createDiagramWatcher, setLastSavedDiagramText } from './diagram-save.ts';
+import { setViewChoicesFromMetadata } from '../../views/header-bar/view-choices.ts';
 
 // The server opens the macOS file dialog, so the full path is known.
 export async function openFileFromDialog() {
@@ -63,6 +64,7 @@ export async function showOpenedFile(path: string, text: string) {
   const { metadata } = splitEditorMetadata(text);
   state.currentDecisionId = metadata?.lastSelectedNodeId ?? null;
   state.mainZoomPercent = metadata?.mainZoomPercent ?? 100;
+  setViewChoicesFromMetadata(metadata);
   // codeBox.value = await file.text();
   codeBox.value = text;
   applyTypeMetadata(metadata);

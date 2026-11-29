@@ -57,9 +57,16 @@ export interface EditorMetadata {
   outputScrollLeft?: number;
   outputScrollTop?: number;
   mainZoomPercent?: number;
+  phoneViewShown?: boolean;
+  drawerFontSizePx?: number;
+  inspectorFontSizePx?: number;
   typeColors?: Record<string, string>;
   nodeTypes?: Record<string, string>;
 }
+
+export const DEFAULT_DRAWER_FONT_SIZE_PX = 12;
+// The font size of the header buttons.
+export const DEFAULT_INSPECTOR_FONT_SIZE_PX = 11;
 
 export const EDITOR_METADATA_FENCE = '%%%%====';
 export const EDITOR_METADATA_WARNING = 'DO NOT MODIFY - AUTOMATICALLY GENERATED DURING EVERY SAVE';

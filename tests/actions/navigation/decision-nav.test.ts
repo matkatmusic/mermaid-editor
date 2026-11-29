@@ -16,7 +16,8 @@ test('test_decision_navigation_steps_through_every_decision_in_source_order_and_
   // const initialError = await executeExpression("document.getElementById('error').textContent");
   const initialError = await executeExpression<string>("document.getElementById('error').textContent");
   assert.equal(initialCounter, '1 / 2', initialError);
-  assert.equal(await executeExpression("document.getElementById('nextDecisionBtn').nextElementSibling?.id"), 'decisionCounter');
+  // assert.equal(await executeExpression("document.getElementById('nextDecisionBtn').nextElementSibling?.id"), 'decisionCounter');
+  assert.equal(await executeExpression("document.getElementById('decisionArrowControls').nextElementSibling?.id"), 'decisionCounter');
   // Step: navigating sets the current decision and advances the counter.
   // await executeExpression("document.getElementById('nextDecisionBtn').click()");
   // A second render started before the click's own render ends discards the click's centering.

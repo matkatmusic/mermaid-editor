@@ -14,6 +14,7 @@ import { resetEditorHistory } from '../edit/editor-history.ts';
 import { setDrawerOpen } from '../../views/editor-drawer/drawer-open.ts';
 import { DEFAULT_CLASS_LINES } from '../../model/class-lines.ts';
 import { createDiagramWatcher, setLastSavedDiagramText } from './diagram-save.ts';
+import { setViewChoicesFromMetadata } from '../../views/header-bar/view-choices.ts';
 
 export async function loadDiagram(name: string) {
   const diagramResponse = await fetch('/api/diagrams/' + encodeURIComponent(name));
@@ -43,6 +44,8 @@ export async function loadDiagram(name: string) {
   state.diagramScale = null;
   state.currentDecisionId = metadata?.lastSelectedNodeId ?? null;
   state.mainZoomPercent = metadata?.mainZoomPercent ?? 100;
+  // Before the drawing, because a hidden phone view changes the width of the main view.
+  setViewChoicesFromMetadata(metadata);
   codeBox.value = text;
   resetEditorHistory(text);
   await render();
@@ -84,6 +87,7 @@ async function resetEditorToNewDiagram() {
   codeBox.readOnly = false;
   state.currentDecisionId = null;
   applyTypeMetadata(null);
+  setViewChoicesFromMetadata(null);
   // codeBox.value = 'flowchart TD\n  B_NEW[New idea]';
   codeBox.value = ['flowchart TD', '  B_NEW[New idea]', ...DEFAULT_CLASS_LINES].join('\n');
   resetEditorHistory(codeBox.value);

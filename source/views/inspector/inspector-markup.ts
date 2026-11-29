@@ -2,7 +2,9 @@ import { ACTION_ICONS } from './action-icons.ts';
 
 export const inspectorStyle = `  #nodeActions[inert], #nodeInspector [inert] { opacity: 0.5; }
   /* #nodeInspector { position: fixed; z-index: 20; box-sizing: border-box; width: 320px; padding: 12px 16px 16px; background: var(--bg); border: 1px solid var(--line-soft); border-radius: 22px; box-shadow: 0 4px 16px rgba(0,0,0,0.25); font-family: monospace; } */
-  #nodeInspector { position: relative; box-sizing: border-box; flex: none; display: flex; flex-direction: column; gap: 8px; padding: 8px; border-top: 1px solid var(--line); font-family: monospace; }
+  /* #nodeInspector { position: relative; box-sizing: border-box; flex: none; display: flex; flex-direction: column; gap: 8px; padding: 8px; border-top: 1px solid var(--line); font-family: monospace; } */
+  #nodeInspector { position: relative; box-sizing: border-box; flex: none; display: flex; flex-direction: column; gap: 8px; padding: 8px; border-top: 1px solid var(--line); font-family: monospace; font-size: var(--inspector-font-size, 11px); }
+  #nodeInspector input, #nodeInspector select, #nodeInspector textarea, #nodeInspector button { font-size: inherit; }
   /* #nodeInspector[hidden] { visibility: hidden; } */
   #nodeInspector[hidden] { opacity: 0.5; pointer-events: none; }
   #nodeInspector h2 { display: none; }
@@ -22,7 +24,8 @@ export const inspectorStyle = `  #nodeActions[inert], #nodeInspector [inert] { o
   #nodeInspectorResizeHandle { position: absolute; top: -3px; left: 0; right: 0; height: 6px; z-index: 5; cursor: row-resize; }
   #nodeNotesRow[hidden] { display: none; }
   .inspector-hint { margin-top: 2px; font-size: 10px; line-height: 12px; color: var(--text-quiet); text-align: right; }
-  #nodeKindRow { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; font-size: 13px; }
+  /* #nodeKindRow { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; font-size: 13px; } */
+  #nodeKindRow { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
   #nodeKindRow label { display: flex; align-items: center; gap: 4px; }
   #nodeKindRow input[type="checkbox"] { width: 16px; height: 16px; margin: 0; }
   /* The decision shape switch: a native checkbox drawn as a slider; knob left = hexagon, knob right = diamond. */
@@ -32,7 +35,8 @@ export const inspectorStyle = `  #nodeActions[inert], #nodeInspector [inert] { o
   #decisionShapeSwitch:checked::after { left: 18px; }
   #decisionShapeSwitch:focus-visible { outline: 2px solid var(--select-stroke); outline-offset: 2px; }
   #nodeNameInput { flex: 1; min-width: 0; box-sizing: border-box; padding: 6px 8px; border: 2px solid var(--border-input); border-radius: 4px; font: inherit; }
-  #nodeNameCheck { flex: 0 1 auto; min-width: 0; max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+  /* #nodeNameCheck { flex: 0 1 auto; min-width: 0; max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; } */
+  #nodeNameCheck { flex: 0 1 auto; min-width: 0; max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   #nodeNameCheck.error { color: #b00020; }
   #nodeNotesInput { flex: 1; min-width: 0; box-sizing: border-box; resize: none; padding: 6px 8px; border: 2px solid var(--border-input); border-radius: 4px; font: inherit; }
   /* #nodeNotesRow { flex: 1 1 220px; min-width: 220px; } */

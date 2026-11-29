@@ -1,4 +1,5 @@
 import { KEY_GROUPS } from "./key-list.ts";
+import { DEFAULT_DRAWER_FONT_SIZE_PX, DEFAULT_INSPECTOR_FONT_SIZE_PX } from "../../model/editor-types.ts";
 
 export const headerBarStyle = `  /* #header { display: flex; gap: 8px; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--line); } */
   /* The toolbar wraps to a second line instead of making the page wider than the window. */
@@ -31,9 +32,13 @@ export const headerBarStyle = `  /* #header { display: flex; gap: 8px; align-ite
   /* #header #searchClearBtn { position: absolute; right: 2px; padding: 0 6px; border: none; background: none; cursor: pointer; font-size: 16px; line-height: 1; } */
   #header #searchClearBtn { position: absolute; right: 2px; padding: 0 6px; border: none; background: none; cursor: pointer; font-size: 14px; line-height: 1; }
   #zoomLevel { min-width: 4ch; text-align: right; font-variant-numeric: tabular-nums; }
-  #editorHistoryControls { display: inline-flex; padding: 0 4px; border-radius: 10px; background: var(--bg-light); }
-  #header #editorHistoryControls button { display: inline-flex; border: none; background: none; color: var(--text); cursor: pointer; }
-  #header #editorHistoryControls button:disabled { opacity: 0.35; cursor: default; }
+  /* #editorHistoryControls { display: inline-flex; padding: 0 4px; border-radius: 10px; background: var(--bg-light); } */
+  /* #header #editorHistoryControls button { display: inline-flex; border: none; background: none; color: var(--text); cursor: pointer; } */
+  /* #header #editorHistoryControls button:disabled { opacity: 0.35; cursor: default; } */
+  #editorHistoryControls, #decisionArrowControls { display: inline-flex; padding: 0 4px; border-radius: 10px; background: var(--bg-light); }
+  #header #editorHistoryControls button, #header #decisionArrowControls button { display: inline-flex; border: none; background: none; color: var(--text); cursor: pointer; }
+  #header #editorHistoryControls button:disabled, #header #decisionArrowControls button:disabled { opacity: 0.35; cursor: default; }
+  #header #lightDarkModeBtn { margin-left: auto; }
   #header #editorHistoryControls svg { width: 14px; height: 14px; }
   /* The closed view menu cuts its longest name short, so the header stays on one line; the open list shows it all. */
   /* #header #pathViewSelect { max-width: 165px; } */
@@ -66,6 +71,21 @@ function buildKeyTableRows() {
     return rows;
 }
 
+// From the font size of the header buttons to 5 px above the 13 px that the inspector labels first had.
+const SMALLEST_FONT_SIZE_PX = 11;
+const LARGEST_FONT_SIZE_PX = 18;
+
+function buildFontSizeOptions(selectedSizePx: number) {
+    let options = '';
+    for (let sizePx = SMALLEST_FONT_SIZE_PX; sizePx <= LARGEST_FONT_SIZE_PX; sizePx += 1) {
+        let selected = '';
+        if (sizePx === selectedSizePx)
+            selected = ' selected';
+        options += `<option value="${sizePx}"${selected}>${sizePx}</option>`;
+    }
+    return options;
+}
+
 export const headerBarMarkup = `<div id="header">
   <details id="fileMenu">
     <summary>File</summary>
@@ -94,7 +114,8 @@ export const headerBarMarkup = `<div id="header">
     <span id="searchCounter" aria-live="polite" hidden>0 / 0</span>
   </div>
   <!-- <label><input type="checkbox" id="darkModeToggle" checked> Dark mode</label> -->
-  <button id="lightDarkModeBtn" type="button" title="Dark/Light">dark</button>
+  <!-- <button id="lightDarkModeBtn" type="button" title="Dark/Light">dark</button> -->
+  <button id="phoneViewBtn" type="button" title="Show/hide phone view" aria-pressed="true">Phone</button>
   <!-- <button id="editorUndoBtn" aria-label="Undo edit">&#8630;</button> -->
   <!-- <button id="editorRedoBtn" aria-label="Redo edit">&#8631;</button> -->
   <div id="editorHistoryControls">
@@ -102,8 +123,12 @@ export const headerBarMarkup = `<div id="header">
     <button id="editorRedoBtn" type="button" aria-label="Redo edit" title="Redo" disabled><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
   </div>
   <span>Decisions:</span>
-  <button id="previousDecisionBtn" aria-label="Previous decision" title="Previous decision">&larr;</button>
-  <button id="nextDecisionBtn" aria-label="Next decision" title="Next decision">&rarr;</button>
+  <!-- <button id="previousDecisionBtn" aria-label="Previous decision" title="Previous decision">&larr;</button> -->
+  <!-- <button id="nextDecisionBtn" aria-label="Next decision" title="Next decision">&rarr;</button> -->
+  <div id="decisionArrowControls">
+    <button id="previousDecisionBtn" type="button" aria-label="Previous decision" title="Previous decision">&larr;</button>
+    <button id="nextDecisionBtn" type="button" aria-label="Next decision" title="Next decision">&rarr;</button>
+  </div>
   <span id="decisionCounter" aria-live="polite">0 / 0</span>
   <!-- <div id="mainZoomControls" role="group" aria-label="Main diagram zoom"> -->
     <!-- <span>Zoom:</span> -->
@@ -134,6 +159,8 @@ export const headerBarMarkup = `<div id="header">
       <label><input type="checkbox" id="functionsOnlyToggle"> Functions only</label>
       <label><input type="checkbox" id="copyIdOnSelectToggle" checked> Copy ID on select</label>
       <button id="exportAllPathsBtn" type="button">Export all paths</button>
+      <label>Drawer font size <select id="drawerFontSizeSelect">${buildFontSizeOptions(DEFAULT_DRAWER_FONT_SIZE_PX)}</select></label>
+      <label>Inspector font size <select id="inspectorFontSizeSelect">${buildFontSizeOptions(DEFAULT_INSPECTOR_FONT_SIZE_PX)}</select></label>
     </div>
   </details>
   <!-- <button id="onePathViewBtn" type="button" aria-pressed="false">One path view</button> -->
@@ -163,6 +190,7 @@ export const headerBarMarkup = `<div id="header">
     <div id="keysPopup"><table>${buildKeyTableRows()}</table></div>
   </details>
   <span id="currentFileName"></span>
+  <button id="lightDarkModeBtn" type="button" title="Dark/Light">dark</button>
   <div id="status"></div>
 </div>`;
 

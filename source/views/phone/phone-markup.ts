@@ -1,4 +1,5 @@
 export const phoneStyle = `  #phoneWorkspace { flex: none; min-width: 0; min-height: 0; padding: 12px; box-sizing: border-box; border-left: 1px solid var(--line); display: flex; align-items: center; justify-content: center; background: var(--bg-card); }
+  #phoneWorkspace[hidden] { display: none; }
   #phoneOutput { position: relative; aspect-ratio: 9 / 19.5; width: auto; height: 100%; max-width: 100%; max-height: 100%; border: 8px solid var(--border-strong); border-radius: 24px; overflow: hidden; display: flex; flex-direction: column; background: var(--bg); }
   #phoneDiagramWrap { position: relative; flex: 1; min-height: 0; }
   #phoneDiagram { height: 100%; display: flex; flex-direction: column; }

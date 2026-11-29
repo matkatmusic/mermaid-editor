@@ -8,7 +8,8 @@ export const editorDrawerStyle = `  #drawer { display: flex; height: 100%; borde
   /* #code { flex: 1; min-width: 0; box-sizing: border-box; padding: 12px; font-family: monospace; font-size: 14px; border: none; resize: none; background-attachment: local; background-repeat: no-repeat; } */
   #code { flex: 1; min-width: 0; min-height: 0; }
   /* #code > .cm-editor { height: 100%; background: var(--bg); color: var(--text); font-size: 14px; } */
-  #code > .cm-editor { height: 100%; background: var(--bg); color: var(--text); font-size: 12px; }
+  /* #code > .cm-editor { height: 100%; background: var(--bg); color: var(--text); font-size: 12px; } */
+  #code > .cm-editor { height: 100%; background: var(--bg); color: var(--text); font-size: var(--drawer-font-size, 12px); }
   #code .cm-scroller { overflow: auto; font-family: monospace; }
   #code .cm-gutters { background: var(--bg-light); color: var(--text-quiet); border-right: 1px solid var(--line); }
   #code .cm-activeLineGutter { background: var(--line-soft); }

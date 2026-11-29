@@ -7,6 +7,8 @@ import { copyIdOnSelectToggle, drawer, drawerToggle, functionsOnlyToggle, lightD
 import { setDrawerOpen } from '../../views/editor-drawer/drawer-open.ts';
 import { state } from '../../app/state.ts';
 import { getMermaidOptions, render } from '../../views/main-diagram/render.ts';
+import { showViewChoices } from '../../views/header-bar/view-choices.ts';
+import { saveEditorViewState } from '../file/editor-view-state.ts';
 
 function applyFunctionsOnlyToggle() {
   state.functionsOnly = functionsOnlyToggle.checked;
@@ -66,3 +68,27 @@ function storeCopyIdOnSelectToggle() {
   localStorage.setItem(COPY_ID_STORAGE_KEY, String(copyIdOnSelectToggle.checked));
 }
 copyIdOnSelectToggle.addEventListener('change', storeCopyIdOnSelectToggle);
+
+function togglePhoneView() {
+  state.phoneViewShown = !state.phoneViewShown;
+  showViewChoices();
+  saveEditorViewState();
+}
+document.getElementById('phoneViewBtn')!.addEventListener('click', togglePhoneView);
+
+const drawerFontSizeSelect = document.getElementById('drawerFontSizeSelect') as HTMLSelectElement;
+const inspectorFontSizeSelect = document.getElementById('inspectorFontSizeSelect') as HTMLSelectElement;
+
+function applyDrawerFontSize() {
+  state.drawerFontSizePx = Number(drawerFontSizeSelect.value);
+  showViewChoices();
+  saveEditorViewState();
+}
+drawerFontSizeSelect.addEventListener('change', applyDrawerFontSize);
+
+function applyInspectorFontSize() {
+  state.inspectorFontSizePx = Number(inspectorFontSizeSelect.value);
+  showViewChoices();
+  saveEditorViewState();
+}
+inspectorFontSizeSelect.addEventListener('change', applyInspectorFontSize);
