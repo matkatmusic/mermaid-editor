@@ -1,4 +1,5 @@
 import { parsePropsLine } from './node-props.ts';
+import { buildClassStyleIndex } from './class-style-index.ts';
 
 export type Rgb = [number, number, number];
 
@@ -61,6 +62,7 @@ export function buildSourceWithLevelBadges(source: string) {
         if (props?.level)
             levels.set(props.blockId, props.level);
     }
+    const classIndex = buildClassStyleIndex(source);
     const badgedLines: string[] = [];
     for (const line of lines) {
         const declaration = line.match(DECLARATION_PATTERN);
@@ -70,6 +72,11 @@ export function buildSourceWithLevelBadges(source: string) {
             continue;
         }
         const [, indent, id, open, , label, close] = declaration!;
+        const className = classIndex.assignments.get(id) ?? '';
+        if (classIndex.defsByName.get(className)?.isLevelsOff) {
+            badgedLines.push(line);
+            continue;
+        }
         badgedLines.push(`${indent}${id}${open}"${buildLevelBadge(level)}${label}"${close}`);
     }
     return badgedLines.join('\n');

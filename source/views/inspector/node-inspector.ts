@@ -11,6 +11,7 @@ import { findOutgoingDestination } from '../../model/source-edit.ts';
 import { decodeLabelLineBreaks, decodeLabelQuotes, getOneLineLabel } from '../../model/editor-parse.ts';
 import { renderClassPicker } from './node-inspector-class.ts';
 import { getNodeAlign } from '../../model/node-align.ts';
+import { findClassDef, findClassOfNode } from '../../model/class-lines.ts';
 import { clearInspectorFocus, updateNodeInspectorPosition } from './node-inspector-focus.ts';
 import { applyInspectorExtraHeight } from './inspector-resize.ts';
 import { showDestinationInInput } from './destination-picker.ts';
@@ -172,6 +173,8 @@ export function renderNodeInspector() {
   nodeClassRow.hidden = previewing;
   nodeLevelRow.hidden = previewing;
   nodeLevelSelect.value = String(node.level ?? '');
+  const source = graph.lines.join('\n');
+  nodeLevelSelect.disabled = !!findClassDef(source, findClassOfNode(source, node.id) ?? '')?.isLevelsOff;
   nodeAlignRow.hidden = previewing;
   nodeNotesRow.hidden = previewing;
   if (!previewing)

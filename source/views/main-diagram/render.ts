@@ -24,7 +24,8 @@ import { buildSourceWithCodeTags } from '../../model/label-code.ts';
 import { buildSourceWithSizeWrappers, LABEL_MARGIN_X } from '../../model/node-size.ts';
 import { buildSourceWithLevelBadges } from '../../model/node-level.ts';
 import { applyNodeLevelMarks } from './node-level-marks.ts';
-import { buildSourceWithoutClassLevelColors } from '../../model/class-source.ts';
+// import { buildSourceWithoutClassLevelColors } from '../../model/class-source.ts';
+import { buildSourceWithoutClassLevelKeys } from '../../model/class-source.ts';
 import { updateOffscreenArrowHeads } from './offscreen-arrow-heads.ts';
 import { drawMinimap } from './minimap.ts';
 import { buildMainViewSource } from '../../actions/navigation/path-view.ts';
@@ -115,7 +116,9 @@ export async function render() {
     // const mainSource = buildSourceWithSizeWrappers(buildSourceWithCodeTags(moveClassLinesToEnd(buildMainViewSource(graph))));
     // const mainSource = buildSourceWithSizeWrappers(buildSourceWithCodeTags(moveClassLinesToEnd(viewSource)));
     // const mainSource = buildSourceWithSizeWrappers(buildSourceWithLevelBadges(buildSourceWithCodeTags(moveClassLinesToEnd(viewSource))));
-    const mainSource = buildSourceWithSizeWrappers(buildSourceWithLevelBadges(buildSourceWithCodeTags(moveClassLinesToEnd(buildSourceWithoutClassLevelColors(viewSource)))));
+    // const mainSource = buildSourceWithSizeWrappers(buildSourceWithLevelBadges(buildSourceWithCodeTags(moveClassLinesToEnd(buildSourceWithoutClassLevelColors(viewSource)))));
+    // The keys come out after the badges: the badges read the levels toggle of each class.
+    const mainSource = buildSourceWithSizeWrappers(buildSourceWithoutClassLevelKeys(buildSourceWithLevelBadges(buildSourceWithCodeTags(moveClassLinesToEnd(viewSource)))));
     const phoneEdges = state.functionsOnly ? parseEdges(filterToFunctions(codeBox.value)) : edges;
     const regularViewport = { left: outputBox.scrollLeft, top: outputBox.scrollTop };
     const myRenderId = state.renderId;

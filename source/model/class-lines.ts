@@ -8,7 +8,13 @@ export interface ClassDef {
   // The fill of a level 1 and of a level 5 block, when the user picked it.
   level1?: string;
   level5?: string;
+  // Only a class with its levels turned off has this value.
+  isLevelsOff?: boolean;
 }
+
+// The third key that Mermaid does not know. A classDef line with no such key has its levels on.
+export const LEVELS_TOGGLE_KEY = 'levels';
+export const LEVELS_OFF_VALUE = 'off';
 
 // The two keys of a classDef line that Mermaid does not know.
 // An object, not an enum: the tsconfig of this project refuses enums (erasableSyntaxOnly).
@@ -90,6 +96,8 @@ export function parseClassDefs(source: string): ClassDef[] {
       if (props[key])
         def[key] = props[key];
     }
+    if (props[LEVELS_TOGGLE_KEY] === LEVELS_OFF_VALUE)
+      def.isLevelsOff = true;
     defs.push(def);
   }
   return defs;

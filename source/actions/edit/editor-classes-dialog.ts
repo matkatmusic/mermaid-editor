@@ -1,7 +1,8 @@
 import { classesCloseBtn, classesDialog, classesError, classesList, classesMenuBtn, classesNewBtn, codeBox } from '../../app/dom.ts';
 // import { setEditorActionPromise } from '../../model/editor-metadata.ts';
 import { setEditorActionPromise } from './editor-actions.ts';
-import { removeClass, renameClass, setClassColors, setClassLevelColor } from './class-defs.ts';
+// import { removeClass, renameClass, setClassColors, setClassLevelColor } from './class-defs.ts';
+import { removeClass, renameClass, setClassColors, setClassLevelColor, setClassLevelsToggle } from './class-defs.ts';
 import { parseClassDefs } from '../../model/class-lines.ts';
 import type { LevelColorKey } from '../../model/class-lines.ts';
 import { openClassEditor } from './editor-class-events.ts';
@@ -30,6 +31,11 @@ function updateClassFromRow(event: Event) {
   const levelColorKey = target.dataset.levelKey as LevelColorKey | undefined;
   if (levelColorKey) {
     setEditorActionPromise(setClassLevelColor(name, levelColorKey, target.value).finally(renderClassesDialog));
+    return;
+  }
+  const isLevelsInput = target.matches('.classes-levels input');
+  if (isLevelsInput) {
+    setEditorActionPromise(setClassLevelsToggle(name, target.checked).finally(renderClassesDialog));
     return;
   }
   const isFillInput = target.classList.contains('classes-fill');

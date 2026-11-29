@@ -27,14 +27,29 @@ export function readRgb(cssColor: string) {
     return color;
 }
 
+// A class with its levels off draws each of its blocks in its level 5 color. With no picked color, Mermaid already draws the class fill.
+function applyLevelFiveFill(nodeEl: SVGGElement, levelFiveColor: string) {
+    const color = readRgb(levelFiveColor);
+    for (const shape of nodeEl.querySelectorAll<SVGElement>('rect, path, polygon'))
+        shape.style.setProperty('fill', buildCssColor(color), 'important');
+    nodeEl.dataset.levelsOff = 'true';
+    nodeEl.style.setProperty('--level-text', buildCssColor(chooseLevelTextColor([color])));
+}
+
 // Gives each block with a level its shade, its border width and a text color that stays readable.
-// A block with no level is not touched.
+// A block with no level is not touched, but a class with its levels off colors each of its blocks.
 export function applyNodeLevelMarks(graph: EditorGraph) {
     const classIndex = buildClassStyleIndex(codeBox.value);
     for (const nodeEl of diagramBox.querySelectorAll<SVGGElement>('g.node')) {
         const nodeId = getNodeId(nodeEl);
         // const level = graph.nodes.get(getNodeId(nodeEl))?.level;
         const level = graph.nodes.get(nodeId)?.level;
+        const classDef = classIndex.defsByName.get(classIndex.assignments.get(nodeId) ?? '');
+        if (classDef?.isLevelsOff) {
+            if (classDef.level5)
+                applyLevelFiveFill(nodeEl, classDef.level5);
+            continue;
+        }
         if (!level)
             continue;
         const shapes = nodeEl.querySelectorAll<SVGElement>('rect, path, polygon');
@@ -48,7 +63,7 @@ export function applyNodeLevelMarks(graph: EditorGraph) {
         }
         else {
             // shades = [computeLevelShade(parseRgb(classFill), level)];
-            const classDef = classIndex.defsByName.get(classIndex.assignments.get(nodeId) ?? '');
+            // const classDef = classIndex.defsByName.get(classIndex.assignments.get(nodeId) ?? '');
             const levelOneColor = classDef?.level1 ? readRgb(classDef.level1) : undefined;
             const levelFiveColor = classDef?.level5 ? readRgb(classDef.level5) : undefined;
             shades = [computeLevelFill(parseRgb(classFill), level, levelOneColor, levelFiveColor)];

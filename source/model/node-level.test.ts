@@ -63,6 +63,11 @@ test("test_with_no_picked_colors_level_1_is_the_shade_and_level_5_the_class_colo
     assert.deepEqual(computeLevelFill(PINK, 5), PINK);
 });
 
+test("test_a_block_of_a_levels_off_class_gets_no_badge", () => {
+    const source = `${buildLeveledSource(3, 'B_A["Text"]')}\n  classDef pink fill:#f8c8c8,levels:off\n  class B_A pink`;
+    assert.equal(buildSourceWithLevelBadges(source), source);
+});
+
 test("test_black_text_is_chosen_on_a_light_color", () => {
     assert.deepEqual(chooseLevelTextColor([PINK]), [0, 0, 0]);
 });

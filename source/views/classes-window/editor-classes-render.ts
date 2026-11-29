@@ -19,18 +19,25 @@ export function renderClassesDialog() {
     const levelFiveColor = def.level5 ?? def.fill;
     // <label class="classes-level">Level 1 <input type="color" class="classes-level1" data-level-key="${LevelColorKey.Lowest}" value="${levelOneColor}"></label>
     // <label class="classes-level">Level 5 <input type="color" class="classes-level5" data-level-key="${LevelColorKey.Highest}" value="${levelFiveColor}"></label>
+    // <input type="color" class="classes-level1" aria-label="Level 1" data-level-key="${LevelColorKey.Lowest}" value="${levelOneColor}">
+    // <input type="color" class="classes-level5" aria-label="Level 5" data-level-key="${LevelColorKey.Highest}" value="${levelFiveColor}">
+    const levelsCheckedAttribute = def.isLevelsOff ? '' : 'checked';
+    // visibility, not display: the hidden pickers keep their columns under the headers.
+    const levelPickerStyle = def.isLevelsOff ? 'visibility: hidden' : '';
     rowHtmlParts.push(`
     <div class="classes-row" data-class-name="${def.name}">
       <input type="color" class="classes-fill" value="${def.fill}">
       <input type="color" class="classes-stroke" value="${def.stroke}">
-      <input type="color" class="classes-level1" aria-label="Level 1" data-level-key="${LevelColorKey.Lowest}" value="${levelOneColor}">
-      <input type="color" class="classes-level5" aria-label="Level 5" data-level-key="${LevelColorKey.Highest}" value="${levelFiveColor}">
+      <span class="classes-levels"><input type="checkbox" aria-label="Levels" ${levelsCheckedAttribute}></span>
+      <input type="color" class="classes-level1" style="${levelPickerStyle}" aria-label="Level 1" data-level-key="${LevelColorKey.Lowest}" value="${levelOneColor}">
+      <input type="color" class="classes-level5" style="${levelPickerStyle}" aria-label="Level 5" data-level-key="${LevelColorKey.Highest}" value="${levelFiveColor}">
       <input type="text" class="classes-name" value="${def.name}">
       <button type="button" class="classes-delete">Delete</button>
     </div>`);
   }
   // classesList.innerHTML = rowHtmlParts.join('');
-  const headerHtml = '<div class="classes-header"><span></span><span></span><span>Level 1</span><span>Level 5</span></div>';
+  // const headerHtml = '<div class="classes-header"><span></span><span></span><span>Level 1</span><span>Level 5</span></div>';
+  const headerHtml = '<div class="classes-header"><span>fill</span><span>stroke</span><span>Levels</span><span>Level 1</span><span>Level 5</span></div>';
   classesList.innerHTML = headerHtml + rowHtmlParts.join('');
   classesError.textContent = '';
 }

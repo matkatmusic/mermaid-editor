@@ -1,5 +1,6 @@
 import { CLASSDEF_LINE_RE, CLASS_LINE_RE, buildStyleText, isCommented, parseStyleProps } from './class-lines.ts';
-import { LevelColorKey } from './class-lines.ts';
+// import { LevelColorKey } from './class-lines.ts';
+import { LEVELS_OFF_VALUE, LEVELS_TOGGLE_KEY, LevelColorKey } from './class-lines.ts';
 
 function buildLinesWithoutNodeClass(lines: string[], nodeId: string) {
   const result: string[] = [];
@@ -123,9 +124,30 @@ export function buildSourceWithClassLevelColor(source: string, name: string, key
   return result.join('\n');
 }
 
-// Only the render path uses this text: Mermaid would put the two unknown keys into the style of the drawn block.
-export function buildSourceWithoutClassLevelColors(source: string) {
-  const levelKeys: string[] = Object.values(LevelColorKey);
+export function buildSourceWithClassLevelsToggle(source: string, name: string, isOn: boolean) {
+  const result: string[] = [];
+  for (const line of source.split('\n')) {
+    const match = line.match(CLASSDEF_LINE_RE);
+    if (match?.[2] !== name) {
+      result.push(line);
+      continue;
+    }
+    const { order, props } = parseStyleProps(match[3]);
+    const keys = order.filter((key) => key !== LEVELS_TOGGLE_KEY);
+    if (!isOn) {
+      keys.push(LEVELS_TOGGLE_KEY);
+      props[LEVELS_TOGGLE_KEY] = LEVELS_OFF_VALUE;
+    }
+    result.push(`${match[1]}classDef ${name} ${buildStyleText(keys, props)}`);
+  }
+  return result.join('\n');
+}
+
+// Only the render path uses this text: Mermaid would put the unknown keys into the style of the drawn block.
+// export function buildSourceWithoutClassLevelColors(source: string) {
+export function buildSourceWithoutClassLevelKeys(source: string) {
+  // const levelKeys: string[] = Object.values(LevelColorKey);
+  const levelKeys: string[] = [...Object.values(LevelColorKey), LEVELS_TOGGLE_KEY];
   const result: string[] = [];
   for (const line of source.split('\n')) {
     const match = line.match(CLASSDEF_LINE_RE);

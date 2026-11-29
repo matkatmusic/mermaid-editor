@@ -63,7 +63,8 @@ function readShape(id: string) {
 test('test_classes_window_shows_one_header_row_with_level_1_and_level_5', async () => {
     await openClassesWindow(`${PLAIN_CLASS_LINE}\n  classDef backwards fill:#f7c8c8,stroke:#a26f6f`);
     const headers = await executeExpression("[...document.querySelectorAll('#classesList .classes-header')].map((header) => [...header.children].map((cell) => cell.textContent))");
-    assert.deepEqual(headers, [['', '', 'Level 1', 'Level 5']]);
+    // assert.deepEqual(headers, [['', '', 'Level 1', 'Level 5']]);
+    assert.deepEqual(headers, [['fill', 'stroke', 'Levels', 'Level 1', 'Level 5']]);
 });
 
 test('test_a_class_row_shows_no_level_text', async () => {
@@ -77,12 +78,14 @@ test('test_each_level_picker_has_a_name_for_a_screen_reader', async () => {
     assert.deepEqual(names, ['Level 1', 'Level 5']);
 });
 
-test('test_each_level_header_stands_above_its_picker_column', async () => {
+// test('test_each_level_header_stands_above_its_picker_column', async () => {
+test('test_each_header_stands_above_its_column', async () => {
     await openClassesWindow(PLAIN_CLASS_LINE);
     const offsets = await executeExpression<number[]>(`(() => {
         const center = (element) => element.getBoundingClientRect().x + element.getBoundingClientRect().width / 2;
-        const cells = document.querySelector('#classesList .classes-header').children;
-        return [center(cells[2]) - center(document.querySelector('#classesList .classes-level1')), center(cells[3]) - center(document.querySelector('#classesList .classes-level5'))];
+        const cells = [...document.querySelector('#classesList .classes-header').children];
+        const columns = ['classes-fill', 'classes-stroke', 'classes-levels', 'classes-level1', 'classes-level5'];
+        return columns.map((column, place) => center(cells[place]) - center(document.querySelector('#classesList .' + column)));
     })()`);
     assert.ok(offsets.every((offset) => Math.abs(offset) < 1), String(offsets));
 });
