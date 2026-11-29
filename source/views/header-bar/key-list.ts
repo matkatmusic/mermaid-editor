@@ -31,6 +31,20 @@ export const KEY_GROUPS: { title: string; keys: [string, string][] }[] = [
         ],
     },
     {
+        title: "Editor Drawer",
+        keys: [
+            ["Cmd + F", "Find and replace"],
+            ["Cmd + Z", "Undo typing"],
+            ["Cmd + Shift + Z", "Redo typing"],
+            ["Tab", "Indent more"],
+            ["Shift + Tab", "Indent less"],
+            ["Cmd + D", "Select the next same word"],
+            ["Option + Up or Down arrow", "Move the line"],
+            ["Shift + Option + Up or Down arrow", "Copy the line"],
+            ["Esc", "Remove the text selection and close find; press again to clear the block"],
+        ],
+    },
+    {
         title: "Node inspector",
         keys: [
             ["Enter or Tab in Node Name", "Save the name"],
