@@ -2,6 +2,7 @@ import type { EditorGraph } from '../../model/editor-types.ts';
 import { codeBox, diagramBox } from '../../app/dom.ts';
 import { getNodeId } from './render-helpers.ts';
 import { buildClassStyleIndex, findNodeStyle } from '../../model/class-style-index.ts';
+import type { Rgb } from '../../model/node-level.ts';
 
 // Retired: colors used to come from state.typeColors/state.nodeTypes metadata (a second system
 // that fought mermaid's own `classDef`/`class` lines). Color now comes only from those lines.
@@ -30,16 +31,32 @@ import { buildClassStyleIndex, findNodeStyle } from '../../model/class-style-ind
 
 const UNCLASSED_STRIPE_PATTERN_ID = 'unclassed-stripe-pattern';
 
-function addUnclassedStripePattern(svg: SVGSVGElement) {
+// The background color, then the stripe color: #fde8e8 and #f4b4b4.
+export const UNCLASSED_STRIPE_COLORS: Rgb[] = [[253, 232, 232], [244, 180, 180]];
+
+// function addUnclassedStripePattern(svg: SVGSVGElement) {
+//   let defs = svg.querySelector('defs');
+//   if (!defs) {
+//     defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
+//     svg.insertBefore(defs, svg.firstChild);
+//   }
+//   const existingPattern = defs.querySelector('#' + UNCLASSED_STRIPE_PATTERN_ID);
+//   if (existingPattern)
+//     return;
+//   defs.insertAdjacentHTML('beforeend', `<pattern id="${UNCLASSED_STRIPE_PATTERN_ID}" width="16" height="16" patternTransform="rotate(45)" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#fde8e8"/><rect width="8" height="16" fill="#f4b4b4"/></pattern>`);
+// }
+
+// Adds the pattern once and returns the fill value that paints with it.
+export function addStripePattern(svg: SVGSVGElement, patternId: string, [backgroundColor, stripeColor]: string[]) {
   let defs = svg.querySelector('defs');
   if (!defs) {
     defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
     svg.insertBefore(defs, svg.firstChild);
   }
-  const existingPattern = defs.querySelector('#' + UNCLASSED_STRIPE_PATTERN_ID);
-  if (existingPattern)
-    return;
-  defs.insertAdjacentHTML('beforeend', `<pattern id="${UNCLASSED_STRIPE_PATTERN_ID}" width="16" height="16" patternTransform="rotate(45)" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#fde8e8"/><rect width="8" height="16" fill="#f4b4b4"/></pattern>`);
+  const existingPattern = defs.querySelector('#' + patternId);
+  if (!existingPattern)
+    defs.insertAdjacentHTML('beforeend', `<pattern id="${patternId}" width="16" height="16" patternTransform="rotate(45)" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="${backgroundColor}"/><rect width="8" height="16" fill="${stripeColor}"/></pattern>`);
+  return `url(#${patternId})`;
 }
 
 // Unclassed nodes get pale red stripes in the main view instead of a flat fill.
@@ -55,9 +72,11 @@ export function applyNodeTypeColors(graph: EditorGraph) {
     const isClassed = !!findNodeStyle(classIndex, node.id);
     if (isClassed)
       continue;
-    addUnclassedStripePattern(svg);
+    // addUnclassedStripePattern(svg);
+    const stripeFill = addStripePattern(svg, UNCLASSED_STRIPE_PATTERN_ID, UNCLASSED_STRIPE_COLORS.map((color) => `rgb(${color.join(', ')})`));
     for (const shape of nodeEl.querySelectorAll('rect, path, polygon'))
-      (shape as SVGElement).style.fill = `url(#${UNCLASSED_STRIPE_PATTERN_ID})`;
+      // (shape as SVGElement).style.fill = `url(#${UNCLASSED_STRIPE_PATTERN_ID})`;
+      (shape as SVGElement).style.fill = stripeFill;
     // const label = nodeEl.querySelector<HTMLElement>('.nodeLabel');
     // if (label)
     //   label.style.opacity = '0.15';

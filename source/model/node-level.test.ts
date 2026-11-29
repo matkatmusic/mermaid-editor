@@ -1,0 +1,66 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { buildSourceWithLevelBadges, chooseLevelTextColor, computeContrastRatio, computeLevelShade } from "./node-level.ts";
+import type { Rgb } from "./node-level.ts";
+
+function buildLeveledSource(level: number, declaration: string) {
+    return `flowchart TD\n  %% ==props==: {"blockId":"B_A","level":${level}}\n  ${declaration}`;
+}
+
+function readDeclaration(source: string) {
+    return source.split('\n').at(-1)!;
+}
+
+test("test_level_badge_goes_before_the_text_of_a_block", () => {
+    const line = readDeclaration(buildSourceWithLevelBadges(buildLeveledSource(3, 'B_A["Text"]')));
+    assert.match(line, /^  B_A\["<div class='level-badge' style='[^']*'>⇧3<\/div>Text"\]$/);
+});
+
+test("test_level_badge_goes_before_the_text_of_a_diamond", () => {
+    const line = readDeclaration(buildSourceWithLevelBadges(buildLeveledSource(2, 'B_A{"Ask?"}')));
+    assert.match(line, /^  B_A\{"<div class='level-badge' style='[^']*'>⇧2<\/div>Ask\?"\}$/);
+});
+
+test("test_level_badge_goes_before_the_text_of_a_hexagon", () => {
+    const line = readDeclaration(buildSourceWithLevelBadges(buildLeveledSource(2, 'B_A{{"Ask?"}}')));
+    assert.match(line, /^  B_A\{\{"<div class='level-badge' style='[^']*'>⇧2<\/div>Ask\?"\}\}$/);
+});
+
+test("test_level_badge_puts_quotes_around_a_text_with_no_quotes", () => {
+    const line = readDeclaration(buildSourceWithLevelBadges(buildLeveledSource(4, 'B_A[New idea]')));
+    assert.match(line, /^  B_A\["<div class='level-badge' style='[^']*'>⇧4<\/div>New idea"\]$/);
+});
+
+test("test_a_block_with_no_level_is_unchanged", () => {
+    const source = 'flowchart TD\n  %% ==props==: {"blockId":"B_A","note":"n"}\n  B_A["Text"]';
+    assert.equal(buildSourceWithLevelBadges(source), source);
+});
+
+test("test_level_badge_text_is_larger_for_a_larger_level", () => {
+    const sizes = [1, 2, 3, 4, 5].map((level) => Number(buildSourceWithLevelBadges(buildLeveledSource(level, 'B_A["T"]')).match(/font-size:(\d+)px/)![1]));
+    assert.deepEqual(sizes, [10, 11, 12, 13, 14]);
+});
+
+const PINK: Rgb = [248, 200, 200];
+
+test("test_level_5_keeps_the_class_color", () => {
+    assert.deepEqual(computeLevelShade(PINK, 5), PINK);
+});
+
+test("test_each_larger_level_is_brighter", () => {
+    const reds = [1, 2, 3, 4, 5].map((level) => computeLevelShade(PINK, level)[0]);
+    assert.deepEqual(reds, [...reds].sort((first, second) => first - second));
+    assert.equal(new Set(reds).size, 5);
+});
+
+test("test_black_text_is_chosen_on_a_light_color", () => {
+    assert.deepEqual(chooseLevelTextColor([PINK]), [0, 0, 0]);
+});
+
+test("test_white_text_is_chosen_on_a_dark_color", () => {
+    assert.deepEqual(chooseLevelTextColor([[60, 60, 90]]), [255, 255, 255]);
+});
+
+test("test_contrast_of_black_on_white_is_21", () => {
+    assert.equal(Math.round(computeContrastRatio([0, 0, 0], [255, 255, 255])), 21);
+});

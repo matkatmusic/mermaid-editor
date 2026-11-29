@@ -8,6 +8,9 @@ export const mainDiagramStyle = `  #output { flex: 1; min-width: 0; height: 100%
   #diagram .dim { opacity: 0.15; }
   /* The negative margin of a label (node-size.ts) puts its text 4 px outside the label box; the label box clips it unless it is visible. */
   #diagram foreignObject { overflow: visible; }
+  /* A block with a level (node-level-marks.ts). These rules come before the selected rule, so a selected block keeps its selected border. */
+  #diagram g.node[data-level] rect, #diagram g.node[data-level] path, #diagram g.node[data-level] polygon { stroke-width: var(--level-border) !important; }
+  #diagram g.node[data-level] .nodeLabel, #diagram g.node[data-level] .nodeLabel div:not(.level-badge), #diagram g.node[data-level] .nodeLabel p { color: var(--level-text) !important; }
   #diagram g.node.editor-selected rect, #diagram g.node.editor-selected path, #diagram g.node.editor-selected polygon { stroke: var(--select-stroke) !important; stroke-width: 4px !important; }
   #diagram g.node.editor-preview rect, #diagram g.node.editor-preview path, #diagram g.node.editor-preview polygon { stroke: var(--preview-stroke) !important; stroke-width: 4px !important; stroke-dasharray: 6 4; }
   /* #diagram .nodeLabel[contenteditable="true"] { outline: 2px solid #1565c0; background: #fff; } */
