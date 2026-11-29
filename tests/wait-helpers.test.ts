@@ -49,6 +49,14 @@ test("test_executeAndWaitForScrollEnd_returns_after_a_smooth_scroll_stops", asyn
     assert.equal(await executeExpression("document.querySelector('#output').scrollTop"), 400);
 });
 
+test("test_executeAndWaitForScrollEnd_ignores_the_end_of_a_scroll_that_started_before_it", async () => {
+    await loadTallDiagram();
+    // An instant scroll just after a frame: its scrollend comes with the next frame, after the helper starts.
+    await executeExpression("new Promise((resolve) => requestAnimationFrame(() => setTimeout(() => { document.querySelector('#output').scrollTo({ top: 300, behavior: 'instant' }); resolve(true); })))");
+    await executeAndWaitForScrollEnd("#output", () => executeExpression("document.querySelector('#output').scrollTo({ top: 400, behavior: 'smooth' }); true"));
+    assert.equal(await executeExpression("document.querySelector('#output').scrollTop"), 400);
+});
+
 test("test_executeAndWaitForScrollEnd_throws_when_nothing_scrolls", async () => {
     await assert.rejects(executeAndWaitForScrollEnd("#output", async () => {}, 100), /did not become true within 100ms/);
 });

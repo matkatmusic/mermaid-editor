@@ -87,6 +87,8 @@ export async function executeAndWaitForRender(action: () => Promise<unknown>, ti
 }
 
 export async function executeAndWaitForScrollEnd(selector: string, action: () => Promise<unknown>, timeoutMs = 5000) {
+    // The scrollend of an earlier scroll comes with a later frame, and it must not end this wait.
+    await waitForTwoFrames();
     await executeExpression(`window.hasScrollEnded = false; document.querySelector(${JSON.stringify(selector)}).addEventListener('scrollend', () => { window.hasScrollEnded = true; }, { once: true })`);
     await action();
     await waitForExpression("window.hasScrollEnded", timeoutMs);
