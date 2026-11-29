@@ -1,7 +1,9 @@
+import { KEY_GROUPS } from "./key-list.ts";
+
 export const headerBarStyle = `  /* #header { display: flex; gap: 8px; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--line); } */
   /* The toolbar wraps to a second line instead of making the page wider than the window. */
   /* #header { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--line); } */
-  #header { position: relative; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 4px 12px; border-bottom: 1px solid var(--line); font-size: 11px; white-space: nowrap; }
+  #header { position: relative; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; padding: 4px 8px; border-bottom: 1px solid var(--line); font-size: 11px; white-space: nowrap; }
   /* #header button, #header select { padding: 6px 10px; } */
   #header button, #header select, #header input { font-size: 11px; }
   #header button, #header select { padding: 3px 8px; }
@@ -28,10 +30,31 @@ export const headerBarStyle = `  /* #header { display: flex; gap: 8px; align-ite
   #header #editorHistoryControls button { display: inline-flex; border: none; background: none; color: var(--text); cursor: pointer; }
   #header #editorHistoryControls button:disabled { opacity: 0.35; cursor: default; }
   #header #editorHistoryControls svg { width: 14px; height: 14px; }
+  #keysMenu { position: relative; border-radius: 10px; background: var(--bg-light); }
+  #keysBtn { cursor: pointer; padding: 3px 8px; list-style: none; }
+  #keysPopup { position: absolute; top: 100%; right: 0; z-index: 30; max-height: calc(100vh - 60px); overflow: auto; padding: 6px 10px; background: var(--bg); border: 1px solid var(--line); box-shadow: 0 2px 6px rgba(0,0,0,0.2); }
+  #keysPopup th { text-align: left; padding: 6px 0 2px; }
+  #keysPopup td { padding: 1px 0; }
+  #keysPopup td:first-child { padding-right: 16px; font-weight: bold; }
   /* #status { font-size: 12px; color: var(--text-quiet); padding: 0 12px; } */
   /* A popup below the header: a message takes no room in the header row and does not move the diagram. */
   #status { position: absolute; top: calc(100% + 4px); right: 12px; z-index: 40; max-width: 80vw; padding: 4px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg-card); color: var(--text); font-size: 12px; white-space: normal; overflow-wrap: anywhere; pointer-events: none; }
   #status:empty { display: none; }`;
+
+// "<" is a key name in the list; "&" is not in any row.
+function convertKeyTextToHtml(text: string) {
+    return text.replaceAll('<', '&lt;');
+}
+
+function buildKeyTableRows() {
+    let rows = '';
+    for (const group of KEY_GROUPS) {
+        rows += `<tr><th colspan="2">${convertKeyTextToHtml(group.title)}</th></tr>`;
+        for (const [keys, action] of group.keys)
+            rows += `<tr><td>${convertKeyTextToHtml(keys)}</td><td>${convertKeyTextToHtml(action)}</td></tr>`;
+    }
+    return rows;
+}
 
 export const headerBarMarkup = `<div id="header">
   <details id="fileMenu">
@@ -114,6 +137,10 @@ export const headerBarMarkup = `<div id="header">
   <!-- <select id="diagramSelect">
     <option value="" disabled selected>Diagrams</option>
   </select> -->
+  <details id="keysMenu">
+    <summary id="keysBtn" title="Hotkeys and key commands">Keys</summary>
+    <div id="keysPopup"><table>${buildKeyTableRows()}</table></div>
+  </details>
   <span id="currentFileName"></span>
   <div id="status"></div>
 </div>`;
