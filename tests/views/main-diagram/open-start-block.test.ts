@@ -9,13 +9,19 @@ registerBrowserHooks(import.meta.url);
 const CHAIN_LENGTH = 20;
 const CHAIN_DECLARATIONS = Array.from({ length: CHAIN_LENGTH }, (_, index) => `  B_DEEP_${index + 1}["Deep ${index + 1}"]`);
 const CHAIN_ARROWS = Array.from({ length: CHAIN_LENGTH - 1 }, (_, index) => `  B_DEEP_${index + 1} --> B_DEEP_${index + 2}`);
+// The wide row puts the centred starting block out of view at scroll 0,0.
+const WIDE_NUMBERS = Array.from({ length: 20 }, (_, index) => index + 1);
 // The first declared block has an arrow into it, so it is not a starting block.
 const ONE_START_BODY = [
     'flowchart TD',
     `  B_END["End"]`,
     `  B_START["Start"]`,
+    `  Q_PICK{"Pick"}`,
+    ...WIDE_NUMBERS.map((number) => `  B_WIDE_${number}["Wide ${number}"]`),
     ...CHAIN_DECLARATIONS,
-    '  B_START --> B_DEEP_1',
+    '  B_START --> Q_PICK',
+    ...WIDE_NUMBERS.map((number) => `  Q_PICK --> B_WIDE_${number}`),
+    '  B_WIDE_1 --> B_DEEP_1',
     ...CHAIN_ARROWS,
     `  B_DEEP_${CHAIN_LENGTH} --> B_END`,
 ].join('\n');
@@ -44,16 +50,25 @@ function isBlockInView(blockId: string) {
 }
 
 const NO_SELECTION_AT_ZERO = { lastSelectedNodeId: null, outputScrollLeft: 0, outputScrollTop: 0, mainZoomPercent: 100 };
-const NO_SELECTION_SCROLLED_AWAY = { lastSelectedNodeId: null, outputScrollLeft: 100000, outputScrollTop: 100000, mainZoomPercent: 100 };
+const NO_SELECTION_SCROLLED = { lastSelectedNodeId: null, outputScrollLeft: 300, outputScrollTop: 200, mainZoomPercent: 100 };
 
-test('test_open_with_no_saved_block_shows_the_starting_block', async () => {
-    await openDiagram(ONE_START_BODY, NO_SELECTION_SCROLLED_AWAY);
+test('test_open_with_no_saved_block_and_scroll_zero_shows_the_starting_block', async () => {
+    await openDiagram(ONE_START_BODY, NO_SELECTION_AT_ZERO);
     assert.equal(await isBlockInView('B_START'), true);
+    // The saved position 0,0 does not show the block, so the open moved the view.
+    await executeExpression("document.getElementById('output').scrollTo({ left: 0, top: 0, behavior: 'instant' })");
+    assert.equal(await isBlockInView('B_START'), false);
 });
 
 test('test_open_with_no_saved_block_selects_no_block', async () => {
-    await openDiagram(ONE_START_BODY, NO_SELECTION_SCROLLED_AWAY);
+    await openDiagram(ONE_START_BODY, NO_SELECTION_AT_ZERO);
     assert.equal(await executeExpression('state.selectedEditorNodeId'), null);
+});
+
+test('test_open_with_no_saved_block_restores_a_saved_scroll_that_is_not_zero', async () => {
+    await openDiagram(ONE_START_BODY, NO_SELECTION_SCROLLED);
+    assert.equal(await executeExpression("document.getElementById('output').scrollLeft"), 300);
+    assert.equal(await executeExpression("document.getElementById('output').scrollTop"), 200);
 });
 
 test('test_open_with_no_saved_state_shows_the_starting_block', async () => {

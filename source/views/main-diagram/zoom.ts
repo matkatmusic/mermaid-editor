@@ -75,12 +75,15 @@ export function applyMainZoom(preserveViewportCenter = true) {
 }
 
 export function applyMainViewport(metadata: EditorMetadata | null, graph: EditorGraph) {
-  // With no saved selected block, the view shows the first starting block of the file.
+  // With no saved selected block and no saved scroll except 0,0, the view shows the first starting block of the file.
+  const hasScrolledAway = !!metadata?.outputScrollLeft || !!metadata?.outputScrollTop;
   if (!metadata?.lastSelectedNodeId) {
-    const firstStartId = [...graph.nodes.keys()].find((id) => !graph.edges.some((edge) => edge.to === id));
-    if (firstStartId) {
-      moveNodeToViewportCenter(outputBox, diagramBox, firstStartId);
-      return;
+    if (!hasScrolledAway) {
+      const firstStartId = [...graph.nodes.keys()].find((id) => !graph.edges.some((edge) => edge.to === id));
+      if (firstStartId) {
+        moveNodeToViewportCenter(outputBox, diagramBox, firstStartId);
+        return;
+      }
     }
   }
   const hasSavedLeft = typeof metadata?.outputScrollLeft === 'number';

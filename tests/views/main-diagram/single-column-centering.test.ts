@@ -23,9 +23,8 @@ const COLUMN_TEXT = [
     "  B_SIX --> B_SEVEN",
 ].join("\n");
 
-// Task 157: a saved scroll position is applied only with a saved selected block.
-// const COLUMN_WITH_SAVED_SCROLL_TEXT = COLUMN_TEXT + '\n%%%%====\n%% DO NOT MODIFY - AUTOMATICALLY GENERATED DURING EVERY SAVE\n%% {"lastSelectedNodeId":null,"outputScrollLeft":123,"outputScrollTop":45,"mainZoomPercent":100}\n%%%%====';
-const COLUMN_WITH_SAVED_SCROLL_TEXT = COLUMN_TEXT + '\n%%%%====\n%% DO NOT MODIFY - AUTOMATICALLY GENERATED DURING EVERY SAVE\n%% {"lastSelectedNodeId":"B_ONE","outputScrollLeft":123,"outputScrollTop":45,"mainZoomPercent":100}\n%%%%====';
+// const COLUMN_WITH_SAVED_SCROLL_TEXT = COLUMN_TEXT + '\n%%%%====\n%% DO NOT MODIFY - AUTOMATICALLY GENERATED DURING EVERY SAVE\n%% {"lastSelectedNodeId":"B_ONE","outputScrollLeft":123,"outputScrollTop":45,"mainZoomPercent":100}\n%%%%====';
+const COLUMN_WITH_SAVED_SCROLL_TEXT = COLUMN_TEXT + '\n%%%%====\n%% DO NOT MODIFY - AUTOMATICALLY GENERATED DURING EVERY SAVE\n%% {"lastSelectedNodeId":null,"outputScrollLeft":123,"outputScrollTop":45,"mainZoomPercent":100}\n%%%%====';
 
 interface ColumnMeasurement {
     areaCenterX: number;
