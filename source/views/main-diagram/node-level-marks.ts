@@ -1,7 +1,8 @@
 import type { EditorGraph } from '../../model/editor-types.ts';
-import { chooseLevelTextColor, computeLevelShade } from '../../model/node-level.ts';
+import { chooseLevelTextColor, computeLevelFill, computeLevelShade } from '../../model/node-level.ts';
 import type { Rgb } from '../../model/node-level.ts';
-import { diagramBox } from '../../app/dom.ts';
+import { codeBox, diagramBox } from '../../app/dom.ts';
+import { buildClassStyleIndex } from '../../model/class-style-index.ts';
 import { getNodeId } from './render-helpers.ts';
 import { UNCLASSED_STRIPE_COLORS, addStripePattern } from './node-type-colors.ts';
 
@@ -16,11 +17,24 @@ function buildCssColor(color: Rgb) {
     return `rgb(${color.join(', ')})`;
 }
 
+// The browser reads every form of a CSS color: #rgb, a name, rgb().
+export function readRgb(cssColor: string) {
+    const probe = document.createElement('span');
+    probe.style.color = cssColor;
+    document.body.append(probe);
+    const color = parseRgb(getComputedStyle(probe).color);
+    probe.remove();
+    return color;
+}
+
 // Gives each block with a level its shade, its border width and a text color that stays readable.
 // A block with no level is not touched.
 export function applyNodeLevelMarks(graph: EditorGraph) {
+    const classIndex = buildClassStyleIndex(codeBox.value);
     for (const nodeEl of diagramBox.querySelectorAll<SVGGElement>('g.node')) {
-        const level = graph.nodes.get(getNodeId(nodeEl))?.level;
+        const nodeId = getNodeId(nodeEl);
+        // const level = graph.nodes.get(getNodeId(nodeEl))?.level;
+        const level = graph.nodes.get(nodeId)?.level;
         if (!level)
             continue;
         const shapes = nodeEl.querySelectorAll<SVGElement>('rect, path, polygon');
@@ -33,7 +47,11 @@ export function applyNodeLevelMarks(graph: EditorGraph) {
             fill = addStripePattern(diagramBox.querySelector('svg')!, `unclassed-stripe-pattern-level-${level}`, shades.map(buildCssColor));
         }
         else {
-            shades = [computeLevelShade(parseRgb(classFill), level)];
+            // shades = [computeLevelShade(parseRgb(classFill), level)];
+            const classDef = classIndex.defsByName.get(classIndex.assignments.get(nodeId) ?? '');
+            const levelOneColor = classDef?.level1 ? readRgb(classDef.level1) : undefined;
+            const levelFiveColor = classDef?.level5 ? readRgb(classDef.level5) : undefined;
+            shades = [computeLevelFill(parseRgb(classFill), level, levelOneColor, levelFiveColor)];
             fill = buildCssColor(shades[0]);
         }
         // Inline and important: the class style of Mermaid is inline and important too.

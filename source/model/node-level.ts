@@ -19,6 +19,12 @@ export function computeLevelShade(color: Rgb, level: number): Rgb {
     return color.map((channel, place) => Math.round(channel * share + DILUTING_COLOR[place] * (1 - share))) as Rgb;
 }
 
+// An even mix from the level 1 color to the level 5 color. A color that the user did not pick follows the class color.
+export function computeLevelFill(classColor: Rgb, level: number, levelOneColor = computeLevelShade(classColor, 1), levelFiveColor = classColor): Rgb {
+    const share = (level - 1) / (HIGHEST_LEVEL - 1);
+    return levelOneColor.map((channel, place) => Math.round(channel + (levelFiveColor[place] - channel) * share)) as Rgb;
+}
+
 // The relative luminance of WCAG 2.
 function computeLuminance(color: Rgb) {
     const [red, green, blue] = color.map((channel) => {

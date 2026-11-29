@@ -1,4 +1,5 @@
 import { CLASSDEF_LINE_RE, CLASS_LINE_RE, buildStyleText, isCommented, parseStyleProps } from './class-lines.ts';
+import { LevelColorKey } from './class-lines.ts';
 
 function buildLinesWithoutNodeClass(lines: string[], nodeId: string) {
   const result: string[] = [];
@@ -101,6 +102,44 @@ export function buildSourceWithClassColors(source: string, name: string, fill: s
     props.fill = fill;
     props.stroke = stroke;
     result.push(`${match![1]}classDef ${name} ${buildStyleText(order, props)}`);
+  }
+  return result.join('\n');
+}
+
+export function buildSourceWithClassLevelColor(source: string, name: string, key: LevelColorKey, color: string) {
+  const result: string[] = [];
+  for (const line of source.split('\n')) {
+    const match = line.match(CLASSDEF_LINE_RE);
+    if (match?.[2] !== name) {
+      result.push(line);
+      continue;
+    }
+    const { order, props } = parseStyleProps(match[3]);
+    if (!order.includes(key))
+      order.push(key);
+    props[key] = color;
+    result.push(`${match[1]}classDef ${name} ${buildStyleText(order, props)}`);
+  }
+  return result.join('\n');
+}
+
+// Only the render path uses this text: Mermaid would put the two unknown keys into the style of the drawn block.
+export function buildSourceWithoutClassLevelColors(source: string) {
+  const levelKeys: string[] = Object.values(LevelColorKey);
+  const result: string[] = [];
+  for (const line of source.split('\n')) {
+    const match = line.match(CLASSDEF_LINE_RE);
+    if (!match) {
+      result.push(line);
+      continue;
+    }
+    const { order, props } = parseStyleProps(match[3]);
+    const keptKeys = order.filter((key) => !levelKeys.includes(key));
+    if (keptKeys.length === order.length) {
+      result.push(line);
+      continue;
+    }
+    result.push(`${match[1]}classDef ${match[2]} ${buildStyleText(keptKeys, props)}`);
   }
   return result.join('\n');
 }

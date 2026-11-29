@@ -1,3 +1,33 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { buildSourceWithClassLevelColor, buildSourceWithoutClassLevelColors } from "./class-source.ts";
+import { LevelColorKey, parseClassDefs } from "./class-lines.ts";
+
+const CLASS_LINE = '  classDef pink fill:#f8c8c8,stroke:#c62828';
+
+test("test_a_picked_level_color_goes_on_the_class_line", () => {
+    assert.equal(buildSourceWithClassLevelColor(CLASS_LINE, 'pink', LevelColorKey.Lowest, '#000000'), `${CLASS_LINE},level1:#000000`);
+});
+
+test("test_a_second_pick_replaces_the_level_color", () => {
+    assert.equal(buildSourceWithClassLevelColor(`${CLASS_LINE},level5:#111111`, 'pink', LevelColorKey.Highest, '#222222'), `${CLASS_LINE},level5:#222222`);
+});
+
+test("test_a_picked_level_color_leaves_other_classes_unchanged", () => {
+    const source = `${CLASS_LINE}\n  classDef blue fill:#0000ff`;
+    assert.equal(buildSourceWithClassLevelColor(source, 'pink', LevelColorKey.Lowest, '#000000'), `${CLASS_LINE},level1:#000000\n  classDef blue fill:#0000ff`);
+});
+
+test("test_parse_class_defs_reads_the_level_colors", () => {
+    const [def] = parseClassDefs(`${CLASS_LINE},level1:#000000,level5:#ffffff`);
+    assert.equal(def.level1, '#000000');
+    assert.equal(def.level5, '#ffffff');
+});
+
+test("test_the_drawing_text_has_no_level_colors", () => {
+    assert.equal(buildSourceWithoutClassLevelColors(`flowchart TD\n${CLASS_LINE},level1:#000000,level5:#ffffff`), `flowchart TD\n${CLASS_LINE}`);
+});
+
 // Disabled for task #127: tests that only check source text are not wanted.
 // import { test } from "node:test";
 // import assert from "node:assert/strict";

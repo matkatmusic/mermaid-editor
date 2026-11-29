@@ -5,7 +5,15 @@ export interface ClassDef {
   fill: string;
   stroke: string;
   lineIndex: number;
+  // The fill of a level 1 and of a level 5 block, when the user picked it.
+  level1?: string;
+  level5?: string;
 }
+
+// The two keys of a classDef line that Mermaid does not know.
+// An object, not an enum: the tsconfig of this project refuses enums (erasableSyntaxOnly).
+export const LevelColorKey = { Lowest: 'level1', Highest: 'level5' } as const;
+export type LevelColorKey = (typeof LevelColorKey)[keyof typeof LevelColorKey];
 
 export const CLASSDEF_LINE_RE = /^(\s*)classDef\s+(\S+)\s+(.+?)\s*$/;
 export const CLASS_LINE_RE = /^(\s*)class\s+(\S+)\s+(\S+)\s*$/;
@@ -76,7 +84,13 @@ export function parseClassDefs(source: string): ClassDef[] {
     if (!match)
       continue;
     const { props } = parseStyleProps(match[3]);
-    defs.push({ name: match[2], fill: props.fill ?? '', stroke: props.stroke ?? '', lineIndex: i });
+    // defs.push({ name: match[2], fill: props.fill ?? '', stroke: props.stroke ?? '', lineIndex: i });
+    const def: ClassDef = { name: match[2], fill: props.fill ?? '', stroke: props.stroke ?? '', lineIndex: i };
+    for (const key of Object.values(LevelColorKey)) {
+      if (props[key])
+        def[key] = props[key];
+    }
+    defs.push(def);
   }
   return defs;
 }

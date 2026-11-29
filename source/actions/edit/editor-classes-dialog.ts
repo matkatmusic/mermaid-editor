@@ -1,8 +1,9 @@
 import { classesCloseBtn, classesDialog, classesError, classesList, classesMenuBtn, classesNewBtn, codeBox } from '../../app/dom.ts';
 // import { setEditorActionPromise } from '../../model/editor-metadata.ts';
 import { setEditorActionPromise } from './editor-actions.ts';
-import { removeClass, renameClass, setClassColors } from './class-defs.ts';
+import { removeClass, renameClass, setClassColors, setClassLevelColor } from './class-defs.ts';
 import { parseClassDefs } from '../../model/class-lines.ts';
+import type { LevelColorKey } from '../../model/class-lines.ts';
 import { openClassEditor } from './editor-class-events.ts';
 import { renderClassesDialog } from '../../views/classes-window/editor-classes-render.ts';
 
@@ -26,6 +27,11 @@ function updateClassFromRow(event: Event) {
     return;
   const name = row.dataset.className!;
   const target = event.target as HTMLInputElement;
+  const levelColorKey = target.dataset.levelKey as LevelColorKey | undefined;
+  if (levelColorKey) {
+    setEditorActionPromise(setClassLevelColor(name, levelColorKey, target.value).finally(renderClassesDialog));
+    return;
+  }
   const isFillInput = target.classList.contains('classes-fill');
   const isStrokeInput = target.classList.contains('classes-stroke');
   const isNameInput = target.classList.contains('classes-name');

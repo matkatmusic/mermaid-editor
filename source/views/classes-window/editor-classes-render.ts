@@ -1,19 +1,36 @@
 import { classesError, classesList, codeBox } from '../../app/dom.ts';
-import { parseClassDefs } from '../../model/class-lines.ts';
+import { LevelColorKey, parseClassDefs } from '../../model/class-lines.ts';
+import { computeLevelShade } from '../../model/node-level.ts';
+import type { Rgb } from '../../model/node-level.ts';
+import { readRgb } from '../main-diagram/node-level-marks.ts';
+
+// A color input takes only the form #rrggbb.
+function buildHexColor(color: Rgb) {
+  return '#' + color.map((channel) => channel.toString(16).padStart(2, '0')).join('');
+}
 
 // File menu > Classes... dialog (list every class; edit, rename, or delete it)
 export function renderClassesDialog() {
   const defs = parseClassDefs(codeBox.value);
   const rowHtmlParts: string[] = [];
   for (const def of defs) {
+    // With no picked color, level 1 is the dark shade of the fill and level 5 is the fill.
+    const levelOneColor = def.level1 ?? buildHexColor(computeLevelShade(readRgb(def.fill), 1));
+    const levelFiveColor = def.level5 ?? def.fill;
+    // <label class="classes-level">Level 1 <input type="color" class="classes-level1" data-level-key="${LevelColorKey.Lowest}" value="${levelOneColor}"></label>
+    // <label class="classes-level">Level 5 <input type="color" class="classes-level5" data-level-key="${LevelColorKey.Highest}" value="${levelFiveColor}"></label>
     rowHtmlParts.push(`
     <div class="classes-row" data-class-name="${def.name}">
       <input type="color" class="classes-fill" value="${def.fill}">
       <input type="color" class="classes-stroke" value="${def.stroke}">
+      <input type="color" class="classes-level1" aria-label="Level 1" data-level-key="${LevelColorKey.Lowest}" value="${levelOneColor}">
+      <input type="color" class="classes-level5" aria-label="Level 5" data-level-key="${LevelColorKey.Highest}" value="${levelFiveColor}">
       <input type="text" class="classes-name" value="${def.name}">
       <button type="button" class="classes-delete">Delete</button>
     </div>`);
   }
-  classesList.innerHTML = rowHtmlParts.join('');
+  // classesList.innerHTML = rowHtmlParts.join('');
+  const headerHtml = '<div class="classes-header"><span></span><span></span><span>Level 1</span><span>Level 5</span></div>';
+  classesList.innerHTML = headerHtml + rowHtmlParts.join('');
   classesError.textContent = '';
 }

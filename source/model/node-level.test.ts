@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildSourceWithLevelBadges, chooseLevelTextColor, computeContrastRatio, computeLevelShade } from "./node-level.ts";
+import { buildSourceWithLevelBadges, chooseLevelTextColor, computeContrastRatio, computeLevelFill, computeLevelShade } from "./node-level.ts";
 import type { Rgb } from "./node-level.ts";
 
 function buildLeveledSource(level: number, declaration: string) {
@@ -51,6 +51,16 @@ test("test_each_larger_level_is_brighter", () => {
     const reds = [1, 2, 3, 4, 5].map((level) => computeLevelShade(PINK, level)[0]);
     assert.deepEqual(reds, [...reds].sort((first, second) => first - second));
     assert.equal(new Set(reds).size, 5);
+});
+
+test("test_the_level_fill_is_an_even_mix_of_the_two_level_colors", () => {
+    const fills = [1, 2, 3, 4, 5].map((level) => computeLevelFill(PINK, level, [0, 0, 0], [200, 100, 40])[0]);
+    assert.deepEqual(fills, [0, 50, 100, 150, 200]);
+});
+
+test("test_with_no_picked_colors_level_1_is_the_shade_and_level_5_the_class_color", () => {
+    assert.deepEqual(computeLevelFill(PINK, 1), computeLevelShade(PINK, 1));
+    assert.deepEqual(computeLevelFill(PINK, 5), PINK);
 });
 
 test("test_black_text_is_chosen_on_a_light_color", () => {
