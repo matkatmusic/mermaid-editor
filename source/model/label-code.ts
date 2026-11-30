@@ -23,6 +23,12 @@ export function buildSourceWithCodeTags(source: string) {
   });
 }
 
+// Mermaid cuts the last ";" of a line that holds "style" or "classDef" and then ":#". In a label line, it must cut a spare one.
+export function buildSourceWithSpareSemicolons(source: string) {
+    const withClassDefSpares = source.replace(/^(?![ \t]*(?:classDef|style) ).*classDef.*:\S*#.*;/gm, '$&;');
+    return withClassDefSpares.replace(/^(?![ \t]*(?:classDef|style) ).*style.*:\S*#.*;/gm, '$&;');
+}
+
 // Retired by task 76: this ran after Mermaid had sized the node, so the wider fixed-width text overflowed the box.
 // export function applyCodeSpans(diagram: Element) {
 //   for (const label of diagram.querySelectorAll('.nodeLabel')) {
