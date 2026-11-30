@@ -14,6 +14,7 @@ import { renderNodeInspector } from '../../views/inspector/node-inspector.ts';
 import { renderSourceLines } from '../../views/editor-drawer/source-lines.ts';
 import { refreshSearchMatches } from '../navigation/node-search.ts';
 import { updateHistoryButtons } from '../../views/header-bar/history-buttons.ts';
+import { commitTypingBurst } from './editor-history.ts';
 
 declare global {
   interface Window {
@@ -22,6 +23,8 @@ declare global {
 }
 
 export async function applyEditorSource(source: string, options?: { recordHistory?: boolean }) {
+  // Text typed just before this edit is its own undo step.
+  await commitTypingBurst();
   if (state.isCollectingEdits) {
     codeBox.value = source;
     return;
@@ -37,6 +40,9 @@ export async function applyEditorSource(source: string, options?: { recordHistor
     state.editorHistory.push(source);
     state.editorHistoryIndex = state.editorHistory.length - 1;
   }
+  // An Undo or a Redo replaces the text: the drawer's own undo must not cross it.
+  else
+    codeBox.clearUndoHistory();
   updateHistoryButtons();
   await render();
   const hasSaveTarget = !!state.currentName || !!state.openedFileHandle || !!state.loadedPath;

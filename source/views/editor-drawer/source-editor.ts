@@ -43,13 +43,15 @@ function removeTextSelectionAndPassKey(view: EditorView) {
 export class SourceEditor extends EventTarget {
     private readonly view: EditorView;
     private readonly readOnlyCompartment = new Compartment();
+    private readonly basicSetupCompartment = new Compartment();
 
     constructor(host: HTMLElement) {
         super();
         const initialText = host.textContent ?? '';
         host.textContent = '';
         const extensions = [
-            basicSetup,
+            // basicSetup,
+            this.basicSetupCompartment.of(basicSetup),
             keymap.of([indentWithTab]),
             Prec.highest(keymap.of([{ key: 'Escape', run: removeTextSelectionAndPassKey }])),
             EditorView.lineWrapping,
@@ -80,6 +82,12 @@ export class SourceEditor extends EventTarget {
             selection: { anchor: newText.length },
             annotations: [programWrite.of(true), Transaction.addToHistory.of(false)],
         });
+    }
+
+    // The library keeps its undo steps in its basic setup: removing and adding it starts them again.
+    clearUndoHistory() {
+        this.view.dispatch({ effects: this.basicSetupCompartment.reconfigure([]) });
+        this.view.dispatch({ effects: this.basicSetupCompartment.reconfigure(basicSetup) });
     }
 
     get selectionStart() {

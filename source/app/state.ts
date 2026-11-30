@@ -55,6 +55,7 @@ export const state = {
   // connectFromNodeId: null as string | null,
   editorHistory: [codeBox.value] as string[],
   editorHistoryIndex: 0,
+  typingBurstTimer: undefined as ReturnType<typeof setTimeout> | undefined, // set while typed text waits to become one undo step
   // editorActionPromise: undefined as unknown as Promise<void>,
   editorActionPromise: Promise.resolve(),
   // Retired: node color now comes only from mermaid classDef/class lines (see class-defs.ts).

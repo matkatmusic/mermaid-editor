@@ -64,8 +64,10 @@ export async function dispatchNodeDblclick(id: string) {
   })()`);
 }
 
+// Setup text for a test: it starts the undo history, and it does not wait to become a typed undo step.
 export async function setEditorSource(source: string) {
-  await executeExpression(`codeBox.value = ${JSON.stringify(source)}; codeBox.dispatchEvent(new Event('input')); render()`);
+  // await executeExpression(`codeBox.value = ${JSON.stringify(source)}; codeBox.dispatchEvent(new Event('input')); render()`);
+  await executeExpression(`codeBox.value = ${JSON.stringify(source)}; codeBox.dispatchEvent(new Event('input')); clearTimeout(typingBurstTimer); typingBurstTimer = undefined; editorHistory = [codeBox.value]; editorHistoryIndex = 0; render()`);
 }
 
 export async function getOutputScrollTop() {
