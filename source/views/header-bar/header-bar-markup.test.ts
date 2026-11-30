@@ -10,7 +10,8 @@ import { headerBarStyle, insertHeaderBar } from "./header-bar-markup.ts";
 const HEADER_BAR_IDS ="header fileMenu fileMenuItems newBtn saveBtn openFileBtn resetBtn classesMenuBtn diagramsMenu diagramSelect openFileInput searchControls searchBox searchInput searchClearBtn searchPreviousBtn searchNextBtn searchCounter lightDarkModeBtn editorHistoryControls editorUndoBtn editorRedoBtn previousDecisionBtn nextDecisionBtn decisionCounter mainZoomControls zoomInBtn zoomOutBtn zoomResetBtn zoomLevel functionsOnlyToggle copyIdOnSelectToggle exportAllPathsBtn pathViewSelect pathViewControls previousViewPathBtn viewPathLabel nextViewPathBtn copyPathCommandBtn downstreamViewControls backDownstreamViewBtn resetDownstreamViewBtn copyDownstreamCommandBtn currentFileName status".split(" ");
 
 // The key hint row lies under the header bar.
-HEADER_BAR_IDS.push("keyHintRow", "linkNodesHint");
+// HEADER_BAR_IDS.push("keyHintRow", "linkNodesHint");
+HEADER_BAR_IDS.push("keyHintRow");
 
 test("test_insertHeaderBar_adds_its_style_and_its_elements", () => {
     // Scenario: insertHeaderBar puts its own style and its own markup on the page.

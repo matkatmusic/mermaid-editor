@@ -201,7 +201,7 @@ export const headerBarMarkup = `<div id="header">
 <div id="keyHintRow">
   <span>Click node: Show in Single Node inspector</span>
   <span>${getPlatformKeyText('Cmd-click')}: add Node to selected blocks list</span>
-  <span id="linkNodesHint" hidden>Shift-Click: link the two Nodes</span>
+  <!-- Shift-click linking is off: <span id="linkNodesHint" hidden>Shift-Click: link the two Nodes</span> -->
   <span>Delete: Connect Parent To Child and Delete Node</span>
   <span>${getPlatformKeyText('Cmd Delete')}: Disconnect Child and Delete Node</span>
 </div>`;

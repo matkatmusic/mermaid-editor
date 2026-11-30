@@ -24,7 +24,7 @@ export const openFileInput = document.getElementById('openFileInput') as HTMLInp
 export const mainBox = document.getElementById('main')!;
 export const outputBox = document.getElementById('output')!;
 export const multiSelectBadge = document.getElementById('multiSelectBadge')!;
-export const linkNodesHint = document.getElementById('linkNodesHint')!;
+// export const linkNodesHint = document.getElementById('linkNodesHint')!;
 export const notInDiagramPopup = document.getElementById('notInDiagramPopup')!;
 export const phoneDiagramBox = document.getElementById('phoneDiagram')!;
 export const previousDecisionBtn = document.getElementById('previousDecisionBtn')!;
@@ -67,6 +67,7 @@ export const multiClassPickerLabel = document.getElementById('multiClassPickerLa
 export const multiClassPickerList = document.getElementById('multiClassPickerList')!;
 export const multiNodeButtons = document.getElementById('multiNodeButtons')!;
 export const multiSwapBtn = document.getElementById('multiSwapBtn') as HTMLButtonElement;
+export const multiLinkBtn = document.getElementById('multiLinkBtn') as HTMLButtonElement;
 export const nodeInspectorTitle = document.getElementById('nodeInspectorTitle')!;
 export const nodeTextInput = document.getElementById('nodeTextInput') as HTMLTextAreaElement;
 // Retired: the free-form Node Identifier box is replaced by the Node Name box.

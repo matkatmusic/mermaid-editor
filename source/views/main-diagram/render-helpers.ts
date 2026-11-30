@@ -1,5 +1,6 @@
 // import { codeBox, diagramBox, errorBox, errorLog, multiSelectBadge } from '../../app/dom.ts';
-import { codeBox, diagramBox, errorBox, errorLog, linkNodesHint, multiSelectBadge } from '../../app/dom.ts';
+// import { codeBox, diagramBox, errorBox, errorLog, linkNodesHint, multiSelectBadge } from '../../app/dom.ts';
+import { codeBox, diagramBox, errorBox, errorLog, multiSelectBadge } from '../../app/dom.ts';
 import { renderErrorMessageWithLineLinks } from '../editor-drawer/error-line-links.ts';
 // import type { Edge } from '../../app/dom.ts';
 import type { Edge } from '../../model/editor-types.ts';
@@ -117,7 +118,7 @@ export function renderEditorSelection() {
     el.classList.remove('editor-preview');
   multiSelectBadge.hidden = state.multiSelectedNodeIds.length < 2;
   multiSelectBadge.textContent = `selected: ${state.multiSelectedNodeIds.length} nodes`;
-  linkNodesHint.hidden = state.multiSelectedNodeIds.length !== 2;
+  // linkNodesHint.hidden = state.multiSelectedNodeIds.length !== 2;
   const selectedIds = state.selectedEditorNodeId ? [state.selectedEditorNodeId] : state.multiSelectedNodeIds;
   for (const selectedId of selectedIds) {
     const el = diagramBox.querySelector('[id*="flowchart-' + selectedId + '-"]');

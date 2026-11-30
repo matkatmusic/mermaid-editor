@@ -16,7 +16,7 @@ import { parentOf } from '../../model/graph-slice.ts';
 import { writeChosenPath } from '../file/path-write.ts';
 import { selectNodeSourceLine } from '../../views/editor-drawer/source-lines.ts';
 import { saveEditorViewState } from '../file/editor-view-state.ts';
-import { connectNodesWithShiftClick } from './editor-connect.ts';
+// import { connectNodesWithShiftClick } from './editor-connect.ts';
 // import { toggleNodeInSelection } from './editor-multiselect.ts';
 import { getSelectedNodeIds, toggleNodeInSelection } from './editor-multiselect.ts';
 import { refuseMoveWhileNodeNameIsInvalid } from './editor-rename.ts';
@@ -49,18 +49,19 @@ const selectClickedNode = (event: MouseEvent) => {
     return;
   const nodeEl = (event.target as HTMLElement).closest('g.node');
   const id = nodeEl ? getNodeId(nodeEl) : null;
-  if (event.shiftKey) {
-    if (id) {
-      const selectedIdBefore = state.selectedEditorNodeId;
-      connectNodesWithShiftClick(id);
-      // Only a first shift-click selects; a connecting one copies nothing.
-      if (!selectedIdBefore) {
-        if (state.selectedEditorNodeId === id)
-          copyNodeIdsOnSelect(event, [id]);
-      }
-      return;
-    }
-  }
+  // Shift-click linking is off: the Link button of the multiple-node inspector adds an arrow.
+  // if (event.shiftKey) {
+  //   if (id) {
+  //     const selectedIdBefore = state.selectedEditorNodeId;
+  //     connectNodesWithShiftClick(id);
+  //     // Only a first shift-click selects; a connecting one copies nothing.
+  //     if (!selectedIdBefore) {
+  //       if (state.selectedEditorNodeId === id)
+  //         copyNodeIdsOnSelect(event, [id]);
+  //     }
+  //     return;
+  //   }
+  // }
   if (event.metaKey) {
     if (id) {
       toggleNodeInSelection(id);

@@ -146,6 +146,7 @@ export const inspectorStyle = `  #nodeActions[inert], #nodeInspector [inert] { o
   #multiNodeButtons svg .selected { stroke: #1565c0; stroke-width: 2.5; }
   #multiNodeButtons svg .removed { stroke: #d50000; }
   #multiNodeButtons svg .cross { stroke: #d50000; stroke-width: 2.5; }
+  #multiNodeButtons svg .plus { stroke: #2e8b3a; stroke-width: 2.5; }
   #multiNodeButtons svg text { fill: #000; stroke: none; font: bold 8px system-ui, sans-serif; text-anchor: middle; }`;
 
 export const inspectorMarkup = `<aside id="nodeInspector" role="dialog" aria-labelledby="nodeInspectorTitle" hidden>
@@ -246,6 +247,7 @@ export const inspectorMarkup = `<aside id="nodeInspector" role="dialog" aria-lab
         <button type="button" data-action="remove" title="Connect Parent to Child and Delete Node" aria-label="Connect Parent to Child and Delete Node"><svg viewBox="0 0 48 40" aria-hidden="true">${ACTION_ICONS['remove']}</svg></button>
         <button type="button" data-action="remove-disconnect-child" title="Disconnect Child and Delete Node" aria-label="Disconnect Child and Delete Node"><svg viewBox="0 0 48 40" aria-hidden="true">${ACTION_ICONS['remove-disconnect-child']}</svg></button>
         <button type="button" id="multiSwapBtn" title="Swap Positions" aria-label="Swap Positions" hidden><svg viewBox="0 0 48 40" aria-hidden="true">${ACTION_ICONS['swap-nodes']}</svg></button>
+        <button type="button" id="multiLinkBtn" title="Link: add an arrow from the first selected node to the second" aria-label="Link the two nodes" hidden><svg viewBox="0 0 48 40" aria-hidden="true">${ACTION_ICONS['link-nodes']}</svg></button>
       </div>
     </div>
   </div>

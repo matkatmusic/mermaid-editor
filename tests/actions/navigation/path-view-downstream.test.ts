@@ -367,10 +367,13 @@ test('test_delete_key_removes_a_decision_with_no_filter', async () => {
     assert.ok(!(await readSource()).includes('Q_ASK{{'));
 });
 
-test('test_shift_click_adds_an_arrow_with_no_filter', async () => {
+// test('test_shift_click_adds_an_arrow_with_no_filter', async () => {
+test('test_the_link_button_adds_an_arrow_with_no_filter', async () => {
     await turnToggleOn();
     await selectBlock('B_END');
-    await dispatchShiftClick('B_NO');
+    // await dispatchShiftClick('B_NO');
+    await executeExpression(`document.querySelector('#diagram [id*="flowchart-B_NO-"]').dispatchEvent(new MouseEvent('click', { bubbles: true, metaKey: true }))`);
+    await executeExpression("document.getElementById('multiLinkBtn').click(); editorActionPromise");
     assert.ok((await readSource()).includes('B_END --> B_NO'));
 });
 
@@ -388,7 +391,8 @@ test('test_right_click_opens_the_add_block_menu_with_no_filter', async () => {
     await executeExpression("document.getElementById('viewportMenu').hidden = true");
 });
 
-test('test_shift_click_in_the_downstream_view_does_not_filter', async () => {
+// Disabled: Shift-click linking is off, so a Shift-click is a plain click.
+test.skip('test_shift_click_in_the_downstream_view_does_not_filter', async () => {
     await turnToggleOn();
     await executeExpression('selectEditorNode(null)');
     await dispatchShiftClick('B_YES');

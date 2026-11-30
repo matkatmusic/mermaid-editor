@@ -25,7 +25,7 @@ export const KEY_GROUPS: { title: string; keys: [string, string][] }[] = [
             ["Delete or Backspace", "Remove the selected blocks"],
             ["Up arrow", "Select the block above"],
             ["Down arrow", "Select the block below"],
-            ["Shift + click a block, then a second block", "Link the two blocks"],
+            // ["Shift + click a block, then a second block", "Link the two blocks"],
             ["Cmd + click a block", "Add the block to the selection, or take it out"],
             ["Cmd + click an arrow", "Scroll to the start block of the arrow"],
         ],

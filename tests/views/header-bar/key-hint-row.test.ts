@@ -15,7 +15,7 @@ const HINTS_WITHOUT_LINK = [
     "Delete: Connect Parent To Child and Delete Node",
     "Cmd Delete: Disconnect Child and Delete Node",
 ];
-const LINK_HINT = "Shift-Click: link the two Nodes";
+// const LINK_HINT = "Shift-Click: link the two Nodes";
 
 async function startWithNoSelection(windowWidth = 1500) {
     await send("Emulation.setDeviceMetricsOverride", { width: windowWidth, height: 1000, deviceScaleFactor: 1, mobile: false });
@@ -41,11 +41,19 @@ test("test_the_hint_row_shows_the_hints_in_order_without_the_link_hint", async (
     assert.deepEqual(await readShownHints(), HINTS_WITHOUT_LINK);
 });
 
-test("test_two_selected_blocks_show_the_link_hint_in_third_place", async () => {
+// Disabled: Shift-click linking is off, so the row has no link hint.
+// test("test_two_selected_blocks_show_the_link_hint_in_third_place", async () => {
+//     await startWithNoSelection();
+//     await clickNodeWithMouse("B_Start");
+//     await clickNodeWithMouse("B_LetGo", Modifier.Meta);
+//     assert.deepEqual(await readShownHints(), [...HINTS_WITHOUT_LINK.slice(0, 2), LINK_HINT, ...HINTS_WITHOUT_LINK.slice(2)]);
+// });
+
+test("test_two_selected_blocks_show_no_link_hint", async () => {
     await startWithNoSelection();
     await clickNodeWithMouse("B_Start");
     await clickNodeWithMouse("B_LetGo", Modifier.Meta);
-    assert.deepEqual(await readShownHints(), [...HINTS_WITHOUT_LINK.slice(0, 2), LINK_HINT, ...HINTS_WITHOUT_LINK.slice(2)]);
+    assert.deepEqual(await readShownHints(), HINTS_WITHOUT_LINK);
 });
 
 test("test_three_selected_blocks_hide_the_link_hint", async () => {

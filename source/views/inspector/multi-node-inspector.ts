@@ -1,5 +1,5 @@
 // import { multiNodeIdList, multiNodeInspector, nodeInspector } from '../../app/dom.ts';
-import { multiClassPickerBtn, multiClassPickerLabel, multiClassPickerList, multiClassPickerSwatch, multiDecisionShapeRow, multiDecisionShapeSwitch, multiNodeAlignRow, multiNodeClassRow, multiNodeIdList, multiNodeInspector, multiNodeLevelSelect, multiSwapBtn, nodeAlignRow, nodeInspector, nodeLevelSelect } from '../../app/dom.ts';
+import { multiClassPickerBtn, multiClassPickerLabel, multiClassPickerList, multiClassPickerSwatch, multiDecisionShapeRow, multiDecisionShapeSwitch, multiLinkBtn, multiNodeAlignRow,multiNodeClassRow, multiNodeIdList, multiNodeInspector, multiNodeLevelSelect, multiSwapBtn, nodeAlignRow, nodeInspector, nodeLevelSelect } from '../../app/dom.ts';
 import { state } from '../../app/state.ts';
 import { findClassDef, findClassOfNode } from '../../model/class-lines.ts';
 import type { EditorGraph } from '../../model/editor-types.ts';
@@ -58,6 +58,7 @@ export function renderMultiNodeInspector(graph: EditorGraph) {
     multiClassPickerList.hidden = true;
     const isPair = nodes.length === 2;
     multiSwapBtn.hidden = !(isPair && kind === 'block');
+    multiLinkBtn.hidden = !isPair;
 }
 
 function toggleMultiClassPickerList() {

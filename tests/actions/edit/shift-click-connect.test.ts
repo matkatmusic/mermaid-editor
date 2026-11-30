@@ -1,4 +1,7 @@
-import { test } from "node:test";
+// Disabled: Shift-click linking is off. The Link button tests are in tests/views/inspector/multi-node-actions.test.ts.
+// import { test } from "node:test";
+import { test as enabledTest } from "node:test";
+const test = enabledTest.skip;
 import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../../browser-harness.ts";
 // import { executeExpression, waitMilliseconds } from "../../cdp.ts";

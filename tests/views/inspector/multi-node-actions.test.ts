@@ -205,6 +205,36 @@ test("test_the_swap_button_swaps_the_places_of_the_two_blocks_and_keeps_the_sele
     assert.equal(await executeExpression("document.getElementById('multiNodeIdList').value"), "B_TWO\nB_THREE");
 });
 
+test("test_the_link_button_shows_for_two_nodes", async () => {
+    await startWithSelection("B_ONE", "Q_A");
+    assert.equal(await isShown("multiLinkBtn"), true);
+});
+
+test("test_the_link_button_is_hidden_for_three_nodes", async () => {
+    await startWithSelection("B_ONE", "B_TWO", "B_THREE");
+    assert.equal(await isShown("multiLinkBtn"), false);
+});
+
+for (const [firstId, secondId] of [["Q_A", "Q_B"], ["Q_B", "Q_A"]] as const) {
+    test(`test_the_link_button_adds_one_arrow_from_${firstId}_selected_first_to_${secondId}`, async () => {
+        await startWithSelection(firstId, secondId);
+        const arrowsBefore = await readArrows();
+        const lengthBefore = await readHistoryLength();
+        await clickAndWait("#multiLinkBtn");
+        assert.deepEqual((await readArrows()).sort(), [...arrowsBefore, `${firstId} --> ${secondId}`].sort());
+        assert.equal(await readHistoryLength(), lengthBefore + 1);
+        assert.equal(await executeExpression("document.getElementById('multiNodeIdList').value"), `${firstId}\n${secondId}`);
+    });
+}
+
+test("test_a_shift_click_on_a_second_node_adds_no_arrow", async () => {
+    await startWithSelection("Q_A");
+    const arrowsBefore = await readArrows();
+    await clickNodeWithMouse("Q_B", Modifier.Shift);
+    await executeExpression("editorActionPromise");
+    assert.deepEqual(await readArrows(), arrowsBefore);
+});
+
 test("test_one_undo_takes_a_swap_back", async () => {
     await startWithSelection("B_TWO", "B_THREE");
     const arrowsBefore = await readArrows();

@@ -1,4 +1,4 @@
-import { codeBox, multiClassPickerList, multiDecisionShapeSwitch, multiNodeAlignRow, multiNodeButtons, multiNodeLevelSelect, multiSwapBtn } from '../../app/dom.ts';
+import { codeBox, multiClassPickerList, multiDecisionShapeSwitch, multiLinkBtn, multiNodeAlignRow, multiNodeButtons, multiNodeLevelSelect, multiSwapBtn } from '../../app/dom.ts';
 import { state } from '../../app/state.ts';
 import { getEditorGraph } from '../../model/editor-graph.ts';
 import type { Alignment, Justification } from '../../model/node-align.ts';
@@ -7,6 +7,7 @@ import { renderNodeInspector } from '../../views/inspector/node-inspector.ts';
 import { renderEditorSelection } from '../../views/main-diagram/render-helpers.ts';
 import { refuseEditInPathView } from '../navigation/path-view.ts';
 import { setNodeClass } from './class-defs.ts';
+import { buildSourceWithArrowAdded } from './editor-connect.ts';
 import { appendEditorAction, applyEditorSource } from './editor-actions.ts';
 import { updateDecisionShape, updateNodeLevel } from './editor-commit.ts';
 import { setNodeAlignment, setNodeJustification } from './editor-node-align.ts';
@@ -94,6 +95,18 @@ function swapSelectedNodes() {
     appendEditorAction(applySwap);
 }
 
+// One arrow from the node that was selected first to the node that was selected second.
+function linkSelectedNodes() {
+    if (refuseEditInPathView('connectNodes', null))
+        return;
+    const ids = [...state.multiSelectedNodeIds];
+    async function applyLink() {
+        await applySourceAndKeepSelection(buildSourceWithArrowAdded(getEditorGraph(), ids[0], ids[1]), ids);
+    }
+    appendEditorAction(applyLink);
+}
+
+multiLinkBtn.addEventListener('click', linkSelectedNodes);
 multiNodeLevelSelect.addEventListener('change', writeLevelOfSelectedNodes);
 multiNodeAlignRow.addEventListener('click', writeAlignOfSelectedNodes);
 multiDecisionShapeSwitch.addEventListener('change', writeShapeOfSelectedNodes);

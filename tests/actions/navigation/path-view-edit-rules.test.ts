@@ -44,9 +44,17 @@ function isSourceReadOnly(): Promise<boolean> {
     return executeExpression('codeBox.readOnly');
 }
 
-async function dispatchShiftClick(id: string) {
-    await executeExpression(`document.querySelector('#diagram [id*="flowchart-${id}-"]').dispatchEvent(new MouseEvent('click', { bubbles: true, shiftKey: true }))`);
-    // await waitMilliseconds(500);
+// Shift-click linking is off.
+// async function dispatchShiftClick(id: string) {
+//     await executeExpression(`document.querySelector('#diagram [id*="flowchart-${id}-"]').dispatchEvent(new MouseEvent('click', { bubbles: true, shiftKey: true }))`);
+//     // await waitMilliseconds(500);
+//     await waitForEditorAction();
+// }
+
+// Adds the block to the selected block with a Cmd-click, then presses the Link button.
+async function linkSelectedBlockTo(id: string) {
+    await executeExpression(`document.querySelector('#diagram [id*="flowchart-${id}-"]').dispatchEvent(new MouseEvent('click', { bubbles: true, metaKey: true }))`);
+    await executeExpression("document.getElementById('multiLinkBtn').click()");
     await waitForEditorAction();
 }
 
@@ -213,18 +221,21 @@ test('test_source_editor_stays_read_only_after_an_export_in_a_view', async () =>
     await waitForRender();
 });
 
-test('test_shift_click_adds_no_arrow_in_a_view', async () => {
+// test('test_shift_click_adds_no_arrow_in_a_view', async () => {
+test('test_the_link_button_adds_no_arrow_in_a_view', async () => {
     await turnViewOn();
     await selectBlock('B_START');
     const before = await readSource();
-    await dispatchShiftClick('B_END');
+    // await dispatchShiftClick('B_END');
+    await linkSelectedBlockTo('B_END');
     assert.equal(await readSource(), before);
 });
 
 test('test_refused_edit_shows_a_notice_that_says_why', async () => {
     await turnViewOn();
     await selectBlock('B_START');
-    await dispatchShiftClick('B_END');
+    // await dispatchShiftClick('B_END');
+    await linkSelectedBlockTo('B_END');
     assert.equal(await readNotice(), 'Show the full diagram to make this change.');
 });
 
@@ -234,10 +245,11 @@ test('test_right_click_opens_no_add_block_menu_in_a_view', async () => {
     assert.equal(await executeExpression("document.getElementById('viewportMenu').hidden"), true);
 });
 
-test('test_first_shift_click_selects_nothing_in_a_view', async () => {
-    await turnViewOn();
-    await executeExpression('selectEditorNode(null)');
-    await dispatchShiftClick('B_YES');
-    assert.equal(await executeExpression('selectedEditorNodeId'), null);
-    assert.equal(await readNotice(), 'Show the full diagram to make this change.');
-});
+// Disabled: Shift-click linking is off.
+// test('test_first_shift_click_selects_nothing_in_a_view', async () => {
+//     await turnViewOn();
+//     await executeExpression('selectEditorNode(null)');
+//     await dispatchShiftClick('B_YES');
+//     assert.equal(await executeExpression('selectedEditorNodeId'), null);
+//     assert.equal(await readNotice(), 'Show the full diagram to make this change.');
+// });
