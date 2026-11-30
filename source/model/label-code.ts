@@ -19,7 +19,9 @@ export function buildSourceWithCodeTags(source: string) {
     // The field also reads #35; as "#".
     // const withLiteralNumberSigns = withBackticks.replace(/#(?!quot;|35;)(?=\w+;)/g, '#35;');
     // And #92; as a backslash.
-    const withLiteralNumberSigns = withBackticks.replace(/#(?!quot;|35;|92;)(?=\w+;)/g, '#35;');
+    // const withLiteralNumberSigns = withBackticks.replace(/#(?!quot;|35;|92;)(?=\w+;)/g, '#35;');
+    // And #60; as a less than sign.
+    const withLiteralNumberSigns = withBackticks.replace(/#(?!quot;|35;|92;|60;)(?=\w+;)/g, '#35;');
     // const withCodeBlocks = withBackticks.replace(FENCED_CODE_BLOCK_PATTERN, (_block, codeText: string) => {
     const withCodeBlocks = withLiteralNumberSigns.replace(FENCED_CODE_BLOCK_PATTERN, (_block, codeText: string) => {
       const codeLines = codeText.split(CODE_LINE_BREAK_PATTERN).map((codeLine: string) => codeLine.replace(/&/g, '#amp;').replace(/</g, '#lt;').replace(/>/g, '#gt;').replace(/`/g, '#96;'));
