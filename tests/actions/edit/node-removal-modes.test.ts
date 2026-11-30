@@ -239,6 +239,12 @@ test("test_connect_of_a_decision_whose_kept_choice_leads_back_to_it_leaves_no_ar
     assert.deepEqual(await readArrowLines(), []);
 });
 
+// A block can lead to only one node.
+test("test_connect_of_a_decision_whose_kept_choice_has_two_children_gives_a_block_parent_the_first_child", async () => {
+    await removeWithDeleteKey([...ONE_DECISION, '  B_A --> Q_ASK', '  Q_ASK --> Q_CHOICE_ASK_YES', '  Q_CHOICE_ASK_YES --> B_C', '  Q_CHOICE_ASK_YES --> B_D'], "Q_ASK");
+    assert.deepEqual(await readArrowLines(), ['  B_A --> B_C']);
+});
+
 test("test_command_delete_removes_every_selected_block_with_one_undo_step", async () => {
     await openDiagram();
     await clickNodeWithMouse("B_AFTER_YES");
