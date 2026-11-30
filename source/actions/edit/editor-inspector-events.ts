@@ -177,7 +177,8 @@ document.addEventListener('pointerup', clearPointerPressed, true);
 function writeNodeTextOnChange() {
   state.advanceAfterDecisionText = null;
   state.focusDestinationAfterTextId = null;
-  const id = state.selectedEditorNodeId;
+  // const id = state.selectedEditorNodeId;
+  const id = state.selectedEditorNodeId ?? state.selectedSubgraphId;
   const text = nodeTextInput.value.trim();
   if (!isPointerPressed) {
     updateNodeText(id, text);
@@ -226,7 +227,8 @@ function renameNodeOnChange() {
   // A bad name stays in the box, so a click on another node can be refused and the user can fix the name.
   if (isNodeNameBoxInvalid())
     return;
-  const id = state.selectedEditorNodeId;
+  // const id = state.selectedEditorNodeId;
+  const id = state.selectedEditorNodeId ?? state.selectedSubgraphId;
   const text = nodeNameInput.value;
   if (!isPointerPressed) {
     commitNodeName(id, text);

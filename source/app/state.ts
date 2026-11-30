@@ -45,6 +45,7 @@ export const state = {
   functionsOnly: false,
   pathView: null as PathView | null, // the main view draws one path while this is set
   selectedEditorNodeId: null as string | null,
+  selectedSubgraphId: null as string | null, // selectedEditorNodeId is null while a subgraph is selected, so no block action reads it
   multiSelectedNodeIds: [] as string[], // two or more Cmd-clicked nodes; selectedEditorNodeId is null while this has entries
   currentDecisionId: null as string | null,
   advanceAfterDecisionText: null as { decisionId: string; choiceId: string } | null,

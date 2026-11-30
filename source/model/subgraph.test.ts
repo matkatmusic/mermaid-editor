@@ -1,0 +1,73 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+
+import { parseEditorGraph } from "./editor-graph-parse.ts";
+import { checkSubgraphId } from "./node-name.ts";
+import { buildSubgraphRenamedSource, buildSubgraphTitledSource, findSubgraph } from "./subgraph.ts";
+
+const source = `flowchart TD
+  B_Start["The group starts"]
+  subgraph group [The group]
+    B_One["One"]
+  end
+  subgraph other
+    B_Other["Other"]
+  end
+  B_Start -- "to the group" --> group
+  group --> B_Other
+  classDef group fill:#ff0000,stroke:#000000
+  class B_One,group group`;
+
+for (const [line, label] of [
+    ["subgraph group", "group"],
+    ["subgraph group [The group]", "The group"],
+    ["subgraph group[The group]", "The group"],
+    ['subgraph group ["The group"]', "The group"],
+]) {
+    test(`test_find_subgraph_reads_the_title_of_the_line_${line}`, () => {
+        assert.deepEqual(findSubgraph(["flowchart TD", `  ${line}`], "group"), { id: "group", label, lineIndex: 1 });
+    });
+}
+
+test("test_find_subgraph_finds_nothing_for_a_block_id", () => {
+    assert.equal(findSubgraph(source.split("\n"), "B_One"), undefined);
+});
+
+test("test_a_subgraph_rename_changes_only_the_subgraph_line_the_arrow_ends_and_the_class_line", () => {
+    const { graph } = parseEditorGraph(source);
+    const expected = source
+        .replace("subgraph group [The group]", "subgraph box [The group]")
+        .replace('--> group\n', '--> box\n')
+        .replace("  group --> B_Other", "  box --> B_Other")
+        .replace("class B_One,group group", "class B_One,box group");
+    assert.equal(buildSubgraphRenamedSource(graph, "group", "box"), expected);
+});
+
+for (const [label, writtenLine] of [
+    ["New title", "  subgraph other [New title]"],
+    ["Two (b)", '  subgraph other ["Two (b)"]'],
+    ["", "  subgraph other"],
+]) {
+    test(`test_a_subgraph_title_edit_writes_the_line_for_the_title_${label}`, () => {
+        const lines = source.split("\n");
+        const titled = buildSubgraphTitledSource(lines, findSubgraph(lines, "other")!, label);
+        assert.equal(titled, source.replace("  subgraph other", writtenLine));
+    });
+}
+
+for (const [newId, error] of [
+    ["", "error: node name cannot be empty"],
+    ["my group", "error: node names cannot contain space"],
+    ["B_One", "error: B_One is already used"],
+    ["other", "error: other is already used"],
+]) {
+    test(`test_a_subgraph_id_is_refused_when_it_is_${newId}`, () => {
+        assert.deepEqual(checkSubgraphId(parseEditorGraph(source).graph, "group", newId), { error });
+    });
+}
+
+for (const newId of ["group", "box_2"]) {
+    test(`test_a_subgraph_id_is_accepted_when_it_is_${newId}`, () => {
+        assert.deepEqual(checkSubgraphId(parseEditorGraph(source).graph, "group", newId), { fullId: newId });
+    });
+}

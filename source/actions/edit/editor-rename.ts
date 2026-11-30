@@ -5,7 +5,9 @@ import { codeBox, nodeNameInput } from '../../app/dom.ts';
 import { phonePath, state } from '../../app/state.ts';
 import { applyEditorSource, appendEditorAction } from './editor-actions.ts';
 import { getEditorGraph } from '../../model/editor-graph.ts';
-import { buildRenamePlan, buildRenamedSource, checkNodeName, getNodeNamePart } from '../../model/node-name.ts';
+// import { buildRenamePlan, buildRenamedSource, checkNodeName, getNodeNamePart } from '../../model/node-name.ts';
+import { buildRenamePlan, buildRenamedSource, checkNodeName, checkSubgraphId, getNodeNamePart } from '../../model/node-name.ts';
+import { buildSubgraphRenamedSource, findSubgraph } from '../../model/subgraph.ts';
 import { isNodeNameBoxInvalid, showInspectorNotice, showNameCheck } from '../../views/inspector/node-inspector.ts';
 
 function renameStateIds(renames: Map<string, string>) {
@@ -28,6 +30,10 @@ function renameStateIds(renames: Map<string, string>) {
 
 // Live check on every key stroke.
 export function checkTypedNodeName() {
+  if (state.selectedSubgraphId) {
+    showNameCheck(checkSubgraphId(getEditorGraph(), state.selectedSubgraphId, nodeNameInput.value));
+    return;
+  }
   const node = getEditorGraph().nodes.get(state.selectedEditorNodeId ?? '');
   if (!node)
     return;
@@ -47,10 +53,40 @@ export function refuseMoveWhileNodeNameIsInvalid() {
 }
 
 // Blur, Enter or Tab: a valid name renames the node; an invalid name puts the old name back and keeps the error.
-export function commitNodeName(oldId = state.selectedEditorNodeId, name = nodeNameInput.value) {
+function commitSubgraphId(oldId: string, name: string) {
+    const check = checkSubgraphId(getEditorGraph(), oldId, name);
+    if ('error' in check) {
+        const isStillSelected = state.selectedSubgraphId === oldId;
+        if (isStillSelected) {
+            nodeNameInput.value = oldId;
+            showNameCheck(check);
+        }
+        return;
+    }
+    const newId = check.fullId;
+    if (newId === oldId)
+        return;
+    async function applySubgraphRename() {
+        const graph = getEditorGraph();
+        // An earlier commit (for example Enter, then the change event) already renamed this subgraph.
+        if (!findSubgraph(graph.lines, oldId))
+            return;
+        if (state.selectedSubgraphId === oldId)
+            state.selectedSubgraphId = newId;
+        await applyEditorSource(buildSubgraphRenamedSource(graph, oldId, newId));
+    }
+    appendEditorAction(applySubgraphRename);
+}
+
+// export function commitNodeName(oldId = state.selectedEditorNodeId, name = nodeNameInput.value) {
+export function commitNodeName(oldId = state.selectedEditorNodeId ?? state.selectedSubgraphId, name = nodeNameInput.value) {
   if (!oldId)
     return;
   const graph = getEditorGraph();
+  if (findSubgraph(graph.lines, oldId)) {
+    commitSubgraphId(oldId, name);
+    return;
+  }
   const node = graph.nodes.get(oldId);
   if (!node)
     return;

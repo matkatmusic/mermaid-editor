@@ -3,7 +3,8 @@ declare const mermaid: import('mermaid').Mermaid;
 // import { buildSourceWithMetadata, setEditorActionPromise } from '../../model/editor-metadata.ts';
 import { buildSourceWithMetadata } from '../../model/editor-metadata.ts';
 // import { codeBox, nodeActions, selectedNodeBox } from '../../app/dom.ts';
-import { codeBox, nodeActions, outputBox, selectedNodeBox } from '../../app/dom.ts';
+// import { codeBox, nodeActions, outputBox, selectedNodeBox } from '../../app/dom.ts';
+import { codeBox, nodeActions, outputBox, phoneDiagramBox, selectedNodeBox } from '../../app/dom.ts';
 import { renderEditorSelection } from '../../views/main-diagram/render-helpers.ts';
 import { state } from '../../app/state.ts';
 import { render } from '../../views/main-diagram/render.ts';
@@ -40,7 +41,8 @@ export async function applyEditorSource(source: string, options?: { recordHistor
   await saveDiagram();
   refreshSearchMatches();
   // selectEditorNode(null);
-  selectEditorNode(state.selectedEditorNodeId);
+  // selectEditorNode(state.selectedEditorNodeId);
+  selectEditorNode(state.selectedEditorNodeId, state.selectedSubgraphId);
 }
 
 // Retired by task 87 change: both Q_X{"text"} (diamond) and Q_X{{"text"}} (hexagon) stay valid, so a load changes nothing.
@@ -63,8 +65,12 @@ export function executeEditorAction(action: () => Promise<void>) {
   appendEditorAction(action);
 }
 
-export function selectEditorNode(id: string | null) {
+// export function selectEditorNode(id: string | null) {
+export function selectEditorNode(id: string | null, subgraphId: string | null = null) {
   state.selectedEditorNodeId = id;
+  state.selectedSubgraphId = subgraphId;
+  // A selected subgraph has no phone path.
+  phoneDiagramBox.style.visibility = subgraphId ? 'hidden' : '';
   state.multiSelectedNodeIds = [];
   if (state.advanceAfterDecisionText?.decisionId !== id)
     state.advanceAfterDecisionText = null;

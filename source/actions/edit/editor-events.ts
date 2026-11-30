@@ -1,7 +1,8 @@
 // import { codeBox, diagramBox, outputBox, phoneDiagramBox } from '../../app/dom.ts';
 // import { codeBox, copyIdOnSelectBtn, diagramBox, outputBox, phoneDiagramBox } from '../../app/dom.ts';
 import { codeBox, copyIdOnSelectToggle, diagramBox, outputBox, phoneDiagramBox } from '../../app/dom.ts';
-import { getNodeId } from '../../views/main-diagram/render-helpers.ts';
+// import { getNodeId } from '../../views/main-diagram/render-helpers.ts';
+import { getNodeId, getSubgraphId } from '../../views/main-diagram/render-helpers.ts';
 import { selectEditorNode } from './editor-actions.ts';
 import { getEditorGraph } from '../../model/editor-graph.ts';
 import { phonePath, state } from '../../app/state.ts';
@@ -37,6 +38,12 @@ async function copyNodeIdsOnSelect(event: MouseEvent, ids: string[]) {
   }
 }
 
+function selectSubgraph(id: string) {
+    selectNodeSourceLine(id);
+    selectEditorNode(null, id);
+    saveEditorViewState();
+}
+
 const selectClickedNode = (event: MouseEvent) => {
   if (refuseMoveWhileNodeNameIsInvalid())
     return;
@@ -60,6 +67,11 @@ const selectClickedNode = (event: MouseEvent) => {
       copyNodeIdsOnSelect(event, getSelectedNodeIds());
       return;
     }
+  }
+  const subgraphEl = (event.target as HTMLElement).closest('g.cluster');
+  if (subgraphEl) {
+    selectSubgraph(getSubgraphId(subgraphEl));
+    return;
   }
   // state.connectFromNodeId = null;
   if (id)

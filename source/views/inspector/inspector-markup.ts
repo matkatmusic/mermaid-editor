@@ -28,6 +28,7 @@ export const inspectorStyle = `  #nodeActions[inert], #nodeInspector [inert] { o
   .inspector-hint { margin-top: 2px; font-size: 10px; line-height: 12px; color: var(--text-quiet); text-align: right; }
   /* #nodeKindRow { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; font-size: 13px; } */
   #nodeKindRow { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+  #nodeKindRow[hidden], #nodeClassRow[hidden], #nodeLevelRow[hidden], #destinationRow[hidden], #walkBackBtn[hidden] { display: none !important; }
   #nodeKindRow label { display: flex; align-items: center; gap: 4px; }
   #nodeKindRow input[type="checkbox"] { width: 16px; height: 16px; margin: 0; }
   /* The decision shape switch: a native checkbox drawn as a slider; knob left = hexagon, knob right = diamond. */

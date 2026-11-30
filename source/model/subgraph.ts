@@ -1,0 +1,62 @@
+import type { EditorGraph } from './editor-types.ts';
+import { trimEditorQuotes } from './editor-parse.ts';
+import { CLASS_LINE_RE } from './class-lines.ts';
+
+export interface Subgraph {
+    id: string;
+    // The title as the source line holds it, without quotes. A line with no [title] draws the id as its title.
+    label: string;
+    lineIndex: number;
+}
+
+const SUBGRAPH_LINE_RE = /^\s*subgraph\s+([A-Za-z0-9_]+)\s*(?:\[(.*)\])?\s*$/;
+// A title with one of these characters needs quotes, or Mermaid refuses the line.
+const NEEDS_QUOTES_RE = /[()\[\]{}|<>]/;
+
+export function findSubgraph(lines: string[], id: string): Subgraph | undefined {
+    for (const [lineIndex, line] of lines.entries()) {
+        const match = line.match(SUBGRAPH_LINE_RE);
+        if (!match)
+            continue;
+        if (match[1] !== id)
+            continue;
+        const label = match[2] === undefined ? id : trimEditorQuotes(match[2]);
+        return { id, label, lineIndex };
+    }
+    return undefined;
+}
+
+export function buildSubgraphTitledSource(lines: string[], subgraph: Subgraph, label: string) {
+    const quotedLabel = NEEDS_QUOTES_RE.test(label) ? `"${label}"` : label;
+    const title = label ? ` [${quotedLabel}]` : '';
+    const indent = lines[subgraph.lineIndex].match(/^\s*/)![0];
+    const newLines = lines.slice();
+    newLines[subgraph.lineIndex] = `${indent}subgraph ${subgraph.id}${title}`;
+    return newLines.join('\n');
+}
+
+// Only the subgraph line, the arrow ends and the class lines change: a plain id like "group" can also be a word in a title.
+export function buildSubgraphRenamedSource(graph: EditorGraph, oldId: string, newId: string) {
+    const lines = graph.lines.slice();
+    const subgraph = findSubgraph(lines, oldId)!;
+    lines[subgraph.lineIndex] = lines[subgraph.lineIndex].replace(/(subgraph\s+)[A-Za-z0-9_]+/, (_, keyword) => keyword + newId);
+    // An arrow end is at the start of its line or after an arrow.
+    const arrowEnd = new RegExp(`(^\\s*|-->\\s*)${oldId}(?![A-Za-z0-9_])`, 'g');
+    const arrowLineIndexes = new Set<number>();
+    for (const edge of graph.allEdges) {
+        if (edge.from === oldId)
+            arrowLineIndexes.add(edge.lineIndex);
+        if (edge.to === oldId)
+            arrowLineIndexes.add(edge.lineIndex);
+    }
+    for (const lineIndex of arrowLineIndexes)
+        lines[lineIndex] = lines[lineIndex].replace(arrowEnd, (_, before) => before + newId);
+    for (const [lineIndex, line] of lines.entries()) {
+        const match = line.match(CLASS_LINE_RE);
+        if (!match)
+            continue;
+        const ids = match[2].split(',').map((id) => id === oldId ? newId : id);
+        lines[lineIndex] = `${match[1]}class ${ids.join(',')} ${match[3]}`;
+    }
+    return lines.join('\n');
+}

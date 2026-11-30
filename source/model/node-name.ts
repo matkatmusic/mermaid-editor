@@ -1,4 +1,5 @@
 import { buildPropsLine, parsePropsLine } from './node-props.ts';
+import { listSubgraphIds } from './editor-parse.ts';
 import type { EditorGraph, EditorNode, EditorNodeKind } from './editor-types.ts';
 
 const KIND_PREFIXES: Record<EditorNodeKind, string> = { question: 'Q_', block: 'B_', choice: 'Q_CHOICE_' };
@@ -98,18 +99,51 @@ function buildFullId(graph: EditorGraph, node: EditorNode, name: string) {
 
 export type NameCheck = { fullId: string } | { error: string };
 
+// The refusal for a name that is empty or has a character that is not allowed.
+function findNameCharacterError(name: string) {
+    if (name === '')
+        return 'error: node name cannot be empty';
+    const illegalCharacters: string[] = [];
+    for (const character of name) {
+        const isLegal = /[A-Za-z0-9_]/.test(character);
+        const label = character === ' ' ? 'space' : character;
+        if (!isLegal && !illegalCharacters.includes(label))
+            illegalCharacters.push(label);
+    }
+    if (illegalCharacters.length > 0)
+        return `error: node names cannot contain ${illegalCharacters.join(', ')}`;
+    return undefined;
+}
+
+// A subgraph id needs no Q_ or B_ prefix.
+export function checkSubgraphId(graph: EditorGraph, oldId: string, newId: string): NameCheck {
+    const characterError = findNameCharacterError(newId);
+    if (characterError)
+        return { error: characterError };
+    if (newId === oldId)
+        return { fullId: newId };
+    const isUsedByBlock = graph.nodes.has(newId);
+    const isUsedBySubgraph = listSubgraphIds(graph.lines).has(newId);
+    if (isUsedByBlock || isUsedBySubgraph)
+        return { error: `error: ${newId} is already used` };
+    return { fullId: newId };
+}
+
 export function checkNodeName(graph: EditorGraph, node: EditorNode, name: string): NameCheck {
-  if (name === '')
-    return { error: 'error: node name cannot be empty' };
-  const illegalCharacters: string[] = [];
-  for (const character of name) {
-    const isLegal = /[A-Za-z0-9_]/.test(character);
-    const label = character === ' ' ? 'space' : character;
-    if (!isLegal && !illegalCharacters.includes(label))
-      illegalCharacters.push(label);
-  }
-  if (illegalCharacters.length > 0)
-    return { error: `error: node names cannot contain ${illegalCharacters.join(', ')}` };
+  // if (name === '')
+  //   return { error: 'error: node name cannot be empty' };
+  // const illegalCharacters: string[] = [];
+  // for (const character of name) {
+  //   const isLegal = /[A-Za-z0-9_]/.test(character);
+  //   const label = character === ' ' ? 'space' : character;
+  //   if (!isLegal && !illegalCharacters.includes(label))
+  //     illegalCharacters.push(label);
+  // }
+  // if (illegalCharacters.length > 0)
+  //   return { error: `error: node names cannot contain ${illegalCharacters.join(', ')}` };
+  const characterError = findNameCharacterError(name);
+  if (characterError)
+    return { error: characterError };
   const fullId = buildFullId(graph, node, name);
   if (fullId === node.id)
     return { fullId };

@@ -3,6 +3,7 @@ import { codeBox, drawer, drawerToggle } from '../../app/dom.ts';
 import { state } from '../../app/state.ts';
 import type { SearchMatch } from '../../model/source-search.ts';
 import { findNodeLineIndex } from '../../model/editor-parse.ts';
+import { findSubgraph } from '../../model/subgraph.ts';
 
 // export function measureSourceLines() {
 //   const style = getComputedStyle(codeBox);
@@ -55,7 +56,10 @@ export function renderSourceLines() {
   // renderGutter(tops, end);
   // renderSelectedLineBand(tops, end);
   const id = state.selectedEditorNodeId;
-  const lineIndex = id ? findNodeLineIndex(codeBox.value.split('\n'), id) : -1;
+  // const lineIndex = id ? findNodeLineIndex(codeBox.value.split('\n'), id) : -1;
+  let lineIndex = id ? findNodeLineIndex(codeBox.value.split('\n'), id) : -1;
+  if (state.selectedSubgraphId)
+    lineIndex = findSubgraph(codeBox.value.split('\n'), state.selectedSubgraphId)?.lineIndex ?? -1;
   codeBox.markSelectedLine(lineIndex);
 }
 
@@ -84,7 +88,9 @@ export function selectNodeSourceLine(id: string) {
     const trimmed = lines[i].trim();
     const startsWithId = trimmed.startsWith(id);
     const isNodeDefinition = startsWithId && ['[', '{', '('].includes(trimmed.charAt(id.length));
-    if (isNodeDefinition) {
+    const isSubgraphDefinition = findSubgraph(lines, id)?.lineIndex === i;
+    // if (isNodeDefinition) {
+    if (isNodeDefinition || isSubgraphDefinition) {
       // if (!drawer.classList.contains('closed')) {
       //   const fullText = codeBox.value;
       //   codeBox.value = fullText.slice(0, start + lines[i].length);

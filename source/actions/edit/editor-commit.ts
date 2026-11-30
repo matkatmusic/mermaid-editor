@@ -15,6 +15,8 @@ import { destinationSelect, diagramBox, nodeLevelSelect, nodeNotesInput, nodeTex
 import { buildSourceWithNodeProps } from '../../model/node-props.ts';
 import { buildSourceWithoutNodeSize } from '../../model/node-size.ts';
 import { refuseEditInPathView } from '../navigation/path-view.ts';
+import type { EditorGraph } from '../../model/editor-types.ts';
+import { buildSubgraphTitledSource, findSubgraph } from '../../model/subgraph.ts';
 
 // Rewrites only this decision's declaration between Q_X{{"text"}} (hexagon) and Q_X{"text"} (diamond); the text, class lines and edges stay.
 export function updateDecisionShape(id: string | null, isHexagon: boolean) {
@@ -79,7 +81,18 @@ export function updateNodeLevel(id = state.selectedEditorNodeId, choice = nodeLe
   appendEditorAction(applyNodeLevelUpdate);
 }
 
-export function updateNodeText(id = state.selectedEditorNodeId, text = nodeTextInput.value.trim()) {
+async function applySubgraphTitle(graph: EditorGraph, id: string, text: string) {
+    const subgraph = findSubgraph(graph.lines, id);
+    if (!subgraph)
+        return;
+    const label = encodeLabelLineBreaks(encodeLabelQuotes(text), subgraph.label);
+    if (label === subgraph.label)
+        return;
+    await applyEditorSource(buildSubgraphTitledSource(graph.lines, subgraph, label));
+}
+
+// export function updateNodeText(id = state.selectedEditorNodeId, text = nodeTextInput.value.trim()) {
+export function updateNodeText(id = state.selectedEditorNodeId ?? state.selectedSubgraphId, text = nodeTextInput.value.trim()) {
   if (!id)
     return;
   const advance = state.advanceAfterDecisionText?.decisionId === id ? state.advanceAfterDecisionText : null;
@@ -91,8 +104,12 @@ export function updateNodeText(id = state.selectedEditorNodeId, text = nodeTextI
   async function applyNodeTextUpdate() {
     const graph = getEditorGraph();
     const node = graph.nodes.get(id!);
-    if (!node)
+    // if (!node)
+    //   return;
+    if (!node) {
+      await applySubgraphTitle(graph, id!, text);
       return;
+    }
     const sourceText = encodeLabelLineBreaks(encodeLabelQuotes(text), node.label);
     if (node.label !== sourceText) {
       const decisionToken = node.isHexagon ? `${id}{{"${sourceText}"}}` : `${id}{"${sourceText}"}`;

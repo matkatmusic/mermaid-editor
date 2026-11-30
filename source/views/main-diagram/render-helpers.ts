@@ -37,6 +37,11 @@ export function getNodeId(el: Element) {
   return el.id.replace(/^.*flowchart-/, '').replace(/-\d+$/, '');
 }
 
+// The id of a drawn subgraph box is "diagram-<number>-<subgraph id>".
+export function getSubgraphId(el: Element) {
+    return el.id.replace(/^diagram-\d+-/, '');
+}
+
 // export function isAnswerId(id: string, edges: Edge[]) {
 //   let matched = false;
 //   for (const [from, to] of edges) {
@@ -114,6 +119,11 @@ export function renderEditorSelection() {
   const selectedIds = state.selectedEditorNodeId ? [state.selectedEditorNodeId] : state.multiSelectedNodeIds;
   for (const selectedId of selectedIds) {
     const el = diagramBox.querySelector('[id*="flowchart-' + selectedId + '-"]');
+    if (el)
+      el.classList.add('editor-selected');
+  }
+  if (state.selectedSubgraphId) {
+    const el = diagramBox.querySelector(`g.cluster[id$="-${state.selectedSubgraphId}"]`);
     if (el)
       el.classList.add('editor-selected');
   }
