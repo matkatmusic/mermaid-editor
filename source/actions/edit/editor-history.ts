@@ -26,7 +26,11 @@ async function undoOneStep() {
   await commitTypingBurst();
   if (state.editorHistoryIndex <= 0)
     return;
-  state.editorHistoryIndex--;
+  // state.editorHistoryIndex--;
+  // Text that Mermaid cannot read has no step of its own: this Undo removes only that text.
+  const isReadable = await mermaid.parse(codeBox.value, { suppressErrors: true });
+  if (isReadable)
+    state.editorHistoryIndex--;
   // Clear selection before committing so the re-stamped metadata doesn't leak the current selection into the restored history entry.
   selectEditorNode(null);
   await applyHistoryEntry();

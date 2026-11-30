@@ -209,6 +209,17 @@ test("test_command_z_in_the_drawer_after_an_edit_keeps_the_file_text", async () 
     await pressCommandZInDrawer();
     assert.equal(await executeExpression("codeBox.value"), textAfterDelete);
 });
+test("test_the_first_undo_with_unreadable_text_in_the_drawer_removes_only_that_text", async () => {
+    await openThreeBlocks();
+    await typeAtEndOfDrawer('\n  B_D["D"]');
+    // A write of the text drops the empty line at the end.
+    const goodText = (await readBodyText()).trimEnd();
+    const goodIndex = await executeExpression("state.editorHistoryIndex");
+    await typeAtEndOfDrawer('\n  B_E[');
+    await clickHistoryButton("editorUndoBtn");
+    assert.equal((await readBodyText()).trimEnd(), goodText);
+    assert.equal(await executeExpression("state.editorHistoryIndex"), goodIndex);
+});
 test("test_only_the_undo_button_is_available_after_an_edit", async () => {
     await startAfterRemovingB();
     assert.deepEqual(await readDisabledStates(), { undo: false, redo: true });
