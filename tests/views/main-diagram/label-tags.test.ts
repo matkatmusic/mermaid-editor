@@ -26,6 +26,11 @@ for (const labelCase of CASES) {
         assert.equal(await executeExpression(`readMainDrawnText(document.querySelector('#diagram g.node[id*="flowchart-B_ONE-"]'))`), labelCase.text);
     });
 }
+test("test_a_directive_start_in_a_block_text_keeps_that_text_and_the_next_block", async () => {
+    await resetEditorFixture();
+    await setEditorSource('flowchart TD\n  B_ONE["a %%{init b"]\n  B_TWO["next"]\n  B_ONE --> B_TWO');
+    assert.deepEqual(await executeExpression(`["B_ONE", "B_TWO"].map((id) => readMainDrawnText(document.querySelector('#diagram g.node[id*="flowchart-' + id + '-"]')))`), ["a %%{init b", "next"]);
+});
 test("test_the_main_diagram_draws_a_tag_of_a_diamond_decision_as_text", async () => {
     await resetEditorFixture();
     await setEditorSource('flowchart TD\n  Q_ONE{"<i>sure</i>?"}');
