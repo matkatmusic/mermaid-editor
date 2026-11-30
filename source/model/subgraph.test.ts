@@ -43,6 +43,12 @@ test("test_a_subgraph_rename_changes_only_the_subgraph_line_the_arrow_ends_and_t
     assert.equal(buildSubgraphRenamedSource(graph, "group", "box"), expected);
 });
 
+test("test_a_subgraph_rename_changes_the_ends_of_the_invisible_links", () => {
+    const linked = "flowchart TD\n  subgraph one\n  end\n  one ~~~ two ~~~ one\n  subgraph two\n  end";
+    const expected = "flowchart TD\n  subgraph SG_one\n  end\n  SG_one ~~~ two ~~~ SG_one\n  subgraph two\n  end";
+    assert.equal(buildSubgraphRenamedSource(parseEditorGraph(linked).graph, "one", "SG_one"), expected);
+});
+
 for (const [label, writtenLine] of [
     ["New title", "  subgraph other [New title]"],
     ["Two (b)", '  subgraph other ["Two (b)"]'],

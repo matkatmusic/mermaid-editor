@@ -52,6 +52,7 @@ async function reloadSubgraphDiagram() {
 // Clicks with the real mouse on a point of the drawn subgraph: near its lower left corner, or on its title.
 async function clickSubgraphWithMouse(id: string, place: "background" | "title") {
     const point: { x: number; y: number } = JSON.parse(await executeExpression<string>(`JSON.stringify((() => {
+        // const cluster = document.querySelector('#diagram g.cluster[id$="-\${id}"]');
         const cluster = document.querySelector('#diagram g.cluster[id$="-SG_${id}"]');
         cluster.scrollIntoView({ block: 'center', inline: 'center' });
         const box = cluster.querySelector('rect').getBoundingClientRect();

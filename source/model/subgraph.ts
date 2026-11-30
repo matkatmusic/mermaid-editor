@@ -13,7 +13,8 @@ export interface Subgraph {
     lineIndex: number;
 }
 
-const SUBGRAPH_LINE_RE = /^\s*subgraph\s+([A-Za-z0-9_]+)\s*(?:\[(.*)\])?\s*$/;
+const INVISIBLE_LINK_LINE_RE = /^\s*[A-Za-z0-9_]+\s*~~~/;
+const SUBGRAPH_LINE_RE =/^\s*subgraph\s+([A-Za-z0-9_]+)\s*(?:\[(.*)\])?\s*$/;
 // A title with one of these characters needs quotes, or Mermaid refuses the line.
 const NEEDS_QUOTES_RE = /[()\[\]{}|<>]/;
 
@@ -68,8 +69,14 @@ export function buildSubgraphRenamedSource(graph: EditorGraph, oldId: string, ne
     const subgraph = findSubgraph(lines, oldId)!;
     lines[subgraph.lineIndex] = lines[subgraph.lineIndex].replace(/(subgraph\s+)[A-Za-z0-9_]+/, (_, keyword) => keyword + newId);
     // An arrow end is at the start of its line or after an arrow.
-    const arrowEnd = new RegExp(`(^\\s*|-->\\s*)${oldId}(?![A-Za-z0-9_])`, 'g');
+    // const arrowEnd = new RegExp(`(^\\s*|-->\\s*)${oldId}(?![A-Za-z0-9_])`, 'g');
+    const arrowEnd = new RegExp(`(^\\s*|(?:-->|~~~)\\s*)${oldId}(?![A-Za-z0-9_])`, 'g');
     const arrowLineIndexes = new Set<number>();
+    // The graph does not hold invisible links (~~~), so their lines are found here.
+    for (const [lineIndex, line] of lines.entries()) {
+        if (INVISIBLE_LINK_LINE_RE.test(line))
+            arrowLineIndexes.add(lineIndex);
+    }
     for (const edge of graph.allEdges) {
         if (edge.from === oldId)
             arrowLineIndexes.add(edge.lineIndex);
