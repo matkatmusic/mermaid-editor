@@ -6,11 +6,15 @@ export const FENCED_CODE_BLOCK_PATTERN = new RegExp('(?:^|' + LABEL_LINE_BREAK +
 export const CODE_LINE_BREAK_PATTERN = new RegExp(LABEL_LINE_BREAK, 'i');
 export const CODE_BLOCK_STYLE = 'display:block;text-align:left;white-space:pre';
 
+const HTML_CHARACTER_CODES: Record<string, string> = { '&': '#amp;', '<': '#lt;', '>': '#gt;' };
+
 // Mermaid sizes each node before the page can change its text, so the code tag goes into the source that Mermaid gets.
 // Only the render path uses this text; the file and the source editor keep the backticks.
 export function buildSourceWithCodeTags(source: string) {
   // The first alternative takes a whole comment line, so the JSON of a props line stays as it is.
-  return source.replace(/^[ \t]*%%.*$|"[^"\n]*"/gm, (quoted) => {
+  // A click line holds a web address and no block text.
+  // return source.replace(/^[ \t]*%%.*$|"[^"\n]*"/gm, (quoted) => {
+  return source.replace(/^[ \t]*(?:%%|click ).*$|"[^"\n]*"/gm, (quoted) => {
     if (!quoted.startsWith('"'))
       return quoted;
     const withBackticks = quoted.slice(1, -1).replace(/#96;/g, '`');
@@ -22,12 +26,17 @@ export function buildSourceWithCodeTags(source: string) {
     // const withLiteralNumberSigns = withBackticks.replace(/#(?!quot;|35;|92;)(?=\w+;)/g, '#35;');
     // And #60; as a less than sign.
     const withLiteralNumberSigns = withBackticks.replace(/#(?!quot;|35;|92;|60;)(?=\w+;)/g, '#35;');
+    // Mermaid reads "&", "<" and ">" as HTML. The field shows them as typed; only a line break tag stays a tag.
+    const withLiteralTags = withLiteralNumberSigns.replace(/<br\s*\/?>|[&<>]/gi, (found) => HTML_CHARACTER_CODES[found] ?? found);
     // const withCodeBlocks = withBackticks.replace(FENCED_CODE_BLOCK_PATTERN, (_block, codeText: string) => {
-    const withCodeBlocks = withLiteralNumberSigns.replace(FENCED_CODE_BLOCK_PATTERN, (_block, codeText: string) => {
-      const codeLines = codeText.split(CODE_LINE_BREAK_PATTERN).map((codeLine: string) => codeLine.replace(/&/g, '#amp;').replace(/</g, '#lt;').replace(/>/g, '#gt;').replace(/`/g, '#96;'));
+    // const withCodeBlocks = withLiteralNumberSigns.replace(FENCED_CODE_BLOCK_PATTERN, (_block, codeText: string) => {
+    const withCodeBlocks = withLiteralTags.replace(FENCED_CODE_BLOCK_PATTERN, (_block, codeText: string) => {
+      // const codeLines = codeText.split(CODE_LINE_BREAK_PATTERN).map((codeLine: string) => codeLine.replace(/&/g, '#amp;').replace(/</g, '#lt;').replace(/>/g, '#gt;').replace(/`/g, '#96;'));
+      const codeLines = codeText.split(CODE_LINE_BREAK_PATTERN).map((codeLine: string) => codeLine.replace(/`/g, '#96;'));
       return `<code style='${CODE_BLOCK_STYLE}'>${codeLines.join('<br/>')}</code>`;
     });
-    const withCodeTags = withCodeBlocks.replace(/`([^`]+)`/g, (_span, codeText: string) => '<code>' + codeText.replace(/&/g, '#amp;').replace(/</g, '#lt;').replace(/>/g, '#gt;') + '</code>');
+    // const withCodeTags = withCodeBlocks.replace(/`([^`]+)`/g, (_span, codeText: string) => '<code>' + codeText.replace(/&/g, '#amp;').replace(/</g, '#lt;').replace(/>/g, '#gt;') + '</code>');
+    const withCodeTags = withCodeBlocks.replace(/`([^`]+)`/g, '<code>$1</code>');
     // Mermaid reads the codes first, then a backslash and "n" as a line break: an empty span keeps the two apart.
     const withBackslashesApart = withCodeTags.replace(/#92;(?=n)/g, '#92;<span></span>');
     // return '"' + withCodeTags.replace(/`/g, '#96;') + '"';
