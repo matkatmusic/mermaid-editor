@@ -40,3 +40,9 @@ test('test_build_chosen_path_source_lists_the_decisions_of_the_given_graph', () 
   const lines = buildChosenPathSource(PATH_IDS, graph).split('\n');
   assert.deepEqual(lines.slice(0, 2), ['%% Decisions made:', '%%   Ask? -> Yes']);
 });
+
+test('test_the_decision_list_shows_the_name_of_a_block_with_an_empty_text', () => {
+  const { graph } = parseEditorGraph(SOURCE.replace('Q_CHOICE_YES["Yes"]', 'Q_CHOICE_YES[""]'));
+  const lines = buildChosenPathSource(PATH_IDS, graph).split('\n');
+  assert.equal(lines[1], '%%   Ask? -> Q_CHOICE_YES');
+});

@@ -47,7 +47,8 @@ export function findNextPathFileName(baseName: string, existingNames: string[]):
 
 function getPlainLabel(id: string, graph: EditorGraph) {
   // return decodeLabelQuotes(graph.nodes.get(id)!.label).replace(/<br\s*\/?>/gi, ' ');
-  return decodeLabelQuotes(graph.nodes.get(id)!.label.replace(/<br\s*\/?>/gi, ' '));
+  // return decodeLabelQuotes(graph.nodes.get(id)!.label.replace(/<br\s*\/?>/gi, ' '));
+  return decodeLabelQuotes(graph.nodes.get(id)!.label.replace(/<br\s*\/?>/gi, ' ')) || id;
 }
 
 // One "%% question -> chosen answer" line per decision, for the top of the path file.
