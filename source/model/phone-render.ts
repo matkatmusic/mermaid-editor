@@ -31,10 +31,25 @@ export { findRoots };
 //   return findRoots(edges)[0];
 // }
 
+// The start nodes, plus the clicked node when it is in no arrow: that node is a path of its own.
+export function listStartNodes(edges: Edge[], graph: EditorGraph, clickedNodeId: string | null) {
+    const startNodes = findRoots(edges);
+    if (clickedNodeId === null)
+        return startNodes;
+    if (!graph.nodes.has(clickedNodeId))
+        return startNodes;
+    const hasArrow = edges.some(([from, to]) => from === clickedNodeId || to === clickedNodeId);
+    if (!hasArrow)
+        startNodes.push(clickedNodeId);
+    return startNodes;
+}
+
 // With several start nodes and no click yet, the phone shows a prompt instead of rows.
 // export function isPhoneAwaitingStartNode(edges: Edge[]) {
-export function isPhoneAwaitingStartNode(edges: Edge[], answers: string[], startNodeId: string | null) {
-  const roots = findRoots(edges);
+// export function isPhoneAwaitingStartNode(edges: Edge[], answers: string[], startNodeId: string | null) {
+export function isPhoneAwaitingStartNode(edges: Edge[], graph: EditorGraph, answers: string[], startNodeId: string | null) {
+  // const roots = findRoots(edges);
+  const roots = listStartNodes(edges, graph, startNodeId);
   const hasSeveralStartNodes = roots.length > 1;
   if (!hasSeveralStartNodes)
     return false;
@@ -49,7 +64,8 @@ export function isPhoneAwaitingStartNode(edges: Edge[], answers: string[], start
 // The clicked start node when there is one; otherwise the start node that leads to the first answer.
 // function findHistoryRoot(edges: Edge[], graph: EditorGraph) {
 function findHistoryRoot(edges: Edge[], graph: EditorGraph, answers: string[], startNodeId: string | null) {
-  const roots = findRoots(edges);
+  // const roots = findRoots(edges);
+  const roots = listStartNodes(edges, graph, startNodeId);
   // const isClickedStartNodeKnown = roots.includes(state.phoneStartNodeId!);
   const isClickedStartNodeKnown = roots.includes(startNodeId!);
   if (isClickedStartNodeKnown)

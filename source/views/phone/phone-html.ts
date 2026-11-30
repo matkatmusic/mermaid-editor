@@ -6,7 +6,8 @@ import { phonePath, state } from '../../app/state.ts';
 import { choicesOf } from '../../model/graph-slice.ts';
 import { buildClassStyleIndex, findNodeStyle, type ClassStyleIndex } from '../../model/class-style-index.ts';
 // import { isPhoneAwaitingStartNode, isPhoneShowingHistory, type Row } from './phone-render.ts';
-import { findRoots, isPhoneAwaitingStartNode, isPhoneShowingHistory, type Row } from '../../model/phone-render.ts';
+// import { findRoots, isPhoneAwaitingStartNode, isPhoneShowingHistory, type Row } from '../../model/phone-render.ts';
+import { isPhoneAwaitingStartNode, isPhoneShowingHistory, listStartNodes, type Row } from '../../model/phone-render.ts';
 import { buildRows } from '../../model/phone-rows.ts';
 import { decodeLabelQuotes } from '../../model/editor-parse.ts';
 import { getNodeAlign } from '../../model/node-align.ts';
@@ -116,7 +117,8 @@ function buildTopBarHtml(edges: Edge[], graph: EditorGraph, rowCount: number) {
   // let canReset = canUndo || state.phoneStartNodeId !== null || state.phoneFocusNodeId !== null;
   // With one start block, a chosen start changes nothing on screen.
   let hasChosenStart = false;
-  if (findRoots(edges).length > 1)
+  // if (findRoots(edges).length > 1)
+  if (listStartNodes(edges, graph, state.phoneStartNodeId).length > 1)
     hasChosenStart = state.phoneStartNodeId !== null;
   let canReset = canUndo || hasChosenStart || state.phoneFocusNodeId !== null;
   const canWritePath = rowCount > 0;
@@ -143,7 +145,8 @@ export function renderPhone(edges: Edge[], graph: EditorGraph) {
   // if (isPhoneShowingHistory()) {
   if (isPhoneShowingHistory(state)) {
     // if (isPhoneAwaitingStartNode(edges)) {
-    if (isPhoneAwaitingStartNode(edges, phonePath, state.phoneStartNodeId)) {
+    // if (isPhoneAwaitingStartNode(edges, phonePath, state.phoneStartNodeId)) {
+    if (isPhoneAwaitingStartNode(edges, graph, phonePath, state.phoneStartNodeId)) {
       // phoneDiagramBox.innerHTML = '<div id="phoneStartPrompt">Select a starting node to walk a path through that diagram</div>';
       // phoneDiagramBox.innerHTML = `${buildTopBarHtml(graph, 0)}<div id="phoneStartPrompt">Select a starting node to walk a path through that diagram</div>`;
       phoneDiagramBox.innerHTML = `${buildTopBarHtml(edges, graph, 0)}<div id="phoneStartPrompt">Select a starting node to walk a path through that diagram</div>`;

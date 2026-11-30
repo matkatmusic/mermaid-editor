@@ -23,7 +23,9 @@ test('test_phone_awaits_a_start_node_with_several_start_nodes_and_no_click', () 
     // Two start blocks lead to the same end block.
     const edges: Edge[] = [['B_START', 'B_END'], ['B_OTHER', 'B_END']];
     // With no answer and no clicked start node, the phone waits.
-    assert.equal(isPhoneAwaitingStartNode(edges, [], null), true);
+    // assert.equal(isPhoneAwaitingStartNode(edges, [], null), true);
+    const { graph } = parseEditorGraph('flowchart TD');
+    assert.equal(isPhoneAwaitingStartNode(edges, graph, [], null), true);
 });
 
 test('test_history_starts_at_the_clicked_start_node', () => {

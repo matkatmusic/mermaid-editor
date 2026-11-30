@@ -8,7 +8,8 @@ import { chosenAnswers, phonePath, state } from '../../app/state.ts';
 // import type { Edge } from '../../app/dom.ts';
 import { parentOf } from '../../model/graph-slice.ts';
 import { findRoots } from '../../model/path-view-model.ts';
-import { findAnswersFromRoot } from '../../model/phone-render.ts';
+// import { findAnswersFromRoot } from '../../model/phone-render.ts';
+import { findAnswersFromRoot, listStartNodes } from '../../model/phone-render.ts';
 // import { decisionCounter, diagramBox, outputBox } from '../../app/dom.ts';
 // import { diagramBox, outputBox } from '../../app/dom.ts';
 // import { codeBox, diagramBox, isDiagramViewTarget, isTextBoxTarget, nextDecisionBtn, outputBox, previousDecisionBtn } from '../../app/dom.ts';
@@ -33,7 +34,8 @@ export function selectPhonePathToNode(nodeId: string, edges: Edge[], graph: Edit
   const targetId = isChoice ? parentOf(nodeId, edges) : nodeId;
   let startNodeId: string | undefined;
   let answers: string[] | undefined;
-  for (const root of findRoots(edges)) {
+  // for (const root of findRoots(edges)) {
+  for (const root of listStartNodes(edges, graph, targetId)) {
     answers = findAnswersFromRoot(root, targetId, edges, graph);
     if (answers) {
       startNodeId = root;
