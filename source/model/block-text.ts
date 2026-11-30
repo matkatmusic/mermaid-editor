@@ -4,7 +4,8 @@ import { decodeLabelLineBreaks, decodeLabelQuotes } from './editor-parse.ts';
 const FIELD_CODE_BLOCK_PATTERN = /^```\n([\s\S]*?)\n```$/m;
 
 export function getNodeTextFieldText(label: string) {
-    return decodeLabelLineBreaks(decodeLabelQuotes(label));
+    // return decodeLabelLineBreaks(decodeLabelQuotes(label));
+    return decodeLabelQuotes(decodeLabelLineBreaks(label));
 }
 
 // The fence lines of a code block and the two backticks of a code span are not drawn.

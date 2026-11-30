@@ -38,11 +38,19 @@ function encodeHtml(text: string) {
   const withLt = withAmp.replace(/</g, '&lt;');
   const withGt = withLt.replace(/>/g, '&gt;');
   const withQuote = withGt.replace(/"/g, '&quot;');
-  return withQuote.replace(/&lt;br\s*\/?&gt;/gi, '<br>');
+  // return withQuote.replace(/&lt;br\s*\/?&gt;/gi, '<br>');
+  return withQuote;
 }
 
+// A stored line break splits the text first; the codes of each line are read after it.
+function buildLinesHtml(storedText: string) {
+  return storedText.split(CODE_LINE_BREAK_PATTERN).map((line) => encodeHtml(decodeLabelQuotes(line))).join('<br>');
+}
+
+// The fences of a code block need their backticks; the other codes are read line by line.
 function getLabelOf(id: string, graph: EditorGraph) {
-  return decodeLabelQuotes(graph.nodes.get(id)?.label ?? id);
+  // return decodeLabelQuotes(graph.nodes.get(id)?.label ?? id);
+  return (graph.nodes.get(id)?.label ?? id).replace(/#96;/g, '`');
 }
 
 // Text in single backticks shows as a code span; the backticks stay in the file.
@@ -53,11 +61,13 @@ function getLabelHtml(id: string, graph: EditorGraph) {
   for (const [index, piece] of pieces.entries()) {
     const isCodeBlock = index % 2 === 1;
     if (isCodeBlock) {
-      const codeLines = piece.split(CODE_LINE_BREAK_PATTERN).map(encodeHtml);
-      htmlPieces.push(`<code class="phone-code-block" style="${CODE_BLOCK_STYLE}">${codeLines.join('<br>')}</code>`);
+      // const codeLines = piece.split(CODE_LINE_BREAK_PATTERN).map(encodeHtml);
+      // htmlPieces.push(`<code class="phone-code-block" style="${CODE_BLOCK_STYLE}">${codeLines.join('<br>')}</code>`);
+      htmlPieces.push(`<code class="phone-code-block" style="${CODE_BLOCK_STYLE}">${buildLinesHtml(piece)}</code>`);
       continue;
     }
-    htmlPieces.push(encodeHtml(piece).replace(/\\n/g, '<br>').replace(/`([^`]+)`/g, '<code>$1</code>'));
+    // htmlPieces.push(encodeHtml(piece).replace(/\\n/g, '<br>').replace(/`([^`]+)`/g, '<code>$1</code>'));
+    htmlPieces.push(buildLinesHtml(piece).replace(/`([^`]+)`/g, '<code>$1</code>'));
   }
   return htmlPieces.join('');
 }

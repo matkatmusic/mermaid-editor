@@ -17,14 +17,19 @@ export function buildSourceWithCodeTags(source: string) {
     // Mermaid reads "#word;" as a code. The Node text field reads only #quot; as one, so each other "#" is drawn as typed.
     // const withLiteralNumberSigns = withBackticks.replace(/#(?!quot;)(?=\w+;)/g, '#35;');
     // The field also reads #35; as "#".
-    const withLiteralNumberSigns = withBackticks.replace(/#(?!quot;|35;)(?=\w+;)/g, '#35;');
+    // const withLiteralNumberSigns = withBackticks.replace(/#(?!quot;|35;)(?=\w+;)/g, '#35;');
+    // And #92; as a backslash.
+    const withLiteralNumberSigns = withBackticks.replace(/#(?!quot;|35;|92;)(?=\w+;)/g, '#35;');
     // const withCodeBlocks = withBackticks.replace(FENCED_CODE_BLOCK_PATTERN, (_block, codeText: string) => {
     const withCodeBlocks = withLiteralNumberSigns.replace(FENCED_CODE_BLOCK_PATTERN, (_block, codeText: string) => {
       const codeLines = codeText.split(CODE_LINE_BREAK_PATTERN).map((codeLine: string) => codeLine.replace(/&/g, '#amp;').replace(/</g, '#lt;').replace(/>/g, '#gt;').replace(/`/g, '#96;'));
       return `<code style='${CODE_BLOCK_STYLE}'>${codeLines.join('<br/>')}</code>`;
     });
     const withCodeTags = withCodeBlocks.replace(/`([^`]+)`/g, (_span, codeText: string) => '<code>' + codeText.replace(/&/g, '#amp;').replace(/</g, '#lt;').replace(/>/g, '#gt;') + '</code>');
-    return '"' + withCodeTags.replace(/`/g, '#96;') + '"';
+    // Mermaid reads the codes first, then a backslash and "n" as a line break: an empty span keeps the two apart.
+    const withBackslashesApart = withCodeTags.replace(/#92;(?=n)/g, '#92;<span></span>');
+    // return '"' + withCodeTags.replace(/`/g, '#96;') + '"';
+    return '"' + withBackslashesApart.replace(/`/g, '#96;') + '"';
   });
 }
 
