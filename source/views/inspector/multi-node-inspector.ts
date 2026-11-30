@@ -1,9 +1,76 @@
-import { multiNodeIdList, multiNodeInspector, nodeInspector } from '../../app/dom.ts';
+// import { multiNodeIdList, multiNodeInspector, nodeInspector } from '../../app/dom.ts';
+import { multiClassPickerBtn, multiClassPickerLabel, multiClassPickerList, multiClassPickerSwatch, multiDecisionShapeRow, multiDecisionShapeSwitch, multiNodeAlignRow, multiNodeClassRow, multiNodeIdList, multiNodeInspector, multiNodeLevelSelect, multiSwapBtn, nodeAlignRow, nodeInspector, nodeLevelSelect } from '../../app/dom.ts';
 import { state } from '../../app/state.ts';
+import { findClassDef, findClassOfNode } from '../../model/class-lines.ts';
+import type { EditorGraph } from '../../model/editor-types.ts';
+import { getNodeAlign } from '../../model/node-align.ts';
+import { buildClassPickerRows, placeClassPickerListInsideWindow } from './node-inspector-class.ts';
+
+// The panel uses the level choices and the align buttons of the single-node inspector.
+multiNodeLevelSelect.innerHTML = nodeLevelSelect.innerHTML;
+for (const buttonRow of nodeAlignRow.querySelectorAll('.align-button-row'))
+    multiNodeAlignRow.append(buttonRow.cloneNode(true));
+
+// The value that every block has, or undefined for blocks that do not agree.
+function findCommonValue<Value>(values: Value[]) {
+    const isCommon = values.every((value) => value === values[0]);
+    return isCommon ? values[0] : undefined;
+}
 
 // The panel lies over the single-node inspector, which keeps its place hidden: both have one height.
-export function renderMultiNodeInspector(isMultiSelection: boolean) {
+// export function renderMultiNodeInspector(isMultiSelection: boolean) {
+export function renderMultiNodeInspector(graph: EditorGraph) {
+    const isMultiSelection = state.multiSelectedNodeIds.length >= 2;
     nodeInspector.classList.toggle('multi', isMultiSelection);
     multiNodeInspector.hidden = !isMultiSelection;
     multiNodeIdList.value = state.multiSelectedNodeIds.join('\n');
+    if (!isMultiSelection)
+        return;
+    const source = graph.lines.join('\n');
+    // An edit in the source drawer can remove a selected block.
+    const nodes = state.multiSelectedNodeIds.flatMap((id) => graph.nodes.get(id) ?? []);
+    const classNames = nodes.map((node) => findClassOfNode(source, node.id) ?? '(none)');
+    const level = findCommonValue(nodes.map((node) => String(node.level ?? '')));
+    multiNodeLevelSelect.value = level ?? '';
+    if (level === undefined)
+        multiNodeLevelSelect.selectedIndex = -1;
+    multiNodeLevelSelect.disabled = classNames.some((className) => findClassDef(source, className)?.isLevelsOff);
+    const aligns = nodes.map((node) => getNodeAlign(graph.lines, node.id));
+    const justification = findCommonValue(aligns.map((align) => align.justification));
+    const alignment = findCommonValue(aligns.map((align) => align.alignment));
+    for (const button of multiNodeAlignRow.querySelectorAll('button')) {
+        const isJustificationPressed = !!justification && button.dataset.justification === justification;
+        const isAlignmentPressed = !!alignment && button.dataset.alignment === alignment;
+        button.setAttribute('aria-pressed', String(isJustificationPressed || isAlignmentPressed));
+    }
+    const kind = findCommonValue(nodes.map((node) => node.kind));
+    multiDecisionShapeRow.hidden = kind !== 'question';
+    const isHexagon = findCommonValue(nodes.map((node) => node.isHexagon));
+    multiDecisionShapeSwitch.indeterminate = isHexagon === undefined;
+    multiDecisionShapeSwitch.checked = isHexagon === false;
+    multiNodeClassRow.hidden = kind === undefined;
+    const className = findCommonValue(classNames);
+    const classDef = findClassDef(source, className ?? '');
+    multiClassPickerLabel.textContent = className ?? '';
+    multiClassPickerSwatch.style.background = classDef ? classDef.fill : 'transparent';
+    multiClassPickerSwatch.style.borderColor = classDef ? classDef.stroke : '#999';
+    multiClassPickerList.innerHTML = buildClassPickerRows(source).join('');
+    multiClassPickerList.hidden = true;
+    const isPair = nodes.length === 2;
+    multiSwapBtn.hidden = !(isPair && kind === 'block');
 }
+
+function toggleMultiClassPickerList() {
+    multiClassPickerList.hidden = !multiClassPickerList.hidden;
+    if (!multiClassPickerList.hidden)
+        placeClassPickerListInsideWindow(multiClassPickerBtn, multiClassPickerList);
+}
+
+function closeMultiClassPickerOnOutsideClick(event: MouseEvent) {
+    const insidePicker = (event.target as HTMLElement).closest('#multiClassPicker');
+    if (!insidePicker)
+        multiClassPickerList.hidden = true;
+}
+
+multiClassPickerBtn.addEventListener('click', toggleMultiClassPickerList);
+document.addEventListener('click', closeMultiClassPickerOnOutsideClick);

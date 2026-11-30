@@ -1,4 +1,5 @@
-import { classesMenuBtn, codeBox, destinationRow, nodeActions, nodeAlignRow, nodeClassRow, nodeInspectorActions, nodeInspectorRemovalPreview, nodeLevelRow, nodeTextInput, openFileBtn, phoneDiagramBox, selectBox } from '../../app/dom.ts';
+// import { classesMenuBtn, codeBox, destinationRow, nodeActions, nodeAlignRow, nodeClassRow, nodeInspectorActions, nodeInspectorRemovalPreview, nodeLevelRow, nodeTextInput, openFileBtn, phoneDiagramBox, selectBox } from '../../app/dom.ts';
+import { classesMenuBtn, codeBox, destinationRow, multiNodeActions, nodeActions, nodeAlignRow, nodeClassRow, nodeInspectorActions, nodeInspectorRemovalPreview, nodeLevelRow, nodeTextInput, openFileBtn, phoneDiagramBox, selectBox } from '../../app/dom.ts';
 // import type { Edge } from '../../app/dom.ts';
 import type { Edge } from '../../model/editor-types.ts';
 // import { parseEdges } from './diagram-source.ts';
@@ -61,6 +62,7 @@ function disableDiagramEdits() {
   nodeInspectorActions.inert = true;
   destinationRow.inert = true;
   nodeInspectorRemovalPreview.inert = true;
+  multiNodeActions.inert = true;
   phoneDiagramBox.classList.add('writing-all-paths');
   codeBox.readOnly = true;
   (document.getElementById('exportAllPathsBtn') as HTMLButtonElement).disabled = true;
@@ -82,6 +84,7 @@ function enableDiagramEdits() {
   nodeInspectorActions.inert = false;
   destinationRow.inert = false;
   nodeInspectorRemovalPreview.inert = false;
+  multiNodeActions.inert = false;
   phoneDiagramBox.classList.remove('writing-all-paths');
   // codeBox.readOnly = false;
   // A path view keeps the source editor read-only.

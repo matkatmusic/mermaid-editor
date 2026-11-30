@@ -176,7 +176,8 @@ export function renderNodeInspector() {
     return;
   }
   const isMultiSelection = state.multiSelectedNodeIds.length >= 2;
-  renderMultiNodeInspector(isMultiSelection);
+  // renderMultiNodeInspector(isMultiSelection);
+  renderMultiNodeInspector(graph);
   if (isMultiSelection) {
     nodeInspector.hidden = false;
     // The hidden rows under the panel give it the height of the single-node inspector.

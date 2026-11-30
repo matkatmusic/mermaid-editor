@@ -12,16 +12,23 @@ export function renderClassPicker(node: Pick<EditorNode, 'id'>) {
   classPickerLabel.textContent = className ?? '(none)';
   classPickerSwatch.style.background = def ? def.fill : 'transparent';
   classPickerSwatch.style.borderColor = def ? def.stroke : '#999';
-  const rows: string[] = [];
-  for (const classDef of parseClassDefs(source))
-    rows.push(`<button type="button" class="class-picker-row" data-class-name="${classDef.name}"><span class="class-swatch" style="background:${classDef.fill};border-color:${classDef.stroke}"></span>${classDef.name}</button>`);
-  rows.push('<button type="button" class="class-picker-row" data-class-none>(none)</button>');
+  const rows = buildClassPickerRows(source);
   rows.push('<button type="button" class="class-picker-row" data-class-new>new...</button>');
   classPickerList.innerHTML = rows.join('');
   classPickerList.hidden = true;
 }
 
-function placeClassPickerListInsideWindow() {
+// One row for each class and the "(none)" row: both class pickers show these rows.
+export function buildClassPickerRows(source: string) {
+  const rows: string[] = [];
+  for (const classDef of parseClassDefs(source))
+    rows.push(`<button type="button" class="class-picker-row" data-class-name="${classDef.name}"><span class="class-swatch" style="background:${classDef.fill};border-color:${classDef.stroke}"></span>${classDef.name}</button>`);
+  rows.push('<button type="button" class="class-picker-row" data-class-none>(none)</button>');
+  return rows;
+}
+
+// function placeClassPickerListInsideWindow() {
+export function placeClassPickerListInsideWindow(classPickerBtn: HTMLElement, classPickerList: HTMLElement) {
   classPickerList.style.maxHeight = 'none';
   const listHeight = classPickerList.scrollHeight + 2;
   const buttonRect = classPickerBtn.getBoundingClientRect();
@@ -37,7 +44,8 @@ function placeClassPickerListInsideWindow() {
 function toggleClassPickerList() {
   classPickerList.hidden = !classPickerList.hidden;
   if (!classPickerList.hidden)
-    placeClassPickerListInsideWindow();
+    // placeClassPickerListInsideWindow();
+    placeClassPickerListInsideWindow(classPickerBtn, classPickerList);
 }
 function clearClassPickerOnOutsideClick(event: MouseEvent) {
   const insidePicker = (event.target as HTMLElement).closest('#classPicker');

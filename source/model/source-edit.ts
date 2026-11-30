@@ -346,6 +346,26 @@ export function buildSourceWithNodesDisconnected(graph: EditorGraph, ids: string
     return buildSourceWithLinesReplaced(graph, removedLineIndexes, newLines);
 }
 
+// The odd parts of a split arrow line are the arrows with their texts.
+const ARROW_PARTS_PATTERN = /(\s--\s(?:"[^"]*"|.+?)\s-->\s|\s-->)/;
+
+// Each of the two blocks takes the arrows of the other one. Declaration, props and class lines stay with their ids.
+export function buildSourceWithNodesSwapped(graph: EditorGraph, firstId: string, secondId: string) {
+    const lines = graph.lines.slice();
+    const swappedIdPattern = new RegExp(`(?<![\\w-])(${firstId}|${secondId})(?![\\w-])`, 'g');
+    function chooseOtherId(id: string) {
+        return id === firstId ? secondId : firstId;
+    }
+    const arrowLineIndexes = new Set(graph.allEdges.map((edge) => edge.lineIndex));
+    for (const lineIndex of arrowLineIndexes) {
+        const parts = lines[lineIndex].split(ARROW_PARTS_PATTERN);
+        for (let partIndex = 0; partIndex < parts.length; partIndex += 2)
+            parts[partIndex] = parts[partIndex].replace(swappedIdPattern, chooseOtherId);
+        lines[lineIndex] = parts.join('');
+    }
+    return lines.join('\n');
+}
+
 // function buildSourceWithNodesRemoved(ids: string[]) {
 export function buildSourceWithNodesRemoved(source: string, ids: string[]): string {
   // let source = codeBox.value;

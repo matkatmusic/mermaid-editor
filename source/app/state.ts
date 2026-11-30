@@ -47,6 +47,7 @@ export const state = {
   selectedEditorNodeId: null as string | null,
   selectedSubgraphId: null as string | null, // selectedEditorNodeId is null while a subgraph is selected, so no block action reads it
   multiSelectedNodeIds: [] as string[], // two or more Cmd-clicked nodes; selectedEditorNodeId is null while this has entries
+  isCollectingEdits: false, // while set, an edit changes the source text only: no undo step, no render, no save
   currentDecisionId: null as string | null,
   advanceAfterDecisionText: null as { decisionId: string; choiceId: string } | null,
   focusDestinationAfterTextId: null as string | null,

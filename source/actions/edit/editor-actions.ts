@@ -22,6 +22,10 @@ declare global {
 }
 
 export async function applyEditorSource(source: string, options?: { recordHistory?: boolean }) {
+  if (state.isCollectingEdits) {
+    codeBox.value = source;
+    return;
+  }
   // source = buildSourceWithMetadata(source);
   // source = buildSourceWithMetadata(source, { lastSelectedNodeId: state.selectedEditorNodeId, outputScrollLeft: outputBox.scrollLeft, outputScrollTop: outputBox.scrollTop, mainZoomPercent: state.mainZoomPercent });
   source = buildSourceWithMetadata(source, { lastSelectedNodeId: state.selectedEditorNodeId, outputScrollLeft: outputBox.scrollLeft, outputScrollTop: outputBox.scrollTop, mainZoomPercent: state.mainZoomPercent, phoneViewShown: state.phoneViewShown, drawerFontSizePx: state.drawerFontSizePx, inspectorFontSizePx: state.inspectorFontSizePx });

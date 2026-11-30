@@ -20,6 +20,7 @@ import { listAllPathIds } from '../model/path-view-model.ts';
 import { setNodeSize } from '../actions/edit/editor-node-size.ts';
 import { findRouteIdsToNode } from '../model/phone-render.ts';
 import '../actions/edit/editor-events.ts';
+import '../actions/edit/editor-multi-node.ts';
 import './main-events.ts';
 import '../actions/navigation/view-toggles.ts';
 import '../actions/navigation/main-zoom.ts';
