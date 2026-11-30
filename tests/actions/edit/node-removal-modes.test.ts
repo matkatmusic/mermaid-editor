@@ -221,6 +221,24 @@ test("test_connect_of_a_decision_with_an_arrow_to_itself_keeps_the_path_of_its_f
     assert.deepEqual(await readArrowLines(), ['  B_A --> B_C']);
 });
 
+const TWO_CHOICES = [...ONE_DECISION, '  Q_CHOICE_ASK_NO["No"]', '  B_A --> Q_ASK', '  Q_ASK --> Q_CHOICE_ASK_YES', '  Q_ASK --> Q_CHOICE_ASK_NO', '  Q_CHOICE_ASK_YES --> B_C'];
+
+for (const [caseName, arrow] of [
+    ["an_arrow_into_a_dropped_choice", '  B_O --> Q_CHOICE_ASK_NO'],
+    ["an_arrow_into_the_kept_choice", '  B_O --> Q_CHOICE_ASK_YES'],
+    ["a_choice_that_leads_back_to_it", '  Q_CHOICE_ASK_NO --> Q_ASK'],
+] as const) {
+    test(`test_connect_of_a_decision_with_${caseName}_leaves_no_arrow_to_a_removed_node`, async () => {
+        await removeWithDeleteKey([...TWO_CHOICES, arrow], "Q_ASK");
+        assert.deepEqual(await readArrowLines(), ['  B_A --> B_C']);
+    });
+}
+
+test("test_connect_of_a_decision_whose_kept_choice_leads_back_to_it_leaves_no_arrow_to_a_removed_node", async () => {
+    await removeWithDeleteKey([...ONE_DECISION, '  B_A --> Q_ASK', '  Q_ASK --> Q_CHOICE_ASK_YES', '  Q_CHOICE_ASK_YES --> Q_ASK'], "Q_ASK");
+    assert.deepEqual(await readArrowLines(), []);
+});
+
 test("test_command_delete_removes_every_selected_block_with_one_undo_step", async () => {
     await openDiagram();
     await clickNodeWithMouse("B_AFTER_YES");

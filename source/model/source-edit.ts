@@ -295,20 +295,30 @@ export function buildQuestionRemovedSource(graph: EditorGraph, questionId: strin
       }
     }
   }
-  // A kept choice with no child is removed too, so the parents have nothing to join.
-  if (graph.nodes.get(keepSuccessor)?.kind === 'choice') {
-    if (keepSuccessor === choices[index])
-      keepSuccessor = '';
+  // // A kept choice with no child is removed too, so the parents have nothing to join.
+  // if (graph.nodes.get(keepSuccessor)?.kind === 'choice') {
+  //   if (keepSuccessor === choices[index])
+  //     keepSuccessor = '';
+  // }
+  const removedIds = listIdsWithChoices(graph, [questionId]);
+  // An arrow into a removed choice goes with it.
+  for (const edge of graph.allEdges) {
+    if (removedIds.has(edge.to))
+      removedLineIndexes.add(edge.lineIndex);
   }
+  // A kept path that ends on a removed node leaves the parents nothing to join.
+  if (removedIds.has(keepSuccessor))
+    keepSuccessor = '';
   if (keepSuccessor) {
     // for (const predecessor of predecessors)
     //   newLines.push(`  ${predecessor} --> ${keepSuccessor}`);
     for (const incoming of incomingEdges) {
+      if (removedIds.has(incoming.from))
+        continue;
       const arrow = incoming.label ? `-- "${incoming.label}" -->` : '-->';
       newLines.push(`  ${incoming.from} ${arrow} ${keepSuccessor}`);
     }
   }
-  const removedIds = listIdsWithChoices(graph, [questionId]);
   // An arrow that shares a removed line and does not touch a removed node stays.
   for (const edge of graph.allEdges) {
     if (!removedLineIndexes.has(edge.lineIndex))
