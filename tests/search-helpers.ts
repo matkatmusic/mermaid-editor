@@ -9,7 +9,8 @@ export async function typeSearch(query: string) {
     await executeExpression(`(() => { window.renderIdBeforeSearch = state.renderId; const input = document.getElementById('searchInput'); input.value = ${JSON.stringify(query)}; input.dispatchEvent(new Event('input', { bubbles: true })); })()`);
   // A second render started before the keypress's own render ends discards that render's centering.
   // await waitMilliseconds(500);
-    await waitForExpression("state.renderId === window.renderIdBeforeSearch || document.querySelector('#diagram svg')?.id === 'diagram-' + (state.renderId - 1)");
+    // await waitForExpression("state.renderId === window.renderIdBeforeSearch || document.querySelector('#diagram svg')?.id === 'diagram-' + (state.renderId - 1)");
+    await waitForExpression("state.renderId === window.renderIdBeforeSearch || document.getElementById('diagram').dataset.renderId === String(state.renderId - 1)");
   await waitForRender();
 }
 

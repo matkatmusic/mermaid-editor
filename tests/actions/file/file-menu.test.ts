@@ -2,7 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../../browser-harness.ts";
 // import { executeExpression, waitForRender, waitMilliseconds } from "../../cdp.ts";
-import { executeExpression, waitForExpression, waitForRender } from "../../cdp.ts";
+// import { executeExpression, waitForExpression, waitForRender } from "../../cdp.ts";
+import { executeAndWaitForRender, executeExpression, waitForExpression, waitForRender } from "../../cdp.ts";
 import { openEditorDrawer } from "../../editor-helpers.ts";
 
 registerBrowserHooks(import.meta.url, openEditorDrawer);
@@ -42,10 +43,12 @@ test('test_file_menu_replaces_the_four_toolbar_buttons', async () => {
   await waitForExpression("selectedEditorNodeId === 'Q_DO_I_UNDERSTAND_EVERYTHING_THEY_SAID'"); // no scroll wait: the test asserts nothing about the scroll position
   assert.equal(await executeExpression("phonePath.length"), 1);
   await executeExpression("document.getElementById('fileMenu').open = true");
-  const svgIdBeforeReset = await executeExpression<string>("document.querySelector('#diagram svg').id");
-  await executeExpression("document.getElementById('resetBtn').click()");
+  // const svgIdBeforeReset = await executeExpression<string>("document.querySelector('#diagram svg').id");
+  // await executeExpression("document.getElementById('resetBtn').click()");
   // await waitMilliseconds(100);
-  await waitForExpression(`document.querySelector('#diagram svg') !== null && document.querySelector('#diagram svg').id !== ${JSON.stringify(svgIdBeforeReset)}`);
+  // await waitForExpression(`document.querySelector('#diagram svg') !== null && document.querySelector('#diagram svg').id !== ${JSON.stringify(svgIdBeforeReset)}`);
+  // Reset does not change the diagram text, so the drawing stays; the wait is for the end of the render() call.
+  await executeAndWaitForRender(() => executeExpression("document.getElementById('resetBtn').click()"));
   assert.equal(await executeExpression("phonePath.length"), 0);
   assert.equal(await executeExpression("document.getElementById('fileMenu').open"), false);
 

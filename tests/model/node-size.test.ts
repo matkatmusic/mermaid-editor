@@ -96,7 +96,9 @@ test("test_a_node_without_a_size_line_gives_mermaid_the_same_line_as_before", as
         window.originalMermaidRender = mermaid.render;
         mermaid.render = (...args) => { window.capturedSources.push(args[1]); return window.originalMermaidRender.apply(mermaid, args); };
     })()`);
-    await executeExpression("window.render()");
+    // await executeExpression("window.render()");
+    // Mermaid gets a text only when the text differs from the text of the drawing on screen.
+    await executeExpression("codeBox.value += '\\n%% draw again'; window.render()");
     const captured: string = await executeExpression("window.capturedSources[0]");
     await executeExpression("mermaid.render = window.originalMermaidRender");
     const lines = captured.split("\n");

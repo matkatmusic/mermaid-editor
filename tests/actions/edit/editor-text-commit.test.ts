@@ -1,7 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../../browser-harness.ts";
-import { executeExpression, send } from "../../cdp.ts";
+// import { executeExpression, send } from "../../cdp.ts";
+import { executeExpression, send, waitForExpression } from "../../cdp.ts";
 import { dispatchNodeClick, openEditorDrawer, resetEditorFixture } from "../../editor-helpers.ts";
 import { inspectorState } from "../../inspector-helpers.ts";
 
@@ -30,6 +31,8 @@ test("test_node_text_click_away_writes_text_and_keeps_clicked_node_selected", as
   const point = JSON.parse(await executeExpression<string>("JSON.stringify((() => { const el = document.querySelector('[id*=\"flowchart-B_LetGo-\"]'); el.scrollIntoView({ block: 'center', inline: 'center' }); const r = el.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })())")) as { x: number; y: number };
   await send("Input.dispatchMouseEvent", { type: "mousePressed", x: point.x, y: point.y, button: "left", clickCount: 1 });
   await send("Input.dispatchMouseEvent", { type: "mouseReleased", x: point.x, y: point.y, button: "left", clickCount: 1 });
+  // The page writes the text one timer task after the mouse button comes up, so the action promise is not there at once.
+  await waitForExpression(`codeBox.value.includes('Q_Q1{"Can I pause?"}')`);
   await executeExpression("window.editorActionPromise");
   // Step: the source has Q1's new text, and the clicked node is the selected one.
   // const source = await executeExpression("codeBox.value");

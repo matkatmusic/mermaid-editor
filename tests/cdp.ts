@@ -83,7 +83,8 @@ export async function waitForExpression(expression: string, timeoutMs = 5000, ev
 export async function executeAndWaitForRender(action: () => Promise<unknown>, timeoutMs = 5000) {
     const renderIdBefore = await executeExpression("state.renderId");
     await action();
-    await waitForExpression(`state.renderId > ${renderIdBefore} && document.querySelector('#diagram svg')?.id === 'diagram-' + (state.renderId - 1)`, timeoutMs);
+    // await waitForExpression(`state.renderId > ${renderIdBefore} && document.querySelector('#diagram svg')?.id === 'diagram-' + (state.renderId - 1)`, timeoutMs);
+    await waitForExpression(`state.renderId > ${renderIdBefore} && document.getElementById('diagram').dataset.renderId === String(state.renderId - 1)`, timeoutMs);
 }
 
 export async function executeAndWaitForScrollEnd(selector: string, action: () => Promise<unknown>, timeoutMs = 5000) {

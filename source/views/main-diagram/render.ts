@@ -30,6 +30,7 @@ import { buildSourceWithoutClassLevelKeys } from '../../model/class-source.ts';
 import { updateOffscreenArrowHeads } from './offscreen-arrow-heads.ts';
 import { drawMinimap } from './minimap.ts';
 import { buildMainViewSource } from '../../actions/navigation/path-view.ts';
+import { splitEditorMetadata } from '../../model/editor-metadata.ts';
 
 // A label wraps at 80 "0" characters of the Mermaid label font, as an IDE wraps its lines.
 const getLabelWrapWidthInPixels = () => {
@@ -65,6 +66,10 @@ function holdNewDrawingUntilPointerIsUp() {
   });
 }
 outputBox.addEventListener('pointerdown', holdNewDrawingUntilPointerIsUp, true);
+
+// What the diagram on screen is drawn from, and its SVG text.
+let drawnKey = '';
+let drawnSvg = '';
 
 export async function render() {
   renderSourceLines();
@@ -123,8 +128,16 @@ export async function render() {
     const mainSource = buildSourceWithSpareSemicolons(buildSourceWithSizeWrappers(buildSourceWithoutClassLevelKeys(buildSourceWithLevelBadges(buildSourceWithCodeTags(moveClassLinesToEnd(viewSource))))));
     const phoneEdges = state.functionsOnly ? parseEdges(filterToFunctions(codeBox.value)) : edges;
     const regularViewport = { left: outputBox.scrollLeft, top: outputBox.scrollTop };
-    const myRenderId = state.renderId;
-    const { svg: regularSvg } = await mermaid.render('diagram-' + (state.renderId++), mainSource);
+    // const myRenderId = state.renderId;
+    // const { svg: regularSvg } = await mermaid.render('diagram-' + (state.renderId++), mainSource);
+    // The view lines at the end of the text change on each click. The marks read keys that are not in mainSource.
+    const sourceKey = JSON.stringify([isDarkTheme(), splitEditorMetadata(codeBox.value).source, splitEditorMetadata(mainSource).source]);
+    const isKeptDrawing = sourceKey === drawnKey;
+    // A kept drawing takes a render id too, so that an older draw that is not done is dropped.
+    const myRenderId = state.renderId++;
+    let regularSvg = drawnSvg;
+    if (!isKeptDrawing)
+        regularSvg = (await mermaid.render('diagram-' + myRenderId, mainSource)).svg;
     // New nodes under a held mouse button swallow the click and the dblclick.
     await outputPointerHeld;
     // A newer render() started while this one was awaiting Mermaid; drop this stale result.
@@ -141,12 +154,24 @@ export async function render() {
       // if (scaleIsUnset)
       //   state.diagramScale = await baseScale(edges);
     }
-    diagramBox.innerHTML = regularSvg;
+    // diagramBox.innerHTML = regularSvg;
+    if (!isKeptDrawing) {
+        drawnKey = '';
+        diagramBox.innerHTML = regularSvg;
+    }
     // applyCodeSpans(diagramBox);
     renderPhone(phoneEdges, graph);
-    applyNodeTypeColors(graph);
-    applyNodeLevelMarks(graph);
-    applyNoteDots(graph);
+    // applyNodeTypeColors(graph);
+    // applyNodeLevelMarks(graph);
+    // applyNoteDots(graph);
+    // A kept drawing has these marks: a second level mark reads the color of the first one.
+    if (!isKeptDrawing) {
+        applyNodeTypeColors(graph);
+        applyNodeLevelMarks(graph);
+        applyNoteDots(graph);
+        drawnKey = sourceKey;
+        drawnSvg = regularSvg;
+    }
     renderEditorSelection();
     applyPathHighlight();
     if (hasNodes) {
@@ -162,6 +187,8 @@ export async function render() {
     updateNodeInspectorPosition();
     updateOffscreenArrowHeads();
     drawMinimap();
+    // A test waits for this value to know that this render() call is done.
+    diagramBox.dataset.renderId = String(myRenderId);
     errorLog.textContent = '';
     errorLog.classList.remove('open');
   }
