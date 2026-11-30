@@ -48,9 +48,11 @@ export const headerBarStyle = `  /* #header { display: flex; gap: 8px; align-ite
   #keysMenu { position: relative; border-radius: 10px; background: var(--bg-light); }
   #keysBtn { cursor: pointer; padding: 3px 8px; list-style: none; }
   #keysPopup { position: absolute; top: 100%; right: 0; z-index: 30; max-height: calc(100vh - 60px); overflow: auto; padding: 6px 10px; background: var(--bg); border: 1px solid var(--line); box-shadow: 0 2px 6px rgba(0,0,0,0.2); }
-  #keysPopup th { text-align: left; padding: 6px 0 2px; }
+  /* #keysPopup th { text-align: left; padding: 6px 0 2px; } */
+  #keysPopup th { text-align: left; padding: 6px 0 2px; font-size: calc(1em + 2px); }
   #keysPopup td { padding: 1px 0; }
-  #keysPopup td:first-child { padding-right: 16px; font-weight: bold; }
+  /* #keysPopup td:first-child { padding-right: 16px; font-weight: bold; } */
+  #keysPopup td:first-child { padding-right: 16px; font-weight: bold; font-family: monospace; }
   /* #status { font-size: 12px; color: var(--text-quiet); padding: 0 12px; } */
   /* A popup below the header: a message takes no room in the header row and does not move the diagram. */
   #status { position: absolute; top: calc(100% + 4px); right: 12px; z-index: 40; max-width: 80vw; padding: 4px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg-card); color: var(--text); font-size: 12px; white-space: normal; overflow-wrap: anywhere; pointer-events: none; }

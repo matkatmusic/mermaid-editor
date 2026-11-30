@@ -25,6 +25,7 @@ import '../actions/navigation/view-toggles.ts';
 import '../actions/navigation/main-zoom.ts';
 import '../actions/edit/node-resize.ts';
 import '../views/main-diagram/viewport-menu.ts';
+import '../views/header-bar/keys-popup.ts';
 import '../actions/navigation/path-view.ts';
 import '../actions/navigation/source-click.ts';
 import { readMainDrawnText } from '../views/main-diagram/main-drawn-text.ts';
