@@ -2,6 +2,7 @@ import { state } from '../../app/state.ts';
 // import { renderEditorSelection, selectEditorNode } from './editor-actions.ts';
 import { selectEditorNode } from './editor-actions.ts';
 import { renderEditorSelection } from '../../views/main-diagram/render-helpers.ts';
+import { renderNodeInspector } from '../../views/inspector/node-inspector.ts';
 
 export function getSelectedNodeIds(): string[] {
   if (state.multiSelectedNodeIds.length)
@@ -21,4 +22,5 @@ export function toggleNodeInSelection(id: string) {
   selectEditorNode(null);
   state.multiSelectedNodeIds = nextIds;
   renderEditorSelection();
+  renderNodeInspector();
 }

@@ -117,7 +117,12 @@ export const inspectorStyle = `  #nodeActions[inert], #nodeInspector [inert] { o
   #classPickerList { position: absolute; /* top: 100%; overridden below (line 81) to open upward; kept here collapses the list to 2px */ left: 0; min-width: 100%; width: max-content; z-index: 25; display: flex; flex-direction: column; /* max-height: 220px; retired by task 105: the script sets the height from the room in the window */ overflow: auto; background: var(--bg); border: 1px solid var(--line); box-shadow: 0 2px 6px rgba(0,0,0,0.25); }
   #classPickerList[hidden] { display: none; }
   .class-picker-row { display: flex; align-items: center; gap: 6px; white-space: nowrap; padding: 6px 8px; border: none; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
-  .class-picker-row:hover { background: var(--bg-light); }`;
+  .class-picker-row:hover { background: var(--bg-light); }
+  #multiNodeInspector { position: absolute; inset: 0; box-sizing: border-box; display: flex; gap: 8px; padding: 8px; }
+  #multiNodeInspector[hidden] { display: none; }
+  #nodeInspector.multi > :not(#multiNodeInspector, #nodeInspectorResizeHandle) { visibility: hidden; }
+  #multiNodeIdList { flex: 0 0 40%; min-width: 0; box-sizing: border-box; resize: none; padding: 6px 8px; border: 2px solid var(--border-input); border-radius: 4px; }
+  #multiNodeActions { flex: 1 1 0; min-width: 0; overflow: auto; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 8px; }`;
 
 export const inspectorMarkup = `<aside id="nodeInspector" role="dialog" aria-labelledby="nodeInspectorTitle" hidden>
   <div id="nodeInspectorResizeHandle"></div>
@@ -197,6 +202,10 @@ export const inspectorMarkup = `<aside id="nodeInspector" role="dialog" aria-lab
     <button id="confirmRemoveQuestionBtn">Confirm removal</button>
     <button id="cancelRemoveQuestionBtn" class="span-2">Cancel removal</button>
   </div>
+  </div>
+  <div id="multiNodeInspector" hidden>
+    <textarea id="multiNodeIdList" readonly wrap="off" spellcheck="false" aria-label="Selected node IDs"></textarea>
+    <div id="multiNodeActions"></div>
   </div>
 </aside>`;
 

@@ -53,6 +53,8 @@ export const copyDownstreamCommandBtn = document.getElementById('copyDownstreamC
 export const nodeActions = document.getElementById('nodeActions')!;
 export const selectedNodeBox = document.getElementById('selectedNode')!;
 export const nodeInspector = document.getElementById('nodeInspector')!;
+export const multiNodeInspector = document.getElementById('multiNodeInspector')!;
+export const multiNodeIdList = document.getElementById('multiNodeIdList') as HTMLTextAreaElement;
 export const nodeInspectorTitle = document.getElementById('nodeInspectorTitle')!;
 export const nodeTextInput = document.getElementById('nodeTextInput') as HTMLTextAreaElement;
 // Retired: the free-form Node Identifier box is replaced by the Node Name box.
