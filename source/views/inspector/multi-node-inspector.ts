@@ -10,8 +10,10 @@ import { buildClassPickerRows, placeClassPickerListInsideWindow } from './node-i
 import { ACTION_ICONS } from './action-icons.ts';
 // import { findArrowReplacedByLink } from '../../actions/edit/editor-connect.ts';
 import { findArrowReplacedByLink, isAlreadyLinked } from '../../actions/edit/editor-connect.ts';
-import { findDetachMove, type ArrowMove } from '../../actions/edit/editor-connect.ts';
-import { multiDetachBtn } from '../../app/dom.ts';
+// import { findDetachMove, type ArrowMove } from '../../actions/edit/editor-connect.ts';
+// import { multiDetachBtn } from '../../app/dom.ts';
+import { findDetachMove, findMergeMove, type ArrowMove } from '../../actions/edit/editor-connect.ts';
+import { multiDetachBtn, multiMergeBtn } from '../../app/dom.ts';
 
 // The panel uses the level choices and the align buttons of the single-node inspector.
 multiNodeLevelSelect.innerHTML = nodeLevelSelect.innerHTML;
@@ -75,6 +77,7 @@ export function renderMultiNodeInspector(graph: EditorGraph) {
         renderLinkButton(graph, nodes[0].id, nodes[1].id);
     const ids = nodes.map((node) => node.id);
     renderArrowMoveButton(multiDetachBtn, findDetachMove(graph, ids));
+    renderArrowMoveButton(multiMergeBtn, findMergeMove(graph, ids));
 }
 
 function renderArrowMoveButton(button: HTMLButtonElement, move: ArrowMove | string) {

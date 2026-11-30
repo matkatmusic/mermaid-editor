@@ -74,6 +74,30 @@ export function findDetachMove(graph: EditorGraph, ids: string[]): ArrowMove | s
   return noChain;
 }
 
+// Returns the move of the Merge button, or the text that tells why the button is off. The ids are in selection order.
+export function findMergeMove(graph: EditorGraph, ids: string[]): ArrowMove | string {
+  const refusal = findThreeNodeRefusal(graph, ids, 'Merge');
+  if (refusal)
+    return refusal;
+  const noCommonChild = 'Merge needs two of the 3 nodes to point to the third';
+  const arrows = listArrowsAmong(graph, ids);
+  if (arrows.length !== 2)
+    return noCommonChild;
+  const childId = arrows[0].to;
+  if (arrows[1].to !== childId)
+    return noCommonChild;
+  const parentIds = ids.filter((id) => id !== childId);
+  if (!parentIds.every((id) => arrows.some((arrow) => arrow.from === id)))
+    return noCommonChild;
+  const parentlessIds = parentIds.filter((id) => !graph.allEdges.some((edge) => edge.to === id));
+  if (!parentlessIds.length)
+    return `Merge needs a node without a parent: ${parentIds[0]} and ${parentIds[1]} both have one`;
+  // With two parentless nodes, the node selected second goes into the middle.
+  const middleId = parentlessIds[parentlessIds.length - 1];
+  const arrow = arrows.find((each) => each.from !== middleId)!;
+  return { arrow, newEndId: middleId, tooltip: `Merge: put ${middleId} between ${arrow.from} and ${childId}` };
+}
+
 function buildArrowLine(fromId: string, toId: string, label: string | undefined) {
   const arrowText = label ? `-- "${label}" -->` : '-->';
   return `  ${fromId} ${arrowText} ${toId}`;

@@ -103,3 +103,72 @@ for (const [name, lines, ids, refusal] of [
         assert.deepEqual(await readButton("multiDetachBtn"), [true, true, refusal]);
     });
 }
+
+const A_HAS_A_PARENT = [...NODES, "  B_P --> B_A", "  B_A --> B_C", "  B_B --> B_C"];
+const A_IN_THE_CHAIN_OF_P = [...NODES, "  B_P --> B_A", "  B_A --> B_B", "  B_B --> B_C"];
+
+for (const [name, lines, ids, expected] of [
+    ["detach_result_selected_A_first", DETACHED, ["B_A", "B_B", "B_C"], CHAIN],
+    ["detach_result_with_the_child_selected_first", DETACHED, ["B_C", "B_A", "B_B"], CHAIN],
+    ["detach_result_selected_B_first", DETACHED, ["B_B", "B_A", "B_C"], [...NODES, '  B_A -- "go" --> B_C', "  B_B --> B_A"]],
+    ["one_parentless_node_selected_second", A_HAS_A_PARENT, ["B_A", "B_B", "B_C"], A_IN_THE_CHAIN_OF_P],
+    ["one_parentless_node_selected_first", A_HAS_A_PARENT, ["B_B", "B_A", "B_C"], A_IN_THE_CHAIN_OF_P],
+] as const) {
+    test(`test_merge_of_${name}_puts_one_node_into_the_middle`, async () => {
+        const [firstId, ...moreIds] = ids;
+        await startWithSelection([...lines], firstId, ...moreIds);
+        const lengthBefore = await readHistoryLength();
+        await clickAndWait("#multiMergeBtn");
+        assert.deepEqual(await readBodyLines(), expected);
+        assert.equal(await readHistoryLength(), lengthBefore + 1);
+    });
+}
+
+test("test_detach_then_merge_of_the_same_selection_gives_the_first_text_again", async () => {
+    await startWithSelection(CHAIN, "B_A", "B_B", "B_C");
+    await clickAndWait("#multiDetachBtn");
+    await clickAndWait("#multiMergeBtn");
+    assert.deepEqual(await readBodyLines(), CHAIN);
+});
+
+test("test_one_undo_takes_a_merge_back", async () => {
+    await startWithSelection(DETACHED, "B_A", "B_B", "B_C");
+    await clickAndWait("#multiMergeBtn");
+    assert.deepEqual(await readBodyLines(), CHAIN);
+    await clickAndWait("#editorUndoBtn");
+    assert.deepEqual(await readBodyLines(), DETACHED);
+});
+
+test("test_two_fast_pushes_of_the_merge_button_are_one_step", async () => {
+    await startWithSelection(DETACHED, "B_A", "B_B", "B_C");
+    const lengthBefore = await readHistoryLength();
+    await executeExpression("multiMergeBtn.click(); multiMergeBtn.click(); editorActionPromise");
+    assert.deepEqual(await readBodyLines(), CHAIN);
+    assert.equal(await readHistoryLength(), lengthBefore + 1);
+});
+
+test("test_the_merge_button_tells_which_node_goes_into_the_middle", async () => {
+    await startWithSelection(DETACHED, "B_A", "B_B", "B_C");
+    assert.deepEqual(await readButton("multiMergeBtn"), [true, false, "Merge: put B_B between B_A and B_C"]);
+});
+
+const CHILD_REFUSAL = "Merge needs two of the 3 nodes to point to the third";
+for (const [name, lines, ids, refusal] of [
+    ["two_nodes", DETACHED, ["B_A", "B_B"], "Merge needs exactly 3 selected nodes"],
+    ["a_chain", CHAIN, ["B_A", "B_B", "B_C"], CHILD_REFUSAL],
+    ["a_third_arrow_among_the_nodes", [...DETACHED, "  B_C --> B_A"], ["B_A", "B_B", "B_C"], CHILD_REFUSAL],
+    ["two_nodes_that_have_parents", [...NODES, '  B_Q["Q"]', "  B_P --> B_A", "  B_Q --> B_B", "  B_A --> B_C", "  B_B --> B_C"], ["B_A", "B_B", "B_C"], "Merge needs a node without a parent: B_A and B_B both have one"],
+    ["a_choice", [...NODES, '  Q_CHOICE_A_YES["Yes"]', "  Q_CHOICE_A_YES --> B_C", "  B_B --> B_C"], ["Q_CHOICE_A_YES", "B_B", "B_C"], "Merge does not work with a choice"],
+] as const) {
+    test(`test_the_merge_button_is_off_for_${name}`, async () => {
+        const [firstId, ...moreIds] = ids;
+        await startWithSelection([...lines], firstId, ...moreIds);
+        assert.deepEqual(await readButton("multiMergeBtn"), [true, true, refusal]);
+    });
+}
+
+test("test_every_multiple_node_button_lies_inside_the_inspector", async () => {
+    await startWithSelection(CHAIN, "B_A", "B_B");
+    const outsideIds = await executeExpression<string[]>("(() => { const panel = nodeInspector.getBoundingClientRect(); return [...document.querySelectorAll('#multiNodeButtons button')].filter((button) => button.checkVisibility()).filter((button) => { const box = button.getBoundingClientRect(); return box.bottom > panel.bottom || box.right > panel.right; }).map((button) => button.id || button.dataset.action); })()");
+    assert.deepEqual(outsideIds, []);
+});

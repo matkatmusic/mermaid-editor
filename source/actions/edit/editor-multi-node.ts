@@ -10,8 +10,10 @@ import { setNodeClass } from './class-defs.ts';
 // import { buildSourceWithArrowAdded } from './editor-connect.ts';
 // import { buildSourceWithNodesLinked } from './editor-connect.ts';
 import { buildSourceWithNodesLinked, isAlreadyLinked } from './editor-connect.ts';
-import { buildSourceWithArrowMoved, findDetachMove, type ArrowMove } from './editor-connect.ts';
-import { multiDetachBtn } from '../../app/dom.ts';
+// import { buildSourceWithArrowMoved, findDetachMove, type ArrowMove } from './editor-connect.ts';
+// import { multiDetachBtn } from '../../app/dom.ts';
+import { buildSourceWithArrowMoved, findDetachMove, findMergeMove, type ArrowMove } from './editor-connect.ts';
+import { multiDetachBtn, multiMergeBtn } from '../../app/dom.ts';
 import type { EditorGraph } from '../../model/editor-types.ts';
 import { appendEditorAction, applyEditorSource } from './editor-actions.ts';
 import { updateDecisionShape, updateNodeLevel } from './editor-commit.ts';
@@ -136,7 +138,12 @@ function detachSelectedNode() {
     moveArrowOfSelectedNodes(findDetachMove);
 }
 
+function mergeSelectedNodes() {
+    moveArrowOfSelectedNodes(findMergeMove);
+}
+
 multiDetachBtn.addEventListener('click', detachSelectedNode);
+multiMergeBtn.addEventListener('click', mergeSelectedNodes);
 multiLinkBtn.addEventListener('click', linkSelectedNodes);
 multiNodeLevelSelect.addEventListener('change', writeLevelOfSelectedNodes);
 multiNodeAlignRow.addEventListener('click', writeAlignOfSelectedNodes);
