@@ -32,6 +32,9 @@ export const mainDiagramStyle = `  #output { flex: 1; min-width: 0; height: 100%
   #minimapShapes path { fill: none; }
   body.dark #minimapShapes * { stroke: #5f5f66; }
   body.dark #minimapShapes rect { fill: #5f5f66; }
+  /* A subgraph box: the Mermaid dark colors give a white box with a white title, because the block colors of render.ts are light. */
+  body.dark #diagram g.cluster rect { fill: var(--bg-light); stroke: var(--line); }
+  body.dark #diagram g.cluster .nodeLabel, body.dark #diagram g.cluster .nodeLabel p { color: var(--text); }
   #minimapView { fill: rgba(120,120,220,0.35); }`;
 
 export const mainDiagramMarkup = `    <div id="multiSelectBadge" hidden></div>
