@@ -3,7 +3,8 @@ import type { NodeProps } from './node-props.ts';
 import type { EditorEdge, EditorGraph, EditorNode, EditorNodeKind } from './editor-types.ts';
 // import { getDeclarationRequirement, parseEditorEdgeLine, parseEditorToken, validateDeclaration } from './editor-parse.ts';
 // import { getDeclarationRequirement, listSubgraphIds, parseEditorEdgeLine, parseEditorToken, validateDeclaration } from './editor-parse.ts';
-import { getDeclarationRequirement, ID_PATTERN, listSubgraphIds, parseEditorEdgeLine, parseEditorToken, validateDeclaration } from './editor-parse.ts';
+// import { getDeclarationRequirement, ID_PATTERN, listSubgraphIds, parseEditorEdgeLine, parseEditorToken, validateDeclaration } from './editor-parse.ts';
+import { getDeclarationRequirement, ID_PATTERN, listSubgraphIds, parseEditorEdgeLine, parseEditorToken, parseSubgraphLine, validateDeclaration } from './editor-parse.ts';
 
 const LEADING_ID_RE = new RegExp(`^${ID_PATTERN}`);
 
@@ -19,12 +20,26 @@ function parseEdgeEnd(token: string, subgraphIds: Set<string>): ReturnType<typeo
 
 type DeclarationLine ={ shape: 'brace' | 'hexagon' | 'rect' | 'other'; label: string; lineIndex: number };
 
-function storeDeclaration(declLines: Map<string, DeclarationLine>, token: ReturnType<typeof parseEditorToken>, lineIndex: number) {
-  const isDeclaration = !!token.shape;
-  const isNew = !declLines.has(token.id);
-  const shouldStore = isDeclaration && isNew;
-  if (shouldStore)
-    declLines.set(token.id, { shape: token.shape!, label: token.label, lineIndex });
+function buildDuplicateIdProblem(id: string, lineIndex: number, firstLineIndex: number) {
+    return `Line ${lineIndex + 1}: id "${id}" is declared two times, first on line ${firstLineIndex + 1}.`;
+}
+
+// function storeDeclaration(declLines: Map<string, DeclarationLine>, token: ReturnType<typeof parseEditorToken>, lineIndex: number) {
+//   const isDeclaration = !!token.shape;
+//   const isNew = !declLines.has(token.id);
+//   const shouldStore = isDeclaration && isNew;
+//   if (shouldStore)
+//     declLines.set(token.id, { shape: token.shape!, label: token.label, lineIndex });
+// }
+function storeDeclaration(declLines: Map<string, DeclarationLine>, token: ReturnType<typeof parseEditorToken>, lineIndex: number, problems: string[]) {
+    if (!token.shape)
+        return;
+    const firstDeclaration = declLines.get(token.id);
+    if (firstDeclaration) {
+        problems.push(buildDuplicateIdProblem(token.id, lineIndex, firstDeclaration.lineIndex));
+        return;
+    }
+    declLines.set(token.id, { shape: token.shape, label: token.label, lineIndex });
 }
 
 export function parseEditorGraph(source: string): { graph: EditorGraph; problems: string[] } {
@@ -35,11 +50,20 @@ export function parseEditorGraph(source: string): { graph: EditorGraph; problems
   const multiLineIds = new Set<string>();
   const problems: string[] = [];
   const subgraphIds = listSubgraphIds(lines);
+  const subgraphLineIndexes = new Map<string, number>();
   for (let lineIndex = 0; lineIndex < lines.length; lineIndex++) {
     const line = lines[lineIndex].trim();
     const isSkippable = !line || line.startsWith('flowchart') || line.startsWith('classDef') || line.startsWith('class ') || line.startsWith('%%');
     if (isSkippable)
       continue;
+    const subgraphLine = parseSubgraphLine(line);
+    if (subgraphLine) {
+        const firstLineIndex = subgraphLineIndexes.get(subgraphLine.id);
+        if (firstLineIndex === undefined)
+            subgraphLineIndexes.set(subgraphLine.id, lineIndex);
+        else
+            problems.push(buildDuplicateIdProblem(subgraphLine.id, lineIndex, firstLineIndex));
+    }
     const parsedEdges = parseEditorEdgeLine(line);
     if (parsedEdges) {
       for (const edge of parsedEdges) {
@@ -60,7 +84,8 @@ export function parseEditorGraph(source: string): { graph: EditorGraph; problems
     else {
       const decl = parseEditorToken(line);
       if (decl.shape) {
-        storeDeclaration(declLines, decl, lineIndex);
+        // storeDeclaration(declLines, decl, lineIndex);
+        storeDeclaration(declLines, decl, lineIndex, problems);
         validateDeclaration(decl.id, decl.shape, lineIndex + 1, problems);
       }
       else {
