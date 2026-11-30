@@ -12,6 +12,7 @@ const LONE_BLOCK_DIAGRAM = `flowchart TD
   B_Last["Last"]
   B_Lone["Lone"]
   Q_LONE{"Lone?"}
+  Q_CHOICE_LONE_Y["yes"]
   B_Start --> B_One
   B_Other --> B_Last`;
 const ONE_START_DIAGRAM = `flowchart TD
@@ -45,6 +46,12 @@ test("test_click_on_a_block_with_no_arrows_shows_that_block_alone_in_the_phone",
 test("test_click_on_a_decision_with_no_arrows_shows_that_decision_alone_in_the_phone", async () => {
     await loadSource("lone-block.mmd", LONE_BLOCK_DIAGRAM);
     assert.deepEqual(await clickBlockAndReadPhone("Q_LONE"), ["Q_LONE"]);
+    assert.deepEqual(await executeExpression("window.pageErrors"), []);
+});
+
+test("test_click_on_a_choice_with_no_incoming_arrow_shows_that_choice_alone_in_the_phone", async () => {
+    await loadSource("lone-block.mmd", LONE_BLOCK_DIAGRAM);
+    assert.deepEqual(await clickBlockAndReadPhone("Q_CHOICE_LONE_Y"), ["Q_CHOICE_LONE_Y"]);
     assert.deepEqual(await executeExpression("window.pageErrors"), []);
 });
 

@@ -145,7 +145,10 @@ export function buildHistoryRows(edges: Edge[], graph: EditorGraph, answers: str
       cur = isAnswerAChoice ? choicesOf(answered, edges)[0] : answered;
       continue;
     }
-    if (kind === 'block')
+    // if (kind === 'block')
+    // A choice with no incoming arrow has no decision to draw it, so it gets a block row.
+    const isShownAsBlock = kind === 'block' || !edges.some(([, to]) => to === cur);
+    if (isShownAsBlock)
       rows.push({ status: 'block', id: cur });
     const nexts = choicesOf(cur, edges);
     const isSingleChain = nexts.length === 1;

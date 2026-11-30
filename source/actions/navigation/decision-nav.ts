@@ -30,7 +30,9 @@ import { moveNodeToViewportCenter } from '../../views/main-diagram/zoom.ts';
 
 // A click on any main-view node: the phone shows the path from a start node to it, then walks on to the next open decision.
 export function selectPhonePathToNode(nodeId: string, edges: Edge[], graph: EditorGraph) {
-  const isChoice = graph.nodes.get(nodeId)?.kind === 'choice';
+  // const isChoice = graph.nodes.get(nodeId)?.kind === 'choice';
+  // A choice with no incoming arrow has no decision above it, so the phone treats it as a block.
+  const isChoice = graph.nodes.get(nodeId)?.kind === 'choice' && edges.some(([, to]) => to === nodeId);
   const targetId = isChoice ? parentOf(nodeId, edges) : nodeId;
   let startNodeId: string | undefined;
   let answers: string[] | undefined;
