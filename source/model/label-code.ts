@@ -38,9 +38,12 @@ export function buildSourceWithCodeTags(source: string) {
     // const withCodeTags = withCodeBlocks.replace(/`([^`]+)`/g, (_span, codeText: string) => '<code>' + codeText.replace(/&/g, '#amp;').replace(/</g, '#lt;').replace(/>/g, '#gt;') + '</code>');
     const withCodeTags = withCodeBlocks.replace(/`([^`]+)`/g, '<code>$1</code>');
     // Mermaid reads the codes first, then a backslash and "n" as a line break: an empty span keeps the two apart.
-    const withBackslashesApart = withCodeTags.replace(/#92;(?=n)/g, '#92;<span></span>');
+    // const withBackslashesApart = withCodeTags.replace(/#92;(?=n)/g, '#92;<span></span>');
+    // It also reads "fa:fa-car" as an icon and the text between "$$" and "$$" as a formula.
+    const withPartsApart = withCodeTags.replace(/#92;(?=n)|:(?=fa-)|\$(?=\$)/g, '$&<span></span>');
     // return '"' + withCodeTags.replace(/`/g, '#96;') + '"';
-    return '"' + withBackslashesApart.replace(/`/g, '#96;') + '"';
+    // return '"' + withBackslashesApart.replace(/`/g, '#96;') + '"';
+    return '"' + withPartsApart.replace(/`/g, '#96;') + '"';
   });
 }
 

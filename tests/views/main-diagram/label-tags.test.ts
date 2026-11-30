@@ -14,6 +14,9 @@ const CASES = [
     { name: "compare_signs_around_a_line_break", label: "a < b<br/>c > d<BR />e", text: "a < b\nc > d\ne" },
     { name: "inline_code", label: "Use #96;a<b> && c#96; now", text: "Use a<b> && c now" },
     { name: "a_code_block", label: "#96;#96;#96;<br/>if (a < b && c > d) &amp;<br/>#96;#96;#96;", text: "if (a < b && c > d) &amp;" },
+    { name: "an_icon_name", label: "a fa:fa-car and fab:fa-github", text: "a fa:fa-car and fab:fa-github" },
+    { name: "two_dollar_signs", label: "pay $$x^2$$ and $$$$ now", text: "pay $$x^2$$ and $$$$ now" },
+    { name: "an_icon_name_and_dollar_signs_in_a_code_block", label: "#96;#96;#96;<br/>$$ fa:fa-car $$<br/>#96;#96;#96;", text: "$$ fa:fa-car $$" },
 ];
 
 for (const labelCase of CASES) {
