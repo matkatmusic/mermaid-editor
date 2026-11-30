@@ -197,6 +197,12 @@ test.skip("test_connect_of_a_choice_keeps_the_other_arrow_of_its_chain_line", as
     assert.deepEqual(await readArrowLines(), ['  B_C --> B_D']);
 });
 
+test("test_remove_choice_keeps_the_other_arrow_of_its_chain_line", async () => {
+    await openLines([...ONE_DECISION, '  Q_ASK --> Q_CHOICE_ASK_YES', '  Q_CHOICE_ASK_YES --> B_C --> B_D']);
+    await removeChoiceByButton("Q_CHOICE_ASK_YES");
+    assert.deepEqual(await readArrowLines(), ['  B_C --> B_D']);
+});
+
 test("test_remove_choices_keeps_the_other_arrow_of_a_chain_line", async () => {
     await openLines([...ONE_DECISION, '  Q_ASK --> Q_CHOICE_ASK_YES', '  Q_CHOICE_ASK_YES --> B_C --> B_D']);
     await selectEditorNode("Q_ASK");
