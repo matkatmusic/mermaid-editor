@@ -34,7 +34,30 @@ async function loadDiagramText(text: string) {
     await executeAndWaitForRender(() => executeExpression(`loadDiagram('${DIAGRAM_NAME}')`));
 }
 
+const LINK_FORMS_DIAGRAM = `flowchart TD
+  B_Start["Start"]
+  B_End["End"]
+  subgraph group [The group]
+    B_One["One"]
+  end
+  B_Start --- group
+  group -.-> B_End
+  B_Start ==> group
+  group -- group --- B_End
+  B_Start -. group .- group
+  B_Start == group ==> group
+  group --o B_End
+  B_Start x--x group
+  B_Start <--> group
+  B_Start ---|group| group
+  B_Start --> group --> B_End
+  B_Start & group --- B_End`;
+
 registerBrowserHooks(import.meta.url);
+
+function listDrawnNodeIds() {
+    return executeExpression<string>("[...document.querySelectorAll('#diagram g.node')].map((node) => node.id.replace(/^.*flowchart-/, '').replace(/-\\d+$/, '')).sort().join(',')");
+}
 
 // The diagram text without the metadata lines that every save adds.
 async function getSavedDiagram() {
@@ -84,6 +107,15 @@ test("test_a_save_puts_SG_in_front_of_a_subgraph_id_in_every_place", async () =>
     await loadDiagramText(buildDiagram("group"));
     await clickSaveButton();
     assert.equal(await getSavedDiagram(), buildDiagram("SG_group"));
+});
+
+test("test_a_save_draws_no_new_block_for_any_link_form", async () => {
+    await loadDiagramText(LINK_FORMS_DIAGRAM);
+    assert.equal(await listDrawnNodeIds(), "B_End,B_One,B_Start");
+    await clickSaveButton();
+    await waitForExpression(`!!document.querySelector('#diagram g.cluster[id$="-SG_group"]')`);
+    assert.equal(await listDrawnNodeIds(), "B_End,B_One,B_Start");
+    assert.equal(await executeExpression("document.getElementById('error').textContent"), "");
 });
 
 test("test_the_diagram_draws_the_prefixed_subgraph_with_no_error", async () => {

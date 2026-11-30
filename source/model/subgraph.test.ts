@@ -49,6 +49,54 @@ test("test_a_subgraph_rename_changes_the_ends_of_the_invisible_links", () => {
     assert.equal(buildSubgraphRenamedSource(parseEditorGraph(linked).graph, "one", "SG_one"), expected);
 });
 
+function renameGroupToBoxInLine(line: string) {
+    const lines = `flowchart TD\n  subgraph group\n  end\n${line}`;
+    return buildSubgraphRenamedSource(parseEditorGraph(lines).graph, "group", "box").split("\n").slice(3).join("\n");
+}
+
+// Mermaid 12 link forms. The word "group" inside a link text is not an arrow end.
+for (const link of [
+    "-->", "---", "---->", "-.->", "-.-", "-..->", "==>", "===", "~~~", "--o", "--x", "<-->", "o--o", "x==x", "<-.->",
+    "-- group -->", "--group-->", "-- group ---", "-->|group|", "---|group|", '-- "to group" -->',
+    "-. group .->", "-. group .-", "== group ==>", "== group ===", "-.->|group|", "==>|group|", "~~~|group|",
+]) {
+    test(`test_a_subgraph_rename_changes_both_ends_of_the_link_${link}`, () => {
+        assert.equal(renameGroupToBoxInLine(`  group ${link} B_Other`), `  box ${link} B_Other`);
+        assert.equal(renameGroupToBoxInLine(`  B_Other ${link} group`), `  B_Other ${link} box`);
+    });
+}
+
+for (const [line, expected] of [
+    ["  B_One --> group --> B_Other", "  B_One --> box --> B_Other"],
+    ["  B_One --- group -.-> B_Other ==> group", "  B_One --- box -.-> B_Other ==> box"],
+    ["  B_One --- group --> B_Other", "  B_One --- box --> B_Other"],
+    ["  group & B_One --> B_Other", "  box & B_One --> B_Other"],
+    ["  B_One & group --> B_Other", "  B_One & box --> B_Other"],
+    ["  B_One --> B_Other & group", "  B_One --> B_Other & box"],
+    ["  B_One --- group & B_Other", "  B_One --- box & B_Other"],
+    ["  group---B_Other;B_Other-.->group", "  box---B_Other;B_Other-.->box"],
+    ['  B_One["group --> group"] --- group', '  B_One["group --> group"] --- box'],
+    ["  Q_One{{group}} --- group", "  Q_One{{group}} --- box"],
+]) {
+    test(`test_a_subgraph_rename_changes_the_ends_in_the_line_${line}`, () => {
+        assert.equal(renameGroupToBoxInLine(line), expected);
+    });
+}
+
+for (const line of [
+    "  %% group --> group",
+    "  my_group --- group_2",
+    "  B_One:::group --> B_Other",
+    "  B_One group@--> B_Other",
+    "  subgraph other [group --- group]",
+    "  classDef group fill:#ff0000",
+    '  B_One["The group"]',
+]) {
+    test(`test_a_subgraph_rename_keeps_the_line_${line}`, () => {
+        assert.equal(renameGroupToBoxInLine(line), line);
+    });
+}
+
 for (const [label, writtenLine] of [
     ["New title", "  subgraph other [New title]"],
     ["Two (b)", '  subgraph other ["Two (b)"]'],
