@@ -2,7 +2,8 @@
 import { codeBox } from '../app/dom.ts';
 // import type { Edge } from '../app/dom.ts';
 import type { Edge } from './editor-types.ts';
-import { listSubgraphIds } from './editor-parse.ts';
+// import { listSubgraphIds } from './editor-parse.ts';
+import { listSubgraphIds, maskBlockTexts } from './editor-parse.ts';
 
 export function chunkSource(shown: Set<string>, siblings: string[], edges: Edge[]) {
   const initiallyHidden = [];
@@ -50,7 +51,8 @@ export function chunkSource(shown: Set<string>, siblings: string[], edges: Edge[
       if (kept.length)
         lines.push(`class ${kept.join(',')} ${name}`);
     }
-    else if (line.includes('-->')) {
+    // else if (line.includes('-->')) {
+    else if (maskBlockTexts(line).includes('-->')) {
       const chain = [];
       for (const s of line.split('-->')) {
         chain.push(s.trim());
@@ -101,7 +103,8 @@ export function parseEdges(text: string) {
   for (const rawLine of text.split('\n')) {
     const line = rawLine.trim();
     const isComment = line.startsWith('%%');
-    const hasArrow = line.includes('-->');
+    // const hasArrow = line.includes('-->');
+    const hasArrow = maskBlockTexts(line).includes('-->');
     const skipLine = isComment || !hasArrow;
     if (skipLine)
       continue;

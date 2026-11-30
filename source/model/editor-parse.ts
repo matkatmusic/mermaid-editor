@@ -146,13 +146,20 @@ export function validateDeclaration(id: string, shape: 'brace' | 'hexagon' | 're
   problems.push(`${subject} has a non-compliant prefix; it must ${getDeclarationRequirement(id)}.`);
 }
 
+// An arrow inside a block text is not an arrow of the diagram. The result is as long as the line.
+export function maskBlockTexts(line: string) {
+    return line.replace(/(?<=[\[{(])"[^"]*"/g, (quotedText) => '"' + '_'.repeat(quotedText.length - 2) + '"');
+}
+
 export function parseEditorEdgeLine(line: string) {
   // Mermaid allows several edge segments per line (`A --> B --> C`); split them to match its render.
   const separator = /\s--\s(?:"([^"]*)"|(.+?))\s-->\s|\s-->/g;
   const tokens: string[] = [];
   const labels: (string | undefined)[] = [];
   let tokenStart = 0;
-  for (let match; (match = separator.exec(line));) {
+  const maskedLine = maskBlockTexts(line);
+  // for (let match; (match = separator.exec(line));) {
+  for (let match; (match = separator.exec(maskedLine));) {
     tokens.push(line.slice(tokenStart, match.index).trim());
     labels.push(match[1] ?? match[2]?.trim());
     tokenStart = match.index + match[0].length;

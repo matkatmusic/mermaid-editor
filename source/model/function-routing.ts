@@ -1,6 +1,7 @@
 import type { EditorNode } from './editor-types.ts';
 // import { listSubgraphIds } from './editor-parse.ts';
-import { ID_PATTERN, listSubgraphIds } from './editor-parse.ts';
+// import { ID_PATTERN, listSubgraphIds } from './editor-parse.ts';
+import { ID_PATTERN, listSubgraphIds, maskBlockTexts } from './editor-parse.ts';
 
 const LEADING_ID_RE = new RegExp(`^${ID_PATTERN}`);
 
@@ -63,8 +64,11 @@ export function parseRoutingGraph(source: string): RoutingGraph {
     const isMeta = line.startsWith('classDef') || line.startsWith('class ') || line.startsWith('%%');
     if (isMeta)
       continue;
-    if (line.includes('-->')) {
-      const segments = line.split('-->');
+    // if (line.includes('-->')) {
+    //   const segments = line.split('-->');
+    const maskedLine = maskBlockTexts(line);
+    if (maskedLine.includes('-->')) {
+      const segments = maskedLine.split('-->');
       // for (let i = 0; i + 1 < segments.length; i++)
       //   edges.push([leadingId(segments[i]), leadingId(segments[i + 1])]);
       for (let i = 0; i + 1 < segments.length; i++) {

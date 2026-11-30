@@ -53,6 +53,8 @@ const HARD_TEXTS: Record<string, string> = {
     word_click: "click",
     two_percent_signs: "%% note",
     vertical_bar: "a|b",
+    arrow: "a --> b",
+    other_arrows: "a ==> b -.-> c --- d",
     brackets: "( ) [ ] { }",
     brackets_in_wrong_order: "}]) {[(",
     two_spaces: "two  spaces",
