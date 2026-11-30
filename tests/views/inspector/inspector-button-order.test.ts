@@ -1,0 +1,47 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { registerBrowserHooks } from "../../browser-harness.ts";
+import { executeExpression } from "../../cdp.ts";
+import { openEditorDrawer, resetEditorFixture, selectEditorNode, setEditorSource } from "../../editor-helpers.ts";
+
+registerBrowserHooks(import.meta.url, openEditorDrawer);
+
+const SOURCE = 'flowchart TD\n  B_A["A"]\n  Q_ASK{"Ask?"}\n  Q_CHOICE_ASK_YES["yes"]\n  B_END["end"]\n  B_A --> Q_ASK\n  Q_ASK --> Q_CHOICE_ASK_YES\n  Q_CHOICE_ASK_YES --> B_END';
+
+// The shown buttons of the picture button row, from left to right.
+async function listShownButtonsLeftToRight(nodeId: string): Promise<string[]> {
+    await resetEditorFixture();
+    await setEditorSource(SOURCE);
+    await selectEditorNode(nodeId);
+    return JSON.parse(await executeExpression<string>(`JSON.stringify([...document.querySelectorAll('#nodeInspectorButtonsRow button')]
+        .filter((button) => button.getClientRects().length > 0)
+        .sort((first, second) => first.getBoundingClientRect().left - second.getBoundingClientRect().left)
+        .map((button) => button.dataset.action ?? button.id))`));
+}
+
+test("test_a_static_block_shows_remove_then_static_then_decision_buttons_then_walk_back", async () => {
+    assert.deepEqual(await listShownButtonsLeftToRight("B_A"), [
+        "remove",
+        "insert-static-after", "insert-static-before",
+        "insert-decision-after", "insert-decision-before", "add-decision-after",
+        "walkBackBtn",
+    ]);
+});
+
+test("test_a_decision_shows_remove_then_static_then_decision_buttons_then_walk_back", async () => {
+    assert.deepEqual(await listShownButtonsLeftToRight("Q_ASK"), [
+        "remove",
+        "insert-static-before",
+        "remove-choices", "insert-decision-before", "add-choice",
+        "walkBackBtn",
+    ]);
+});
+
+test("test_a_choice_shows_remove_then_static_then_decision_buttons_then_walk_back", async () => {
+    assert.deepEqual(await listShownButtonsLeftToRight("Q_CHOICE_ASK_YES"), [
+        "remove",
+        "insert-static-after", "add-static-after",
+        "insert-decision-after", "add-decision-after",
+        "walkBackBtn",
+    ]);
+});

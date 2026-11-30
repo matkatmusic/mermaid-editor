@@ -234,25 +234,38 @@ export function renderNodeInspector() {
   const actions: HTMLButtonElement[] = [createInspectorActionButton('remove', 'Remove')];
   if (node.kind === 'question')
     actions.push(
-      createInspectorActionButton('add-choice', 'Add choice'),
-      createInspectorActionButton('remove-choices', 'Remove choices'),
+      // createInspectorActionButton('add-choice', 'Add choice'),
+      // createInspectorActionButton('remove-choices', 'Remove choices'),
+      // createInspectorActionButton('insert-static-before', 'insert static block before'),
+      // createInspectorActionButton('insert-decision-before', 'insert Decision & leading choice before'),
       createInspectorActionButton('insert-static-before', 'insert static block before'),
+      createInspectorActionButton('remove-choices', 'Remove choices'),
       createInspectorActionButton('insert-decision-before', 'insert Decision & leading choice before'),
+      createInspectorActionButton('add-choice', 'Add choice'),
     );
   else if (node.kind === 'block')
     actions.push(
-      createInspectorActionButton('add-decision-after', 'add Decision block after'),
-      createInspectorActionButton('insert-decision-after', 'Insert decision block after'),
+      // createInspectorActionButton('add-decision-after', 'add Decision block after'),
+      // createInspectorActionButton('insert-decision-after', 'Insert decision block after'),
+      // createInspectorActionButton('insert-static-after', 'Insert static block after'),
+      // createInspectorActionButton('insert-static-before', 'insert static block before'),
+      // createInspectorActionButton('insert-decision-before', 'insert Decision & leading choice before'),
       createInspectorActionButton('insert-static-after', 'Insert static block after'),
       createInspectorActionButton('insert-static-before', 'insert static block before'),
+      createInspectorActionButton('insert-decision-after', 'Insert decision block after'),
       createInspectorActionButton('insert-decision-before', 'insert Decision & leading choice before'),
+      createInspectorActionButton('add-decision-after', 'add Decision block after'),
     );
   else if (node.kind === 'choice')
     actions.push(
-      createInspectorActionButton('add-decision-after', 'add Decision block after'),
+      // createInspectorActionButton('add-decision-after', 'add Decision block after'),
+      // createInspectorActionButton('add-static-after', 'add static block after'),
+      // createInspectorActionButton('insert-decision-after', 'Insert decision block after'),
+      // createInspectorActionButton('insert-static-after', 'Insert static block after'),
+      createInspectorActionButton('insert-static-after', 'Insert static block after'),
       createInspectorActionButton('add-static-after', 'add static block after'),
       createInspectorActionButton('insert-decision-after', 'Insert decision block after'),
-      createInspectorActionButton('insert-static-after', 'Insert static block after'),
+      createInspectorActionButton('add-decision-after', 'add Decision block after'),
     );
   disableRefusedButtons(actions, graph, node.id);
   nodeInspectorActions.replaceChildren(...actions);

@@ -190,7 +190,8 @@ export const inspectorMarkup = `<aside id="nodeInspector" role="dialog" aria-lab
     <!-- Moved by task 106 into the buttons row: <button id="walkBackBtn" class="span-2">Walk back</button> -->
   </div>
   <!-- Task 153 replaced the words with a picture: <button id="walkBackBtn" type="button" title="Select the node that comes before this node. If more than one node comes before it, a list asks which one.">Walk back</button> -->
-  <div id="nodeInspectorButtonsRow"><button id="walkBackBtn" type="button" title="Walk back: select the node that comes before this node. If more than one node comes before it, a list asks which one." aria-label="Walk back"><svg viewBox="0 0 48 40" aria-hidden="true">${ACTION_ICONS['walk-back']}</svg></button><div id="nodeInspectorActions" class="inspector-grid"></div></div>
+  <!-- Task 178 old order of the row: the Walk back button first, then the nodeInspectorActions div. -->
+  <div id="nodeInspectorButtonsRow"><div id="nodeInspectorActions" class="inspector-grid"></div><button id="walkBackBtn" type="button" title="Walk back: select the node that comes before this node. If more than one node comes before it, a list asks which one." aria-label="Walk back"><svg viewBox="0 0 48 40" aria-hidden="true">${ACTION_ICONS['walk-back']}</svg></button></div>
   <div id="nodeInspectorRemovalPreview" class="inspector-grid" hidden>
     <button id="nextRemovalPathBtn">Next replacement path</button>
     <button id="confirmRemoveQuestionBtn">Confirm removal</button>
