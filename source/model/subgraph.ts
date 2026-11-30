@@ -1,6 +1,7 @@
 import type { EditorGraph } from './editor-types.ts';
 // import { trimEditorQuotes } from './editor-parse.ts';
-import { listSubgraphIds, trimEditorQuotes } from './editor-parse.ts';
+// import { listSubgraphIds, trimEditorQuotes } from './editor-parse.ts';
+import { ID_PATTERN, listSubgraphIds, parseSubgraphLine, trimEditorQuotes } from './editor-parse.ts';
 import { CLASS_LINE_RE } from './class-lines.ts';
 import { parseEditorGraph } from './editor-graph-parse.ts';
 
@@ -26,20 +27,27 @@ const LINK_LINE_PIECE_RE = new RegExp([
     '[A-Za-z0-9_]+@(?!\\{)',
     // The links with a text come first, then the plain links.
     `(?<link>${LINK_HEAD}(?:--(?![-xo>])${LINK_TEXT}--+[-xo>]|==(?![=xo>])${LINK_TEXT}==+[=xo>]|-\\.(?![-.])${LINK_TEXT}\\.+-[xo>]?|--+[-xo>]|==+[=xo>]|-?\\.+-[xo>]?|~~~+))`,
-    '(?<id>[A-Za-z0-9_]+)',
+    // '(?<id>[A-Za-z0-9_]+)',
+    `(?<id>${ID_PATTERN})`,
 ].join('|'), 'g');
-const SUBGRAPH_LINE_RE =/^\s*subgraph\s+([A-Za-z0-9_]+)\s*(?:\[(.*)\])?\s*$/;
+// const SUBGRAPH_LINE_RE =/^\s*subgraph\s+([A-Za-z0-9_]+)\s*(?:\[(.*)\])?\s*$/;
 // A title with one of these characters needs quotes, or Mermaid refuses the line.
 const NEEDS_QUOTES_RE = /[()\[\]{}|<>]/;
 
 export function findSubgraph(lines: string[], id: string): Subgraph | undefined {
     for (const [lineIndex, line] of lines.entries()) {
-        const match = line.match(SUBGRAPH_LINE_RE);
-        if (!match)
+        // const match = line.match(SUBGRAPH_LINE_RE);
+        // if (!match)
+        //     continue;
+        // if (match[1] !== id)
+        //     continue;
+        // const label = match[2] === undefined ? id : trimEditorQuotes(match[2]);
+        const subgraphLine = parseSubgraphLine(line);
+        if (!subgraphLine)
             continue;
-        if (match[1] !== id)
+        if (subgraphLine.id !== id)
             continue;
-        const label = match[2] === undefined ? id : trimEditorQuotes(match[2]);
+        const label = subgraphLine.title === undefined ? id : trimEditorQuotes(subgraphLine.title);
         return { id, label, lineIndex };
     }
     return undefined;
@@ -79,7 +87,8 @@ export function buildSubgraphPrefixedSource(source: string, renames: Map<string,
         const oldLine = graph.lines[findSubgraph(graph.lines, oldId)!.lineIndex];
         prefixedSource = buildSubgraphRenamedSource(graph, oldId, newId);
         // A box with no [title] draws its id, so the old id becomes the title.
-        const hasNoTitle = !oldLine.includes('[');
+        // const hasNoTitle = !oldLine.includes('[');
+        const hasNoTitle = parseSubgraphLine(oldLine)!.title === undefined;
         if (hasNoTitle) {
             const renamedLines = prefixedSource.split('\n');
             prefixedSource = buildSubgraphTitledSource(renamedLines, findSubgraph(renamedLines, newId)!, oldId);
@@ -108,7 +117,8 @@ function buildLineWithRenamedLinkEnds(line: string, oldId: string, newId: string
 export function buildSubgraphRenamedSource(graph: EditorGraph, oldId: string, newId: string) {
     const lines = graph.lines.slice();
     const subgraph = findSubgraph(lines, oldId)!;
-    lines[subgraph.lineIndex] = lines[subgraph.lineIndex].replace(/(subgraph\s+)[A-Za-z0-9_]+/, (_, keyword) => keyword + newId);
+    // lines[subgraph.lineIndex] = lines[subgraph.lineIndex].replace(/(subgraph\s+)[A-Za-z0-9_]+/, (_, keyword) => keyword + newId);
+    lines[subgraph.lineIndex] = lines[subgraph.lineIndex].replace(new RegExp(`(subgraph\\s+)${ID_PATTERN}`), (_, keyword) => keyword + newId);
     // // An arrow end is at the start of its line or after an arrow.
     // // const arrowEnd = new RegExp(`(^\\s*|-->\\s*)${oldId}(?![A-Za-z0-9_])`, 'g');
     // const arrowEnd = new RegExp(`(^\\s*|(?:-->|~~~)\\s*)${oldId}(?![A-Za-z0-9_])`, 'g');
@@ -128,7 +138,8 @@ export function buildSubgraphRenamedSource(graph: EditorGraph, oldId: string, ne
     //     lines[lineIndex] = lines[lineIndex].replace(arrowEnd, (_, before) => before + newId);
     for (const [lineIndex, line] of lines.entries())
         lines[lineIndex] = buildLineWithRenamedLinkEnds(line, oldId, newId);
-    const styleTarget = new RegExp(`^(\\s*style\\s+)${oldId}(?![A-Za-z0-9_])`);
+    // const styleTarget = new RegExp(`^(\\s*style\\s+)${oldId}(?![A-Za-z0-9_])`);
+    const styleTarget = new RegExp(`^(\\s*style\\s+)${oldId}(?![A-Za-z0-9_-])`);
     for (const [lineIndex, line] of lines.entries())
         lines[lineIndex] = line.replace(styleTarget, (_, keyword) => keyword + newId);
     for (const [lineIndex, line] of lines.entries()) {

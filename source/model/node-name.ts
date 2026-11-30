@@ -138,12 +138,15 @@ export function getSubgraphNamePart(id: string) {
 //     return { fullId: newId };
 // }
 export function checkSubgraphId(graph: EditorGraph, oldId: string, name: string): NameCheck {
+    // const characterError = findNameCharacterError(name);
+    // if (characterError)
+    //     return { error: characterError };
+    // An unchanged name gives the id that the next save gives. It can hold a "-" from the file, so it comes first.
+    if (name === getSubgraphNamePart(oldId))
+        return { fullId: findSubgraphPrefixRenames(graph.lines).get(oldId) ?? oldId };
     const characterError = findNameCharacterError(name);
     if (characterError)
         return { error: characterError };
-    // An unchanged name gives the id that the next save gives.
-    if (name === getSubgraphNamePart(oldId))
-        return { fullId: findSubgraphPrefixRenames(graph.lines).get(oldId) ?? oldId };
     const fullId = `${KIND_PREFIXES.subgraph}${name}`;
     const subgraphIds = listSubgraphIds(graph.lines);
     const isUsedWithPrefix = subgraphIds.has(fullId);

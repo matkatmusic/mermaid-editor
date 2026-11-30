@@ -31,12 +31,27 @@ export function getOneLineLabel(label: string) {
   return decodeLabelQuotes(label).replace(/<br\s*\/?>/gi, ' ').replace(/\\n/g, ' ');
 }
 
+// A hyphen is part of an id only between two id characters, so that "a-->b" ends the id before the arrow.
+export const ID_PATTERN = '[A-Za-z0-9_]+(?:-[A-Za-z0-9_]+)*';
+// Only "subgraph id" and "subgraph id [title]" give an id. A title with spaces and no id, or a title in quotes, gives none.
+const SUBGRAPH_LINE_RE = new RegExp(`^\\s*subgraph\\s+(${ID_PATTERN})\\s*(?:\\[(.*)\\])?\\s*;?\\s*$`);
+
+export function parseSubgraphLine(line: string) {
+    const match = line.match(SUBGRAPH_LINE_RE);
+    if (!match)
+        return undefined;
+    return { id: match[1], title: match[2] };
+}
+
 export function listSubgraphIds(lines: string[]) {
     const subgraphIds = new Set<string>();
     for (const line of lines) {
-        const match = line.match(/^\s*subgraph\s+([A-Za-z0-9_]+)/);
-        if (match)
-            subgraphIds.add(match[1]);
+        // const match = line.match(/^\s*subgraph\s+([A-Za-z0-9_]+)/);
+        // if (match)
+        //     subgraphIds.add(match[1]);
+        const subgraphLine = parseSubgraphLine(line);
+        if (subgraphLine)
+            subgraphIds.add(subgraphLine.id);
     }
     return subgraphIds;
 }

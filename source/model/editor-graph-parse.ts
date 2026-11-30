@@ -2,7 +2,20 @@ import { parsePropsLine } from './node-props.ts';
 import type { NodeProps } from './node-props.ts';
 import type { EditorEdge, EditorGraph, EditorNode, EditorNodeKind } from './editor-types.ts';
 // import { getDeclarationRequirement, parseEditorEdgeLine, parseEditorToken, validateDeclaration } from './editor-parse.ts';
-import { getDeclarationRequirement, listSubgraphIds, parseEditorEdgeLine, parseEditorToken, validateDeclaration } from './editor-parse.ts';
+// import { getDeclarationRequirement, listSubgraphIds, parseEditorEdgeLine, parseEditorToken, validateDeclaration } from './editor-parse.ts';
+import { getDeclarationRequirement, ID_PATTERN, listSubgraphIds, parseEditorEdgeLine, parseEditorToken, validateDeclaration } from './editor-parse.ts';
+
+const LEADING_ID_RE = new RegExp(`^${ID_PATTERN}`);
+
+// parseEditorToken ends an id at a hyphen, so a subgraph id with a hyphen is read here.
+function parseEdgeEnd(token: string, subgraphIds: Set<string>): ReturnType<typeof parseEditorToken> {
+    const leadingId = token.match(LEADING_ID_RE)?.[0] ?? '';
+    if (leadingId.includes('-')) {
+        if (subgraphIds.has(leadingId))
+            return { id: leadingId, shape: null, label: '' };
+    }
+    return parseEditorToken(token);
+}
 
 type DeclarationLine ={ shape: 'brace' | 'hexagon' | 'rect' | 'other'; label: string; lineIndex: number };
 
@@ -21,6 +34,7 @@ export function parseEditorGraph(source: string): { graph: EditorGraph; problems
   const references = new Map<string, number>();
   const multiLineIds = new Set<string>();
   const problems: string[] = [];
+  const subgraphIds = listSubgraphIds(lines);
   for (let lineIndex = 0; lineIndex < lines.length; lineIndex++) {
     const line = lines[lineIndex].trim();
     const isSkippable = !line || line.startsWith('flowchart') || line.startsWith('classDef') || line.startsWith('class ') || line.startsWith('%%');
@@ -29,8 +43,10 @@ export function parseEditorGraph(source: string): { graph: EditorGraph; problems
     const parsedEdges = parseEditorEdgeLine(line);
     if (parsedEdges) {
       for (const edge of parsedEdges) {
-        const from = parseEditorToken(edge.fromToken);
-        const to = parseEditorToken(edge.toToken);
+        // const from = parseEditorToken(edge.fromToken);
+        // const to = parseEditorToken(edge.toToken);
+        const from = parseEdgeEnd(edge.fromToken, subgraphIds);
+        const to = parseEdgeEnd(edge.toToken, subgraphIds);
         for (const token of [from, to]) {
           references.set(token.id, lineIndex);
           if (token.shape) {
@@ -56,7 +72,7 @@ export function parseEditorGraph(source: string): { graph: EditorGraph; problems
       }
     }
   }
-  const subgraphIds = listSubgraphIds(lines);
+  // const subgraphIds = listSubgraphIds(lines);
   for (const [id, lineIndex] of references) {
     if (subgraphIds.has(id))
       continue;

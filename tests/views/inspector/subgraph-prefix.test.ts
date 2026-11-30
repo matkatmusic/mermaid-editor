@@ -215,6 +215,59 @@ test("test_a_save_keeps_an_untitled_subgraph_that_already_has_the_prefix", async
     assert.equal(await getSavedDiagram(), prefixed);
 });
 
+function buildLineFormDiagram(subgraphLine: string, arrowEnd: string) {
+    return `flowchart TD
+  B_Start["Start"]
+  ${subgraphLine}
+    B_One["One"]
+  end
+${arrowEnd}`;
+}
+
+for (const [oldLine, savedLine, oldArrow, savedArrow] of [
+    ["subgraph my-group", "subgraph SG_my-group [my-group]", "  B_Start --> my-group", "  B_Start --> SG_my-group"],
+    ["subgraph my-group [T]", "subgraph SG_my-group [T]", "  B_Start --> my-group", "  B_Start --> SG_my-group"],
+    ["subgraph My Title", "subgraph My Title", "  B_Start --> B_One", "  B_Start --> B_One"],
+    ['subgraph "Title"', 'subgraph "Title"', "  B_Start --> B_One", "  B_Start --> B_One"],
+]) {
+    test(`test_a_save_writes_the_line_${oldLine}`, async () => {
+        await loadDiagramText(buildLineFormDiagram(oldLine, oldArrow));
+        await clickSaveButton();
+        assert.equal(await getSavedDiagram(), buildLineFormDiagram(savedLine, savedArrow));
+        assert.deepEqual(await executeExpression("pageErrors"), []);
+    });
+
+    test(`test_the_diagram_draws_the_same_blocks_after_a_save_of_the_line_${oldLine}`, async () => {
+        await loadDiagramText(buildLineFormDiagram(oldLine, oldArrow));
+        assert.equal(await listDrawnNodeIds(), "B_One,B_Start");
+        await executeAndWaitForRender(() => executeExpression("render()"));
+        await clickSaveButton();
+        await waitForTwoFrames();
+        assert.equal(await listDrawnNodeIds(), "B_One,B_Start");
+        assert.equal(await executeExpression("document.querySelectorAll('#diagram g.cluster').length"), 1);
+        assert.equal(await executeExpression("document.getElementById('error').textContent"), "");
+        assert.deepEqual(await executeExpression("pageErrors"), []);
+    });
+}
+
+test("test_a_click_selects_the_box_of_a_subgraph_id_with_a_hyphen", async () => {
+    await loadDiagramText(buildLineFormDiagram("subgraph my-group [T]", "  B_Start --> my-group"));
+    await clickSaveButton();
+    await waitForExpression(`!!document.querySelector('#diagram g.cluster[id$="-SG_my-group"]')`);
+    await clickSubgraphWithMouse("SG_my-group");
+    assert.equal(await countSelectedSubgraphs("SG_my-group"), 1);
+    assert.deepEqual(await executeExpression("pageErrors"), []);
+});
+
+test("test_a_click_on_a_block_leaves_the_box_of_a_subgraph_id_with_a_hyphen", async () => {
+    await loadDiagramText(buildLineFormDiagram("subgraph SG_my-group [T]", "  B_Start --> B_One"));
+    await clickSubgraphWithMouse("SG_my-group");
+    await executeExpression("document.querySelector('#diagram g.node[id*=\"flowchart-B_Start-\"]').dispatchEvent(new MouseEvent('click', { bubbles: true }))");
+    await waitForEditorAction();
+    assert.equal(await countSelectedSubgraphs("SG_my-group"), 0);
+    assert.equal(await executeExpression("document.getElementById('nodeNameInput').value"), "Start");
+});
+
 // The user asked for the title on a save only, not on an unchanged name in the inspector.
 // test("test_an_unchanged_name_of_an_untitled_subgraph_keeps_the_old_id_as_the_title", async () => {
 //     await loadDiagramText(UNTITLED_DIAGRAM);

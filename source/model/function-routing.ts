@@ -1,5 +1,8 @@
 import type { EditorNode } from './editor-types.ts';
-import { listSubgraphIds } from './editor-parse.ts';
+// import { listSubgraphIds } from './editor-parse.ts';
+import { ID_PATTERN, listSubgraphIds } from './editor-parse.ts';
+
+const LEADING_ID_RE = new RegExp(`^${ID_PATTERN}`);
 
 type Edge = [string, string];
 
@@ -20,8 +23,10 @@ function isFunctionNode(node: EditorNode): boolean {
 }
 
 function leadingId(segment: string): string {
-  const match = segment.trim().match(/^([A-Za-z0-9_]+)/);
-  return match ? match[1] : segment.trim();
+  // const match = segment.trim().match(/^([A-Za-z0-9_]+)/);
+  // return match ? match[1] : segment.trim();
+  const match = segment.trim().match(LEADING_ID_RE);
+  return match ? match[0] : segment.trim();
 }
 
 function parseDeclaration(line: string, lineIndex: number): EditorNode | null {

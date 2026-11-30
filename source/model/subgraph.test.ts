@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 
 import { parseEditorGraph } from "./editor-graph-parse.ts";
 import { checkSubgraphId } from "./node-name.ts";
-import { buildSubgraphRenamedSource, buildSubgraphTitledSource, findSubgraph } from "./subgraph.ts";
+import { buildSubgraphPrefixedSource, buildSubgraphRenamedSource, buildSubgraphTitledSource, findSubgraph, findSubgraphPrefixRenames } from "./subgraph.ts";
+import { parseRoutingGraph } from "./function-routing.ts";
 
 const source = `flowchart TD
   B_Start["The group starts"]
@@ -47,6 +48,65 @@ test("test_a_subgraph_rename_changes_the_ends_of_the_invisible_links", () => {
     const linked = "flowchart TD\n  subgraph one\n  end\n  one ~~~ two ~~~ one\n  subgraph two\n  end";
     const expected = "flowchart TD\n  subgraph SG_one\n  end\n  SG_one ~~~ two ~~~ SG_one\n  subgraph two\n  end";
     assert.equal(buildSubgraphRenamedSource(parseEditorGraph(linked).graph, "one", "SG_one"), expected);
+});
+
+function buildPrefixedText(text: string) {
+    return buildSubgraphPrefixedSource(text, findSubgraphPrefixRenames(text.split("\n")));
+}
+
+function buildHyphenDiagram(subgraphLine: string, id: string) {
+    return `flowchart TD
+  B_Start["Start"]
+  ${subgraphLine}
+    B_One["One"]
+  end
+  B_Start --> ${id}
+  ${id}-->B_Start
+  ${id}---B_One
+  B_One-.->${id}
+  style ${id} stroke:#ff0000
+  classDef Question fill:#79d4fb,stroke:#000000
+  class ${id} Question`;
+}
+
+for (const [subgraphLine, savedLine] of [
+    ["subgraph my-group", "subgraph SG_my-group [my-group]"],
+    ["subgraph my-group [T]", "subgraph SG_my-group [T]"],
+]) {
+    test(`test_a_save_renames_every_reference_of_the_line_${subgraphLine}`, () => {
+        assert.equal(buildPrefixedText(buildHyphenDiagram(subgraphLine, "my-group")), buildHyphenDiagram(savedLine, "SG_my-group"));
+    });
+
+    test(`test_the_editor_finds_no_problem_after_a_save_of_the_line_${subgraphLine}`, () => {
+        assert.deepEqual(parseEditorGraph(buildHyphenDiagram(savedLine, "SG_my-group")).problems, []);
+    });
+}
+
+for (const subgraphLine of ["subgraph My Title", 'subgraph "Title"', 'subgraph "My Title"', "subgraph My Title [T]", "subgraph a.b"]) {
+    test(`test_a_save_does_not_change_a_line_with_no_editor_id_${subgraphLine}`, () => {
+        const text = `flowchart TD\n  ${subgraphLine}\n    B_One["One"]\n  end`;
+        assert.equal(buildPrefixedText(text), text);
+    });
+}
+
+test("test_a_save_prefixes_a_subgraph_line_that_ends_with_a_semicolon", () => {
+    assert.equal(buildPrefixedText("flowchart TD\n  subgraph one;\n  end"), "flowchart TD\n  subgraph SG_one [one]\n  end");
+});
+
+test("test_a_subgraph_rename_keeps_a_longer_id_with_a_hyphen", () => {
+    const text = "flowchart TD\n  subgraph group\n  end\n  subgraph my-group\n  end\n  my-group --> group-two\n  style group-two stroke:#ff0000";
+    const expected = text.replace("subgraph group\n", "subgraph box\n");
+    assert.equal(buildSubgraphRenamedSource(parseEditorGraph(text).graph, "group", "box"), expected);
+});
+
+test("test_an_unchanged_subgraph_name_with_a_hyphen_is_accepted", () => {
+    const { graph } = parseEditorGraph("flowchart TD\n  subgraph SG_my-group\n  end");
+    assert.deepEqual(checkSubgraphId(graph, "SG_my-group", "my-group"), { fullId: "SG_my-group" });
+});
+
+test("test_functions_only_skips_the_arrows_of_a_subgraph_id_with_a_hyphen", () => {
+    const text = buildHyphenDiagram("subgraph SG_my-group", "SG_my-group");
+    assert.deepEqual(parseRoutingGraph(text).edges, []);
 });
 
 function renameGroupToBoxInLine(line: string) {
