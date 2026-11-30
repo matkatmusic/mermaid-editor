@@ -1,4 +1,5 @@
 import { KEY_GROUPS } from "./key-list.ts";
+import { getPlatformKeyText } from "../../model/key-names.ts";
 import { DEFAULT_DRAWER_FONT_SIZE_PX, DEFAULT_INSPECTOR_FONT_SIZE_PX } from "../../model/editor-types.ts";
 
 export const headerBarStyle = `  /* #header { display: flex; gap: 8px; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--line); } */
@@ -68,7 +69,8 @@ function buildKeyTableRows() {
     for (const group of KEY_GROUPS) {
         rows += `<tr><th colspan="2">${convertKeyTextToHtml(group.title)}</th></tr>`;
         for (const [keys, action] of group.keys)
-            rows += `<tr><td>${convertKeyTextToHtml(keys)}</td><td>${convertKeyTextToHtml(action)}</td></tr>`;
+            // rows += `<tr><td>${convertKeyTextToHtml(keys)}</td><td>${convertKeyTextToHtml(action)}</td></tr>`;
+            rows += `<tr><td>${convertKeyTextToHtml(getPlatformKeyText(keys))}</td><td>${convertKeyTextToHtml(action)}</td></tr>`;
     }
     return rows;
 }
