@@ -364,14 +364,18 @@ export function buildChoicesRemovedSource(graph: EditorGraph, questionId: string
         appendInlineDecl(inner, otherEndpoint, graph, newLines);
     }
   }
+  // const removedIds = listIdsWithChoices(graph, [questionId]);
+  // removedIds.delete(questionId);
   // An arrow that shares a removed line stays, if it does not leave the decision and does not touch a removed choice.
   for (const edge of graph.allEdges) {
     if (!removedLineIndexes.has(edge.lineIndex))
       continue;
     if (edge.from === questionId)
       continue;
+    // if (removedIds.has(edge.from))
     if (removedChoiceIds.has(edge.from))
       continue;
+    // if (removedIds.has(edge.to))
     if (removedChoiceIds.has(edge.to))
       continue;
     const arrow = edge.label ? `-- "${edge.label}" -->` : '-->';
