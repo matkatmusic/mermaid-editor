@@ -8,7 +8,8 @@ import { checkNodeName, checkSubgraphId, getNodeNamePart, getParentQuestionId, g
 import type { NameCheck } from '../../model/node-name.ts';
 // import { decisionShapeRow, decisionShapeSwitch, nodeKindChoiceBox, nodeKindQuestionBox, nodeKindStaticBox, nodeNameInput, nodeParentLabel, destinationRow, destinationSelect, nodeAlignRow, nodeClassRow, nodeInspector, nodeInspectorActions, nodeInspectorControls, nodeInspectorDismissBtn, nodeInspectorRemovalPreview, nodeInspectorTitle, nodeNotesInput, nodeNotesRow, nodeTextInput, walkBackBtn } from '../../app/dom.ts';
 import { decisionShapeRow, decisionShapeSwitch, inspectorNotice, nodeKindChoiceBox, nodeKindQuestionBox, nodeKindStaticBox, nodeNameCheck, nodeNameInput, nodeParentLabel, destinationRow, destinationSelect, nodeAlignRow, nodeClassRow, nodeInspector, nodeInspectorActions, nodeInspectorControls, nodeInspectorDismissBtn, nodeInspectorRemovalPreview, nodeInspectorTitle, nodeNotesInput, nodeNotesRow, nodeTextInput, walkBackBtn, nodeLevelRow, nodeLevelSelect } from '../../app/dom.ts';
-import { nodeKindRow } from '../../app/dom.ts';
+// import { nodeKindRow } from '../../app/dom.ts';
+import { nodeCopyIdBtn, nodeKindRow } from '../../app/dom.ts';
 import { renderMultiNodeInspector } from './multi-node-inspector.ts';
 import { findSubgraph } from '../../model/subgraph.ts';
 import type { Subgraph } from '../../model/subgraph.ts';
@@ -64,6 +65,8 @@ export function showNameCheck(check: NameCheck) {
   const isError = 'error' in check;
   nodeNameCheck.textContent = isError ? check.error : `result: ${check.fullId}`;
   nodeNameCheck.classList.toggle('error', isError);
+  nodeCopyIdBtn.hidden = isError;
+  nodeCopyIdBtn.dataset.fullId = isError ? '' : check.fullId;
 }
 
 export function isNodeNameBoxInvalid() {

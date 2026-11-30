@@ -41,6 +41,8 @@ export const inspectorStyle = `  #nodeActions[inert], #nodeInspector [inert] { o
   /* #nodeNameCheck { flex: 0 1 auto; min-width: 0; max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; } */
   #nodeNameCheck { flex: 0 1 auto; min-width: 0; max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   #nodeNameCheck.error { color: #b00020; }
+  #nodeCopyIdBtn { flex: none; }
+  #multiCopyIdsBtn { color: #000; }
   #nodeNotesInput { flex: 1; min-width: 0; box-sizing: border-box; resize: none; padding: 6px 8px; border: 2px solid var(--border-input); border-radius: 4px; font: inherit; }
   /* #nodeNotesRow { flex: 1 1 220px; min-width: 220px; } */
   /* #nodeNotesRow[hidden] { display: none; } */
@@ -177,7 +179,7 @@ export const inspectorMarkup = `<aside id="nodeInspector" role="dialog" aria-lab
       </div>
     </div>
   </div>
-  <label class="inspector-text-row"><span>Node Name:</span><input id="nodeNameInput" type="text" spellcheck="false" autocomplete="off"><div id="nodeNameCheck" role="status"></div></label>
+  <label class="inspector-text-row"><span>Node Name:</span><input id="nodeNameInput" type="text" spellcheck="false" autocomplete="off"><div id="nodeNameCheck" role="status"></div><button type="button" id="nodeCopyIdBtn">copy ID</button></label>
   </div>
   <div id="nodeTextNotesRow">
   <div id="nodeTextColumn">
@@ -248,6 +250,7 @@ export const inspectorMarkup = `<aside id="nodeInspector" role="dialog" aria-lab
         <button type="button" data-action="remove-disconnect-child" title="Disconnect Child and Delete Node" aria-label="Disconnect Child and Delete Node"><svg viewBox="0 0 48 40" aria-hidden="true">${ACTION_ICONS['remove-disconnect-child']}</svg></button>
         <button type="button" id="multiSwapBtn" title="Swap Positions" aria-label="Swap Positions" hidden><svg viewBox="0 0 48 40" aria-hidden="true">${ACTION_ICONS['swap-nodes']}</svg></button>
         <button type="button" id="multiLinkBtn" title="Link: add an arrow from the first selected node to the second" aria-label="Link the two nodes" hidden><svg viewBox="0 0 48 40" aria-hidden="true">${ACTION_ICONS['link-nodes']}</svg></button>
+        <button type="button" id="multiCopyIdsBtn">copy IDs</button>
       </div>
     </div>
   </div>

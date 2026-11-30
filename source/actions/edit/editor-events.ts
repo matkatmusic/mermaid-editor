@@ -1,6 +1,7 @@
 // import { codeBox, diagramBox, outputBox, phoneDiagramBox } from '../../app/dom.ts';
 // import { codeBox, copyIdOnSelectBtn, diagramBox, outputBox, phoneDiagramBox } from '../../app/dom.ts';
-import { codeBox, copyIdOnSelectToggle, diagramBox, outputBox, phoneDiagramBox } from '../../app/dom.ts';
+// import { codeBox, copyIdOnSelectToggle, diagramBox, outputBox, phoneDiagramBox } from '../../app/dom.ts';
+import { codeBox, copyIdOnSelectToggle, diagramBox, multiCopyIdsBtn, nodeCopyIdBtn, outputBox, phoneDiagramBox } from '../../app/dom.ts';
 // import { getNodeId } from '../../views/main-diagram/render-helpers.ts';
 import { getNodeId, getSubgraphId } from '../../views/main-diagram/render-helpers.ts';
 import { selectEditorNode } from './editor-actions.ts';
@@ -67,7 +68,7 @@ const selectClickedNode = (event: MouseEvent) => {
   if (isCommandKeyHeld(event)) {
     if (id) {
       toggleNodeInSelection(id);
-      copyNodeIdsOnSelect(event, getSelectedNodeIds());
+      // copyNodeIdsOnSelect(event, getSelectedNodeIds());
       return;
     }
   }
@@ -82,7 +83,7 @@ const selectClickedNode = (event: MouseEvent) => {
   selectEditorNode(id);
   saveEditorViewState();
   if (id) {
-    copyNodeIdsOnSelect(event, [id]);
+    // copyNodeIdsOnSelect(event, [id]);
     // In the downstream view a plain click filters; shift-click and command-click returned above.
     if (state.pathView?.kind === 'downstream') {
       filterDownstreamView(id);
@@ -96,6 +97,16 @@ const selectClickedNode = (event: MouseEvent) => {
   }
 };
 outputBox.addEventListener('click', selectClickedNode);
+
+async function copyShownNodeId() {
+    await navigator.clipboard.writeText(nodeCopyIdBtn.dataset.fullId!);
+}
+nodeCopyIdBtn.addEventListener('click', copyShownNodeId);
+
+async function copySelectedNodeIds() {
+    await navigator.clipboard.writeText(getSelectedNodeIds().join('\n'));
+}
+multiCopyIdsBtn.addEventListener('click', copySelectedNodeIds);
 
 // A Shift mouse-down makes the browser extend the text selection from the Editor drawer to the click.
 outputBox.addEventListener('mousedown', (event) => {

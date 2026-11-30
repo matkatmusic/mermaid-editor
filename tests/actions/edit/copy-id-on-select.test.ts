@@ -77,10 +77,51 @@ test('test_copy_id_on_select_is_on_at_first_load', async () => {
     assert.equal(await readToggleChecked(), true);
 });
 
-test('test_click_on_a_block_copies_its_id_when_on', async () => {
+// Disabled: a click on a node copies nothing.
+test.skip('test_click_on_a_block_copies_its_id_when_on', async () => {
     await startCopyTest();
     await clickNodeWithMouse('B_B');
     assert.deepEqual(await readCopiedTexts(), ['B_B']);
+});
+
+test('test_clicks_on_blocks_keep_the_text_of_the_clipboard', async () => {
+    await startCopyTest();
+    await executeExpression("navigator.clipboard.writeText('X')");
+    await clickNodeWithMouse('B_B');
+    await clickNodeWithMouse('B_C', Modifier.Meta);
+    assert.deepEqual(await readCopiedTexts(), ['X']);
+});
+
+test('test_copy_id_button_sits_directly_after_the_name_check', async () => {
+    await startCopyTest();
+    await clickNodeWithMouse('B_B');
+    assert.equal(await executeExpression("document.getElementById('nodeNameCheck').nextElementSibling.id"), 'nodeCopyIdBtn');
+    assert.equal(await executeExpression("document.getElementById('nodeCopyIdBtn').textContent"), 'copy ID');
+});
+
+test('test_copy_id_button_copies_the_id_of_the_selected_block', async () => {
+    await startCopyTest();
+    await clickNodeWithMouse('B_B');
+    await clearCopiedTexts();
+    await dispatchClickWithMouse('#nodeCopyIdBtn');
+    assert.deepEqual(await readCopiedTexts(), ['B_B']);
+});
+
+test('test_copy_id_button_is_hidden_while_the_name_check_shows_an_error', async () => {
+    await startCopyTest();
+    await clickNodeWithMouse('B_B');
+    await executeExpression("(() => { const box = document.getElementById('nodeNameInput'); box.focus(); box.select(); })()");
+    await send('Input.insertText', { text: 'bad-name' });
+    assert.equal(await executeExpression("document.getElementById('nodeCopyIdBtn').checkVisibility()"), false);
+});
+
+test('test_copy_ids_button_copies_the_selected_ids_in_click_order', async () => {
+    await startCopyTest();
+    await clickNodeWithMouse('B_C');
+    await clickNodeWithMouse('B_A', Modifier.Meta);
+    await clearCopiedTexts();
+    await dispatchClickWithMouse('#multiCopyIdsBtn');
+    assert.deepEqual(await readCopiedTexts(), ['B_C\nB_A']);
 });
 
 test('test_click_on_a_block_copies_nothing_when_off', async () => {
@@ -106,7 +147,8 @@ test('test_search_selection_copies_nothing', async () => {
     assert.deepEqual(await readCopiedTexts(), []);
 });
 
-test('test_command_click_on_a_second_block_copies_both_ids_in_click_order', async () => {
+// Disabled: a click on a node copies nothing.
+test.skip('test_command_click_on_a_second_block_copies_both_ids_in_click_order', async () => {
     await startCopyTest();
     await clickNodeWithMouse('B_C');
     await clearCopiedTexts();
@@ -114,7 +156,8 @@ test('test_command_click_on_a_second_block_copies_both_ids_in_click_order', asyn
     assert.deepEqual(await readCopiedTexts(), ['B_C\nB_A']);
 });
 
-test('test_command_click_that_takes_a_block_out_copies_the_ids_that_stay', async () => {
+// Disabled: a click on a node copies nothing.
+test.skip('test_command_click_that_takes_a_block_out_copies_the_ids_that_stay', async () => {
     await startCopyTest();
     await clickNodeWithMouse('B_A');
     await clickNodeWithMouse('B_B', Modifier.Meta);
@@ -133,7 +176,8 @@ test('test_command_click_that_takes_out_the_last_block_copies_nothing', async ()
     assert.deepEqual(await readCopiedTexts(), []);
 });
 
-test('test_first_shift_click_copies_the_id', async () => {
+// Disabled: a click on a node copies nothing.
+test.skip('test_first_shift_click_copies_the_id', async () => {
     await startCopyTest();
     await clickNodeWithMouse('B_B', Modifier.Shift);
     assert.deepEqual(await readCopiedTexts(), ['B_B']);
