@@ -159,6 +159,48 @@ test("test_connect_of_a_decision_whose_kept_choice_has_no_child_leaves_no_choice
     assert.deepEqual(await readDrawnArrows(), ['B_MIDDLE>B_END', 'B_TOP>B_MIDDLE']);
 });
 
+async function openLines(lines: string[]) {
+    await openDiagram();
+    await setEditorSource(lines.join('\n'));
+}
+
+async function removeWithDeleteKey(lines: string[], id: string) {
+    await openLines(lines);
+    await clickNodeWithMouse(id);
+    await pressDeleteKey(KeyName.Delete, Modifier.None);
+}
+
+// The text itself: a drawing does not show an arrow to a removed id.
+async function readArrowLines() {
+    return (await readBodyLines()).filter((line) => line.includes('-->')).sort();
+}
+
+const FOUR_BLOCKS = ['flowchart TD', '  B_A["A"]', '  B_B["B"]', '  B_C["C"]', '  B_D["D"]'];
+const ONE_DECISION = ['flowchart TD', '  B_A["A"]', '  B_C["C"]', '  B_D["D"]', '  B_O["O"]', '  Q_ASK{"Ask?"}', '  Q_CHOICE_ASK_YES["Yes"]'];
+
+test("test_connect_of_a_block_on_a_chain_line_keeps_the_other_arrow_of_the_line", async () => {
+    await removeWithDeleteKey([...FOUR_BLOCKS, '  B_A --> B_B --> B_C --> B_D'], "B_B");
+    assert.deepEqual(await readArrowLines(), ['  B_A --> B_C', '  B_C --> B_D']);
+});
+
+test("test_connect_of_a_decision_keeps_the_other_arrows_of_its_chain_lines", async () => {
+    await removeWithDeleteKey([...ONE_DECISION, '  B_O --> B_A --> Q_ASK', '  Q_ASK --> Q_CHOICE_ASK_YES', '  Q_CHOICE_ASK_YES --> B_C --> B_D'], "Q_ASK");
+    assert.deepEqual(await readArrowLines(), ['  B_A --> B_C', '  B_C --> B_D', '  B_O --> B_A']);
+});
+
+test("test_connect_of_a_choice_keeps_the_other_arrow_of_its_chain_line", async () => {
+    await removeWithDeleteKey([...ONE_DECISION, '  Q_ASK --> Q_CHOICE_ASK_YES', '  Q_CHOICE_ASK_YES --> B_C --> B_D'], "Q_CHOICE_ASK_YES");
+    assert.deepEqual(await readArrowLines(), ['  B_C --> B_D']);
+});
+
+test("test_remove_choices_keeps_the_other_arrow_of_a_chain_line", async () => {
+    await openLines([...ONE_DECISION, '  Q_ASK --> Q_CHOICE_ASK_YES', '  Q_CHOICE_ASK_YES --> B_C --> B_D']);
+    await selectEditorNode("Q_ASK");
+    await executeExpression(`document.querySelector('#nodeInspectorButtonsRow button[data-action="remove-choices"]').click()`);
+    await waitForEditorAction();
+    assert.deepEqual(await readArrowLines(), ['  B_C --> B_D']);
+});
+
 test("test_command_delete_removes_every_selected_block_with_one_undo_step", async () => {
     await openDiagram();
     await clickNodeWithMouse("B_AFTER_YES");

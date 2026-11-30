@@ -188,6 +188,17 @@ export function buildChoiceRemovedSource(graph: EditorGraph, id: string) {
     if (otherEndpoint !== id)
       appendInlineDecl(edge, otherEndpoint, graph, newLines);
   }
+  // An arrow that shares a removed line and does not touch the removed node stays.
+  for (const edge of graph.allEdges) {
+    if (!removedLineIndexes.has(edge.lineIndex))
+      continue;
+    if (edge.from === id)
+      continue;
+    if (edge.to === id)
+      continue;
+    const arrow = edge.label ? `-- "${edge.label}" -->` : '-->';
+    newLines.push(`  ${edge.from} ${arrow} ${edge.to}`);
+  }
   return buildSourceWithLinesReplaced(graph, removedLineIndexes, newLines);
 }
 
@@ -217,6 +228,17 @@ export function buildBlockRemovedSource(graph: EditorGraph, id: string) {
   for (const predecessor of predecessors)
     for (const successor of successors)
       newLines.push(`  ${predecessor} --> ${successor}`);
+  // An arrow that shares a removed line and does not touch the removed node stays.
+  for (const edge of graph.allEdges) {
+    if (!removedLineIndexes.has(edge.lineIndex))
+      continue;
+    if (edge.from === id)
+      continue;
+    if (edge.to === id)
+      continue;
+    const arrow = edge.label ? `-- "${edge.label}" -->` : '-->';
+    newLines.push(`  ${edge.from} ${arrow} ${edge.to}`);
+  }
   return buildSourceWithLinesReplaced(graph, removedLineIndexes, newLines);
 }
 
@@ -268,6 +290,18 @@ export function buildQuestionRemovedSource(graph: EditorGraph, questionId: strin
     for (const predecessor of predecessors)
       newLines.push(`  ${predecessor} --> ${keepSuccessor}`);
   }
+  const removedIds = listIdsWithChoices(graph, [questionId]);
+  // An arrow that shares a removed line and does not touch a removed node stays.
+  for (const edge of graph.allEdges) {
+    if (!removedLineIndexes.has(edge.lineIndex))
+      continue;
+    if (removedIds.has(edge.from))
+      continue;
+    if (removedIds.has(edge.to))
+      continue;
+    const arrow = edge.label ? `-- "${edge.label}" -->` : '-->';
+    newLines.push(`  ${edge.from} ${arrow} ${edge.to}`);
+  }
   return buildSourceWithLinesReplaced(graph, removedLineIndexes, newLines);
 }
 
@@ -299,6 +333,21 @@ export function buildChoicesRemovedSource(graph: EditorGraph, questionId: string
       if (otherEndpoint !== choiceNodeId)
         appendInlineDecl(inner, otherEndpoint, graph, newLines);
     }
+  }
+  const removedIds = listIdsWithChoices(graph, [questionId]);
+  removedIds.delete(questionId);
+  // An arrow that shares a removed line stays, if it does not leave the decision and does not touch a removed choice.
+  for (const edge of graph.allEdges) {
+    if (!removedLineIndexes.has(edge.lineIndex))
+      continue;
+    if (edge.from === questionId)
+      continue;
+    if (removedIds.has(edge.from))
+      continue;
+    if (removedIds.has(edge.to))
+      continue;
+    const arrow = edge.label ? `-- "${edge.label}" -->` : '-->';
+    newLines.push(`  ${edge.from} ${arrow} ${edge.to}`);
   }
   return buildSourceWithLinesReplaced(graph, removedLineIndexes, newLines);
 }
