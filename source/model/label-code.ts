@@ -14,7 +14,10 @@ export function buildSourceWithCodeTags(source: string) {
     if (!quoted.startsWith('"'))
       return quoted;
     const withBackticks = quoted.slice(1, -1).replace(/#96;/g, '`');
-    const withCodeBlocks = withBackticks.replace(FENCED_CODE_BLOCK_PATTERN, (_block, codeText: string) => {
+    // Mermaid reads "#word;" as a code. The Node text field reads only #quot; as one, so each other "#" is drawn as typed.
+    const withLiteralNumberSigns = withBackticks.replace(/#(?!quot;)(?=\w+;)/g, '#35;');
+    // const withCodeBlocks = withBackticks.replace(FENCED_CODE_BLOCK_PATTERN, (_block, codeText: string) => {
+    const withCodeBlocks = withLiteralNumberSigns.replace(FENCED_CODE_BLOCK_PATTERN, (_block, codeText: string) => {
       const codeLines = codeText.split(CODE_LINE_BREAK_PATTERN).map((codeLine: string) => codeLine.replace(/&/g, '#amp;').replace(/</g, '#lt;').replace(/>/g, '#gt;').replace(/`/g, '#96;'));
       return `<code style='${CODE_BLOCK_STYLE}'>${codeLines.join('<br/>')}</code>`;
     });
