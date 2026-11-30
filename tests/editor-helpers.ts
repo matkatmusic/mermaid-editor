@@ -70,6 +70,11 @@ export async function setEditorSource(source: string) {
   await executeExpression(`codeBox.value = ${JSON.stringify(source)}; codeBox.dispatchEvent(new Event('input')); clearTimeout(typingBurstTimer); typingBurstTimer = undefined; editorHistory = [codeBox.value]; editorHistoryIndex = 0; render()`);
 }
 
+// A typed 'input' leaves a timer that can add an undo step in a later test.
+export async function stopTypingBurst() {
+  await executeExpression("clearTimeout(typingBurstTimer); typingBurstTimer = undefined");
+}
+
 export async function getOutputScrollTop() {
   return executeExpression("document.getElementById('output').scrollTop");
 }

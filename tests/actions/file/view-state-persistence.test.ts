@@ -3,10 +3,11 @@ import assert from "node:assert/strict";
 import { registerBrowserHooks, SERVER_PORT } from "../../browser-harness.ts";
 // import { executeExpression, waitForRender, waitMilliseconds } from "../../cdp.ts";
 import { executeExpression, waitForRender, waitForExpression } from "../../cdp.ts";
-import { openEditorDrawer, resetEditorFixture, dispatchNodeClick } from "../../editor-helpers.ts";
+import { openEditorDrawer, resetEditorFixture, dispatchNodeClick, stopTypingBurst } from "../../editor-helpers.ts";
 import { EDITOR_FIXTURE_NAME, SEARCH_FIXTURE } from "../../fixtures.ts";
 
 registerBrowserHooks(import.meta.url, openEditorDrawer);
+test.afterEach(stopTypingBurst);
 
 function readTrailerNodeId(sourceText: string): string | null {
   const trailerMatch = sourceText.match(/^%% (\{.*\})$/m);
