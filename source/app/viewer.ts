@@ -27,6 +27,8 @@ import '../actions/edit/node-resize.ts';
 import '../views/main-diagram/viewport-menu.ts';
 import '../actions/navigation/path-view.ts';
 import '../actions/navigation/source-click.ts';
+import { readMainDrawnText } from '../views/main-diagram/main-drawn-text.ts';
+import { readPhoneDrawnText } from '../views/phone/phone-drawn-text.ts';
 
 // render();
 // loadList();
@@ -56,6 +58,7 @@ loadLastOpened();
 
 // Object.assign(window, { render, loadDiagram, showOpenedFile, codeBox, getNodeId, selectEditorNode, addQuestionAfter, addBlockAfter, removeQuestion, removeBlock, addChoice, removeChoice, removeChoices, applyEditorUndo, applyEditorRedo, insertStaticBefore, insertDecisionBefore, listAllPathIds, setNodeSize, findRouteIdsToNode });
 // viewer.js is built in its own scope: only these names are on the page, for the tests.
-Object.assign(window, { render, loadDiagram, showOpenedFile, codeBox, getNodeId, selectEditorNode, addQuestionAfter, addBlockAfter, removeQuestion, removeBlock, addChoice, removeChoice, removeChoices, applyEditorUndo, applyEditorRedo, insertStaticBefore, insertDecisionBefore, listAllPathIds, setNodeSize, findRouteIdsToNode, state, phonePath, errorLog, searchInput, getEditorGraph });
+// Object.assign(window, { render, loadDiagram, showOpenedFile, codeBox, getNodeId, selectEditorNode, addQuestionAfter, addBlockAfter, removeQuestion, removeBlock, addChoice, removeChoice, removeChoices, applyEditorUndo, applyEditorRedo, insertStaticBefore, insertDecisionBefore, listAllPathIds, setNodeSize, findRouteIdsToNode, state, phonePath, errorLog, searchInput, getEditorGraph });
+Object.assign(window, { render, loadDiagram, showOpenedFile, codeBox, getNodeId, selectEditorNode, addQuestionAfter, addBlockAfter, removeQuestion, removeBlock, addChoice, removeChoice, removeChoices, applyEditorUndo, applyEditorRedo, insertStaticBefore, insertDecisionBefore, listAllPathIds, setNodeSize, findRouteIdsToNode, state, phonePath, errorLog, searchInput, getEditorGraph, readMainDrawnText, readPhoneDrawnText });
 // A getter, because the count changes.
 Object.defineProperty(window, 'pendingSaveCount', { get: () => pendingSaveCount });
