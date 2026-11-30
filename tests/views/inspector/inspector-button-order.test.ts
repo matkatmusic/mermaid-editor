@@ -21,7 +21,7 @@ async function listShownButtonsLeftToRight(nodeId: string): Promise<string[]> {
 
 test("test_a_static_block_shows_remove_then_static_then_decision_buttons_then_walk_back", async () => {
     assert.deepEqual(await listShownButtonsLeftToRight("B_A"), [
-        "remove",
+        "remove", "remove-disconnect-child",
         "insert-static-after", "insert-static-before",
         "insert-decision-after", "insert-decision-before", "add-decision-after",
         "walkBackBtn",
@@ -30,7 +30,7 @@ test("test_a_static_block_shows_remove_then_static_then_decision_buttons_then_wa
 
 test("test_a_decision_shows_remove_then_static_then_decision_buttons_then_walk_back", async () => {
     assert.deepEqual(await listShownButtonsLeftToRight("Q_ASK"), [
-        "remove",
+        "remove", "remove-disconnect-child",
         "insert-static-before",
         "remove-choices", "insert-decision-before", "add-choice",
         "walkBackBtn",
@@ -39,7 +39,7 @@ test("test_a_decision_shows_remove_then_static_then_decision_buttons_then_walk_b
 
 test("test_a_choice_shows_remove_then_static_then_decision_buttons_then_walk_back", async () => {
     assert.deepEqual(await listShownButtonsLeftToRight("Q_CHOICE_ASK_YES"), [
-        "remove",
+        "remove", "remove-disconnect-child",
         "insert-static-after", "add-static-after",
         "insert-decision-after", "add-decision-after",
         "walkBackBtn",

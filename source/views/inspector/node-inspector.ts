@@ -116,6 +116,7 @@ nodeNameInput.addEventListener('input', forceNodeNameFormat);
 // The inspector buttons that a view can refuse; a button that is not listed is always allowed.
 const VIEW_EDIT_BY_ACTION: Record<string, ViewEdit> = {
   'remove': 'removeNode',
+  'remove-disconnect-child': 'removeNode',
   'remove-choices': 'removeChoices',
   'add-choice': 'addChoice',
   'add-static-after': 'addStaticAfter',
@@ -240,7 +241,11 @@ export function renderNodeInspector() {
   }
   const hasParent = graph.edges.some((edge) => edge.to === node.id);
   walkBackBtn.disabled = !hasParent;
-  const actions: HTMLButtonElement[] = [createInspectorActionButton('remove', 'Remove')];
+  // const actions: HTMLButtonElement[] = [createInspectorActionButton('remove', 'Remove')];
+  const actions: HTMLButtonElement[] = [
+    createInspectorActionButton('remove', 'Connect Parent to Child and Delete Node'),
+    createInspectorActionButton('remove-disconnect-child', 'Disconnect Child and Delete Node'),
+  ];
   if (node.kind === 'question')
     actions.push(
       // createInspectorActionButton('add-choice', 'Add choice'),

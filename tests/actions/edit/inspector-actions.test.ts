@@ -11,7 +11,9 @@ test('test_inspector_add_after_controls_exist_only_for_static_and_choice_blocks'
   await resetEditorFixture();
   await dispatchNodeClick('B_LetGo');
   assert.deepEqual(await inspectorActions(), [
-    { action: 'remove', text: 'Remove', spanTwoColumns: false },
+    // { action: 'remove', text: 'Remove', spanTwoColumns: false },
+    { action: 'remove', text: 'Connect Parent to Child and Delete Node', spanTwoColumns: false },
+    { action: 'remove-disconnect-child', text: 'Disconnect Child and Delete Node', spanTwoColumns: false },
     // Task 178 changed the button order: static buttons before decision buttons.
     // { action: 'add-decision-after', text: 'add Decision block after', spanTwoColumns: false },
     // { action: 'insert-decision-after', text: 'Insert decision block after', spanTwoColumns: false },
@@ -26,7 +28,9 @@ test('test_inspector_add_after_controls_exist_only_for_static_and_choice_blocks'
   ]);
   await dispatchNodeClick('Q_CHOICE_Q1_NEW2');
   assert.deepEqual(await inspectorActions(), [
-    { action: 'remove', text: 'Remove', spanTwoColumns: false },
+    // { action: 'remove', text: 'Remove', spanTwoColumns: false },
+    { action: 'remove', text: 'Connect Parent to Child and Delete Node', spanTwoColumns: false },
+    { action: 'remove-disconnect-child', text: 'Disconnect Child and Delete Node', spanTwoColumns: false },
     // { action: 'add-decision-after', text: 'add Decision block after', spanTwoColumns: false },
     // { action: 'add-static-after', text: 'add static block after', spanTwoColumns: false },
     // { action: 'insert-decision-after', text: 'Insert decision block after', spanTwoColumns: false },
@@ -38,7 +42,9 @@ test('test_inspector_add_after_controls_exist_only_for_static_and_choice_blocks'
   ]);
   await dispatchNodeClick('Q_Q1');
   assert.deepEqual(await inspectorActions(), [
-    { action: 'remove', text: 'Remove', spanTwoColumns: false },
+    // { action: 'remove', text: 'Remove', spanTwoColumns: false },
+    { action: 'remove', text: 'Connect Parent to Child and Delete Node', spanTwoColumns: false },
+    { action: 'remove-disconnect-child', text: 'Disconnect Child and Delete Node', spanTwoColumns: false },
     // { action: 'add-choice', text: 'Add choice', spanTwoColumns: false },
     // { action: 'remove-choices', text: 'Remove choices', spanTwoColumns: false },
     // { action: 'insert-static-before', text: 'insert static block before', spanTwoColumns: false },

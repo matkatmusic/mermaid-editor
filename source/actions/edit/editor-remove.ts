@@ -2,10 +2,14 @@ import { state } from '../../app/state.ts';
 import { getEditorGraph } from '../../model/editor-graph.ts';
 // import { setEditorActionPromise } from '../../model/editor-metadata.ts';
 // import { appendInlineDecl, buildSourceWithLinesReplaced } from '../../model/source-edit.ts';
-import { buildBlockRemovedSource, buildChoiceRemovedSource, buildChoicesRemovedSource } from '../../model/source-edit.ts';
+// import { buildBlockRemovedSource, buildChoiceRemovedSource, buildChoicesRemovedSource } from '../../model/source-edit.ts';
+import { buildBlockRemovedSource, buildChoiceRemovedSource, buildChoicesRemovedSource, buildSourceWithNodesDisconnected, buildSourceWithNodesRemoved } from '../../model/source-edit.ts';
+import { codeBox } from '../../app/dom.ts';
+import { refuseEditInPathView } from '../navigation/path-view.ts';
 // import { applyEditorSource, selectEditorNode } from './editor-actions.ts';
 // import { applyEditorSource, selectEditorNode, setEditorActionPromise } from './editor-actions.ts';
-import { selectEditorNode, setEditorActionPromise } from './editor-actions.ts';
+// import { selectEditorNode, setEditorActionPromise } from './editor-actions.ts';
+import { executeEditorAction, selectEditorNode, setEditorActionPromise } from './editor-actions.ts';
 import { applyRemovalAndSelectNeighbor } from './editor-remove-select.ts';
 
 export function removeChoice() {
@@ -30,6 +34,32 @@ export function removeBlock() {
   selectEditorNode(null);
   // setEditorActionPromise(applyEditorSource(newSource));
   setEditorActionPromise(applyRemovalAndSelectNeighbor(newSource, removedId));
+}
+
+// "Connect Parent to Child and Delete Node" for a list of blocks. A decision keeps the path of its first choice.
+export function removeNodesAndConnectParentsToChild(ids: string[]) {
+    // One refused node stops the whole delete.
+    for (const id of ids) {
+        if (refuseEditInPathView('removeNode', id))
+            return;
+    }
+    const newSource = buildSourceWithNodesRemoved(codeBox.value, ids);
+    // Clear selection before committing so the saved metadata doesn't point at a removed node.
+    selectEditorNode(null);
+    executeEditorAction(() => applyRemovalAndSelectNeighbor(newSource, ids[ids.length - 1]));
+}
+
+// "Disconnect Child and Delete Node" for a list of blocks.
+export function removeNodesAndDisconnectChild(ids: string[]) {
+    // One refused node stops the whole delete.
+    for (const id of ids) {
+        if (refuseEditInPathView('removeNode', id))
+            return;
+    }
+    const newSource = buildSourceWithNodesDisconnected(getEditorGraph(), ids);
+    // Clear selection before committing so the saved metadata doesn't point at a removed node.
+    selectEditorNode(null);
+    executeEditorAction(() => applyRemovalAndSelectNeighbor(newSource, ids[ids.length - 1]));
 }
 
 export function removeChoices() {

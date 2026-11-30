@@ -1,0 +1,157 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { registerBrowserHooks, SERVER_PORT } from "../../browser-harness.ts";
+import { executeAndWaitForRender, executeExpression, send, waitForEditorAction } from "../../cdp.ts";
+import { openEditorDrawer, selectEditorNode } from "../../editor-helpers.ts";
+import { EDITOR_FIXTURE_NAME } from "../../fixtures.ts";
+import { KeyName, Modifier, clickNodeWithMouse } from "../../real-input.ts";
+
+registerBrowserHooks(import.meta.url, openEditorDrawer);
+
+const DIAGRAM = [
+    'flowchart TD',
+    '  B_TOP["Top"]',
+    '  B_MIDDLE["Middle"]',
+    '  B_END["End"]',
+    '  Q_ASK{"Ask?"}',
+    '  Q_CHOICE_ASK_YES["Yes"]',
+    '  Q_CHOICE_ASK_NO["No"]',
+    '  B_AFTER_YES["After yes"]',
+    '  B_AFTER_NO["After no"]',
+    '  B_TOP --> B_MIDDLE --> B_END',
+    '  B_END --> Q_ASK',
+    '  Q_ASK --> Q_CHOICE_ASK_YES',
+    '  Q_ASK --> Q_CHOICE_ASK_NO',
+    '  Q_CHOICE_ASK_YES --> B_AFTER_YES',
+    '  Q_CHOICE_ASK_NO -- "later" --> B_AFTER_NO',
+].join('\n');
+
+const ALL_ARROWS = [
+    'B_END>Q_ASK', 'B_MIDDLE>B_END', 'B_TOP>B_MIDDLE', 'Q_ASK>Q_CHOICE_ASK_NO', 'Q_ASK>Q_CHOICE_ASK_YES',
+    'Q_CHOICE_ASK_NO>B_AFTER_NO', 'Q_CHOICE_ASK_YES>B_AFTER_YES',
+];
+
+async function openDiagram() {
+    await fetch(`http://localhost:${SERVER_PORT}/api/diagrams/${EDITOR_FIXTURE_NAME}`, { method: "PUT", body: DIAGRAM });
+    await executeAndWaitForRender(() => executeExpression(`loadDiagram(${JSON.stringify(EDITOR_FIXTURE_NAME)})`));
+}
+
+function readDrawnArrows() {
+    return executeExpression<string[]>(`(() => {
+        const ids = [...getEditorGraph().nodes.keys()];
+        const drawn = [...document.querySelectorAll('#diagram path.flowchart-link')].map((path) => path.dataset.id);
+        const arrows = [];
+        for (const from of ids)
+            for (const to of ids)
+                if (drawn.some((id) => id.startsWith('L_' + from + '_' + to + '_')))
+                    arrows.push(from + '>' + to);
+        return arrows.sort();
+    })()`);
+}
+
+function readBodyLines() {
+    return executeExpression<string[]>("codeBox.value.split('\\n%%%%====')[0].split('\\n')");
+}
+
+function listLinesWithout(...removedLines: string[]) {
+    return DIAGRAM.split('\n').filter((line) => !removedLines.includes(line));
+}
+
+async function disconnectByButton(id: string) {
+    await selectEditorNode(id);
+    await executeExpression(`document.querySelector('#nodeInspectorButtonsRow button[data-action="remove-disconnect-child"]').click()`);
+    await waitForEditorAction();
+}
+
+async function pressDeleteKey(key: typeof KeyName.Delete | typeof KeyName.Backspace, modifiers: number) {
+    const keyEvent = { key, code: key, windowsVirtualKeyCode: key === "Delete" ? 46 : 8, modifiers };
+    await send("Input.dispatchKeyEvent", { type: "rawKeyDown", ...keyEvent });
+    await send("Input.dispatchKeyEvent", { type: "keyUp", ...keyEvent });
+    await waitForEditorAction();
+}
+
+test("test_the_two_remove_buttons_come_first_with_their_names", async () => {
+    await openDiagram();
+    await selectEditorNode("B_MIDDLE");
+    const buttons = await executeExpression(`[...document.querySelectorAll('#nodeInspectorButtonsRow button[data-action]')].slice(0, 2).map((button) => [button.dataset.action, button.title, button.getAttribute('aria-label')])`);
+    assert.deepEqual(buttons, [
+        ['remove', 'Connect Parent to Child and Delete Node', 'Connect Parent to Child and Delete Node'],
+        ['remove-disconnect-child', 'Disconnect Child and Delete Node', 'Disconnect Child and Delete Node'],
+    ]);
+});
+
+test("test_disconnect_of_a_block_on_a_chain_line_keeps_the_other_arrow_of_the_line", async () => {
+    await openDiagram();
+    await disconnectByButton("B_TOP");
+    assert.deepEqual(await readDrawnArrows(), ALL_ARROWS.filter((arrow) => arrow !== 'B_TOP>B_MIDDLE'));
+});
+
+test("test_disconnect_of_a_middle_block_removes_its_lines_and_adds_no_arrow_to_its_child", async () => {
+    await openDiagram();
+    await disconnectByButton("B_MIDDLE");
+    assert.deepEqual(await readBodyLines(), listLinesWithout('  B_MIDDLE["Middle"]', '  B_TOP --> B_MIDDLE --> B_END'));
+    assert.deepEqual(await readDrawnArrows(), ALL_ARROWS.filter((arrow) => !arrow.includes('B_MIDDLE')));
+});
+
+test("test_disconnect_of_a_choice_removes_its_arrows_and_keeps_the_block_after_it", async () => {
+    await openDiagram();
+    await disconnectByButton("Q_CHOICE_ASK_NO");
+    assert.deepEqual(await readBodyLines(), listLinesWithout('  Q_CHOICE_ASK_NO["No"]', '  Q_ASK --> Q_CHOICE_ASK_NO', '  Q_CHOICE_ASK_NO -- "later" --> B_AFTER_NO'));
+    assert.deepEqual(await readDrawnArrows(), ALL_ARROWS.filter((arrow) => !arrow.includes('Q_CHOICE_ASK_NO')));
+});
+
+test("test_disconnect_of_a_decision_removes_its_choices_and_keeps_the_blocks_after_them", async () => {
+    await openDiagram();
+    await disconnectByButton("Q_ASK");
+    assert.deepEqual(await readBodyLines(), listLinesWithout(
+        '  Q_ASK{"Ask?"}', '  Q_CHOICE_ASK_YES["Yes"]', '  Q_CHOICE_ASK_NO["No"]', '  B_END --> Q_ASK', '  Q_ASK --> Q_CHOICE_ASK_YES',
+        '  Q_ASK --> Q_CHOICE_ASK_NO', '  Q_CHOICE_ASK_YES --> B_AFTER_YES', '  Q_CHOICE_ASK_NO -- "later" --> B_AFTER_NO',
+    ));
+    assert.deepEqual(await readDrawnArrows(), ['B_MIDDLE>B_END', 'B_TOP>B_MIDDLE']);
+});
+
+test("test_one_undo_brings_back_the_text_after_a_disconnect", async () => {
+    await openDiagram();
+    await disconnectByButton("Q_ASK");
+    await executeExpression("window.applyEditorUndo()");
+    await waitForEditorAction();
+    assert.deepEqual(await readBodyLines(), DIAGRAM.split('\n'));
+    assert.deepEqual(await readDrawnArrows(), ALL_ARROWS);
+});
+
+for (const key of [KeyName.Delete, KeyName.Backspace] as const) {
+    for (const [modifierName, modifier] of [["command", Modifier.Meta], ["control", Modifier.Control]] as const) {
+        test(`test_${modifierName}_${key}_in_the_diagram_view_disconnects_the_selected_block`, async () => {
+            await openDiagram();
+            await clickNodeWithMouse("B_MIDDLE");
+            await pressDeleteKey(key, modifier);
+            assert.deepEqual(await readDrawnArrows(), ALL_ARROWS.filter((arrow) => !arrow.includes('B_MIDDLE')));
+        });
+    }
+
+    test(`test_${key}_alone_in_the_diagram_view_connects_the_parent_to_the_child`, async () => {
+        await openDiagram();
+        await clickNodeWithMouse("B_MIDDLE");
+        await pressDeleteKey(key, Modifier.None);
+        assert.deepEqual(await readDrawnArrows(), [...ALL_ARROWS.filter((arrow) => !arrow.includes('B_MIDDLE')), 'B_TOP>B_END'].sort());
+    });
+}
+
+test("test_command_delete_removes_every_selected_block_with_one_undo_step", async () => {
+    await openDiagram();
+    await clickNodeWithMouse("B_AFTER_YES");
+    await clickNodeWithMouse("B_AFTER_NO", Modifier.Meta);
+    await pressDeleteKey(KeyName.Delete, Modifier.Meta);
+    assert.deepEqual(await executeExpression("['B_AFTER_YES', 'B_AFTER_NO'].filter((id) => getEditorGraph().nodes.has(id))"), []);
+    await executeExpression("window.applyEditorUndo()");
+    await waitForEditorAction();
+    assert.deepEqual(await readBodyLines(), DIAGRAM.split('\n'));
+});
+
+test("test_command_delete_in_a_text_box_removes_no_block", async () => {
+    await openDiagram();
+    await clickNodeWithMouse("B_MIDDLE");
+    await executeExpression("document.getElementById('nodeTextInput').focus()");
+    await pressDeleteKey(KeyName.Delete, Modifier.Meta);
+    assert.deepEqual(await readBodyLines(), DIAGRAM.split('\n'));
+});

@@ -10,7 +10,8 @@ import { getEditorGraph } from '../../model/editor-graph.ts';
 import { NEW_DECISION_DESTINATION, NEW_STATIC_DESTINATION, state } from '../../app/state.ts';
 import { addBlockAfter, addChoice, addQuestionAfter } from './editor-add.ts';
 import { insertDecisionBefore, insertStaticBefore } from './editor-insert-before.ts';
-import { removeBlock, removeChoice, removeChoices } from './editor-remove.ts';
+// import { removeBlock, removeChoice, removeChoices } from './editor-remove.ts';
+import { removeBlock, removeChoice, removeChoices, removeNodesAndDisconnectChild } from './editor-remove.ts';
 import { applyQuestionRemoval, clearQuestionRemoval, moveRemovalPreview, removeQuestion } from './editor-remove-question.ts';
 import { applyEditorRedo, applyEditorUndo } from './editor-history.ts';
 import { applyDestination, applyDestinationSelection, updateDecisionShape, updateNodeLevel, updateNodeNote, updateNodeText } from './editor-commit.ts';
@@ -109,6 +110,8 @@ function dispatchInspectorAction(event: MouseEvent) {
     else if (kind === 'choice')
       removeChoice();
   }
+  else if (action === 'remove-disconnect-child')
+    removeNodesAndDisconnectChild([state.selectedEditorNodeId!]);
   else if (action === 'remove-choices')
     removeChoices();
   else if (action === 'insert-static-before')

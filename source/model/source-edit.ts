@@ -298,6 +298,54 @@ export function buildChoicesRemovedSource(graph: EditorGraph, questionId: string
   return buildSourceWithLinesReplaced(graph, removedLineIndexes, newLines);
 }
 
+// A decision goes with its choices.
+function listIdsWithChoices(graph: EditorGraph, ids: string[]) {
+    const removedIds = new Set(ids);
+    for (const edge of graph.allEdges) {
+        if (!ids.includes(edge.from))
+            continue;
+        if (graph.nodes.get(edge.from)?.kind !== 'question')
+            continue;
+        if (graph.nodes.get(edge.to)?.kind === 'choice')
+            removedIds.add(edge.to);
+    }
+    return removedIds;
+}
+
+// Removes the blocks and every arrow into them and out of them. No arrow is added.
+export function buildSourceWithNodesDisconnected(graph: EditorGraph, ids: string[]) {
+    const removedIds = listIdsWithChoices(graph, ids);
+    const removedLineIndexes = new Set<number>();
+    for (const id of removedIds)
+        removedLineIndexes.add(graph.nodes.get(id)!.lineIndex);
+    for (const edge of graph.allEdges) {
+        if (removedIds.has(edge.from))
+            removedLineIndexes.add(edge.lineIndex);
+        if (removedIds.has(edge.to))
+            removedLineIndexes.add(edge.lineIndex);
+    }
+    const newLines: string[] = [];
+    const restoredIds = new Set<string>(removedIds);
+    for (const edge of graph.allEdges) {
+        if (!removedLineIndexes.has(edge.lineIndex))
+            continue;
+        appendInlineDeclaration(newLines, restoredIds, graph, edge, edge.from);
+        appendInlineDeclaration(newLines, restoredIds, graph, edge, edge.to);
+    }
+    // An arrow that shares a removed line and touches no removed block stays.
+    for (const edge of graph.allEdges) {
+        if (!removedLineIndexes.has(edge.lineIndex))
+            continue;
+        if (removedIds.has(edge.from))
+            continue;
+        if (removedIds.has(edge.to))
+            continue;
+        const arrow = edge.label ? `-- "${edge.label}" -->` : '-->';
+        newLines.push(`  ${edge.from} ${arrow} ${edge.to}`);
+    }
+    return buildSourceWithLinesReplaced(graph, removedLineIndexes, newLines);
+}
+
 // function buildSourceWithNodesRemoved(ids: string[]) {
 export function buildSourceWithNodesRemoved(source: string, ids: string[]): string {
   // let source = codeBox.value;

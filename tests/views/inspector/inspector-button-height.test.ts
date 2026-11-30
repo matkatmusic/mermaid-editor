@@ -62,13 +62,14 @@ test("test_in_a_narrow_window_the_picture_buttons_stay_on_one_row_and_get_smalle
     // Step: make the window narrow, with the drawer open and the phone view shown.
     await resetEditorFixture();
     await send("Emulation.setDeviceMetricsOverride", { width: 1100, height: 1000, deviceScaleFactor: 1, mobile: false });
-    // Step: select a static block; it shows 7 buttons.
+    // Step: select a static block; it shows 8 buttons.
     await dispatchNodeClick("B_Start");
     const boxes = JSON.parse(await executeExpression<string>(`JSON.stringify([...document.querySelectorAll('#nodeInspectorButtonsRow button')]
         .filter((button) => button.getClientRects().length > 0)
         .map((button) => button.getBoundingClientRect()))`)) as DOMRect[];
     await send("Emulation.setDeviceMetricsOverride", { width: 1500, height: 1000, deviceScaleFactor: 1, mobile: false });
-    assert.equal(boxes.length, 7);
+    // assert.equal(boxes.length, 7);
+    assert.equal(boxes.length, 8);
     // Each button is on the same row, is narrower than 66 pixels, and keeps the shape of 66 x 54.
     for (const box of boxes) {
         assert.equal(box.top, boxes[0]!.top);
