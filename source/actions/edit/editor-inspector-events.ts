@@ -179,7 +179,9 @@ function writeNodeTextOnChange() {
   state.focusDestinationAfterTextId = null;
   // const id = state.selectedEditorNodeId;
   const id = state.selectedEditorNodeId ?? state.selectedSubgraphId;
-  const text = nodeTextInput.value.trim();
+  // const text = nodeTextInput.value.trim();
+  // The text goes into the file as typed, with the spaces at its two ends.
+  const text = nodeTextInput.value;
   if (!isPointerPressed) {
     updateNodeText(id, text);
     return;

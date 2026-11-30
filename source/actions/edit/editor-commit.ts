@@ -92,7 +92,8 @@ async function applySubgraphTitle(graph: EditorGraph, id: string, text: string) 
 }
 
 // export function updateNodeText(id = state.selectedEditorNodeId, text = nodeTextInput.value.trim()) {
-export function updateNodeText(id = state.selectedEditorNodeId ?? state.selectedSubgraphId, text = nodeTextInput.value.trim()) {
+// export function updateNodeText(id = state.selectedEditorNodeId ?? state.selectedSubgraphId, text = nodeTextInput.value.trim()) {
+export function updateNodeText(id = state.selectedEditorNodeId ?? state.selectedSubgraphId, text = nodeTextInput.value) {
   if (!id)
     return;
   const advance = state.advanceAfterDecisionText?.decisionId === id ? state.advanceAfterDecisionText : null;
@@ -148,7 +149,8 @@ export function applyDestination(destination: string) {
   const isUnchanged = createsNothing && isSameDestination;
   if (isUnchanged)
     return;
-  const text = nodeTextInput.value.trim();
+  // const text = nodeTextInput.value.trim();
+  const text = nodeTextInput.value;
   if (encodeLabelLineBreaks(encodeLabelQuotes(text), node!.label) !== node!.label)
     updateNodeText(id, text);
   async function applyDestinationChange() {
