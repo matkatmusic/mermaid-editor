@@ -238,6 +238,10 @@ export function renderNodeInspector() {
         continue;
       destinationSelect.add(new Option(`${getOneLineLabel(candidate.label)} (${candidate.id})`, candidate.id));
     }
+    if (destination) {
+      if (!graph.nodes.has(destination))
+        destinationSelect.add(new Option(destination, destination));
+    }
     destinationSelect.value = destination ?? '';
     nodeInspectorDismissBtn.textContent = destination ? 'Cancel' : 'Close';
   }

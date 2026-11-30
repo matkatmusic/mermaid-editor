@@ -31,6 +31,16 @@ export function getOneLineLabel(label: string) {
   return decodeLabelQuotes(label).replace(/<br\s*\/?>/gi, ' ').replace(/\\n/g, ' ');
 }
 
+export function listSubgraphIds(lines: string[]) {
+    const subgraphIds = new Set<string>();
+    for (const line of lines) {
+        const match = line.match(/^\s*subgraph\s+([A-Za-z0-9_]+)/);
+        if (match)
+            subgraphIds.add(match[1]);
+    }
+    return subgraphIds;
+}
+
 export function parseEditorToken(token: string) {
   const match = token.match(/^([A-Za-z0-9_]+)([\s\S]*)$/);
   if (!match)

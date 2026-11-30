@@ -20,7 +20,8 @@ export function insertStaticBefore() {
   const selectedNode = graph.nodes.get(selected)!;
   const removedLineIndexes = new Set<number>();
   const predecessors: EditorEdge[] = [];
-  for (const edge of graph.edges) {
+  // for (const edge of graph.edges) {
+  for (const edge of graph.allEdges) {
     if (edge.to !== selected)
       continue;
     predecessors.push(edge);
@@ -39,7 +40,8 @@ export function insertStaticBefore() {
     newLines.push(edge.label ? `  ${edge.from} -- "${edge.label}" --> ${staticId}` : `  ${edge.from} --> ${staticId}`);
   newLines.push(`  ${staticId} --> ${selected}`);
   // Removing one segment drops the whole chained line, so recreate its other segments and their inline declarations.
-  for (const edge of graph.edges) {
+  // for (const edge of graph.edges) {
+  for (const edge of graph.allEdges) {
     const isOnRemovedLine = removedLineIndexes.has(edge.lineIndex);
     const isIntoSelected = edge.to === selected;
     const shouldKeep = isOnRemovedLine && !isIntoSelected;
@@ -60,7 +62,8 @@ export function insertDecisionBefore() {
   const selectedNode = graph.nodes.get(selected)!;
   const removedLineIndexes = new Set<number>();
   const predecessors: EditorEdge[] = [];
-  for (const edge of graph.edges) {
+  // for (const edge of graph.edges) {
+  for (const edge of graph.allEdges) {
     if (edge.to !== selected)
       continue;
     predecessors.push(edge);

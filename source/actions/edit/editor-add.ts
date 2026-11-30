@@ -15,7 +15,8 @@ export function addQuestionAfter() {
   const selected = state.selectedEditorNodeId;
   const removedLineIndexes = new Set<number>();
   const successors: string[] = [];
-  for (const edge of graph.edges) {
+  // for (const edge of graph.edges) {
+  for (const edge of graph.allEdges) {
     if (edge.from !== selected)
       continue;
     successors.push(edge.to);
@@ -32,7 +33,8 @@ export function addQuestionAfter() {
     `  ${qId} --> ${yesId}`,
     `  ${qId} --> ${noId}`,
   ];
-  for (const edge of graph.edges) {
+  // for (const edge of graph.edges) {
+  for (const edge of graph.allEdges) {
     if (edge.from !== selected)
       continue;
     appendInlineDecl(edge, edge.to, graph, newLines);
@@ -52,7 +54,8 @@ export function addBlockAfter() {
   const removedLineIndexes = new Set<number>();
   const successors: string[] = [];
   const newLines: string[] = [];
-  for (const edge of graph.edges) {
+  // for (const edge of graph.edges) {
+  for (const edge of graph.allEdges) {
     if (edge.from !== selected)
       continue;
     successors.push(edge.to);
@@ -72,7 +75,8 @@ export function addChoice() {
   const graph = getEditorGraph();
   const questionId = state.selectedEditorNodeId;
   let labelled: EditorEdge | undefined;
-  for (const edge of graph.edges) {
+  // for (const edge of graph.edges) {
+  for (const edge of graph.allEdges) {
     const isFromQuestion = edge.from === questionId;
     const hasLabel = !!edge.label;
     const isLabelled = isFromQuestion && hasLabel;

@@ -2,6 +2,7 @@
 import { codeBox } from '../app/dom.ts';
 // import type { Edge } from '../app/dom.ts';
 import type { Edge } from './editor-types.ts';
+import { listSubgraphIds } from './editor-parse.ts';
 
 export function chunkSource(shown: Set<string>, siblings: string[], edges: Edge[]) {
   const initiallyHidden = [];
@@ -96,6 +97,7 @@ export function chunkSource(shown: Set<string>, siblings: string[], edges: Edge[
 
 export function parseEdges(text: string) {
   const edges: Edge[] = [];
+  const subgraphIds = listSubgraphIds(text.split('\n'));
   for (const rawLine of text.split('\n')) {
     const line = rawLine.trim();
     const isComment = line.startsWith('%%');
@@ -107,8 +109,15 @@ export function parseEdges(text: string) {
     for (const s of line.split('-->')) {
       ids.push(s.trim());
     }
-    for (let i = 0; i + 1 < ids.length; i++)
+    // for (let i = 0; i + 1 < ids.length; i++)
+    //   edges.push([ids[i], ids[i + 1]]);
+    for (let i = 0; i + 1 < ids.length; i++) {
+      if (subgraphIds.has(ids[i]))
+        continue;
+      if (subgraphIds.has(ids[i + 1]))
+        continue;
       edges.push([ids[i], ids[i + 1]]);
+    }
   }
   return edges;
 }

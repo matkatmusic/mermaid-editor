@@ -21,7 +21,8 @@ export function buildSourceWithLinesReplaced(graph: EditorGraph, removedLineInde
   for (const id of removedNodeIds) {
     const idPattern = new RegExp(`(?<!\\w)${id}(?!\\w)`);
     const isDeclaredAgain = newLines.some((line) => idPattern.test(line));
-    const isUsedByKeptEdge = graph.edges.some((edge) => !removedLineIndexes.has(edge.lineIndex) && (edge.from === id || edge.to === id));
+    // const isUsedByKeptEdge = graph.edges.some((edge) => !removedLineIndexes.has(edge.lineIndex) && (edge.from === id || edge.to === id));
+    const isUsedByKeptEdge = graph.allEdges.some((edge) => !removedLineIndexes.has(edge.lineIndex) && (edge.from === id || edge.to === id));
     if (!isDeclaredAgain && !isUsedByKeptEdge)
       deletedNodeIds.add(id);
   }
@@ -102,7 +103,8 @@ export function replaceDeclarationInLine(line: string, id: string, newToken: str
 }
 
 export function findOutgoingDestination(id: string, graph: EditorGraph) {
-  for (const edge of graph.edges) {
+  // for (const edge of graph.edges) {
+  for (const edge of graph.allEdges) {
     const isOutgoing = edge.from === id;
     if (isOutgoing)
       return edge.to;
@@ -114,7 +116,8 @@ export function buildSourceWithOutgoingChanged(id: string, destination: string |
   const removedLineIndexes = new Set<number>();
   const restoredIds = new Set<string>();
   const newLines: string[] = [];
-  for (const edge of graph.edges) {
+  // for (const edge of graph.edges) {
+  for (const edge of graph.allEdges) {
     if (edge.from !== id)
       continue;
     removedLineIndexes.add(edge.lineIndex);
@@ -129,7 +132,8 @@ export function buildSourceWithOutgoingChanged(id: string, destination: string |
       }
     }
   }
-  for (const edge of graph.edges) {
+  // for (const edge of graph.edges) {
+  for (const edge of graph.allEdges) {
     const isOnRemovedLine = removedLineIndexes.has(edge.lineIndex);
     const isKept = isOnRemovedLine && edge.from !== id;
     if (isKept) {
@@ -174,7 +178,8 @@ export function buildChoiceRemovedSource(graph: EditorGraph, id: string) {
   const newLines: string[] = [];
   if (node)
     removedLineIndexes.add(node.lineIndex);
-  for (const edge of graph.edges) {
+  // for (const edge of graph.edges) {
+  for (const edge of graph.allEdges) {
     const touchesRemoved = edge.from === id || edge.to === id;
     if (!touchesRemoved)
       continue;
@@ -194,7 +199,8 @@ export function buildBlockRemovedSource(graph: EditorGraph, id: string) {
   const successors: string[] = [];
   if (node)
     removedLineIndexes.add(node.lineIndex);
-  for (const edge of graph.edges) {
+  // for (const edge of graph.edges) {
+  for (const edge of graph.allEdges) {
     const touchesRemoved = edge.from === id || edge.to === id;
     if (!touchesRemoved)
       continue;
@@ -221,7 +227,8 @@ export function buildQuestionRemovedSource(graph: EditorGraph, questionId: strin
   if (qNode)
     removedLineIndexes.add(qNode.lineIndex);
   const predecessors: string[] = [];
-  for (const edge of graph.edges) {
+  // for (const edge of graph.edges) {
+  for (const edge of graph.allEdges) {
     if (edge.to !== questionId)
       continue;
     predecessors.push(edge.from);
@@ -229,7 +236,8 @@ export function buildQuestionRemovedSource(graph: EditorGraph, questionId: strin
     appendInlineDecl(edge, edge.from, graph, newLines);
   }
   let keepSuccessor = choices[index];
-  for (const edge of graph.edges) {
+  // for (const edge of graph.edges) {
+  for (const edge of graph.allEdges) {
     if (edge.from !== questionId)
       continue;
     removedLineIndexes.add(edge.lineIndex);
@@ -240,7 +248,8 @@ export function buildQuestionRemovedSource(graph: EditorGraph, questionId: strin
       continue;
     }
     removedLineIndexes.add(targetNode!.lineIndex);
-    for (const inner of graph.edges) {
+    // for (const inner of graph.edges) {
+    for (const inner of graph.allEdges) {
       if (inner.from !== edge.to)
         continue;
       removedLineIndexes.add(inner.lineIndex);
@@ -260,7 +269,8 @@ export function buildQuestionRemovedSource(graph: EditorGraph, questionId: strin
 export function buildChoicesRemovedSource(graph: EditorGraph, questionId: string) {
   const removedLineIndexes = new Set<number>();
   const newLines: string[] = [];
-  for (const edge of graph.edges) {
+  // for (const edge of graph.edges) {
+  for (const edge of graph.allEdges) {
     if (edge.from !== questionId)
       continue;
     removedLineIndexes.add(edge.lineIndex);
@@ -272,7 +282,8 @@ export function buildChoicesRemovedSource(graph: EditorGraph, questionId: string
     }
     const choiceNodeId = edge.to;
     removedLineIndexes.add(targetNode!.lineIndex);
-    for (const inner of graph.edges) {
+    // for (const inner of graph.edges) {
+    for (const inner of graph.allEdges) {
       if (inner === edge)
         continue;
       const touchesChoice = inner.from === choiceNodeId || inner.to === choiceNodeId;

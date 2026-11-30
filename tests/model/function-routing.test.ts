@@ -50,6 +50,12 @@ test("test_filterToFunctions_does_not_bridge_through_a_callee", () => {
   assert.equal(output.includes("B_CALLER --> B_HELPER"), false);
 });
 
+test("test_filterToFunctions_ends_a_route_at_an_arrow_to_a_subgraph", () => {
+  // B_A leads to the subgraph and the subgraph leads to B_B: Functions only draws no arrow from B_A to B_B.
+  const output = filterToFunctions('flowchart TD\n  B_A["a()"]\n  subgraph group\n    B_B["b()"]\n  end\n  B_A --> group\n  group --> B_B');
+  assert.equal(output.includes("-->"), false);
+});
+
 test("test_parseRoutingGraph_marks_double_brace_decision_as_hexagon", () => {
   // A decision written with double braces is a hexagon.
   assert.equal(parseRoutingGraph('flowchart TD\n  Q_A{{"x"}}').nodes.get('Q_A')!.isHexagon, true);

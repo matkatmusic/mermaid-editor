@@ -5,7 +5,8 @@ import assert from "node:assert/strict";
 
 import { parseEditorGraph } from "./editor-graph-parse.ts";
 import { buildSourceWithNodesRemoved } from "./source-edit.ts";
-import { buildChoicesRemovedSource, buildSourceWithLinesReplaced, removeOutgoing } from "./source-edit.ts";
+// import { buildChoicesRemovedSource, buildSourceWithLinesReplaced, removeOutgoing } from "./source-edit.ts";
+import { buildChoicesRemovedSource, buildSourceWithLinesReplaced, removeOutgoing, replaceOutgoing } from "./source-edit.ts";
 
 // const source = readFileSync(join(import.meta.dirname, "source-edit.ts"), "utf8");
 
@@ -71,6 +72,22 @@ test("test_removing_nodes_removes_each_named_block_from_the_source_text", () => 
 test("test_removing_nodes_skips_a_node_that_is_not_in_the_source", () => {
   // Scenario: the id names no node, so the source text comes back unchanged.
   assert.equal(buildSourceWithNodesRemoved('flowchart TD\n  B_A["A"]', ["B_B"]), 'flowchart TD\n  B_A["A"]');
+});
+
+const blocksAndSubgraph = 'flowchart TD\n  B_A["A"]\n  B_B["B"]\n  subgraph group\n    B_In["In"]\n  end';
+
+test("test_removing_a_block_with_an_arrow_to_a_subgraph_leaves_no_line_with_its_id", () => {
+  assert.equal(buildSourceWithNodesRemoved(`${blocksAndSubgraph}\n  B_A --> group`, ["B_A"]), 'flowchart TD\n  B_B["B"]\n  subgraph group\n    B_In["In"]\n  end');
+});
+
+test("test_removing_a_middle_block_connects_the_block_before_it_to_the_subgraph", () => {
+  const source = buildSourceWithNodesRemoved(`${blocksAndSubgraph}\n  B_A --> B_B\n  B_B --> group`, ["B_B"]);
+  assert.equal(source, 'flowchart TD\n  B_A["A"]\n  subgraph group\n    B_In["In"]\n  end\n  B_A --> group');
+});
+
+test("test_changing_the_destination_of_a_block_replaces_its_arrow_to_a_subgraph", () => {
+  const { graph } = parseEditorGraph(`${blocksAndSubgraph}\n  B_A --> group`);
+  assert.equal(replaceOutgoing("B_A", "B_B", graph), `${blocksAndSubgraph}\n  B_A --> B_B`);
 });
 
 // Disabled for task #127: tests that only check source text are not wanted.

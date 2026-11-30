@@ -33,7 +33,9 @@ export interface EditorEdge {
 export interface EditorGraph {
   lines: string[];
   nodes: Map<string, EditorNode>;
+  // The arrows between two blocks. An arrow to or from a subgraph id is only in allEdges.
   edges: EditorEdge[];
+  allEdges: EditorEdge[];
 }
 
 export class EditorValidationError extends Error {

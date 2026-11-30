@@ -79,6 +79,29 @@ test("test_parse_editor_graph_reports_a_decision_definition_that_spans_more_than
   assert.deepEqual(problems, ['Line 2: the definition of "Q_ASK" must start and end on one line. Its text has a line break.']);
 });
 
+const withSubgraph = (subgraphLine: string) => `flowchart TD\n  B_Start["Start"]\n  ${subgraphLine}\n    B_One["One"]\n  end\n  B_End["End"]\n  B_Start --> group\n  group --> B_End\n  B_One --> B_End`;
+
+for (const subgraphLine of ["subgraph group", "subgraph group [The group]", "subgraph group[The group]"]) {
+    test(`test_an_arrow_to_or_from_a_subgraph_id_is_no_problem_for_the_line_${subgraphLine}`, () => {
+        assert.deepEqual(parseEditorGraph(withSubgraph(subgraphLine)).problems, []);
+    });
+}
+
+test("test_the_edges_of_the_graph_hold_only_the_arrows_between_blocks", () => {
+    const { graph } = parseEditorGraph(withSubgraph("subgraph group"));
+    assert.deepEqual(graph.edges.map((edge) => `${edge.from} ${edge.to}`), ["B_One B_End"]);
+});
+
+test("test_all_edges_of_the_graph_hold_every_arrow", () => {
+    const { graph } = parseEditorGraph(withSubgraph("subgraph group"));
+    assert.deepEqual(graph.allEdges.map((edge) => `${edge.from} ${edge.to}`), ["B_Start group", "group B_End", "B_One B_End"]);
+});
+
+test("test_a_subgraph_with_two_arrows_out_is_no_block_with_two_exits", () => {
+    const { problems } = parseEditorGraph(`${withSubgraph("subgraph group")}\n  group --> B_One`);
+    assert.deepEqual(problems, []);
+});
+
 test("test_parse_editor_graph_reports_an_undeclared_id", () => {
   const { problems } = parseEditorGraph('flowchart TD\n  B_A["A"]\n  B_A --> B_Missing');
   assert.deepEqual(problems, ['Line 3: id "B_Missing" must be declared on its own standalone line and start with "B_" and use bracket shape [].']);

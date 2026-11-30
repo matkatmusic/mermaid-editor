@@ -1,7 +1,8 @@
 import { parsePropsLine } from './node-props.ts';
 import type { NodeProps } from './node-props.ts';
 import type { EditorEdge, EditorGraph, EditorNode, EditorNodeKind } from './editor-types.ts';
-import { getDeclarationRequirement, parseEditorEdgeLine, parseEditorToken, validateDeclaration } from './editor-parse.ts';
+// import { getDeclarationRequirement, parseEditorEdgeLine, parseEditorToken, validateDeclaration } from './editor-parse.ts';
+import { getDeclarationRequirement, listSubgraphIds, parseEditorEdgeLine, parseEditorToken, validateDeclaration } from './editor-parse.ts';
 
 type DeclarationLine ={ shape: 'brace' | 'hexagon' | 'rect' | 'other'; label: string; lineIndex: number };
 
@@ -55,7 +56,10 @@ export function parseEditorGraph(source: string): { graph: EditorGraph; problems
       }
     }
   }
+  const subgraphIds = listSubgraphIds(lines);
   for (const [id, lineIndex] of references) {
+    if (subgraphIds.has(id))
+      continue;
     const isUndeclared = !declLines.has(id);
     if (isUndeclared && multiLineIds.has(id))
       continue;
@@ -67,7 +71,9 @@ export function parseEditorGraph(source: string): { graph: EditorGraph; problems
     const isBlock = !edge.from.startsWith('Q_');
     if (!isBlock)
       continue;
-    const exit = blockExits.get(edge.from) ?? { firstEdgeLineIndex: edge.lineIndex, nextIds: new Set<string>() };
+    if (subgraphIds.has(edge.from))
+      continue;
+    const exit =blockExits.get(edge.from) ?? { firstEdgeLineIndex: edge.lineIndex, nextIds: new Set<string>() };
     exit.nextIds.add(edge.to);
     blockExits.set(edge.from, exit);
   }
@@ -147,5 +153,14 @@ export function parseEditorGraph(source: string): { graph: EditorGraph; problems
     // nodes.set(id, { id, kind, label: decl.label, note: props?.note ?? '', lineIndex: decl.lineIndex, isHexagon: decl.shape === 'hexagon', size });
     nodes.set(id, { id, kind, label: decl.label, note: props?.note ?? '', lineIndex: decl.lineIndex, isHexagon: decl.shape === 'hexagon', size, level: props?.level });
   }
-  return { graph: { lines, nodes, edges }, problems: uniqueProblems };
+  const blockEdges: EditorEdge[] = [];
+  for (const edge of edges) {
+    if (subgraphIds.has(edge.from))
+      continue;
+    if (subgraphIds.has(edge.to))
+      continue;
+    blockEdges.push(edge);
+  }
+  // return { graph: { lines, nodes, edges }, problems: uniqueProblems };
+  return { graph: { lines, nodes, edges: blockEdges, allEdges: edges }, problems: uniqueProblems };
 }

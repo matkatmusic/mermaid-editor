@@ -1,4 +1,5 @@
 import type { EditorNode } from './editor-types.ts';
+import { listSubgraphIds } from './editor-parse.ts';
 
 type Edge = [string, string];
 
@@ -45,6 +46,7 @@ export function parseRoutingGraph(source: string): RoutingGraph {
   const edges: Edge[] = [];
   let header = 'flowchart TD';
   const lines = source.split('\n');
+  const subgraphIds = listSubgraphIds(lines);
   for (let lineIndex = 0; lineIndex < lines.length; lineIndex++) {
     const line = lines[lineIndex].trim();
     if (!line)
@@ -58,8 +60,17 @@ export function parseRoutingGraph(source: string): RoutingGraph {
       continue;
     if (line.includes('-->')) {
       const segments = line.split('-->');
-      for (let i = 0; i + 1 < segments.length; i++)
-        edges.push([leadingId(segments[i]), leadingId(segments[i + 1])]);
+      // for (let i = 0; i + 1 < segments.length; i++)
+      //   edges.push([leadingId(segments[i]), leadingId(segments[i + 1])]);
+      for (let i = 0; i + 1 < segments.length; i++) {
+        const from = leadingId(segments[i]);
+        const to = leadingId(segments[i + 1]);
+        if (subgraphIds.has(from))
+          continue;
+        if (subgraphIds.has(to))
+          continue;
+        edges.push([from, to]);
+      }
       continue;
     }
     const decl = parseDeclaration(line, lineIndex);

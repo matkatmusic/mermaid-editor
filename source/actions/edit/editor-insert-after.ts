@@ -39,7 +39,8 @@ export async function insertStaticAfterNode(sourceId: string, graph: EditorGraph
 export async function insertDecisionAfterNode(sourceId: string, graph: EditorGraph) {
   const removedLineIndexes = new Set<number>();
   const successors: EditorEdge[] = [];
-  for (const edge of graph.edges) {
+  // for (const edge of graph.edges) {
+  for (const edge of graph.allEdges) {
     if (edge.from !== sourceId)
       continue;
     successors.push(edge);
@@ -71,7 +72,8 @@ export async function insertDecisionAfterNode(sourceId: string, graph: EditorGra
     newLines.push(`  ${yesId} --> ${edge.to}`);
   }
   // Replacing one edge segment removes the whole line; restore every other segment so only sourceId's tail changes.
-  for (const edge of graph.edges) {
+  // for (const edge of graph.edges) {
+  for (const edge of graph.allEdges) {
     const isOnRemovedLine = removedLineIndexes.has(edge.lineIndex);
     const isFromSource = edge.from === sourceId;
     const shouldKeep = isOnRemovedLine && !isFromSource;

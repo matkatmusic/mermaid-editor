@@ -1,5 +1,8 @@
 import { codeBox, diagramBox, outputBox } from '../../app/dom.ts';
-import { parseEdges } from '../../model/diagram-source.ts';
+// import { parseEdges } from '../../model/diagram-source.ts';
+import { getEditorGraph } from '../../model/editor-graph.ts';
+import { listSubgraphIds } from '../../model/editor-parse.ts';
+import type { Edge } from '../../model/editor-types.ts';
 import { getEdgeEnds } from './render-helpers.ts';
 
 const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
@@ -124,6 +127,19 @@ export function updateOffscreenArrowHeads() {
     }
 }
 
+// The ends of every arrow, also of an arrow to or from a subgraph.
+function listAllArrowEnds(): Edge[] {
+    return getEditorGraph().allEdges.map((edge) => [edge.from, edge.to]);
+}
+
+// A block element has "flowchart-<id>-" in its id. The id of a subgraph box ends with "-<id>".
+function findDrawnElement(id: string) {
+    const isSubgraph = listSubgraphIds(codeBox.value.split('\n')).has(id);
+    if (isSubgraph)
+        return diagramBox.querySelector(`g.cluster[id$="-${id}"]`)!;
+    return diagramBox.querySelector(`[id*="flowchart-${id}-"]`)!;
+}
+
 // The capture phase stops the click before editor-events.ts selects or links a block.
 function scrollToStartBlockOfCmdClickedArrow(event: MouseEvent) {
     if (!event.metaKey)
@@ -137,8 +153,10 @@ function scrollToStartBlockOfCmdClickedArrow(event: MouseEvent) {
         path = diagramBox.querySelector(`path.flowchart-link[data-id="${head.getAttribute('data-edge-id')}"]`)!;
     }
     event.stopPropagation();
-    const [startBlockId] = getEdgeEnds(path, parseEdges(codeBox.value));
-    diagramBox.querySelector(`[id*="flowchart-${startBlockId}-"]`)!.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+    // const [startBlockId] = getEdgeEnds(path, parseEdges(codeBox.value));
+    // diagramBox.querySelector(`[id*="flowchart-${startBlockId}-"]`)!.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+    const [startId] = getEdgeEnds(path, listAllArrowEnds());
+    findDrawnElement(startId!).scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
 }
 
 function scrollToEndBlockOfClickedArrowHead(event: MouseEvent) {
@@ -149,8 +167,10 @@ function scrollToEndBlockOfClickedArrowHead(event: MouseEvent) {
         return;
     event.stopPropagation();
     const path = diagramBox.querySelector(`path.flowchart-link[data-id="${head.getAttribute('data-edge-id')}"]`)!;
-    const [, endBlockId] = getEdgeEnds(path, parseEdges(codeBox.value));
-    diagramBox.querySelector(`[id*="flowchart-${endBlockId}-"]`)!.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+    // const [, endBlockId] = getEdgeEnds(path, parseEdges(codeBox.value));
+    // diagramBox.querySelector(`[id*="flowchart-${endBlockId}-"]`)!.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+    const [, endId] = getEdgeEnds(path, listAllArrowEnds());
+    findDrawnElement(endId!).scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
 }
 outputBox.addEventListener('click', scrollToStartBlockOfCmdClickedArrow, true);
 outputBox.addEventListener('click', scrollToEndBlockOfClickedArrowHead, true);
