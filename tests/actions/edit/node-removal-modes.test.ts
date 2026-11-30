@@ -122,7 +122,9 @@ test("test_one_undo_brings_back_the_text_after_a_disconnect", async () => {
 });
 
 for (const key of [KeyName.Delete, KeyName.Backspace] as const) {
-    for (const [modifierName, modifier] of [["command", Modifier.Meta], ["control", Modifier.Control]] as const) {
+    // Ctrl is the command key only on Windows and Linux: platform-command-key.test.ts proves that case.
+    // for (const [modifierName, modifier] of [["command", Modifier.Meta], ["control", Modifier.Control]] as const) {
+    for (const [modifierName, modifier] of [["command", Modifier.Meta]] as const) {
         test(`test_${modifierName}_${key}_in_the_diagram_view_disconnects_the_selected_block`, async () => {
             await openDiagram();
             await clickNodeWithMouse("B_MIDDLE");

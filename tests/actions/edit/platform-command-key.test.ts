@@ -69,6 +69,26 @@ test("test_windows_ctrl_click_on_an_arrow_scrolls_to_its_start_block", async () 
     assert.ok(scrolledIds[0]!.includes("flowchart-B_A-"), scrolledIds[0]);
 });
 
+async function pressCtrlDeleteOnB(userAgent: string) {
+    await startOnPlatform(userAgent);
+    await clickNodeWithMouse("B_B");
+    await pressKey(KeyName.Delete, Modifier.Control);
+    await executeExpression("editorActionPromise");
+    return readEditorSource();
+}
+
+test("test_mac_ctrl_delete_connects_the_parent_to_the_child_like_delete_alone", async () => {
+    const source = await pressCtrlDeleteOnB(MAC_USER_AGENT);
+    assert.ok(!source.includes("B_B"));
+    assert.ok(source.includes("B_A --> B_C"));
+});
+
+test("test_windows_ctrl_delete_disconnects_the_child", async () => {
+    const source = await pressCtrlDeleteOnB(WINDOWS_USER_AGENT);
+    assert.ok(!source.includes("B_B"));
+    assert.ok(!source.includes("B_A --> B_C"));
+});
+
 for (const [name, keyName] of [["s_saves", KeyName.S], ["f_finds", KeyName.F], ["plus_zooms_in", KeyName.Equal], ["minus_zooms_out", KeyName.Minus]] as const) {
     test(`test_windows_ctrl_${name}_in_the_app`, async () => {
         await startOnPlatform(WINDOWS_USER_AGENT);

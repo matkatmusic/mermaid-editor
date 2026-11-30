@@ -43,8 +43,8 @@ function removeSelectedNodesOnDeleteKey(event: KeyboardEvent) {
   // const lastClickedId = selectedIds[selectedIds.length - 1];
   // executeEditorAction(() => applyRemovalAndSelectNeighbor(newSource, lastClickedId));
   // Command on macOS, Control on Windows and Linux.
-  const isCommandKey = event.metaKey || event.ctrlKey;
-  if (isCommandKey)
+  // const isCommandKey = event.metaKey || event.ctrlKey;
+  if (isCommandKeyHeld(event))
     removeNodesAndDisconnectChild(selectedIds);
   else
     removeNodesAndConnectParentsToChild(selectedIds);
