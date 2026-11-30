@@ -10,6 +10,9 @@ import { setNodeClass } from './class-defs.ts';
 // import { buildSourceWithArrowAdded } from './editor-connect.ts';
 // import { buildSourceWithNodesLinked } from './editor-connect.ts';
 import { buildSourceWithNodesLinked, isAlreadyLinked } from './editor-connect.ts';
+import { buildSourceWithArrowMoved, findDetachMove, type ArrowMove } from './editor-connect.ts';
+import { multiDetachBtn } from '../../app/dom.ts';
+import type { EditorGraph } from '../../model/editor-types.ts';
 import { appendEditorAction, applyEditorSource } from './editor-actions.ts';
 import { updateDecisionShape, updateNodeLevel } from './editor-commit.ts';
 import { setNodeAlignment, setNodeJustification } from './editor-node-align.ts';
@@ -114,6 +117,26 @@ function linkSelectedNodes() {
     appendEditorAction(applyLink);
 }
 
+function moveArrowOfSelectedNodes(findMove: (graph: EditorGraph, ids: string[]) => ArrowMove | string) {
+    if (refuseEditInPathView('changeDestination', null))
+        return;
+    const ids = [...state.multiSelectedNodeIds];
+    async function applyMove() {
+        const graph = getEditorGraph();
+        const move = findMove(graph, ids);
+        // A second fast push comes before the button is off.
+        if (typeof move === 'string')
+            return;
+        await applySourceAndKeepSelection(buildSourceWithArrowMoved(graph, move), ids);
+    }
+    appendEditorAction(applyMove);
+}
+
+function detachSelectedNode() {
+    moveArrowOfSelectedNodes(findDetachMove);
+}
+
+multiDetachBtn.addEventListener('click', detachSelectedNode);
 multiLinkBtn.addEventListener('click', linkSelectedNodes);
 multiNodeLevelSelect.addEventListener('change', writeLevelOfSelectedNodes);
 multiNodeAlignRow.addEventListener('click', writeAlignOfSelectedNodes);
