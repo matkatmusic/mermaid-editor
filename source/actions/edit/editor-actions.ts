@@ -40,9 +40,11 @@ export async function applyEditorSource(source: string, options?: { recordHistor
     state.editorHistory.push(source);
     state.editorHistoryIndex = state.editorHistory.length - 1;
   }
-  // An Undo or a Redo replaces the text: the drawer's own undo must not cross it.
-  else
-    codeBox.clearUndoHistory();
+  // // An Undo or a Redo replaces the text: the drawer's own undo must not cross it.
+  // else
+  //   codeBox.clearUndoHistory();
+  // Each write here replaces the text: the drawer's own undo must not cross it.
+  codeBox.clearUndoHistory();
   updateHistoryButtons();
   await render();
   const hasSaveTarget = !!state.currentName || !!state.openedFileHandle || !!state.loadedPath;

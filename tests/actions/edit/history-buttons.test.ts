@@ -198,6 +198,17 @@ test("test_command_z_in_the_drawer_after_a_header_redo_keeps_the_file_text", asy
     assert.equal(await executeExpression("codeBox.value"), textAfterRedo);
 });
 
+test("test_command_z_in_the_drawer_after_an_edit_keeps_the_file_text", async () => {
+    await openThreeBlocks();
+    await typeAtEndOfDrawer('\n  B_D["D"]');
+    await clickNodeWithMouse("B_D");
+    await executeExpression("codeBox.blur()");
+    await pressKey(KeyName.Delete);
+    await waitForEditorAction();
+    const textAfterDelete = await executeExpression("codeBox.value");
+    await pressCommandZInDrawer();
+    assert.equal(await executeExpression("codeBox.value"), textAfterDelete);
+});
 test("test_only_the_undo_button_is_available_after_an_edit", async () => {
     await startAfterRemovingB();
     assert.deepEqual(await readDisabledStates(), { undo: false, redo: true });
