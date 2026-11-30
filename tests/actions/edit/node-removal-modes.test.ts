@@ -201,6 +201,16 @@ test("test_remove_choices_keeps_the_other_arrow_of_a_chain_line", async () => {
     assert.deepEqual(await readArrowLines(), ['  B_C --> B_D']);
 });
 
+test("test_connect_of_a_block_keeps_the_text_of_the_arrow_into_it", async () => {
+    await removeWithDeleteKey([...FOUR_BLOCKS, '  B_A -- "go" --> B_B', '  B_B --> B_C'], "B_B");
+    assert.deepEqual(await readArrowLines(), ['  B_A -- "go" --> B_C']);
+});
+
+test("test_connect_of_a_decision_keeps_the_text_of_the_arrow_into_it", async () => {
+    await removeWithDeleteKey([...ONE_DECISION, '  B_A -- "go" --> Q_ASK', '  Q_ASK --> Q_CHOICE_ASK_YES', '  Q_CHOICE_ASK_YES --> B_C'], "Q_ASK");
+    assert.deepEqual(await readArrowLines(), ['  B_A -- "go" --> B_C']);
+});
+
 test("test_command_delete_removes_every_selected_block_with_one_undo_step", async () => {
     await openDiagram();
     await clickNodeWithMouse("B_AFTER_YES");

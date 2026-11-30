@@ -206,7 +206,8 @@ export function buildBlockRemovedSource(graph: EditorGraph, id: string) {
   const node = graph.nodes.get(id);
   const removedLineIndexes = new Set<number>();
   const newLines: string[] = [];
-  const predecessors: string[] = [];
+  // const predecessors: string[] = [];
+  const incomingEdges: EditorEdge[] = [];
   const successors: string[] = [];
   if (node)
     removedLineIndexes.add(node.lineIndex);
@@ -221,13 +222,19 @@ export function buildBlockRemovedSource(graph: EditorGraph, id: string) {
       appendInlineDecl(edge, edge.to, graph, newLines);
     }
     else {
-      predecessors.push(edge.from);
+      // predecessors.push(edge.from);
+      incomingEdges.push(edge);
       appendInlineDecl(edge, edge.from, graph, newLines);
     }
   }
-  for (const predecessor of predecessors)
+  // for (const predecessor of predecessors)
+  //   for (const successor of successors)
+  //     newLines.push(`  ${predecessor} --> ${successor}`);
+  for (const incoming of incomingEdges) {
+    const arrow = incoming.label ? `-- "${incoming.label}" -->` : '-->';
     for (const successor of successors)
-      newLines.push(`  ${predecessor} --> ${successor}`);
+      newLines.push(`  ${incoming.from} ${arrow} ${successor}`);
+  }
   // An arrow that shares a removed line and does not touch the removed node stays.
   for (const edge of graph.allEdges) {
     if (!removedLineIndexes.has(edge.lineIndex))
@@ -248,12 +255,14 @@ export function buildQuestionRemovedSource(graph: EditorGraph, questionId: strin
   const qNode = graph.nodes.get(questionId);
   if (qNode)
     removedLineIndexes.add(qNode.lineIndex);
-  const predecessors: string[] = [];
+  // const predecessors: string[] = [];
+  const incomingEdges: EditorEdge[] = [];
   // for (const edge of graph.edges) {
   for (const edge of graph.allEdges) {
     if (edge.to !== questionId)
       continue;
-    predecessors.push(edge.from);
+    // predecessors.push(edge.from);
+    incomingEdges.push(edge);
     removedLineIndexes.add(edge.lineIndex);
     appendInlineDecl(edge, edge.from, graph, newLines);
   }
@@ -287,8 +296,12 @@ export function buildQuestionRemovedSource(graph: EditorGraph, questionId: strin
       keepSuccessor = '';
   }
   if (keepSuccessor) {
-    for (const predecessor of predecessors)
-      newLines.push(`  ${predecessor} --> ${keepSuccessor}`);
+    // for (const predecessor of predecessors)
+    //   newLines.push(`  ${predecessor} --> ${keepSuccessor}`);
+    for (const incoming of incomingEdges) {
+      const arrow = incoming.label ? `-- "${incoming.label}" -->` : '-->';
+      newLines.push(`  ${incoming.from} ${arrow} ${keepSuccessor}`);
+    }
   }
   const removedIds = listIdsWithChoices(graph, [questionId]);
   // An arrow that shares a removed line and does not touch a removed node stays.
