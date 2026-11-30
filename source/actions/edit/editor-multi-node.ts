@@ -7,7 +7,8 @@ import { renderNodeInspector } from '../../views/inspector/node-inspector.ts';
 import { renderEditorSelection } from '../../views/main-diagram/render-helpers.ts';
 import { refuseEditInPathView } from '../navigation/path-view.ts';
 import { setNodeClass } from './class-defs.ts';
-import { buildSourceWithArrowAdded } from './editor-connect.ts';
+// import { buildSourceWithArrowAdded } from './editor-connect.ts';
+import { buildSourceWithNodesLinked } from './editor-connect.ts';
 import { appendEditorAction, applyEditorSource } from './editor-actions.ts';
 import { updateDecisionShape, updateNodeLevel } from './editor-commit.ts';
 import { setNodeAlignment, setNodeJustification } from './editor-node-align.ts';
@@ -101,7 +102,8 @@ function linkSelectedNodes() {
         return;
     const ids = [...state.multiSelectedNodeIds];
     async function applyLink() {
-        await applySourceAndKeepSelection(buildSourceWithArrowAdded(getEditorGraph(), ids[0], ids[1]), ids);
+        // await applySourceAndKeepSelection(buildSourceWithArrowAdded(getEditorGraph(), ids[0], ids[1]), ids);
+        await applySourceAndKeepSelection(buildSourceWithNodesLinked(getEditorGraph(), ids[0], ids[1]), ids);
     }
     appendEditorAction(applyLink);
 }

@@ -227,6 +227,43 @@ for (const [firstId, secondId] of [["Q_A", "Q_B"], ["Q_B", "Q_A"]] as const) {
     });
 }
 
+function readLinkButtonPictureAndTooltip() {
+    return executeExpression<[boolean, string]>("[document.querySelector('#multiLinkBtn svg .cross') !== null, document.getElementById('multiLinkBtn').title]");
+}
+
+test("test_the_link_button_replaces_the_arrow_out_of_a_static_block", async () => {
+    await startWithSelection("B_ONE", "B_FOUR");
+    const arrowsBefore = await readArrows();
+    await clickAndWait("#multiLinkBtn");
+    const expected = arrowsBefore.filter((arrow) => arrow !== "B_ONE --> B_TWO").concat("B_ONE --> B_FOUR");
+    assert.deepEqual((await readArrows()).sort(), expected.sort());
+    // getEditorGraph throws for an invalid diagram.
+    await executeExpression("getEditorGraph() && mermaid.parse(codeBox.value)");
+});
+
+test("test_one_undo_takes_a_replaced_arrow_back", async () => {
+    await startWithSelection("B_ONE", "B_FOUR");
+    const arrowsBefore = await readArrows();
+    await clickAndWait("#multiLinkBtn");
+    assert.ok(!(await readArrows()).includes("B_ONE --> B_TWO"));
+    await clickAndWait("#editorUndoBtn");
+    assert.deepEqual(await readArrows(), arrowsBefore);
+});
+
+test("test_the_link_button_shows_the_replace_picture_for_a_static_block_with_an_arrow_out", async () => {
+    await startWithSelection("B_ONE", "B_FOUR");
+    assert.deepEqual(await readLinkButtonPictureAndTooltip(), [true, "Link: replaces the arrow B_ONE --> B_TWO"]);
+});
+
+for (const [name, firstId, secondId] of [["a_decision_selected_first", "Q_A", "Q_B"], ["blocks_that_have_this_arrow", "B_ONE", "B_TWO"]] as const) {
+    test(`test_the_link_button_shows_the_add_picture_for_${name}`, async () => {
+        await startWithSelection("B_ONE", "B_FOUR");
+        await clickNodeWithMouse(firstId);
+        await clickNodeWithMouse(secondId, Modifier.Meta);
+        assert.deepEqual(await readLinkButtonPictureAndTooltip(), [false, "Link: add an arrow from the first selected node to the second"]);
+    });
+}
+
 test("test_a_shift_click_on_a_second_node_adds_no_arrow", async () => {
     await startWithSelection("Q_A");
     const arrowsBefore = await readArrows();
