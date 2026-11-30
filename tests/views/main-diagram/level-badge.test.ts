@@ -47,6 +47,14 @@ for (const isDark of [true, false]) {
     });
 }
 
+for (const level of [1, 2, 3, 4, 5]) {
+    test(`test_the_level_badge_font_of_level_${level}_is_${9 + level}px`, async () => {
+        await drawLevelDiagramInTheme(true);
+        await setEditorSource(LEVEL_DIAGRAM.replace('"level":3', `"level":${level}`));
+        assert.deepEqual(await readBadgeLook("B_ONE"), { ...BADGE_COLORS, fontSize: `${9 + level}px` });
+    });
+}
+
 for (const [id, drawnLabel] of [["B_ONE", "⇧3done;"], ["B_TWO", "⇧5Wait; then go;"]]) {
     test(`test_a_block_with_a_level_draws_every_character_of_the_text_of_${id}`, async () => {
         await drawLevelDiagramInTheme(true);
