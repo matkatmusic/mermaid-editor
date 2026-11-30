@@ -39,7 +39,8 @@ test("test_a_decision_shows_remove_then_static_then_decision_buttons_then_walk_b
 
 test("test_a_choice_shows_remove_then_static_then_decision_buttons_then_walk_back", async () => {
     assert.deepEqual(await listShownButtonsLeftToRight("Q_CHOICE_ASK_YES"), [
-        "remove", "remove-disconnect-child",
+        // "remove", "remove-disconnect-child",
+        "remove-choice",
         "insert-static-after", "add-static-after",
         "insert-decision-after", "add-decision-after",
         "walkBackBtn",

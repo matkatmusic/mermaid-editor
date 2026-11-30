@@ -4,7 +4,8 @@ import { getEditorGraph } from '../../model/editor-graph.ts';
 // import { appendInlineDecl, buildSourceWithLinesReplaced } from '../../model/source-edit.ts';
 // import { buildBlockRemovedSource, buildChoiceRemovedSource, buildChoicesRemovedSource } from '../../model/source-edit.ts';
 // import { buildBlockRemovedSource, buildChoiceRemovedSource, buildChoicesRemovedSource, buildSourceWithNodesDisconnected, buildSourceWithNodesRemoved } from '../../model/source-edit.ts';
-import { buildBlockRemovedSource, buildChoicesRemovedSource, buildSourceWithNodesDisconnected, buildSourceWithNodesRemoved } from '../../model/source-edit.ts';
+// import { buildBlockRemovedSource, buildChoicesRemovedSource, buildSourceWithNodesDisconnected, buildSourceWithNodesRemoved } from '../../model/source-edit.ts';
+import { buildBlockRemovedSource, buildChoiceRemovedSource, buildChoicesRemovedSource, buildSourceWithNodesDisconnected, buildSourceWithNodesRemoved } from '../../model/source-edit.ts';
 import { codeBox } from '../../app/dom.ts';
 import { refuseEditInPathView } from '../navigation/path-view.ts';
 // import { applyEditorSource, selectEditorNode } from './editor-actions.ts';
@@ -13,18 +14,18 @@ import { refuseEditInPathView } from '../navigation/path-view.ts';
 import { executeEditorAction, selectEditorNode, setEditorActionPromise } from './editor-actions.ts';
 import { applyRemovalAndSelectNeighbor } from './editor-remove-select.ts';
 
-// "Remove choices" on the decision is the only way to remove a choice.
-// export function removeChoice() {
-//   if (!state.selectedEditorNodeId)
-//     return;
-//   const graph = getEditorGraph();
-//   const removedId = state.selectedEditorNodeId;
-//   const newSource = buildChoiceRemovedSource(graph, state.selectedEditorNodeId);
-//   // Clear selection before committing so the saved metadata doesn't point at the node this removes.
-//   selectEditorNode(null);
-//   // setEditorActionPromise(applyEditorSource(newSource));
-//   setEditorActionPromise(applyRemovalAndSelectNeighbor(newSource, removedId));
-// }
+// // "Remove choices" on the decision is the only way to remove a choice.
+export function removeChoice() {
+  if (!state.selectedEditorNodeId)
+    return;
+  const graph = getEditorGraph();
+  const removedId = state.selectedEditorNodeId;
+  const newSource = buildChoiceRemovedSource(graph, state.selectedEditorNodeId);
+  // Clear selection before committing so the saved metadata doesn't point at the node this removes.
+  selectEditorNode(null);
+  // setEditorActionPromise(applyEditorSource(newSource));
+  setEditorActionPromise(applyRemovalAndSelectNeighbor(newSource, removedId));
+}
 
 export function removeBlock() {
   if (!state.selectedEditorNodeId)

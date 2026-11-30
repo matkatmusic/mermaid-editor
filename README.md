@@ -147,7 +147,7 @@ The node inspector shows under the diagram when a node is selected. Its title sa
 - **Destination:** blocks and choices have this text box. It sets the one node that this node leads to. The box shows the current destination. Click the box to open the list of all entries. Type to filter the list: an entry stays when the text you type is in its node text or in its node id, and capital letters do not matter. The list has **Terminal** for none, **New static block**, **New Decision block**, and every other node. Press the **Down** and **Up** arrow keys to move in the list. Press **Enter** to pick the marked entry, or click an entry. Press **Escape** or click elsewhere to close the list and show the current destination again. The list opens above the box. The arrows that lead into this node stay. Each entry shows the node text on one line: `#quot;` shows as `"` and a line break shows as a space.
 - **Walk back:** the first button of the action button row. It selects the node that leads to this node. If several nodes lead to it, a window asks which one. The window shows the node text on one line, the same way as the **Destination** list.
 - **Connect Parent to Child and Delete Node:** removes the node. For a block, the nodes before it are joined to the node after it. A new arrow keeps the text of the arrow into the removed node. If that arrow has no text, the new arrow gets the text of the arrow out of the removed node. A question with no choices goes at once.
-- **A choice cannot be removed alone:** click **Remove choices** on its question. While a choice is selected, the two delete buttons are off, and **Delete** and **Command-Delete** remove nothing.
+- **Remove one choice:** select the choice and click **Remove choice**. The button takes the place of the two delete buttons. **Delete** and **Command-Delete** remove no choice. When you select several nodes and one of them is a choice, the two delete buttons are off.
 - **Disconnect Child and Delete Node:** removes the node and every arrow into it and out of it. No new arrow is added. A question goes with its choices, and the blocks after the choices stay.
 - **Remove a question with choices:** **Connect Parent to Child and Delete Node** shows three buttons. Click **Next replacement path** to pick which choice carries on. Click **Confirm removal** to remove the question and its choices. Click **Cancel removal** to stop.
 
@@ -157,6 +157,7 @@ These buttons change with the node kind.
 | --- | --- | --- |
 | **Add choice** | question | Adds a new choice, "New choice", and selects it. |
 | **Remove choices** | question | Removes every choice of the question and its arrows. |
+| **Remove choice** | choice | Removes this choice and its arrows. The blocks after it stay. Selects the question. |
 | **add Decision block after** | block, choice | Adds a new decision after the node. The node's old next node follows the new **Yes** choice. |
 | **Insert decision block after** | block, choice | The same as **add Decision block after**. |
 | **Insert static block after** | block, choice | Adds a new block between the node and its old next node. |

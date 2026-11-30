@@ -97,10 +97,13 @@ test('test_delete_key_with_two_blocks_selects_the_nearest_parent_that_stays', as
 });
 
 // Disabled: a choice cannot be removed alone.
-test.skip('test_remove_choice_selects_the_question', async () => {
+// test.skip('test_remove_choice_selects_the_question', async () => {
+test('test_remove_choice_selects_the_question', async () => {
     await startRemoveTest(ONE_QUESTION);
     await clickNodeWithMouse('Q_CHOICE_ASK_NO');
-    await pressButton('removeChoiceBtn');
+    // await pressButton('removeChoiceBtn');
+    await executeExpression(`document.querySelector('[data-action="remove-choice"]').click()`);
+    await waitForEditorAction();
     assert.equal(await readSelectedId(), 'Q_ASK');
 });
 

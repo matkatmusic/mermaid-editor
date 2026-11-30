@@ -1,7 +1,8 @@
 export type EditorNodeKind = 'question' | 'block' | 'choice';
 
 export const INSPECTOR_TITLES: Record<EditorNodeKind, string> = { question: 'Decision block', block: 'static block', choice: 'choice block' };
-export const CHOICE_REMOVAL_REFUSAL = 'Use "Remove choices" on the decision to remove a choice.';
+// export const CHOICE_REMOVAL_REFUSAL = 'Use "Remove choices" on the decision to remove a choice.';
+export const CHOICE_REMOVAL_REFUSAL = 'Select one choice to use "Remove choice", or use "Remove choices" on the decision.';
 
 export interface EditorNode {
   id: string;

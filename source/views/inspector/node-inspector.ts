@@ -1,5 +1,6 @@
 // import { INSPECTOR_TITLES } from '../../model/editor-types.ts';
-import { CHOICE_REMOVAL_REFUSAL, INSPECTOR_TITLES } from '../../model/editor-types.ts';
+// import { CHOICE_REMOVAL_REFUSAL, INSPECTOR_TITLES } from '../../model/editor-types.ts';
+import { INSPECTOR_TITLES } from '../../model/editor-types.ts';
 import type { EditorGraph } from '../../model/editor-types.ts';
 import { getEditorGraph } from '../../model/editor-graph.ts';
 // import { getNodeNamePart, getParentQuestionId, showNameCheck } from '../../actions/edit/editor-rename.ts';
@@ -122,6 +123,7 @@ nodeNameInput.addEventListener('input', forceNodeNameFormat);
 const VIEW_EDIT_BY_ACTION: Record<string, ViewEdit> = {
   'remove': 'removeNode',
   'remove-disconnect-child': 'removeNode',
+  'remove-choice': 'removeNode',
   'remove-choices': 'removeChoices',
   'add-choice': 'addChoice',
   'add-static-after': 'addStaticAfter',
@@ -257,10 +259,16 @@ export function renderNodeInspector() {
   const hasParent = graph.edges.some((edge) => edge.to === node.id);
   walkBackBtn.disabled = !hasParent;
   // const actions: HTMLButtonElement[] = [createInspectorActionButton('remove', 'Remove')];
-  const actions: HTMLButtonElement[] = [
-    createInspectorActionButton('remove', 'Connect Parent to Child and Delete Node'),
-    createInspectorActionButton('remove-disconnect-child', 'Disconnect Child and Delete Node'),
-  ];
+  // const actions: HTMLButtonElement[] = [
+  //   createInspectorActionButton('remove', 'Connect Parent to Child and Delete Node'),
+  //   createInspectorActionButton('remove-disconnect-child', 'Disconnect Child and Delete Node'),
+  // ];
+  const actions: HTMLButtonElement[] = node.kind === 'choice'
+    ? [createInspectorActionButton('remove-choice', 'Remove choice')]
+    : [
+      createInspectorActionButton('remove', 'Connect Parent to Child and Delete Node'),
+      createInspectorActionButton('remove-disconnect-child', 'Disconnect Child and Delete Node'),
+    ];
   if (node.kind === 'question')
     actions.push(
       // createInspectorActionButton('add-choice', 'Add choice'),
@@ -297,13 +305,13 @@ export function renderNodeInspector() {
       createInspectorActionButton('add-decision-after', 'add Decision block after'),
     );
   disableRefusedButtons(actions, graph, node.id);
-  if (node.kind === 'choice') {
-    // The first two buttons remove the node.
-    for (const button of actions.slice(0, 2)) {
-      button.disabled = true;
-      button.title = CHOICE_REMOVAL_REFUSAL;
-    }
-  }
+  // if (node.kind === 'choice') {
+  //   // The first two buttons remove the node.
+  //   for (const button of actions.slice(0, 2)) {
+  //     button.disabled = true;
+  //     button.title = CHOICE_REMOVAL_REFUSAL;
+  //   }
+  // }
   nodeInspectorActions.replaceChildren(...actions);
   const hasDestination = node.kind !== 'question';
   destinationRow.hidden = !hasDestination;

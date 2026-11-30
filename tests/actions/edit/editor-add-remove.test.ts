@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../../browser-harness.ts";
 import { executeExpression } from "../../cdp.ts";
 import { assertEditorSourceIsSavedAndValid, openEditorDrawer, resetEditorFixture, executeEditorAction, selectEditorNode, setEditorSource } from "../../editor-helpers.ts";
+import { clickInspectorAction } from "../../inspector-helpers.ts";
 
 registerBrowserHooks(import.meta.url, openEditorDrawer);
 
@@ -101,11 +102,13 @@ test("test_remove_block_deletes_the_selected_block_and_reconnects_its_neighbors"
 });
 
 // Disabled: a choice cannot be removed alone.
-test.skip("test_remove_choice_orphans_its_downstream_path", async () => {
+// test.skip("test_remove_choice_orphans_its_downstream_path", async () => {
+test("test_remove_choice_orphans_its_downstream_path", async () => {
   await resetEditorFixture();
   // Step: remove Q1's existing "No" choice node; its downstream path (Let it go) is orphaned, not deleted.
   await selectEditorNode("Q_CHOICE_Q1_NEW2");
-  await executeEditorAction("removeChoice");
+  // await executeEditorAction("removeChoice");
+  await clickInspectorAction("remove-choice");
   // const source = await executeExpression("codeBox.value");
   const source = await executeExpression<string>("codeBox.value");
   assert.ok(!source.includes('Q_CHOICE_Q1_NEW2["No"]'));

@@ -127,6 +127,12 @@ test('test_add_static_after_button_is_disabled_on_a_choice_in_a_view', async () 
     assert.equal(await isActionDisabled('insert-static-after'), false);
 });
 
+test('test_remove_choice_button_is_disabled_for_a_choice_on_the_shown_path', async () => {
+    await turnViewOn();
+    await selectBlock('Q_CHOICE_ASK_YES');
+    assert.equal(await isActionDisabled('remove-choice'), true);
+});
+
 test('test_destination_row_is_hidden_in_a_view', async () => {
     await turnViewOn();
     await selectBlock('B_YES');

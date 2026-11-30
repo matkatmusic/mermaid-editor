@@ -100,6 +100,7 @@ export const inspectorStyle = `  #nodeActions[inert], #nodeInspector [inert] { o
   #nodeInspectorButtonsRow svg .plus { stroke: #2e8b3a; stroke-width: 2.5; }
   #nodeInspectorButtonsRow svg .removed { stroke: #d50000; }
   #nodeInspectorButtonsRow svg .cross { stroke: #d50000; stroke-width: 2.5; }
+  #nodeInspectorButtonsRow svg .light-cross { stroke: #ff8a80; stroke-width: 2.5; }
   #nodeInspectorButtonsRow svg .feet { fill: #1565c0; stroke: none; }
   /* A held button moves, so the user sees that the click reached it. */
   #nodeInspectorButtonsRow button:active:not(:disabled), #nodeAlignRow button:active:not(:disabled) { transform: translate(2px, 2px); }

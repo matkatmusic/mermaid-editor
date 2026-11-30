@@ -32,8 +32,9 @@ test('test_inspector_add_after_controls_exist_only_for_static_and_choice_blocks'
     // { action: 'remove', text: 'Connect Parent to Child and Delete Node', spanTwoColumns: false },
     // { action: 'remove-disconnect-child', text: 'Disconnect Child and Delete Node', spanTwoColumns: false },
     // A choice cannot be removed alone: the two buttons are disabled and say so.
-    { action: 'remove', text: 'Use "Remove choices" on the decision to remove a choice.', spanTwoColumns: false },
-    { action: 'remove-disconnect-child', text: 'Use "Remove choices" on the decision to remove a choice.', spanTwoColumns: false },
+    // { action: 'remove', text: 'Use "Remove choices" on the decision to remove a choice.', spanTwoColumns: false },
+    // { action: 'remove-disconnect-child', text: 'Use "Remove choices" on the decision to remove a choice.', spanTwoColumns: false },
+    { action: 'remove-choice', text: 'Remove choice', spanTwoColumns: false },
     // { action: 'add-decision-after', text: 'add Decision block after', spanTwoColumns: false },
     // { action: 'add-static-after', text: 'add static block after', spanTwoColumns: false },
     // { action: 'insert-decision-after', text: 'Insert decision block after', spanTwoColumns: false },

@@ -85,7 +85,9 @@ test("test_walk_back_button_sits_on_the_remove_button_line_and_has_a_tooltip", a
   // const walkBack = JSON.parse(await executeExpression(`JSON.stringify((() => {
   const walkBack: { walkBackTop: number; removeTop: number; isInActionsRow: boolean; isInDestinationRow: boolean; title: string } = JSON.parse(await executeExpression<string>(`JSON.stringify((() => {
     const walkBackBtn = document.getElementById('walkBackBtn');
-    const removeBtn = document.querySelector('#nodeInspectorActions button[data-action="remove"]');
+    // A choice has the "Remove choice" button in the place of the Remove button.
+    // const removeBtn = document.querySelector('#nodeInspectorActions button[data-action="remove"]');
+    const removeBtn = document.querySelector('#nodeInspectorActions button[data-action="remove-choice"]');
     return {
       walkBackTop: walkBackBtn.getBoundingClientRect().top, removeTop: removeBtn.getBoundingClientRect().top,
       isInActionsRow: walkBackBtn.parentElement.id === 'nodeInspectorButtonsRow' && removeBtn.closest('#nodeInspectorButtonsRow') !== null, isInDestinationRow: !!walkBackBtn.closest('#nodeInspectorControls'),

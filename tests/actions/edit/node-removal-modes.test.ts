@@ -249,13 +249,52 @@ test("test_connect_of_a_decision_whose_kept_choice_has_two_children_gives_a_bloc
     assert.deepEqual(await readArrowLines(), ['  B_A --> B_C']);
 });
 
-const CHOICE_REFUSAL = 'Use "Remove choices" on the decision to remove a choice.';
+// const CHOICE_REFUSAL = 'Use "Remove choices" on the decision to remove a choice.';
+const CHOICE_REFUSAL = 'Select one choice to use "Remove choice", or use "Remove choices" on the decision.';
 
-test("test_the_two_remove_buttons_are_disabled_for_a_selected_choice", async () => {
+// test("test_the_two_remove_buttons_are_disabled_for_a_selected_choice", async () => {
+//     await openDiagram();
+//     await selectEditorNode("Q_CHOICE_ASK_NO");
+//     const buttons = await executeExpression(`[...document.querySelectorAll('#nodeInspectorButtonsRow button[data-action^="remove"]')].map((button) => [button.disabled, button.title])`);
+//     assert.deepEqual(buttons, [[true, CHOICE_REFUSAL], [true, CHOICE_REFUSAL]]);
+// });
+
+function readInspectorRemoveButtons() {
+    return executeExpression(`[...document.querySelectorAll('#nodeInspectorButtonsRow button[data-action^="remove"]')].map((button) => [button.dataset.action, button.title])`);
+}
+
+async function removeChoiceByButton(id: string) {
+    await selectEditorNode(id);
+    await executeExpression(`document.querySelector('#nodeInspectorButtonsRow button[data-action="remove-choice"]').click()`);
+    await waitForEditorAction();
+}
+
+test("test_a_selected_choice_shows_only_the_remove_choice_button_to_remove_it", async () => {
     await openDiagram();
     await selectEditorNode("Q_CHOICE_ASK_NO");
-    const buttons = await executeExpression(`[...document.querySelectorAll('#nodeInspectorButtonsRow button[data-action^="remove"]')].map((button) => [button.disabled, button.title])`);
-    assert.deepEqual(buttons, [[true, CHOICE_REFUSAL], [true, CHOICE_REFUSAL]]);
+    assert.deepEqual(await readInspectorRemoveButtons(), [["remove-choice", "Remove choice"]]);
+});
+
+test("test_a_selected_static_block_shows_no_remove_choice_button", async () => {
+    await openDiagram();
+    await selectEditorNode("B_MIDDLE");
+    assert.equal(await executeExpression(`document.querySelector('#nodeInspectorButtonsRow button[data-action="remove-choice"]')`), null);
+});
+
+test("test_remove_choice_removes_only_the_choice_and_its_arrows", async () => {
+    await openDiagram();
+    await removeChoiceByButton("Q_CHOICE_ASK_NO");
+    assert.deepEqual(await readDrawnArrows(), ALL_ARROWS.filter((arrow) => !arrow.includes('Q_CHOICE_ASK_NO')));
+    assert.equal(await executeExpression("getEditorGraph().nodes.has('B_AFTER_NO')"), true);
+});
+
+test("test_remove_choice_is_one_undo_step", async () => {
+    await openDiagram();
+    await removeChoiceByButton("Q_CHOICE_ASK_NO");
+    assert.equal(await executeExpression("getEditorGraph().nodes.has('Q_CHOICE_ASK_NO')"), false);
+    await executeExpression("window.applyEditorUndo()");
+    await waitForEditorAction();
+    assert.deepEqual(await readBodyLines(), DIAGRAM.split('\n'));
 });
 
 function readMultiNodeRemoveButtons() {
