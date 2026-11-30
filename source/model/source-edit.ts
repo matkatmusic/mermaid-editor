@@ -209,7 +209,8 @@ export function buildBlockRemovedSource(graph: EditorGraph, id: string) {
   const newLines: string[] = [];
   // const predecessors: string[] = [];
   const incomingEdges: EditorEdge[] = [];
-  const successors: string[] = [];
+  // const successors: string[] = [];
+  const outgoingEdges: EditorEdge[] = [];
   if (node)
     removedLineIndexes.add(node.lineIndex);
   // for (const edge of graph.edges) {
@@ -222,7 +223,8 @@ export function buildBlockRemovedSource(graph: EditorGraph, id: string) {
     if (edge.from === edge.to)
       continue;
     if (edge.from === id) {
-      successors.push(edge.to);
+      // successors.push(edge.to);
+      outgoingEdges.push(edge);
       appendInlineDecl(edge, edge.to, graph, newLines);
     }
     else {
@@ -234,10 +236,18 @@ export function buildBlockRemovedSource(graph: EditorGraph, id: string) {
   // for (const predecessor of predecessors)
   //   for (const successor of successors)
   //     newLines.push(`  ${predecessor} --> ${successor}`);
+  // for (const incoming of incomingEdges) {
+  //   const arrow = incoming.label ? `-- "${incoming.label}" -->` : '-->';
+  //   for (const successor of successors)
+  //     newLines.push(`  ${incoming.from} ${arrow} ${successor}`);
+  // }
   for (const incoming of incomingEdges) {
-    const arrow = incoming.label ? `-- "${incoming.label}" -->` : '-->';
-    for (const successor of successors)
-      newLines.push(`  ${incoming.from} ${arrow} ${successor}`);
+    for (const outgoing of outgoingEdges) {
+      // The text of the arrow in wins over the text of the arrow out.
+      const text = incoming.label || outgoing.label;
+      const arrow = text ? `-- "${text}" -->` : '-->';
+      newLines.push(`  ${incoming.from} ${arrow} ${outgoing.to}`);
+    }
   }
   // An arrow that shares a removed line and does not touch the removed node stays.
   for (const edge of graph.allEdges) {
@@ -273,6 +283,8 @@ export function buildQuestionRemovedSource(graph: EditorGraph, questionId: strin
     appendInlineDecl(edge, edge.from, graph, newLines);
   }
   let keepSuccessor = choices[index];
+  // The text of the last arrow on the kept path.
+  let keptOutgoingText: string | undefined;
   // for (const edge of graph.edges) {
   for (const edge of graph.allEdges) {
     if (edge.from !== questionId)
@@ -281,6 +293,8 @@ export function buildQuestionRemovedSource(graph: EditorGraph, questionId: strin
     const targetNode = graph.nodes.get(edge.to);
     const isImmediateChoice = targetNode?.kind === 'choice';
     if (!isImmediateChoice) {
+      if (edge.to === keepSuccessor)
+        keptOutgoingText = edge.label;
       appendInlineDecl(edge, edge.to, graph, newLines);
       continue;
     }
@@ -293,6 +307,7 @@ export function buildQuestionRemovedSource(graph: EditorGraph, questionId: strin
       if (edge.to === keepSuccessor) {
         appendInlineDecl(inner, inner.to, graph, newLines);
         keepSuccessor = inner.to;
+        keptOutgoingText = inner.label;
       }
     }
   }
@@ -316,7 +331,10 @@ export function buildQuestionRemovedSource(graph: EditorGraph, questionId: strin
     for (const incoming of incomingEdges) {
       if (removedIds.has(incoming.from))
         continue;
-      const arrow = incoming.label ? `-- "${incoming.label}" -->` : '-->';
+      // const arrow = incoming.label ? `-- "${incoming.label}" -->` : '-->';
+      // The text of the arrow in wins over the text of the arrow out.
+      const text = incoming.label || keptOutgoingText;
+      const arrow = text ? `-- "${text}" -->` : '-->';
       newLines.push(`  ${incoming.from} ${arrow} ${keepSuccessor}`);
     }
   }

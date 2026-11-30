@@ -296,6 +296,21 @@ for (const [keyName, modifier] of [["delete", Modifier.None], ["command_delete",
     });
 }
 
+test("test_connect_of_a_block_gives_the_new_arrow_the_text_of_the_arrow_out", async () => {
+    await removeWithDeleteKey([...FOUR_BLOCKS, '  B_A --> B_B', '  B_B -- "next" --> B_C'], "B_B");
+    assert.deepEqual(await readArrowLines(), ['  B_A -- "next" --> B_C']);
+});
+
+test("test_connect_of_a_block_with_two_arrow_texts_keeps_the_text_of_the_arrow_in", async () => {
+    await removeWithDeleteKey([...FOUR_BLOCKS, '  B_A -- "go" --> B_B', '  B_B -- "next" --> B_C'], "B_B");
+    assert.deepEqual(await readArrowLines(), ['  B_A -- "go" --> B_C']);
+});
+
+test("test_connect_of_a_decision_gives_the_new_arrow_the_text_of_the_arrow_out_of_its_kept_choice", async () => {
+    await removeWithDeleteKey([...ONE_DECISION, '  B_A --> Q_ASK', '  Q_ASK --> Q_CHOICE_ASK_YES', '  Q_CHOICE_ASK_YES -- "next" --> B_C'], "Q_ASK");
+    assert.deepEqual(await readArrowLines(), ['  B_A -- "next" --> B_C']);
+});
+
 test("test_command_delete_removes_every_selected_block_with_one_undo_step", async () => {
     await openDiagram();
     await clickNodeWithMouse("B_AFTER_YES");
