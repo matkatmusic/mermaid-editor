@@ -36,6 +36,8 @@ export const mainDiagramStyle = `  #output { flex: 1; min-width: 0; height: 100%
   /* A subgraph box: the Mermaid dark colors give a white box with a white title, because the block colors of render.ts are light. */
   body.dark #diagram g.cluster rect { fill: var(--bg-light); stroke: var(--line); }
   body.dark #diagram g.cluster .nodeLabel, body.dark #diagram g.cluster .nodeLabel p { color: var(--text); }
+  /* Mermaid puts the fill of a class in the style of the box. Its title is black, as the text of a block with a class is. */
+  body.dark #diagram g.cluster:has(> rect[style*="fill"]) .nodeLabel, body.dark #diagram g.cluster:has(> rect[style*="fill"]) .nodeLabel p { color: #000; }
   #minimapView { fill: rgba(120,120,220,0.35); }`;
 
 export const mainDiagramMarkup = `    <div id="multiSelectBadge" hidden></div>

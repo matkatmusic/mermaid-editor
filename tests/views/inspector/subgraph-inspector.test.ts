@@ -104,10 +104,12 @@ test("test_a_selected_subgraph_marks_its_line_in_the_source_editor", async () =>
     assert.equal(await executeExpression("document.querySelector('.cm-selectedNodeLine').textContent.trim()"), "subgraph group [The group]");
 });
 
-test("test_a_selected_subgraph_shows_only_the_name_field_and_the_text_field", async () => {
+// Task 173 shows the Class list for a subgraph, so the class row stays.
+test("test_a_selected_subgraph_shows_only_the_name_field_the_text_field_and_the_class_list", async () => {
     await reloadSubgraphDiagram();
     await clickSubgraphWithMouse("group", "background");
-    assert.deepEqual(await getShownInspectorParts(), []);
+    // assert.deepEqual(await getShownInspectorParts(), []);
+    assert.deepEqual(await getShownInspectorParts(), ["nodeClassRow"]);
 });
 
 test("test_a_click_on_a_block_in_a_subgraph_selects_the_block_and_shows_all_inspector_parts", async () => {

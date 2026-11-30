@@ -2,7 +2,9 @@ import type { EditorNode } from '../../model/editor-types.ts';
 import { classPickerBtn, classPickerLabel, classPickerList, classPickerSwatch, codeBox } from '../../app/dom.ts';
 import { findClassDef, findClassOfNode, parseClassDefs } from '../../model/class-lines.ts';
 
-export function renderClassPicker(node: EditorNode) {
+// A block or a subgraph: the picker needs only the id.
+// export function renderClassPicker(node: EditorNode) {
+export function renderClassPicker(node: Pick<EditorNode, 'id'>) {
   const source = codeBox.value;
   const className = findClassOfNode(source, node.id);
   const def = className ? findClassDef(source, className) : undefined;

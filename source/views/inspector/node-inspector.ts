@@ -137,7 +137,9 @@ function renderSubgraphInspector(subgraph: Subgraph) {
     nodeInspector.hidden = false;
     nodeKindRow.hidden = true;
     nodeNotesRow.hidden = true;
-    nodeClassRow.hidden = true;
+    // nodeClassRow.hidden = true;
+    nodeClassRow.hidden = false;
+    renderClassPicker(subgraph);
     nodeLevelRow.hidden = true;
     destinationRow.hidden = true;
     walkBackBtn.hidden = true;
