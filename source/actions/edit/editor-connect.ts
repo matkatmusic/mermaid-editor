@@ -15,8 +15,11 @@ export function buildSourceWithArrowAdded(graph: EditorGraph, fromId: string, to
 
 // A static block leads to one node, so a link from it replaces its arrow to another node.
 export function findArrowReplacedByLink(graph: EditorGraph, fromId: string, toId: string) {
-  const isStaticBlock = graph.nodes.get(fromId)!.kind === 'block';
-  if (!isStaticBlock)
+  // const isStaticBlock = graph.nodes.get(fromId)!.kind === 'block';
+  // if (!isStaticBlock)
+  // A choice leads to one node too. Only a decision leads to many.
+  const isDecision = graph.nodes.get(fromId)!.kind === 'question';
+  if (isDecision)
     return undefined;
   return graph.allEdges.find((edge) => edge.from === fromId && edge.to !== toId);
 }

@@ -241,6 +241,19 @@ test("test_the_link_button_replaces_the_arrow_out_of_a_static_block", async () =
     await executeExpression("getEditorGraph() && mermaid.parse(codeBox.value)");
 });
 
+test("test_the_link_button_replaces_the_arrow_out_of_a_choice", async () => {
+    await startWithSelection("Q_CHOICE_A_YES", "B_ONE");
+    const arrowsBefore = await readArrows();
+    await clickAndWait("#multiLinkBtn");
+    const expected = arrowsBefore.filter((arrow) => arrow !== "Q_CHOICE_A_YES --> Q_B").concat("Q_CHOICE_A_YES --> B_ONE");
+    assert.deepEqual((await readArrows()).sort(), expected.sort());
+});
+
+test("test_the_link_button_shows_the_replace_picture_for_a_choice_with_an_arrow_out", async () => {
+    await startWithSelection("Q_CHOICE_A_YES", "B_ONE");
+    assert.deepEqual(await readLinkButtonPictureAndTooltip(), [true, "Link: replaces the arrow Q_CHOICE_A_YES --> Q_B"]);
+});
+
 test("test_one_undo_takes_a_replaced_arrow_back", async () => {
     await startWithSelection("B_ONE", "B_FOUR");
     const arrowsBefore = await readArrows();
