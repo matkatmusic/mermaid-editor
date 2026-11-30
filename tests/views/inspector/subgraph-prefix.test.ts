@@ -215,9 +215,10 @@ test("test_a_save_keeps_an_untitled_subgraph_that_already_has_the_prefix", async
     assert.equal(await getSavedDiagram(), prefixed);
 });
 
-test("test_an_unchanged_name_of_an_untitled_subgraph_keeps_the_old_id_as_the_title", async () => {
-    await loadDiagramText(UNTITLED_DIAGRAM);
-    await clickSubgraphWithMouse("other");
-    await typeNameAndPressEnter("other");
-    assert.equal(await getSavedDiagram(), TITLED_UNTITLED_DIAGRAM);
-});
+// The user asked for the title on a save only, not on an unchanged name in the inspector.
+// test("test_an_unchanged_name_of_an_untitled_subgraph_keeps_the_old_id_as_the_title", async () => {
+//     await loadDiagramText(UNTITLED_DIAGRAM);
+//     await clickSubgraphWithMouse("other");
+//     await typeNameAndPressEnter("other");
+//     assert.equal(await getSavedDiagram(), TITLED_UNTITLED_DIAGRAM);
+// });
