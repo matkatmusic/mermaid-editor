@@ -307,7 +307,9 @@ export function buildQuestionRemovedSource(graph: EditorGraph, questionId: strin
       if (edge.to === keepSuccessor) {
         appendInlineDecl(inner, inner.to, graph, newLines);
         keepSuccessor = inner.to;
-        keptOutgoingText = inner.label;
+        // keptOutgoingText = inner.label;
+        // The arrow to the kept choice gives its text if the arrow out of that choice has none.
+        keptOutgoingText = inner.label || edge.label;
       }
     }
   }
