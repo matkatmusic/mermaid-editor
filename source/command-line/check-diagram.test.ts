@@ -43,6 +43,24 @@ test("test_check_diagram_names_the_line_of_a_broken_props_line", () => {
   assert.ok(stderr.includes("Line 2: JSON"), stderr);
 });
 
+// The editor allows one arrow out of a block, so the arrows make one chain.
+function buildArrowChainSource(arrowCount: number): string {
+    const boxLines = ["flowchart TD", '  B_N0["n"]'];
+    const arrowLines: string[] = [];
+    for (let number = 1; number <= arrowCount; number += 1) {
+        boxLines.push(`  B_N${number}["n"]`);
+        arrowLines.push(`  B_N${number - 1} --> B_N${number}`);
+    }
+    return [...boxLines, ...arrowLines].join("\n");
+}
+
+function test_check_diagram_accepts_more_arrows_than_the_mermaid_default(): void {
+    const { file, stdout } = runCli(buildArrowChainSource(520));
+    assert.equal(stdout.trim(), `OK ${file}`);
+}
+
+test("test_check_diagram_accepts_more_arrows_than_the_mermaid_default", test_check_diagram_accepts_more_arrows_than_the_mermaid_default);
+
 function findChromeStartedBy(starterId: number) {
     const listing = spawnSync("ps", ["-axo", "pid=,ppid=,command="], { encoding: "utf8" });
     for (const line of listing.stdout.split("\n")) {

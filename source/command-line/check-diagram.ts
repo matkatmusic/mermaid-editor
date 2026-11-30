@@ -41,6 +41,8 @@ async function getMermaidProblem(source: string) {
   }
   await openCdp(cdpPort);
   await executeExpression(readFileSync(MERMAID_PATH, "utf8"));
+  // The same limits as getMermaidOptions in render.ts.
+  await executeExpression("mermaid.initialize({ startOnLoad: false, maxTextSize: 1000000, maxEdges: 1500 })");
   const message: string = await executeExpression(`mermaid.parse(${JSON.stringify(source)}).then(() => "", (error) => String(error.message ?? error))`);
   if (sharedCdpPort) {
     await closeCdpPage(cdpPort);
