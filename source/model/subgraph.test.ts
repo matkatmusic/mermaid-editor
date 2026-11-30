@@ -55,19 +55,25 @@ for (const [label, writtenLine] of [
     });
 }
 
-for (const [newId, error] of [
+for (const [newName, error] of [
     ["", "error: node name cannot be empty"],
     ["my group", "error: node names cannot contain space"],
-    ["B_One", "error: B_One is already used"],
-    ["other", "error: other is already used"],
+    // ["B_One", "error: B_One is already used"],
+    // ["other", "error: other is already used"],
+    ["other", "error: SG_other is already used"],
 ]) {
-    test(`test_a_subgraph_id_is_refused_when_it_is_${newId}`, () => {
-        assert.deepEqual(checkSubgraphId(parseEditorGraph(source).graph, "group", newId), { error });
+    test(`test_a_subgraph_id_is_refused_when_it_is_${newName}`, () => {
+        assert.deepEqual(checkSubgraphId(parseEditorGraph(source).graph, "group", newName), { error });
     });
 }
 
-for (const newId of ["group", "box_2"]) {
-    test(`test_a_subgraph_id_is_accepted_when_it_is_${newId}`, () => {
-        assert.deepEqual(checkSubgraphId(parseEditorGraph(source).graph, "group", newId), { fullId: newId });
+// for (const newId of ["group", "box_2"]) {
+//     test(`test_a_subgraph_id_is_accepted_when_it_is_${newId}`, () => {
+//         assert.deepEqual(checkSubgraphId(parseEditorGraph(source).graph, "group", newId), { fullId: newId });
+//     });
+// }
+for (const newName of ["group", "box_2", "end", "B_One"]) {
+    test(`test_a_subgraph_name_gets_the_SG_prefix_when_it_is_${newName}`, () => {
+        assert.deepEqual(checkSubgraphId(parseEditorGraph(source).graph, "group", newName), { fullId: `SG_${newName}` });
     });
 }

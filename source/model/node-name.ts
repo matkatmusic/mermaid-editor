@@ -1,8 +1,10 @@
 import { buildPropsLine, parsePropsLine } from './node-props.ts';
 import { listSubgraphIds } from './editor-parse.ts';
 import type { EditorGraph, EditorNode, EditorNodeKind } from './editor-types.ts';
+import { findSubgraphPrefixRenames, SUBGRAPH_PREFIX } from './subgraph.ts';
 
-const KIND_PREFIXES: Record<EditorNodeKind, string> = { question: 'Q_', block: 'B_', choice: 'Q_CHOICE_' };
+// const KIND_PREFIXES: Record<EditorNodeKind, string> = { question: 'Q_', block: 'B_', choice: 'Q_CHOICE_' };
+const KIND_PREFIXES: Record<EditorNodeKind | 'subgraph', string> = { question: 'Q_', block: 'B_', choice: 'Q_CHOICE_', subgraph: SUBGRAPH_PREFIX };
 const CHOICE_PREFIX = KIND_PREFIXES.choice;
 
 type RenamePlan = { error: string } | { renames: Map<string, string> };
@@ -115,18 +117,40 @@ function findNameCharacterError(name: string) {
     return undefined;
 }
 
-// A subgraph id needs no Q_ or B_ prefix.
-export function checkSubgraphId(graph: EditorGraph, oldId: string, newId: string): NameCheck {
-    const characterError = findNameCharacterError(newId);
+// The part of a subgraph id the user edits: no SG_ prefix. A file can still hold an id with no prefix until its next save.
+export function getSubgraphNamePart(id: string) {
+    if (id.startsWith(KIND_PREFIXES.subgraph))
+        return id.slice(KIND_PREFIXES.subgraph.length);
+    return id;
+}
+
+// // A subgraph id needs no Q_ or B_ prefix.
+// export function checkSubgraphId(graph: EditorGraph, oldId: string, newId: string): NameCheck {
+//     const characterError = findNameCharacterError(newId);
+//     if (characterError)
+//         return { error: characterError };
+//     if (newId === oldId)
+//         return { fullId: newId };
+//     const isUsedByBlock = graph.nodes.has(newId);
+//     const isUsedBySubgraph = listSubgraphIds(graph.lines).has(newId);
+//     if (isUsedByBlock || isUsedBySubgraph)
+//         return { error: `error: ${newId} is already used` };
+//     return { fullId: newId };
+// }
+export function checkSubgraphId(graph: EditorGraph, oldId: string, name: string): NameCheck {
+    const characterError = findNameCharacterError(name);
     if (characterError)
         return { error: characterError };
-    if (newId === oldId)
-        return { fullId: newId };
-    const isUsedByBlock = graph.nodes.has(newId);
-    const isUsedBySubgraph = listSubgraphIds(graph.lines).has(newId);
-    if (isUsedByBlock || isUsedBySubgraph)
-        return { error: `error: ${newId} is already used` };
-    return { fullId: newId };
+    // An unchanged name gives the id that the next save gives.
+    if (name === getSubgraphNamePart(oldId))
+        return { fullId: findSubgraphPrefixRenames(graph.lines).get(oldId) ?? oldId };
+    const fullId = `${KIND_PREFIXES.subgraph}${name}`;
+    const subgraphIds = listSubgraphIds(graph.lines);
+    const isUsedWithPrefix = subgraphIds.has(fullId);
+    const isUsedWithoutPrefix = subgraphIds.has(name);
+    if (isUsedWithPrefix || isUsedWithoutPrefix)
+        return { error: `error: ${fullId} is already used` };
+    return { fullId };
 }
 
 export function checkNodeName(graph: EditorGraph, node: EditorNode, name: string): NameCheck {

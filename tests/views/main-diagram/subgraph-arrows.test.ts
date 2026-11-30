@@ -5,16 +5,26 @@ import { executeAndWaitForRender, executeAndWaitForScrollEnd, executeExpression,
 import { dispatchNodeClick, openEditorDrawer } from "../../editor-helpers.ts";
 
 const ARROW_DIAGRAM_NAME = "subgraph-arrows.mmd";
+// const ARROW_DIAGRAM = `flowchart TD
+//   B_Start["Start"]
+//   subgraph group [The group]
+//     B_One["One"]
+//     B_Two["Two"]
+//   end
+//   B_End["End"]
+//   B_Start --> group
+//   B_One --> B_Two
+//   group --> B_End`;
 const ARROW_DIAGRAM = `flowchart TD
   B_Start["Start"]
-  subgraph group [The group]
+  subgraph SG_group [The group]
     B_One["One"]
     B_Two["Two"]
   end
   B_End["End"]
-  B_Start --> group
+  B_Start --> SG_group
   B_One --> B_Two
-  group --> B_End`;
+  SG_group --> B_End`;
 
 async function loadArrowDiagram() {
     await openEditorDrawer();
@@ -67,8 +77,10 @@ function measureSubgraphDistanceFromMiddle() {
 }
 
 for (const { name, edgeId, isCommandClick } of [
-    { name: "a_click_on_the_arrow_head_of_an_arrow_to_a_subgraph", edgeId: "L_B_Start_group_0", isCommandClick: false },
-    { name: "a_command_click_on_the_arrow_head_of_an_arrow_from_a_subgraph", edgeId: "L_group_B_End_0", isCommandClick: true },
+    // { name: "a_click_on_the_arrow_head_of_an_arrow_to_a_subgraph", edgeId: "L_B_Start_group_0", isCommandClick: false },
+    // { name: "a_command_click_on_the_arrow_head_of_an_arrow_from_a_subgraph", edgeId: "L_group_B_End_0", isCommandClick: true },
+    { name: "a_click_on_the_arrow_head_of_an_arrow_to_a_subgraph", edgeId: "L_B_Start_SG_group_0", isCommandClick: false },
+    { name: "a_command_click_on_the_arrow_head_of_an_arrow_from_a_subgraph", edgeId: "L_SG_group_B_End_0", isCommandClick: true },
 ]) {
     test(`test_${name}_shows_the_subgraph_in_the_middle`, async () => {
         // Zoom in far, so the diagram is taller than the output box and a scroll is possible.

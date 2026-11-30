@@ -1,0 +1,145 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { SERVER_PORT, registerBrowserHooks } from "../../browser-harness.ts";
+import { executeAndWaitForRender, executeExpression, send, waitForEditorAction, waitForExpression, waitForTwoFrames } from "../../cdp.ts";
+import { openEditorDrawer } from "../../editor-helpers.ts";
+
+const DIAGRAM_NAME = "subgraph-prefix.mmd";
+function buildDiagram(id: string) {
+    return `flowchart TD
+  B_Start["Start"]
+  subgraph ${id} [The group]
+    B_One["One"]
+  end
+  B_End["End"]
+  B_Start --> ${id}
+  ${id} --> B_End
+  style ${id} stroke:#ff0000
+  classDef Question fill:#79d4fb,stroke:#000000
+  class ${id} Question`;
+}
+const TAKEN_DIAGRAM = `flowchart TD
+  subgraph menu
+    B_One["One"]
+  end
+  subgraph SG_menu
+    B_Two["Two"]
+  end`;
+
+async function loadDiagramText(text: string) {
+    await openEditorDrawer();
+    await fetch(`http://localhost:${SERVER_PORT}/api/diagrams/${DIAGRAM_NAME}`, { method: "PUT", body: text });
+    await executeExpression("window.pageErrors = window.pageErrors ?? []; addEventListener('error', (event) => pageErrors.push(event.message)); addEventListener('unhandledrejection', (event) => pageErrors.push(String(event.reason)))");
+    await executeExpression("window.pageErrors.length = 0");
+    await executeAndWaitForRender(() => executeExpression(`loadDiagram('${DIAGRAM_NAME}')`));
+}
+
+registerBrowserHooks(import.meta.url);
+
+// The diagram text without the metadata lines that every save adds.
+async function getSavedDiagram() {
+    const saved = await (await fetch(`http://localhost:${SERVER_PORT}/api/diagrams/${DIAGRAM_NAME}`)).text();
+    return saved.split("%%%%====")[0].trimEnd();
+}
+
+// The status text says "Saved" only after the file is written.
+async function clickSaveButton() {
+    await executeExpression("document.getElementById('status').textContent = ''; document.getElementById('saveBtn').click()");
+    await waitForExpression(`document.getElementById('status').textContent === 'Saved ${DIAGRAM_NAME}'`);
+}
+
+async function clickSubgraphWithMouse(id: string) {
+    const point: { x: number; y: number } = JSON.parse(await executeExpression<string>(`JSON.stringify((() => {
+        const cluster = document.querySelector('#diagram g.cluster[id$="-${id}"]');
+        cluster.scrollIntoView({ block: 'center', inline: 'center' });
+        const box = cluster.querySelector('rect').getBoundingClientRect();
+        return { x: box.left + 6, y: box.bottom - 6 };
+    })())`));
+    await send("Input.dispatchMouseEvent", { type: "mousePressed", x: point.x, y: point.y, button: "left", clickCount: 1 });
+    await send("Input.dispatchMouseEvent", { type: "mouseReleased", x: point.x, y: point.y, button: "left", clickCount: 1 });
+    await waitForTwoFrames();
+    await waitForEditorAction();
+}
+
+async function typeNameAndPressEnter(value: string) {
+    await executeExpression(`(() => {
+        const box = document.getElementById('nodeNameInput');
+        box.focus();
+        box.value = ${JSON.stringify(value)};
+        box.dispatchEvent(new Event('input'));
+        box.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+    })()`);
+    await waitForEditorAction();
+}
+
+function getInspectorFields() {
+    return executeExpression("({ name: document.getElementById('nodeNameInput').value, result: document.getElementById('nodeNameCheck').textContent, text: document.getElementById('nodeTextInput').value })");
+}
+
+function countSelectedSubgraphs(id: string) {
+    return executeExpression(`document.querySelectorAll('#diagram g.cluster.editor-selected[id$="-${id}"]').length`);
+}
+
+test("test_a_save_puts_SG_in_front_of_a_subgraph_id_in_every_place", async () => {
+    await loadDiagramText(buildDiagram("group"));
+    await clickSaveButton();
+    assert.equal(await getSavedDiagram(), buildDiagram("SG_group"));
+});
+
+test("test_the_diagram_draws_the_prefixed_subgraph_with_no_error", async () => {
+    await loadDiagramText(buildDiagram("group"));
+    await clickSaveButton();
+    await waitForExpression(`!!document.querySelector('#diagram g.cluster[id$="-SG_group"]')`);
+    assert.equal(await executeExpression("document.getElementById('error').textContent"), "");
+    assert.deepEqual(await executeExpression("pageErrors"), []);
+});
+
+test("test_a_second_save_changes_nothing", async () => {
+    await loadDiagramText(buildDiagram("group"));
+    await clickSaveButton();
+    const firstSave = await executeExpression("codeBox.value");
+    await clickSaveButton();
+    assert.equal(await executeExpression("codeBox.value"), firstSave);
+    assert.equal(await getSavedDiagram(), buildDiagram("SG_group"));
+});
+
+test("test_a_save_keeps_the_selected_subgraph_selected", async () => {
+    await loadDiagramText(buildDiagram("group"));
+    await clickSubgraphWithMouse("group");
+    await clickSaveButton();
+    await waitForExpression(`document.querySelectorAll('#diagram g.cluster.editor-selected[id$="-SG_group"]').length === 1`);
+    assert.deepEqual(await getInspectorFields(), { name: "group", result: "result: SG_group", text: "The group" });
+});
+
+test("test_a_click_selects_a_prefixed_subgraph_and_shows_its_name_without_the_prefix", async () => {
+    await loadDiagramText(buildDiagram("SG_group"));
+    await clickSubgraphWithMouse("SG_group");
+    assert.equal(await countSelectedSubgraphs("SG_group"), 1);
+    assert.deepEqual(await getInspectorFields(), { name: "group", result: "result: SG_group", text: "The group" });
+});
+
+test("test_a_rename_to_end_gives_SG_end_with_no_page_error", async () => {
+    await loadDiagramText(buildDiagram("group"));
+    await clickSubgraphWithMouse("group");
+    await typeNameAndPressEnter("end");
+    assert.equal(await getSavedDiagram(), buildDiagram("SG_end"));
+    assert.deepEqual(await getInspectorFields(), { name: "end", result: "result: SG_end", text: "The group" });
+    assert.equal(await countSelectedSubgraphs("SG_end"), 1);
+    assert.deepEqual(await executeExpression("pageErrors"), []);
+});
+
+test("test_undo_after_a_rename_restores_the_old_id", async () => {
+    await loadDiagramText(buildDiagram("group"));
+    await clickSubgraphWithMouse("group");
+    await typeNameAndPressEnter("box");
+    await executeExpression("window.applyEditorUndo()");
+    await waitForEditorAction();
+    assert.equal(await getSavedDiagram(), buildDiagram("SG_group"));
+    assert.deepEqual(await executeExpression("pageErrors"), []);
+});
+
+test("test_a_save_adds_a_number_when_the_prefixed_id_is_already_used", async () => {
+    await loadDiagramText(TAKEN_DIAGRAM);
+    await clickSaveButton();
+    assert.equal(await getSavedDiagram(), TAKEN_DIAGRAM.replace("subgraph menu", "subgraph SG_menu_2"));
+});

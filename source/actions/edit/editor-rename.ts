@@ -6,9 +6,13 @@ import { phonePath, state } from '../../app/state.ts';
 import { applyEditorSource, appendEditorAction } from './editor-actions.ts';
 import { getEditorGraph } from '../../model/editor-graph.ts';
 // import { buildRenamePlan, buildRenamedSource, checkNodeName, getNodeNamePart } from '../../model/node-name.ts';
-import { buildRenamePlan, buildRenamedSource, checkNodeName, checkSubgraphId, getNodeNamePart } from '../../model/node-name.ts';
-import { buildSubgraphRenamedSource, findSubgraph } from '../../model/subgraph.ts';
-import { isNodeNameBoxInvalid, showInspectorNotice, showNameCheck } from '../../views/inspector/node-inspector.ts';
+// import { buildRenamePlan, buildRenamedSource, checkNodeName, checkSubgraphId, getNodeNamePart } from '../../model/node-name.ts';
+import { buildRenamePlan, buildRenamedSource, checkNodeName, checkSubgraphId, getNodeNamePart, getSubgraphNamePart } from '../../model/node-name.ts';
+// import { buildSubgraphRenamedSource, findSubgraph } from '../../model/subgraph.ts';
+import { buildSubgraphPrefixedSource, buildSubgraphRenamedSource, findSubgraph, findSubgraphPrefixRenames } from '../../model/subgraph.ts';
+// import { isNodeNameBoxInvalid, showInspectorNotice, showNameCheck } from '../../views/inspector/node-inspector.ts';
+import { isNodeNameBoxInvalid, renderNodeInspector, showInspectorNotice, showNameCheck } from '../../views/inspector/node-inspector.ts';
+import { render } from '../../views/main-diagram/render.ts';
 
 function renameStateIds(renames: Map<string, string>) {
   const rename = (id: string | null) => (id === null ? null : renames.get(id) ?? id);
@@ -20,12 +24,29 @@ function renameStateIds(renames: Map<string, string>) {
   state.phoneFocusNodeId = rename(state.phoneFocusNodeId);
   state.phonePreviewChoiceId = rename(state.phonePreviewChoiceId);
   state.currentDecisionId = rename(state.currentDecisionId);
+  state.selectedSubgraphId = rename(state.selectedSubgraphId);
   const view = state.pathView;
   if (view) {
     view.clickedIds = view.clickedIds.map((id) => rename(id)!);
     view.clickHistory = view.clickHistory.map((ids) => ids.map((id) => rename(id)!));
     view.decisionDigits = Object.fromEntries(Object.entries(view.decisionDigits).map(([id, digit]) => [rename(id)!, digit]));
   }
+}
+
+// Part of every save: a subgraph id with no SG_ prefix gets it before the text is written.
+export async function addSubgraphPrefixesToSaveText() {
+    const oldSource = codeBox.value;
+    const renames = findSubgraphPrefixRenames(oldSource.split('\n'));
+    if (renames.size === 0)
+        return;
+    renameStateIds(renames);
+    codeBox.value = buildSubgraphPrefixedSource(oldSource, renames);
+    // The prefix is part of the edit that this save writes, so it is no undo step of its own.
+    if (state.editorHistory[state.editorHistoryIndex] === oldSource)
+        state.editorHistory[state.editorHistoryIndex] = codeBox.value;
+    // Before the draw ends, so that the Class list can not write the old id.
+    renderNodeInspector();
+    await render();
 }
 
 // Live check on every key stroke.
@@ -58,7 +79,8 @@ function commitSubgraphId(oldId: string, name: string) {
     if ('error' in check) {
         const isStillSelected = state.selectedSubgraphId === oldId;
         if (isStillSelected) {
-            nodeNameInput.value = oldId;
+            // nodeNameInput.value = oldId;
+            nodeNameInput.value = getSubgraphNamePart(oldId);
             showNameCheck(check);
         }
         return;
@@ -71,8 +93,9 @@ function commitSubgraphId(oldId: string, name: string) {
         // An earlier commit (for example Enter, then the change event) already renamed this subgraph.
         if (!findSubgraph(graph.lines, oldId))
             return;
-        if (state.selectedSubgraphId === oldId)
-            state.selectedSubgraphId = newId;
+        // if (state.selectedSubgraphId === oldId)
+        //     state.selectedSubgraphId = newId;
+        renameStateIds(new Map([[oldId, newId]]));
         await applyEditorSource(buildSubgraphRenamedSource(graph, oldId, newId));
     }
     appendEditorAction(applySubgraphRename);

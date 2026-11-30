@@ -3,7 +3,8 @@ import type { EditorGraph } from '../../model/editor-types.ts';
 import { getEditorGraph } from '../../model/editor-graph.ts';
 // import { getNodeNamePart, getParentQuestionId, showNameCheck } from '../../actions/edit/editor-rename.ts';
 // import { checkNodeName, getNodeNamePart, getParentQuestionId } from '../../model/node-name.ts';
-import { checkNodeName, checkSubgraphId, getNodeNamePart, getParentQuestionId } from '../../model/node-name.ts';
+// import { checkNodeName, checkSubgraphId, getNodeNamePart, getParentQuestionId } from '../../model/node-name.ts';
+import { checkNodeName, checkSubgraphId, getNodeNamePart, getParentQuestionId, getSubgraphNamePart } from '../../model/node-name.ts';
 import type { NameCheck } from '../../model/node-name.ts';
 // import { decisionShapeRow, decisionShapeSwitch, nodeKindChoiceBox, nodeKindQuestionBox, nodeKindStaticBox, nodeNameInput, nodeParentLabel, destinationRow, destinationSelect, nodeAlignRow, nodeClassRow, nodeInspector, nodeInspectorActions, nodeInspectorControls, nodeInspectorDismissBtn, nodeInspectorRemovalPreview, nodeInspectorTitle, nodeNotesInput, nodeNotesRow, nodeTextInput, walkBackBtn } from '../../app/dom.ts';
 import { decisionShapeRow, decisionShapeSwitch, inspectorNotice, nodeKindChoiceBox, nodeKindQuestionBox, nodeKindStaticBox, nodeNameCheck, nodeNameInput, nodeParentLabel, destinationRow, destinationSelect, nodeAlignRow, nodeClassRow, nodeInspector, nodeInspectorActions, nodeInspectorControls, nodeInspectorDismissBtn, nodeInspectorRemovalPreview, nodeInspectorTitle, nodeNotesInput, nodeNotesRow, nodeTextInput, walkBackBtn, nodeLevelRow, nodeLevelSelect } from '../../app/dom.ts';
@@ -133,7 +134,8 @@ function disableRefusedButtons(buttons: HTMLButtonElement[], graph: EditorGraph,
 }
 
 // A subgraph has only a name (its id) and a text (its title).
-function renderSubgraphInspector(subgraph: Subgraph) {
+// function renderSubgraphInspector(subgraph: Subgraph) {
+function renderSubgraphInspector(subgraph: Subgraph, graph: EditorGraph) {
     nodeInspector.hidden = false;
     nodeKindRow.hidden = true;
     nodeNotesRow.hidden = true;
@@ -148,8 +150,10 @@ function renderSubgraphInspector(subgraph: Subgraph) {
     nodeInspectorControls.hidden = false;
     nodeInspectorTitle.textContent = 'Subgraph';
     nodeInspectorDismissBtn.textContent = 'Close';
-    nodeNameInput.value = subgraph.id;
-    showNameCheck({ fullId: subgraph.id });
+    // nodeNameInput.value = subgraph.id;
+    // showNameCheck({ fullId: subgraph.id });
+    nodeNameInput.value = getSubgraphNamePart(subgraph.id);
+    showNameCheck(checkSubgraphId(graph, subgraph.id, nodeNameInput.value));
     nodeTextInput.value = decodeLabelLineBreaks(decodeLabelQuotes(subgraph.label));
     nodeTextInput.style.textAlign = '';
     applyInspectorExtraHeight();
@@ -169,7 +173,8 @@ export function renderNodeInspector() {
   if (state.selectedSubgraphId) {
     const subgraph = findSubgraph(graph.lines, state.selectedSubgraphId);
     if (subgraph) {
-      renderSubgraphInspector(subgraph);
+      // renderSubgraphInspector(subgraph);
+      renderSubgraphInspector(subgraph, graph);
       return;
     }
   }

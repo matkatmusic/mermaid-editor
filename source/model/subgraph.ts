@@ -1,6 +1,10 @@
 import type { EditorGraph } from './editor-types.ts';
-import { trimEditorQuotes } from './editor-parse.ts';
+// import { trimEditorQuotes } from './editor-parse.ts';
+import { listSubgraphIds, trimEditorQuotes } from './editor-parse.ts';
 import { CLASS_LINE_RE } from './class-lines.ts';
+import { parseEditorGraph } from './editor-graph-parse.ts';
+
+export const SUBGRAPH_PREFIX = 'SG_';
 
 export interface Subgraph {
     id: string;
@@ -35,7 +39,30 @@ export function buildSubgraphTitledSource(lines: string[], subgraph: Subgraph, l
     return newLines.join('\n');
 }
 
-// Only the subgraph line, the arrow ends and the class lines change: a plain id like "group" can also be a word in a title.
+// Old id to new id, for each subgraph id with no SG_ prefix. A taken id gets a number: SG_menu_2.
+export function findSubgraphPrefixRenames(lines: string[]) {
+    const usedIds = listSubgraphIds(lines);
+    const renames = new Map<string, string>();
+    for (const id of listSubgraphIds(lines)) {
+        if (id.startsWith(SUBGRAPH_PREFIX))
+            continue;
+        let newId = SUBGRAPH_PREFIX + id;
+        for (let number = 2; usedIds.has(newId); number++)
+            newId = `${SUBGRAPH_PREFIX}${id}_${number}`;
+        usedIds.add(newId);
+        renames.set(id, newId);
+    }
+    return renames;
+}
+
+export function buildSubgraphPrefixedSource(source: string, renames: Map<string, string>) {
+    let prefixedSource = source;
+    for (const [oldId, newId] of renames)
+        prefixedSource = buildSubgraphRenamedSource(parseEditorGraph(prefixedSource).graph, oldId, newId);
+    return prefixedSource;
+}
+
+// Only the subgraph line, the arrow ends, the style lines and the class lines change: a plain id like "group" can also be a word in a title.
 export function buildSubgraphRenamedSource(graph: EditorGraph, oldId: string, newId: string) {
     const lines = graph.lines.slice();
     const subgraph = findSubgraph(lines, oldId)!;
@@ -51,6 +78,9 @@ export function buildSubgraphRenamedSource(graph: EditorGraph, oldId: string, ne
     }
     for (const lineIndex of arrowLineIndexes)
         lines[lineIndex] = lines[lineIndex].replace(arrowEnd, (_, before) => before + newId);
+    const styleTarget = new RegExp(`^(\\s*style\\s+)${oldId}(?![A-Za-z0-9_])`);
+    for (const [lineIndex, line] of lines.entries())
+        lines[lineIndex] = line.replace(styleTarget, (_, keyword) => keyword + newId);
     for (const [lineIndex, line] of lines.entries()) {
         const match = line.match(CLASS_LINE_RE);
         if (!match)

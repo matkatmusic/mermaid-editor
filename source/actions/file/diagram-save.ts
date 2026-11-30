@@ -5,6 +5,7 @@ import { render } from '../../views/main-diagram/render.ts';
 // import { loadList, resetEditorHistory, setStatus } from '../../views/header-bar/diagram-io.ts';
 import { loadList, setStatus } from '../../views/header-bar/diagram-io.ts';
 import { resetEditorHistory } from '../edit/editor-history.ts';
+import { addSubgraphPrefixesToSaveText } from '../edit/editor-rename.ts';
 // import { rewriteDecisionsAsHexagons } from './editor-actions.ts';
 
 declare global {
@@ -90,6 +91,8 @@ export async function saveDiagram() {
       return;
     }
   }
+  // Every way to write the diagram passes here, after the Save As dialog, which needs the click of the user.
+  await addSubgraphPrefixesToSaveText();
   const fileHandle = state.openedFileHandle;
   if (fileHandle) {
     const writable = await fileHandle.createWritable();
