@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { registerBrowserHooks, SERVER_PORT } from "../../browser-harness.ts";
 import { executeAndWaitForRender, executeExpression, waitForEditorAction, waitForExpression, waitMilliseconds } from "../../cdp.ts";
+// import { dispatchNodeClick, openEditorDrawer } from "../../editor-helpers.ts";
 import { dispatchNodeClick, openEditorDrawer, stopTypingBurst } from "../../editor-helpers.ts";
 import { EDITOR_FIXTURE_NAME, SCROLL_FIXTURE_NAME } from "../../fixtures.ts";
 

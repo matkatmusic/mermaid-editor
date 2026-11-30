@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../browser-harness.ts";
 // import { executeExpression, waitMilliseconds } from "../cdp.ts";
 import { executeAndWaitForRender, executeExpression } from "../cdp.ts";
+// import { openEditorDrawer, resetEditorFixture } from "../editor-helpers.ts";
 import { openEditorDrawer, resetEditorFixture, stopTypingBurst } from "../editor-helpers.ts";
 
 registerBrowserHooks(import.meta.url, openEditorDrawer);
