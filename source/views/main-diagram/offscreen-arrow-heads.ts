@@ -1,6 +1,7 @@
 import { codeBox, diagramBox, outputBox } from '../../app/dom.ts';
 // import { parseEdges } from '../../model/diagram-source.ts';
 import { getEditorGraph } from '../../model/editor-graph.ts';
+import { isCommandKeyHeld } from '../../model/key-names.ts';
 import { listSubgraphIds } from '../../model/editor-parse.ts';
 import type { Edge } from '../../model/editor-types.ts';
 import { getEdgeEnds } from './render-helpers.ts';
@@ -142,7 +143,8 @@ function findDrawnElement(id: string) {
 
 // The capture phase stops the click before editor-events.ts selects or links a block.
 function scrollToStartBlockOfCmdClickedArrow(event: MouseEvent) {
-    if (!event.metaKey)
+    // if (!event.metaKey)
+    if (!isCommandKeyHeld(event))
         return;
     const target = event.target as Element;
     let path = target.closest('path.flowchart-link');
@@ -160,7 +162,8 @@ function scrollToStartBlockOfCmdClickedArrow(event: MouseEvent) {
 }
 
 function scrollToEndBlockOfClickedArrowHead(event: MouseEvent) {
-    if (event.metaKey)
+    // if (event.metaKey)
+    if (isCommandKeyHeld(event))
         return;
     const head = (event.target as Element).closest('.offscreen-arrow-head');
     if (!head)

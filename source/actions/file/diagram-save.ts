@@ -1,4 +1,5 @@
 import { codeBox } from '../../app/dom.ts';
+import { isCommandKeyHeld } from '../../model/key-names.ts';
 import { state } from '../../app/state.ts';
 import { applyTypeMetadata, buildSourceInCurrentFileFormat, splitEditorMetadata } from '../../model/editor-metadata.ts';
 import { render } from '../../views/main-diagram/render.ts';
@@ -158,7 +159,8 @@ export async function saveDiagram() {
 document.getElementById('saveBtn')!.addEventListener('click', saveDiagram);
 
 function saveOnCmdS(event: KeyboardEvent) {
-  if (!event.metaKey)
+  // if (!event.metaKey)
+  if (!isCommandKeyHeld(event))
     return;
   if (event.key.toLowerCase() !== 's')
     return;

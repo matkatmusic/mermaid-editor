@@ -20,6 +20,7 @@ import { saveEditorViewState } from '../file/editor-view-state.ts';
 // import { toggleNodeInSelection } from './editor-multiselect.ts';
 import { getSelectedNodeIds, toggleNodeInSelection } from './editor-multiselect.ts';
 import { refuseMoveWhileNodeNameIsInvalid } from './editor-rename.ts';
+import { isCommandKeyHeld } from '../../model/key-names.ts';
 import './editor-keys.ts';
 import './editor-inspector-events.ts';
 import './editor-class-events.ts';
@@ -62,7 +63,8 @@ const selectClickedNode = (event: MouseEvent) => {
   //     return;
   //   }
   // }
-  if (event.metaKey) {
+  // if (event.metaKey) {
+  if (isCommandKeyHeld(event)) {
     if (id) {
       toggleNodeInSelection(id);
       copyNodeIdsOnSelect(event, getSelectedNodeIds());

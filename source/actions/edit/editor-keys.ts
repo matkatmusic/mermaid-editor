@@ -11,6 +11,7 @@ import { removeNodesAndConnectParentsToChild, removeNodesAndDisconnectChild } fr
 // import { parseEditorGraph } from '../../model/editor-graph-parse.ts';
 import { applyEditorRedo, applyEditorUndo } from './editor-history.ts';
 import { getSelectedNodeIds } from './editor-multiselect.ts';
+import { isCommandKeyHeld } from '../../model/key-names.ts';
 // import { refuseMoveWhileNodeNameIsInvalid } from './editor-rename.ts';
 // import { buildBlockRemovedSource, buildChoiceRemovedSource } from './editor-remove.ts';
 // import { buildQuestionRemovedSource } from './editor-remove-question.ts';
@@ -51,7 +52,8 @@ function removeSelectedNodesOnDeleteKey(event: KeyboardEvent) {
 document.addEventListener('keydown', removeSelectedNodesOnDeleteKey);
 
 function runUndoRedoOnCmdZ(event: KeyboardEvent) {
-  if (!event.metaKey)
+  // if (!event.metaKey)
+  if (!isCommandKeyHeld(event))
     return;
   if (event.key.toLowerCase() !== 'z')
     return;

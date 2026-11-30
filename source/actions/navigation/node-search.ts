@@ -1,4 +1,5 @@
 import { parseEditorGraph } from '../../model/editor-graph-parse.ts';
+import { isCommandKeyHeld } from '../../model/key-names.ts';
 // import { codeBox, diagramBox, outputBox, searchInput } from '../../app/dom.ts';
 import { codeBox, diagramBox, outputBox, searchClearBtn, searchInput, searchNextBtn, searchPreviousBtn } from '../../app/dom.ts';
 import { selectEditorNode } from '../edit/editor-actions.ts';
@@ -133,7 +134,8 @@ function selectNextSearchMatch() {
 searchNextBtn.addEventListener('click', selectNextSearchMatch);
 
 function focusSearchOnCmdF(event: KeyboardEvent) {
-  if (!event.metaKey)
+  // if (!event.metaKey)
+  if (!isCommandKeyHeld(event))
     return;
   if (event.key.toLowerCase() !== 'f')
     return;
