@@ -37,6 +37,11 @@ test("test_check_diagram_lists_editor_and_mermaid_problems_and_exits_1", () => {
   assert.ok(!stdout.startsWith("OK"));
 });
 
+test("test_check_diagram_accepts_a_block_with_an_empty_text", () => {
+  const { status, stdout } = runCli('flowchart TD\n  B_A[""]\n  B_B["B"]\n  B_A --> B_B\n');
+  assert.equal(status, 0, stdout);
+});
+
 test("test_check_diagram_names_the_line_of_a_broken_props_line", () => {
   const { status, stderr } = runCli('flowchart TD\n  %% ==props==: {"blockId":"B_A",}\n  B_A["a"]\n');
   assert.equal(status, 1);

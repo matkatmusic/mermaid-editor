@@ -15,6 +15,7 @@ import { renderSourceLines } from '../../views/editor-drawer/source-lines.ts';
 import { refreshSearchMatches } from '../navigation/node-search.ts';
 import { updateHistoryButtons } from '../../views/header-bar/history-buttons.ts';
 import { commitTypingBurst } from './editor-history.ts';
+import { buildSourceWithEmptyTextsNamed } from '../../model/label-code.ts';
 
 declare global {
   interface Window {
@@ -32,7 +33,8 @@ export async function applyEditorSource(source: string, options?: { recordHistor
   // source = buildSourceWithMetadata(source);
   // source = buildSourceWithMetadata(source, { lastSelectedNodeId: state.selectedEditorNodeId, outputScrollLeft: outputBox.scrollLeft, outputScrollTop: outputBox.scrollTop, mainZoomPercent: state.mainZoomPercent });
   source = buildSourceWithMetadata(source, { lastSelectedNodeId: state.selectedEditorNodeId, outputScrollLeft: outputBox.scrollLeft, outputScrollTop: outputBox.scrollTop, mainZoomPercent: state.mainZoomPercent, phoneViewShown: state.phoneViewShown, drawerFontSizePx: state.drawerFontSizePx, inspectorFontSizePx: state.inspectorFontSizePx });
-  await mermaid.parse(source);
+  // await mermaid.parse(source);
+  await mermaid.parse(buildSourceWithEmptyTextsNamed(source));
   codeBox.value = source;
   const recordHistory = options?.recordHistory !== false;
   if (recordHistory) {

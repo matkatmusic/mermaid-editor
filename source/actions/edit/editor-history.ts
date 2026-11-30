@@ -3,6 +3,7 @@ import { applyEditorSource, executeEditorAction, selectEditorNode } from './edit
 import { codeBox } from '../../app/dom.ts';
 import { render } from '../../views/main-diagram/render.ts';
 import { updateHistoryButtons } from '../../views/header-bar/history-buttons.ts';
+import { buildSourceWithEmptyTextsNamed } from '../../model/label-code.ts';
 
 declare const mermaid: import('mermaid').Mermaid;
 
@@ -28,7 +29,8 @@ async function undoOneStep() {
     return;
   // state.editorHistoryIndex--;
   // Text that Mermaid cannot read has no step of its own: this Undo removes only that text.
-  const isReadable = await mermaid.parse(codeBox.value, { suppressErrors: true });
+  // const isReadable = await mermaid.parse(codeBox.value, { suppressErrors: true });
+  const isReadable = await mermaid.parse(buildSourceWithEmptyTextsNamed(codeBox.value), { suppressErrors: true });
   if (isReadable)
     state.editorHistoryIndex--;
   // Clear selection before committing so the re-stamped metadata doesn't leak the current selection into the restored history entry.
@@ -49,7 +51,8 @@ export async function commitTypingBurst() {
     return;
   cancelTypingBurst();
   const text = codeBox.value;
-  const isReadable = await mermaid.parse(text, { suppressErrors: true });
+  // const isReadable = await mermaid.parse(text, { suppressErrors: true });
+  const isReadable = await mermaid.parse(buildSourceWithEmptyTextsNamed(text), { suppressErrors: true });
   // A key or a load during the check changes the text.
   if (codeBox.value !== text)
     return;

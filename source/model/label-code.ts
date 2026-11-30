@@ -8,13 +8,19 @@ export const CODE_BLOCK_STYLE = 'display:block;text-align:left;white-space:pre';
 
 const HTML_CHARACTER_CODES: Record<string, string> = { '&': '#amp;', '<': '#lt;', '>': '#gt;' };
 
+// Mermaid cannot read an empty block text, so Mermaid gets the block name as the text.
+export function buildSourceWithEmptyTextsNamed(source: string) {
+    return source.replace(/^([ \t]*([A-Za-z0-9_]+)(?:\[|\{\{?|\(\[))""/gm, '$1"$2"');
+}
+
 // Mermaid sizes each node before the page can change its text, so the code tag goes into the source that Mermaid gets.
 // Only the render path uses this text; the file and the source editor keep the backticks.
 export function buildSourceWithCodeTags(source: string) {
   // The first alternative takes a whole comment line, so the JSON of a props line stays as it is.
   // A click line holds a web address and no block text.
   // return source.replace(/^[ \t]*%%.*$|"[^"\n]*"/gm, (quoted) => {
-  return source.replace(/^[ \t]*(?:%%|click ).*$|"[^"\n]*"/gm, (quoted) => {
+  // return source.replace(/^[ \t]*(?:%%|click ).*$|"[^"\n]*"/gm, (quoted) => {
+  return buildSourceWithEmptyTextsNamed(source).replace(/^[ \t]*(?:%%|click ).*$|"[^"\n]*"/gm, (quoted) => {
     if (!quoted.startsWith('"'))
       return quoted;
     const withBackticks = quoted.slice(1, -1).replace(/#96;/g, '`');

@@ -102,4 +102,15 @@ for (const style of BLOCK_STYLES) {
             assert.deepEqual(await readShownTexts(style.id), { field: typedText, main: text, phone: text, error: "" });
         });
     }
+    // A code block always has its fence lines, so its text is never empty.
+    if (style.isCodeBlock)
+        continue;
+    test(`test_${style.name}_shows_its_name_when_the_typed_text_is_empty`, async () => {
+        await resetEditorFixture();
+        await setEditorSource(["flowchart TD", ...style.lines].join("\n"));
+        await clickNodeWithMouse(style.id);
+        await executeExpression("(() => { const input = document.getElementById('nodeTextInput'); input.focus(); input.select(); document.execCommand('delete'); })()");
+        await pressKey(KeyName.Enter);
+        assert.deepEqual(await readShownTexts(style.id), { field: "", main: style.id, phone: style.id, error: "" });
+    });
 }

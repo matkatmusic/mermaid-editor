@@ -8,7 +8,8 @@ export function openWalkBackDialog(graph: EditorGraph, parentIds: string[]) {
         button.type = 'button';
         button.className = 'phone-choice';
         button.dataset.nodeId = id;
-        button.textContent = getOneLineLabel(graph.nodes.get(id)!.label);
+        // button.textContent = getOneLineLabel(graph.nodes.get(id)!.label);
+        button.textContent = getOneLineLabel(graph.nodes.get(id)!.label) || id;
         return button;
     });
     walkBackChoices.replaceChildren(...choiceButtons);

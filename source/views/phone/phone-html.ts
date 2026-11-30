@@ -50,7 +50,9 @@ function buildLinesHtml(storedText: string) {
 // The fences of a code block need their backticks; the other codes are read line by line.
 function getLabelOf(id: string, graph: EditorGraph) {
   // return decodeLabelQuotes(graph.nodes.get(id)?.label ?? id);
-  return (graph.nodes.get(id)?.label ?? id).replace(/#96;/g, '`');
+  // return (graph.nodes.get(id)?.label ?? id).replace(/#96;/g, '`');
+  // An empty text shows the block name.
+  return (graph.nodes.get(id)?.label || id).replace(/#96;/g, '`');
 }
 
 // Text in single backticks shows as a code span; the backticks stay in the file.
