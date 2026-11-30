@@ -96,7 +96,8 @@ test('test_delete_key_with_two_blocks_selects_the_nearest_parent_that_stays', as
     assert.equal(await readSelectedId(), 'B_5');
 });
 
-test('test_remove_choice_selects_the_question', async () => {
+// Disabled: a choice cannot be removed alone.
+test.skip('test_remove_choice_selects_the_question', async () => {
     await startRemoveTest(ONE_QUESTION);
     await clickNodeWithMouse('Q_CHOICE_ASK_NO');
     await pressButton('removeChoiceBtn');

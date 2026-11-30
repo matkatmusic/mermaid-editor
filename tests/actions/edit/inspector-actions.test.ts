@@ -29,8 +29,11 @@ test('test_inspector_add_after_controls_exist_only_for_static_and_choice_blocks'
   await dispatchNodeClick('Q_CHOICE_Q1_NEW2');
   assert.deepEqual(await inspectorActions(), [
     // { action: 'remove', text: 'Remove', spanTwoColumns: false },
-    { action: 'remove', text: 'Connect Parent to Child and Delete Node', spanTwoColumns: false },
-    { action: 'remove-disconnect-child', text: 'Disconnect Child and Delete Node', spanTwoColumns: false },
+    // { action: 'remove', text: 'Connect Parent to Child and Delete Node', spanTwoColumns: false },
+    // { action: 'remove-disconnect-child', text: 'Disconnect Child and Delete Node', spanTwoColumns: false },
+    // A choice cannot be removed alone: the two buttons are disabled and say so.
+    { action: 'remove', text: 'Use "Remove choices" on the decision to remove a choice.', spanTwoColumns: false },
+    { action: 'remove-disconnect-child', text: 'Use "Remove choices" on the decision to remove a choice.', spanTwoColumns: false },
     // { action: 'add-decision-after', text: 'add Decision block after', spanTwoColumns: false },
     // { action: 'add-static-after', text: 'add static block after', spanTwoColumns: false },
     // { action: 'insert-decision-after', text: 'Insert decision block after', spanTwoColumns: false },
@@ -69,17 +72,18 @@ test('test_inspector_remove_button_dispatches_removal_by_node_kind', async () =>
   assert.equal(await executeExpression('state.selectedEditorNodeId'), 'Q_CHOICE_Q1_NEW2');
   await assertEditorSourceIsSavedAndValid();
 
-  // Step: Remove on an explicit choice node orphans its downstream path.
-  await resetEditorFixture();
-  await dispatchNodeClick('Q_CHOICE_Q1_NEW2');
-  await clickInspectorAction('remove');
-  // source = await executeExpression('codeBox.value');
-  source = await executeExpression<string>('codeBox.value');
-  assert.ok(!source.includes('Q_CHOICE_Q1_NEW2["No"]'));
-  assert.ok(source.includes('B_LetGo["Let it go"]'));
-  // assert.equal((await inspectorState()).hidden, true);
-  assert.equal(await executeExpression('state.selectedEditorNodeId'), 'Q_Q1');
-  await assertEditorSourceIsSavedAndValid();
+  // Disabled: a choice cannot be removed alone.
+  // // Step: Remove on an explicit choice node orphans its downstream path.
+  // await resetEditorFixture();
+  // await dispatchNodeClick('Q_CHOICE_Q1_NEW2');
+  // await clickInspectorAction('remove');
+  // // source = await executeExpression('codeBox.value');
+  // source = await executeExpression<string>('codeBox.value');
+  // assert.ok(!source.includes('Q_CHOICE_Q1_NEW2["No"]'));
+  // assert.ok(source.includes('B_LetGo["Let it go"]'));
+  // // assert.equal((await inspectorState()).hidden, true);
+  // assert.equal(await executeExpression('state.selectedEditorNodeId'), 'Q_Q1');
+  // await assertEditorSourceIsSavedAndValid();
 
   // Step: Remove on a Decision enters the replacement-path preview instead of committing immediately.
   await resetEditorFixture();

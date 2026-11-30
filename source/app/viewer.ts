@@ -7,7 +7,8 @@ import { getNodeId } from '../views/main-diagram/render-helpers.ts';
 import { selectEditorNode } from '../actions/edit/editor-actions.ts';
 import { addQuestionAfter, addBlockAfter, addChoice } from '../actions/edit/editor-add.ts';
 import { insertStaticBefore, insertDecisionBefore } from '../actions/edit/editor-insert-before.ts';
-import { removeBlock, removeChoice, removeChoices } from '../actions/edit/editor-remove.ts';
+// import { removeBlock, removeChoice, removeChoices } from '../actions/edit/editor-remove.ts';
+import { removeBlock, removeChoices } from '../actions/edit/editor-remove.ts';
 import { removeQuestion } from '../actions/edit/editor-remove-question.ts';
 import { applyEditorRedo, applyEditorUndo } from '../actions/edit/editor-history.ts';
 import { applyMainZoom } from '../views/main-diagram/zoom.ts';
@@ -61,6 +62,7 @@ loadLastOpened();
 // Object.assign(window, { render, loadDiagram, showOpenedFile, codeBox, getNodeId, selectEditorNode, addQuestionAfter, addBlockAfter, removeQuestion, removeBlock, addChoice, removeChoice, removeChoices, applyEditorUndo, applyEditorRedo, insertStaticBefore, insertDecisionBefore, listAllPathIds, setNodeSize, findRouteIdsToNode });
 // viewer.js is built in its own scope: only these names are on the page, for the tests.
 // Object.assign(window, { render, loadDiagram, showOpenedFile, codeBox, getNodeId, selectEditorNode, addQuestionAfter, addBlockAfter, removeQuestion, removeBlock, addChoice, removeChoice, removeChoices, applyEditorUndo, applyEditorRedo, insertStaticBefore, insertDecisionBefore, listAllPathIds, setNodeSize, findRouteIdsToNode, state, phonePath, errorLog, searchInput, getEditorGraph });
-Object.assign(window, { render, loadDiagram, showOpenedFile, codeBox, getNodeId, selectEditorNode, addQuestionAfter, addBlockAfter, removeQuestion, removeBlock, addChoice, removeChoice, removeChoices, applyEditorUndo, applyEditorRedo, insertStaticBefore, insertDecisionBefore, listAllPathIds, setNodeSize, findRouteIdsToNode, state, phonePath, errorLog, searchInput, getEditorGraph, readMainDrawnText, readPhoneDrawnText });
+// Object.assign(window, { render, loadDiagram, showOpenedFile, codeBox, getNodeId, selectEditorNode, addQuestionAfter, addBlockAfter, removeQuestion, removeBlock, addChoice, removeChoice, removeChoices, applyEditorUndo, applyEditorRedo, insertStaticBefore, insertDecisionBefore, listAllPathIds, setNodeSize, findRouteIdsToNode, state, phonePath, errorLog, searchInput, getEditorGraph, readMainDrawnText, readPhoneDrawnText });
+Object.assign(window, { render, loadDiagram, showOpenedFile, codeBox, getNodeId, selectEditorNode, addQuestionAfter, addBlockAfter, removeQuestion, removeBlock, addChoice, removeChoices, applyEditorUndo, applyEditorRedo, insertStaticBefore, insertDecisionBefore, listAllPathIds, setNodeSize, findRouteIdsToNode, state, phonePath, errorLog, searchInput, getEditorGraph, readMainDrawnText, readPhoneDrawnText });
 // A getter, because the count changes.
 Object.defineProperty(window, 'pendingSaveCount', { get: () => pendingSaveCount });

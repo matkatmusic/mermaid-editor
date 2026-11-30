@@ -1,4 +1,5 @@
-import { INSPECTOR_TITLES } from '../../model/editor-types.ts';
+// import { INSPECTOR_TITLES } from '../../model/editor-types.ts';
+import { CHOICE_REMOVAL_REFUSAL, INSPECTOR_TITLES } from '../../model/editor-types.ts';
 import type { EditorGraph } from '../../model/editor-types.ts';
 import { getEditorGraph } from '../../model/editor-graph.ts';
 // import { getNodeNamePart, getParentQuestionId, showNameCheck } from '../../actions/edit/editor-rename.ts';
@@ -296,6 +297,13 @@ export function renderNodeInspector() {
       createInspectorActionButton('add-decision-after', 'add Decision block after'),
     );
   disableRefusedButtons(actions, graph, node.id);
+  if (node.kind === 'choice') {
+    // The first two buttons remove the node.
+    for (const button of actions.slice(0, 2)) {
+      button.disabled = true;
+      button.title = CHOICE_REMOVAL_REFUSAL;
+    }
+  }
   nodeInspectorActions.replaceChildren(...actions);
   const hasDestination = node.kind !== 'question';
   destinationRow.hidden = !hasDestination;

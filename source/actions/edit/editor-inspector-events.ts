@@ -11,7 +11,8 @@ import { NEW_DECISION_DESTINATION, NEW_STATIC_DESTINATION, state } from '../../a
 import { addBlockAfter, addChoice, addQuestionAfter } from './editor-add.ts';
 import { insertDecisionBefore, insertStaticBefore } from './editor-insert-before.ts';
 // import { removeBlock, removeChoice, removeChoices } from './editor-remove.ts';
-import { removeBlock, removeChoice, removeChoices, removeNodesAndDisconnectChild } from './editor-remove.ts';
+// import { removeBlock, removeChoice, removeChoices, removeNodesAndDisconnectChild } from './editor-remove.ts';
+import { removeBlock, removeChoices, removeNodesAndDisconnectChild } from './editor-remove.ts';
 import { applyQuestionRemoval, clearQuestionRemoval, moveRemovalPreview, removeQuestion } from './editor-remove-question.ts';
 import { applyEditorRedo, applyEditorUndo } from './editor-history.ts';
 import { applyDestination, applyDestinationSelection, updateDecisionShape, updateNodeLevel, updateNodeNote, updateNodeText } from './editor-commit.ts';
@@ -60,7 +61,7 @@ document.getElementById('addBlockAfterBtn')!.addEventListener('click', addBlockA
 document.getElementById('removeQuestionBtn')!.addEventListener('click', removeQuestion);
 document.getElementById('removeBlockBtn')!.addEventListener('click', removeBlock);
 document.getElementById('addChoiceBtn')!.addEventListener('click', addChoice);
-document.getElementById('removeChoiceBtn')!.addEventListener('click', removeChoice);
+// document.getElementById('removeChoiceBtn')!.addEventListener('click', removeChoice);
 document.getElementById('nextRemovalPathBtn')!.addEventListener('click', moveRemovalPreview);
 document.getElementById('confirmRemoveQuestionBtn')!.addEventListener('click', applyQuestionRemoval);
 document.getElementById('cancelRemoveQuestionBtn')!.addEventListener('click', clearQuestionRemoval);
@@ -107,8 +108,8 @@ function dispatchInspectorAction(event: MouseEvent) {
       removeQuestion();
     else if (kind === 'block')
       removeBlock();
-    else if (kind === 'choice')
-      removeChoice();
+    // else if (kind === 'choice')
+    //   removeChoice();
   }
   else if (action === 'remove-disconnect-child')
     removeNodesAndDisconnectChild([state.selectedEditorNodeId!]);

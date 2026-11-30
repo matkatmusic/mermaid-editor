@@ -172,35 +172,36 @@ export function appendInlineDeclaration(newLines: string[], restoredIds: Set<str
   }
 }
 
-export function buildChoiceRemovedSource(graph: EditorGraph, id: string) {
-  const node = graph.nodes.get(id);
-  const removedLineIndexes = new Set<number>();
-  const newLines: string[] = [];
-  if (node)
-    removedLineIndexes.add(node.lineIndex);
-  // for (const edge of graph.edges) {
-  for (const edge of graph.allEdges) {
-    const touchesRemoved = edge.from === id || edge.to === id;
-    if (!touchesRemoved)
-      continue;
-    removedLineIndexes.add(edge.lineIndex);
-    const otherEndpoint = edge.from === id ? edge.to : edge.from;
-    if (otherEndpoint !== id)
-      appendInlineDecl(edge, otherEndpoint, graph, newLines);
-  }
-  // An arrow that shares a removed line and does not touch the removed node stays.
-  for (const edge of graph.allEdges) {
-    if (!removedLineIndexes.has(edge.lineIndex))
-      continue;
-    if (edge.from === id)
-      continue;
-    if (edge.to === id)
-      continue;
-    const arrow = edge.label ? `-- "${edge.label}" -->` : '-->';
-    newLines.push(`  ${edge.from} ${arrow} ${edge.to}`);
-  }
-  return buildSourceWithLinesReplaced(graph, removedLineIndexes, newLines);
-}
+// A choice cannot be removed alone.
+// export function buildChoiceRemovedSource(graph: EditorGraph, id: string) {
+//   const node = graph.nodes.get(id);
+//   const removedLineIndexes = new Set<number>();
+//   const newLines: string[] = [];
+//   if (node)
+//     removedLineIndexes.add(node.lineIndex);
+//   // for (const edge of graph.edges) {
+//   for (const edge of graph.allEdges) {
+//     const touchesRemoved = edge.from === id || edge.to === id;
+//     if (!touchesRemoved)
+//       continue;
+//     removedLineIndexes.add(edge.lineIndex);
+//     const otherEndpoint = edge.from === id ? edge.to : edge.from;
+//     if (otherEndpoint !== id)
+//       appendInlineDecl(edge, otherEndpoint, graph, newLines);
+//   }
+//   // An arrow that shares a removed line and does not touch the removed node stays.
+//   for (const edge of graph.allEdges) {
+//     if (!removedLineIndexes.has(edge.lineIndex))
+//       continue;
+//     if (edge.from === id)
+//       continue;
+//     if (edge.to === id)
+//       continue;
+//     const arrow = edge.label ? `-- "${edge.label}" -->` : '-->';
+//     newLines.push(`  ${edge.from} ${arrow} ${edge.to}`);
+//   }
+//   return buildSourceWithLinesReplaced(graph, removedLineIndexes, newLines);
+// }
 
 export function buildBlockRemovedSource(graph: EditorGraph, id: string) {
   const node = graph.nodes.get(id);
@@ -469,8 +470,8 @@ export function buildSourceWithNodesRemoved(source: string, ids: string[]): stri
       const choices = graph.edges.filter((edge) => edge.from === id && edge.to !== id).map((edge) => edge.to);
       source = buildQuestionRemovedSource(graph, id, choices, 0);
     }
-    else if (node.kind === 'choice')
-      source = buildChoiceRemovedSource(graph, id);
+    // else if (node.kind === 'choice')
+    //   source = buildChoiceRemovedSource(graph, id);
     else
       source = buildBlockRemovedSource(graph, id);
   }

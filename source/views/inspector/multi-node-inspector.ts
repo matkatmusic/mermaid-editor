@@ -2,7 +2,9 @@
 import { multiClassPickerBtn, multiClassPickerLabel, multiClassPickerList, multiClassPickerSwatch, multiDecisionShapeRow, multiDecisionShapeSwitch, multiLinkBtn, multiNodeAlignRow,multiNodeClassRow, multiNodeIdList, multiNodeInspector, multiNodeLevelSelect, multiSwapBtn, nodeAlignRow, nodeInspector, nodeLevelSelect } from '../../app/dom.ts';
 import { state } from '../../app/state.ts';
 import { findClassDef, findClassOfNode } from '../../model/class-lines.ts';
-import type { EditorGraph } from '../../model/editor-types.ts';
+// import type { EditorGraph } from '../../model/editor-types.ts';
+import { CHOICE_REMOVAL_REFUSAL, type EditorGraph } from '../../model/editor-types.ts';
+import { multiNodeButtons } from '../../app/dom.ts';
 import { getNodeAlign } from '../../model/node-align.ts';
 import { buildClassPickerRows, placeClassPickerListInsideWindow } from './node-inspector-class.ts';
 import { ACTION_ICONS } from './action-icons.ts';
@@ -59,6 +61,11 @@ export function renderMultiNodeInspector(graph: EditorGraph) {
     multiClassPickerSwatch.style.borderColor = classDef ? classDef.stroke : '#999';
     multiClassPickerList.innerHTML = buildClassPickerRows(source).join('');
     multiClassPickerList.hidden = true;
+    const hasChoice = nodes.some((node) => node.kind === 'choice');
+    for (const button of multiNodeButtons.querySelectorAll<HTMLButtonElement>('button[data-action]')) {
+        button.disabled = hasChoice;
+        button.title = hasChoice ? CHOICE_REMOVAL_REFUSAL : button.getAttribute('aria-label')!;
+    }
     const isPair = nodes.length === 2;
     multiSwapBtn.hidden = !(isPair && kind === 'block');
     multiLinkBtn.hidden = !isPair;

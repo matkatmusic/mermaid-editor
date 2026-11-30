@@ -94,7 +94,8 @@ test("test_disconnect_of_a_middle_block_removes_its_lines_and_adds_no_arrow_to_i
     assert.deepEqual(await readDrawnArrows(), ALL_ARROWS.filter((arrow) => !arrow.includes('B_MIDDLE')));
 });
 
-test("test_disconnect_of_a_choice_removes_its_arrows_and_keeps_the_block_after_it", async () => {
+// Disabled: a choice cannot be removed alone.
+test.skip("test_disconnect_of_a_choice_removes_its_arrows_and_keeps_the_block_after_it", async () => {
     await openDiagram();
     await disconnectByButton("Q_CHOICE_ASK_NO");
     assert.deepEqual(await readBodyLines(), listLinesWithout('  Q_CHOICE_ASK_NO["No"]', '  Q_ASK --> Q_CHOICE_ASK_NO', '  Q_CHOICE_ASK_NO -- "later" --> B_AFTER_NO'));
@@ -188,7 +189,8 @@ test("test_connect_of_a_decision_keeps_the_other_arrows_of_its_chain_lines", asy
     assert.deepEqual(await readArrowLines(), ['  B_A --> B_C', '  B_C --> B_D', '  B_O --> B_A']);
 });
 
-test("test_connect_of_a_choice_keeps_the_other_arrow_of_its_chain_line", async () => {
+// Disabled: a choice cannot be removed alone.
+test.skip("test_connect_of_a_choice_keeps_the_other_arrow_of_its_chain_line", async () => {
     await removeWithDeleteKey([...ONE_DECISION, '  Q_ASK --> Q_CHOICE_ASK_YES', '  Q_CHOICE_ASK_YES --> B_C --> B_D'], "Q_CHOICE_ASK_YES");
     assert.deepEqual(await readArrowLines(), ['  B_C --> B_D']);
 });
@@ -244,6 +246,55 @@ test("test_connect_of_a_decision_whose_kept_choice_has_two_children_gives_a_bloc
     await removeWithDeleteKey([...ONE_DECISION, '  B_A --> Q_ASK', '  Q_ASK --> Q_CHOICE_ASK_YES', '  Q_CHOICE_ASK_YES --> B_C', '  Q_CHOICE_ASK_YES --> B_D'], "Q_ASK");
     assert.deepEqual(await readArrowLines(), ['  B_A --> B_C']);
 });
+
+const CHOICE_REFUSAL = 'Use "Remove choices" on the decision to remove a choice.';
+
+test("test_the_two_remove_buttons_are_disabled_for_a_selected_choice", async () => {
+    await openDiagram();
+    await selectEditorNode("Q_CHOICE_ASK_NO");
+    const buttons = await executeExpression(`[...document.querySelectorAll('#nodeInspectorButtonsRow button[data-action^="remove"]')].map((button) => [button.disabled, button.title])`);
+    assert.deepEqual(buttons, [[true, CHOICE_REFUSAL], [true, CHOICE_REFUSAL]]);
+});
+
+function readMultiNodeRemoveButtons() {
+    return executeExpression("[...document.querySelectorAll('#multiNodeButtons button[data-action]')].map((button) => [button.disabled, button.title])");
+}
+
+test("test_the_two_multiple_node_remove_buttons_are_disabled_when_a_choice_is_selected", async () => {
+    await openDiagram();
+    await clickNodeWithMouse("B_MIDDLE");
+    await clickNodeWithMouse("Q_CHOICE_ASK_NO", Modifier.Meta);
+    assert.deepEqual(await readMultiNodeRemoveButtons(), [[true, CHOICE_REFUSAL], [true, CHOICE_REFUSAL]]);
+});
+
+test("test_the_two_multiple_node_remove_buttons_work_again_without_a_choice", async () => {
+    await openDiagram();
+    await clickNodeWithMouse("B_MIDDLE");
+    await clickNodeWithMouse("Q_CHOICE_ASK_NO", Modifier.Meta);
+    await clickNodeWithMouse("Q_CHOICE_ASK_NO", Modifier.Meta);
+    await clickNodeWithMouse("B_END", Modifier.Meta);
+    assert.deepEqual(await readMultiNodeRemoveButtons(), [
+        [false, 'Connect Parent to Child and Delete Node'],
+        [false, 'Disconnect Child and Delete Node'],
+    ]);
+});
+
+for (const [keyName, modifier] of [["delete", Modifier.None], ["command_delete", Modifier.Meta]] as const) {
+    test(`test_${keyName}_on_a_choice_changes_no_text`, async () => {
+        await openDiagram();
+        await clickNodeWithMouse("Q_CHOICE_ASK_NO");
+        await pressDeleteKey(KeyName.Delete, modifier);
+        assert.deepEqual(await readBodyLines(), DIAGRAM.split('\n'));
+    });
+
+    test(`test_${keyName}_on_a_block_and_a_choice_changes_no_text`, async () => {
+        await openDiagram();
+        await clickNodeWithMouse("B_MIDDLE");
+        await clickNodeWithMouse("Q_CHOICE_ASK_NO", Modifier.Meta);
+        await pressDeleteKey(KeyName.Delete, modifier);
+        assert.deepEqual(await readBodyLines(), DIAGRAM.split('\n'));
+    });
+}
 
 test("test_command_delete_removes_every_selected_block_with_one_undo_step", async () => {
     await openDiagram();
