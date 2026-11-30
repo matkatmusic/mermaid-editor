@@ -162,7 +162,7 @@ export const headerBarMarkup = `<div id="header">
     <summary id="viewOptionsBtn">Options</summary>
     <div id="viewOptionsMenuItems">
       <label><input type="checkbox" id="functionsOnlyToggle"> Functions only</label>
-      <label><input type="checkbox" id="copyIdOnSelectToggle" checked> Copy ID on select</label>
+      <!-- <label><input type="checkbox" id="copyIdOnSelectToggle" checked> Copy ID on select</label> -->
       <button id="exportAllPathsBtn" type="button">Export all paths</button>
       <label>Drawer font size <select id="drawerFontSizeSelect">${buildFontSizeOptions(DEFAULT_DRAWER_FONT_SIZE_PX)}</select></label>
       <label>Inspector font size <select id="inspectorFontSizeSelect">${buildFontSizeOptions(DEFAULT_INSPECTOR_FONT_SIZE_PX)}</select></label>

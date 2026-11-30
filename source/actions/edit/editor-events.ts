@@ -1,7 +1,8 @@
 // import { codeBox, diagramBox, outputBox, phoneDiagramBox } from '../../app/dom.ts';
 // import { codeBox, copyIdOnSelectBtn, diagramBox, outputBox, phoneDiagramBox } from '../../app/dom.ts';
 // import { codeBox, copyIdOnSelectToggle, diagramBox, outputBox, phoneDiagramBox } from '../../app/dom.ts';
-import { codeBox, copyIdOnSelectToggle, diagramBox, multiCopyIdsBtn, nodeCopyIdBtn, outputBox, phoneDiagramBox } from '../../app/dom.ts';
+// import { codeBox, copyIdOnSelectToggle, diagramBox, multiCopyIdsBtn, nodeCopyIdBtn, outputBox, phoneDiagramBox } from '../../app/dom.ts';
+import { codeBox, diagramBox, multiCopyIdsBtn, nodeCopyIdBtn, outputBox, phoneDiagramBox } from '../../app/dom.ts';
 // import { getNodeId } from '../../views/main-diagram/render-helpers.ts';
 import { getNodeId, getSubgraphId } from '../../views/main-diagram/render-helpers.ts';
 import { selectEditorNode } from './editor-actions.ts';
@@ -29,16 +30,16 @@ import './editor-classes-dialog.ts';
 // import { filterDownstreamView } from './path-view.ts';
 import { filterDownstreamView, handlePhoneTapInPathView, isNodeDrawn } from '../navigation/path-view.ts';
 
-async function copyNodeIdsOnSelect(event: MouseEvent, ids: string[]) {
-  // Only the user's click copies; a click that the program makes does not.
-  if (event.isTrusted) {
-    // if (copyIdOnSelectBtn.getAttribute('aria-pressed') === 'true') {
-    if (copyIdOnSelectToggle.checked) {
-      if (ids.length)
-        await navigator.clipboard.writeText(ids.join('\n'));
-    }
-  }
-}
+// async function copyNodeIdsOnSelect(event: MouseEvent, ids: string[]) {
+//   // Only the user's click copies; a click that the program makes does not.
+//   if (event.isTrusted) {
+//     // if (copyIdOnSelectBtn.getAttribute('aria-pressed') === 'true') {
+//     if (copyIdOnSelectToggle.checked) {
+//       if (ids.length)
+//         await navigator.clipboard.writeText(ids.join('\n'));
+//     }
+//   }
+// }
 
 function selectSubgraph(id: string) {
     selectNodeSourceLine(id);

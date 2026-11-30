@@ -7,7 +7,8 @@ import { dispatchClickWithMouse } from "../../path-view-helpers.ts";
 
 registerBrowserHooks(import.meta.url);
 
-const OPTION_IDS = ["functionsOnlyToggle", "copyIdOnSelectToggle", "exportAllPathsBtn"];
+// const OPTION_IDS = ["functionsOnlyToggle", "copyIdOnSelectToggle", "exportAllPathsBtn"];
+const OPTION_IDS = ["functionsOnlyToggle", "exportAllPathsBtn"];
 const IS_MENU_OPEN = "document.getElementById('viewOptionsMenu').open";
 
 async function startWithTheMenuClosed() {
@@ -31,13 +32,20 @@ test("test_the_header_shows_only_the_options_button_while_the_options_menu_is_cl
     assert.deepEqual(await readShownOptionIds(), []);
 });
 
-test("test_a_click_on_the_options_button_opens_a_menu_with_the_three_options", async () => {
+test("test_the_options_menu_has_no_copy_id_item", async () => {
+    await startWithTheMenuClosed();
+    assert.equal(await executeExpression("document.getElementById('viewOptionsMenuItems').textContent.includes('Copy ID')"), false);
+});
+
+// test("test_a_click_on_the_options_button_opens_a_menu_with_the_three_options", async () => {
+test("test_a_click_on_the_options_button_opens_a_menu_with_the_two_options", async () => {
     await startWithTheMenuClosed();
     await openTheMenuWithTheMouse();
     assert.deepEqual(await readShownOptionIds(), OPTION_IDS);
 });
 
-for (const checkboxId of ["functionsOnlyToggle", "copyIdOnSelectToggle"]) {
+// for (const checkboxId of ["functionsOnlyToggle", "copyIdOnSelectToggle"]) {
+for (const checkboxId of ["functionsOnlyToggle"]) {
     test(`test_the_options_menu_stays_open_after_a_click_on_${checkboxId}`, async () => {
         await startWithTheMenuClosed();
         await openTheMenuWithTheMouse();

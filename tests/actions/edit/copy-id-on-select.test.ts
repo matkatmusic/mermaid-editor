@@ -63,7 +63,8 @@ function readControlKind(id: string) {
     return executeExpression(`(() => { const control = document.getElementById('${id}'); return [control.type, control.parentElement.tagName, control.parentElement.textContent.trim()].join('|'); })()`);
 }
 
-test('test_copy_id_on_select_is_a_checkbox_like_functions_only', async () => {
+// Disabled: the "Copy ID on select" checkbox is gone.
+test.skip('test_copy_id_on_select_is_a_checkbox_like_functions_only', async () => {
     await startCopyTest();
     // Step: Functions only is a checkbox inside its label.
     assert.equal(await readControlKind('functionsOnlyToggle'), 'checkbox|LABEL|Functions only');
@@ -71,7 +72,8 @@ test('test_copy_id_on_select_is_a_checkbox_like_functions_only', async () => {
     assert.equal(await readControlKind('copyIdOnSelectToggle'), 'checkbox|LABEL|Copy ID on select');
 });
 
-test('test_copy_id_on_select_is_on_at_first_load', async () => {
+// Disabled: the "Copy ID on select" checkbox is gone.
+test.skip('test_copy_id_on_select_is_on_at_first_load', async () => {
     await startCopyTest();
     // assert.equal(await readTogglePressed(), 'true');
     assert.equal(await readToggleChecked(), true);
@@ -124,7 +126,8 @@ test('test_copy_ids_button_copies_the_selected_ids_in_click_order', async () => 
     assert.deepEqual(await readCopiedTexts(), ['B_C\nB_A']);
 });
 
-test('test_click_on_a_block_copies_nothing_when_off', async () => {
+// Disabled: the "Copy ID on select" checkbox is gone.
+test.skip('test_click_on_a_block_copies_nothing_when_off', async () => {
     await startCopyTest();
     // await dispatchClickWithMouse('#copyIdOnSelectBtn');
     // await dispatchClickWithMouse('#copyIdOnSelectToggle');
@@ -194,7 +197,8 @@ test.skip('test_connecting_shift_click_copies_nothing', async () => {
     assert.deepEqual(await readCopiedTexts(), []);
 });
 
-test('test_copy_id_on_select_off_state_survives_a_reload', async () => {
+// Disabled: the "Copy ID on select" checkbox is gone.
+test.skip('test_copy_id_on_select_off_state_survives_a_reload', async () => {
     await startCopyTest();
     // await dispatchClickWithMouse('#copyIdOnSelectBtn');
     // await dispatchClickWithMouse('#copyIdOnSelectToggle');
