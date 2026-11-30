@@ -24,6 +24,7 @@ export const openFileInput = document.getElementById('openFileInput') as HTMLInp
 export const mainBox = document.getElementById('main')!;
 export const outputBox = document.getElementById('output')!;
 export const multiSelectBadge = document.getElementById('multiSelectBadge')!;
+export const linkNodesHint = document.getElementById('linkNodesHint')!;
 export const notInDiagramPopup = document.getElementById('notInDiagramPopup')!;
 export const phoneDiagramBox = document.getElementById('phoneDiagram')!;
 export const previousDecisionBtn = document.getElementById('previousDecisionBtn')!;

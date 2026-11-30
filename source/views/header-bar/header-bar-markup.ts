@@ -57,7 +57,8 @@ export const headerBarStyle = `  /* #header { display: flex; gap: 8px; align-ite
   /* #status { font-size: 12px; color: var(--text-quiet); padding: 0 12px; } */
   /* A popup below the header: a message takes no room in the header row and does not move the diagram. */
   #status { position: absolute; top: calc(100% + 4px); right: 12px; z-index: 40; max-width: 80vw; padding: 4px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg-card); color: var(--text); font-size: 12px; white-space: normal; overflow-wrap: anywhere; pointer-events: none; }
-  #status:empty { display: none; }`;
+  #status:empty { display: none; }
+  #keyHintRow { flex: none; display: flex; gap: 20px; overflow: hidden; white-space: nowrap; padding: 2px 8px; font-size: 11px; border-bottom: 1px solid var(--line); }`;
 
 // "<" is a key name in the list; "&" is not in any row.
 function convertKeyTextToHtml(text: string) {
@@ -196,6 +197,13 @@ export const headerBarMarkup = `<div id="header">
   <span id="currentFileName"></span>
   <button id="lightDarkModeBtn" type="button" title="Dark/Light">dark</button>
   <div id="status"></div>
+</div>
+<div id="keyHintRow">
+  <span>Click node: Show in Single Node inspector</span>
+  <span>${getPlatformKeyText('Cmd-click')}: add Node to selected blocks list</span>
+  <span id="linkNodesHint" hidden>Shift-Click: link the two Nodes</span>
+  <span>Delete: Connect Parent To Child and Delete Node</span>
+  <span>${getPlatformKeyText('Cmd Delete')}: Disconnect Child and Delete Node</span>
 </div>`;
 
 export function insertHeaderBar(parent: Element) {
