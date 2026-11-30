@@ -336,6 +336,7 @@ export function buildQuestionRemovedSource(graph: EditorGraph, questionId: strin
 export function buildChoicesRemovedSource(graph: EditorGraph, questionId: string) {
   const removedLineIndexes = new Set<number>();
   const newLines: string[] = [];
+  const removedChoiceIds = new Set<string>();
   // for (const edge of graph.edges) {
   for (const edge of graph.allEdges) {
     if (edge.from !== questionId)
@@ -348,6 +349,7 @@ export function buildChoicesRemovedSource(graph: EditorGraph, questionId: string
       continue;
     }
     const choiceNodeId = edge.to;
+    removedChoiceIds.add(choiceNodeId);
     removedLineIndexes.add(targetNode!.lineIndex);
     // for (const inner of graph.edges) {
     for (const inner of graph.allEdges) {
@@ -362,17 +364,15 @@ export function buildChoicesRemovedSource(graph: EditorGraph, questionId: string
         appendInlineDecl(inner, otherEndpoint, graph, newLines);
     }
   }
-  const removedIds = listIdsWithChoices(graph, [questionId]);
-  removedIds.delete(questionId);
   // An arrow that shares a removed line stays, if it does not leave the decision and does not touch a removed choice.
   for (const edge of graph.allEdges) {
     if (!removedLineIndexes.has(edge.lineIndex))
       continue;
     if (edge.from === questionId)
       continue;
-    if (removedIds.has(edge.from))
+    if (removedChoiceIds.has(edge.from))
       continue;
-    if (removedIds.has(edge.to))
+    if (removedChoiceIds.has(edge.to))
       continue;
     const arrow = edge.label ? `-- "${edge.label}" -->` : '-->';
     newLines.push(`  ${edge.from} ${arrow} ${edge.to}`);
