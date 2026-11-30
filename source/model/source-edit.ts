@@ -217,6 +217,9 @@ export function buildBlockRemovedSource(graph: EditorGraph, id: string) {
     if (!touchesRemoved)
       continue;
     removedLineIndexes.add(edge.lineIndex);
+    // An arrow from the block to itself gives no parent and no child.
+    if (edge.from === edge.to)
+      continue;
     if (edge.from === id) {
       successors.push(edge.to);
       appendInlineDecl(edge, edge.to, graph, newLines);
@@ -262,7 +265,9 @@ export function buildQuestionRemovedSource(graph: EditorGraph, questionId: strin
     if (edge.to !== questionId)
       continue;
     // predecessors.push(edge.from);
-    incomingEdges.push(edge);
+    // An arrow from the decision to itself gives no parent.
+    if (edge.from !== questionId)
+      incomingEdges.push(edge);
     removedLineIndexes.add(edge.lineIndex);
     appendInlineDecl(edge, edge.from, graph, newLines);
   }
@@ -445,7 +450,9 @@ export function buildSourceWithNodesRemoved(source: string, ids: string[]): stri
     if (!node)
       continue;
     if (node.kind === 'question') {
-      const choices = graph.edges.filter((edge) => edge.from === id).map((edge) => edge.to);
+      // const choices = graph.edges.filter((edge) => edge.from === id).map((edge) => edge.to);
+      // An arrow from the decision to itself is not a choice.
+      const choices = graph.edges.filter((edge) => edge.from === id && edge.to !== id).map((edge) => edge.to);
       source = buildQuestionRemovedSource(graph, id, choices, 0);
     }
     else if (node.kind === 'choice')
