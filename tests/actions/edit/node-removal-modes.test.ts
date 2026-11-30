@@ -2,7 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { registerBrowserHooks, SERVER_PORT } from "../../browser-harness.ts";
 import { executeAndWaitForRender, executeExpression, send, waitForEditorAction } from "../../cdp.ts";
-import { openEditorDrawer, selectEditorNode } from "../../editor-helpers.ts";
+// import { openEditorDrawer, selectEditorNode } from "../../editor-helpers.ts";
+import { openEditorDrawer, selectEditorNode, setEditorSource } from "../../editor-helpers.ts";
 import { EDITOR_FIXTURE_NAME } from "../../fixtures.ts";
 import { KeyName, Modifier, clickNodeWithMouse } from "../../real-input.ts";
 
@@ -136,6 +137,27 @@ for (const key of [KeyName.Delete, KeyName.Backspace] as const) {
         assert.deepEqual(await readDrawnArrows(), [...ALL_ARROWS.filter((arrow) => !arrow.includes('B_MIDDLE')), 'B_TOP>B_END'].sort());
     });
 }
+
+function readDecisionAndChoiceIds() {
+    return executeExpression<string[]>("[...getEditorGraph().nodes.keys()].filter((id) => id.startsWith('Q_'))");
+}
+
+test("test_connect_of_a_decision_removes_the_decision_and_its_choice_blocks", async () => {
+    await openDiagram();
+    await clickNodeWithMouse("Q_ASK");
+    await pressDeleteKey(KeyName.Delete, Modifier.None);
+    assert.deepEqual(await readDecisionAndChoiceIds(), []);
+    assert.deepEqual(await readDrawnArrows(), ['B_END>B_AFTER_YES', 'B_MIDDLE>B_END', 'B_TOP>B_MIDDLE']);
+});
+
+test("test_connect_of_a_decision_whose_kept_choice_has_no_child_leaves_no_choice_block", async () => {
+    await openDiagram();
+    await setEditorSource(listLinesWithout('  Q_CHOICE_ASK_YES --> B_AFTER_YES').join('\n'));
+    await clickNodeWithMouse("Q_ASK");
+    await pressDeleteKey(KeyName.Delete, Modifier.None);
+    assert.deepEqual(await readDecisionAndChoiceIds(), []);
+    assert.deepEqual(await readDrawnArrows(), ['B_MIDDLE>B_END', 'B_TOP>B_MIDDLE']);
+});
 
 test("test_command_delete_removes_every_selected_block_with_one_undo_step", async () => {
     await openDiagram();

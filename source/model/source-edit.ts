@@ -259,6 +259,11 @@ export function buildQuestionRemovedSource(graph: EditorGraph, questionId: strin
       }
     }
   }
+  // A kept choice with no child is removed too, so the parents have nothing to join.
+  if (graph.nodes.get(keepSuccessor)?.kind === 'choice') {
+    if (keepSuccessor === choices[index])
+      keepSuccessor = '';
+  }
   if (keepSuccessor) {
     for (const predecessor of predecessors)
       newLines.push(`  ${predecessor} --> ${keepSuccessor}`);
