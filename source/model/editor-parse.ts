@@ -7,11 +7,16 @@ export function trimEditorQuotes(text: string) {
 // A typed " would end the quoted label in the source, so the source holds Mermaid's entity instead.
 // A label that starts with a backtick is a Mermaid markdown string and fails to parse, so every typed backtick is stored as #96;.
 export function encodeLabelQuotes(text: string) {
-  return text.replace(/"/g, '#quot;').replace(/`/g, '#96;');
+  // return text.replace(/"/g, '#quot;').replace(/`/g, '#96;');
+  // A typed "#" that starts one of the label codes is stored as #35;, so the code name comes back as typed.
+  const withLiteralCodeNames = text.replace(/#(?=(?:quot|96|35);)/g, '#35;');
+  return withLiteralCodeNames.replace(/"/g, '#quot;').replace(/`/g, '#96;');
 }
 
 export function decodeLabelQuotes(label: string) {
-  return label.replace(/#quot;/g, '"').replace(/#96;/g, '`');
+  // return label.replace(/#quot;/g, '"').replace(/#96;/g, '`');
+  // #35; comes last: the text that it uncovers is not a code.
+  return label.replace(/#quot;/g, '"').replace(/#96;/g, '`').replace(/#35;/g, '#');
 }
 
 // The source keeps a node on one line, so a typed line break is stored as <br/>.

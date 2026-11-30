@@ -13,7 +13,8 @@ const CASES = [
     { name: "a_class_definition_word", label: "classDef x:#1;", text: "classDef x:#1;" },
     { name: "inline_code", label: "Use #96;#fff;#96; now", text: "Use #fff; now" },
     { name: "a_code_block", label: "#96;#96;#96;<br/>a = #fff;<br/>#96;#96;#96;", text: "a = #fff;" },
-    { name: "a_code_name", label: "#amp; and #35;", text: "#amp; and #35;" },
+    // #35; is the label code of "#", so the field and the drawing show "#".
+    { name: "a_code_name", label: "#amp; and #35;", text: "#amp; and #" },
     { name: "a_quote", label: "say #quot;hi#quot;", text: 'say "hi"' },
 ];
 
