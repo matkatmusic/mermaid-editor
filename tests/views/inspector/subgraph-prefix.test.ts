@@ -173,5 +173,51 @@ test("test_undo_after_a_rename_restores_the_old_id", async () => {
 test("test_a_save_adds_a_number_when_the_prefixed_id_is_already_used", async () => {
     await loadDiagramText(TAKEN_DIAGRAM);
     await clickSaveButton();
-    assert.equal(await getSavedDiagram(), TAKEN_DIAGRAM.replace("subgraph menu", "subgraph SG_menu_2"));
+    // assert.equal(await getSavedDiagram(), TAKEN_DIAGRAM.replace("subgraph menu", "subgraph SG_menu_2"));
+    assert.equal(await getSavedDiagram(), TAKEN_DIAGRAM.replace("subgraph menu", "subgraph SG_menu_2 [menu]"));
+});
+
+const UNTITLED_DIAGRAM = `flowchart TD
+  subgraph other
+    B_One["One"]
+  end`;
+const TITLED_UNTITLED_DIAGRAM = UNTITLED_DIAGRAM.replace("subgraph other", "subgraph SG_other [other]");
+
+function getDrawnSubgraphTitle() {
+    return executeExpression<string>("document.querySelector('#diagram g.cluster .cluster-label').textContent.trim()");
+}
+
+test("test_a_save_writes_the_old_id_as_the_title_of_an_untitled_subgraph", async () => {
+    await loadDiagramText(UNTITLED_DIAGRAM);
+    await clickSaveButton();
+    assert.equal(await getSavedDiagram(), TITLED_UNTITLED_DIAGRAM);
+});
+
+test("test_the_box_title_of_an_untitled_subgraph_is_the_same_after_a_save", async () => {
+    await loadDiagramText(UNTITLED_DIAGRAM);
+    assert.equal(await getDrawnSubgraphTitle(), "other");
+    await clickSaveButton();
+    await waitForExpression(`!!document.querySelector('#diagram g.cluster[id$="-SG_other"]')`);
+    assert.equal(await getDrawnSubgraphTitle(), "other");
+});
+
+test("test_a_second_save_of_an_untitled_subgraph_changes_nothing", async () => {
+    await loadDiagramText(UNTITLED_DIAGRAM);
+    await clickSaveButton();
+    await clickSaveButton();
+    assert.equal(await getSavedDiagram(), TITLED_UNTITLED_DIAGRAM);
+});
+
+test("test_a_save_keeps_an_untitled_subgraph_that_already_has_the_prefix", async () => {
+    const prefixed = UNTITLED_DIAGRAM.replace("subgraph other", "subgraph SG_other");
+    await loadDiagramText(prefixed);
+    await clickSaveButton();
+    assert.equal(await getSavedDiagram(), prefixed);
+});
+
+test("test_an_unchanged_name_of_an_untitled_subgraph_keeps_the_old_id_as_the_title", async () => {
+    await loadDiagramText(UNTITLED_DIAGRAM);
+    await clickSubgraphWithMouse("other");
+    await typeNameAndPressEnter("other");
+    assert.equal(await getSavedDiagram(), TITLED_UNTITLED_DIAGRAM);
 });

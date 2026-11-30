@@ -96,6 +96,13 @@ function commitSubgraphId(oldId: string, name: string) {
         // if (state.selectedSubgraphId === oldId)
         //     state.selectedSubgraphId = newId;
         renameStateIds(new Map([[oldId, newId]]));
+        // await applyEditorSource(buildSubgraphRenamedSource(graph, oldId, newId));
+        // An unchanged name only adds the prefix, so the box keeps its title.
+        const isPrefixOnly = name === getSubgraphNamePart(oldId);
+        if (isPrefixOnly) {
+            await applyEditorSource(buildSubgraphPrefixedSource(graph.lines.join('\n'), new Map([[oldId, newId]])));
+            return;
+        }
         await applyEditorSource(buildSubgraphRenamedSource(graph, oldId, newId));
     }
     appendEditorAction(applySubgraphRename);
