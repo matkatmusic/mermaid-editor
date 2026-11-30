@@ -8,7 +8,8 @@ import { renderEditorSelection } from '../../views/main-diagram/render-helpers.t
 import { refuseEditInPathView } from '../navigation/path-view.ts';
 import { setNodeClass } from './class-defs.ts';
 // import { buildSourceWithArrowAdded } from './editor-connect.ts';
-import { buildSourceWithNodesLinked } from './editor-connect.ts';
+// import { buildSourceWithNodesLinked } from './editor-connect.ts';
+import { buildSourceWithNodesLinked, isAlreadyLinked } from './editor-connect.ts';
 import { appendEditorAction, applyEditorSource } from './editor-actions.ts';
 import { updateDecisionShape, updateNodeLevel } from './editor-commit.ts';
 import { setNodeAlignment, setNodeJustification } from './editor-node-align.ts';
@@ -103,7 +104,12 @@ function linkSelectedNodes() {
     const ids = [...state.multiSelectedNodeIds];
     async function applyLink() {
         // await applySourceAndKeepSelection(buildSourceWithArrowAdded(getEditorGraph(), ids[0], ids[1]), ids);
-        await applySourceAndKeepSelection(buildSourceWithNodesLinked(getEditorGraph(), ids[0], ids[1]), ids);
+        // await applySourceAndKeepSelection(buildSourceWithNodesLinked(getEditorGraph(), ids[0], ids[1]), ids);
+        const graph = getEditorGraph();
+        // A second fast push comes before the button is off.
+        if (isAlreadyLinked(graph, ids[0], ids[1]))
+            return;
+        await applySourceAndKeepSelection(buildSourceWithNodesLinked(graph, ids[0], ids[1]), ids);
     }
     appendEditorAction(applyLink);
 }

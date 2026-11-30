@@ -6,7 +6,8 @@ import type { EditorGraph } from '../../model/editor-types.ts';
 import { getNodeAlign } from '../../model/node-align.ts';
 import { buildClassPickerRows, placeClassPickerListInsideWindow } from './node-inspector-class.ts';
 import { ACTION_ICONS } from './action-icons.ts';
-import { findArrowReplacedByLink } from '../../actions/edit/editor-connect.ts';
+// import { findArrowReplacedByLink } from '../../actions/edit/editor-connect.ts';
+import { findArrowReplacedByLink, isAlreadyLinked } from '../../actions/edit/editor-connect.ts';
 
 // The panel uses the level choices and the align buttons of the single-node inspector.
 multiNodeLevelSelect.innerHTML = nodeLevelSelect.innerHTML;
@@ -72,6 +73,10 @@ function renderLinkButton(graph: EditorGraph, fromId: string, toId: string) {
     multiLinkBtn.title = replacedArrow
         ? `Link: replaces the arrow ${replacedArrow.from} --> ${replacedArrow.to}`
         : 'Link: add an arrow from the first selected node to the second';
+    const isLinked = isAlreadyLinked(graph, fromId, toId);
+    multiLinkBtn.disabled = isLinked;
+    if (isLinked)
+        multiLinkBtn.title = `${fromId} is already linked to ${toId}`;
 }
 
 function toggleMultiClassPickerList() {

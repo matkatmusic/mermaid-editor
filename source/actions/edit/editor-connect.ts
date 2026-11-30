@@ -24,6 +24,10 @@ export function findArrowReplacedByLink(graph: EditorGraph, fromId: string, toId
   return graph.allEdges.find((edge) => edge.from === fromId && edge.to !== toId);
 }
 
+export function isAlreadyLinked(graph: EditorGraph, fromId: string, toId: string) {
+  return graph.allEdges.some((edge) => edge.from === fromId && edge.to === toId);
+}
+
 export function buildSourceWithNodesLinked(graph: EditorGraph, fromId: string, toId: string) {
   if (findArrowReplacedByLink(graph, fromId, toId))
     return replaceOutgoing(fromId, toId, graph);

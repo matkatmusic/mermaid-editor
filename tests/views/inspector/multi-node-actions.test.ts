@@ -268,7 +268,30 @@ test("test_the_link_button_shows_the_replace_picture_for_a_static_block_with_an_
     assert.deepEqual(await readLinkButtonPictureAndTooltip(), [true, "Link: replaces the arrow B_ONE --> B_TWO"]);
 });
 
-for (const [name, firstId, secondId] of [["a_decision_selected_first", "Q_A", "Q_B"], ["blocks_that_have_this_arrow", "B_ONE", "B_TWO"]] as const) {
+for (const [firstId, secondId] of [["B_ONE", "B_TWO"], ["Q_A", "Q_CHOICE_A_YES"]] as const) {
+    test(`test_the_link_button_is_off_when_${firstId}_is_already_linked_to_${secondId}`, async () => {
+        await startWithSelection(firstId, secondId);
+        assert.deepEqual(await executeExpression("[document.getElementById('multiLinkBtn').disabled, document.getElementById('multiLinkBtn').title]"), [true, `${firstId} is already linked to ${secondId}`]);
+    });
+}
+
+test("test_two_fast_pushes_of_the_link_button_add_the_arrow_one_time", async () => {
+    await startWithSelection("B_ONE", "B_FOUR");
+    await executeExpression("multiLinkBtn.click(); multiLinkBtn.click(); editorActionPromise");
+    assert.equal((await readArrows()).filter((arrow) => arrow === "B_ONE --> B_FOUR").length, 1);
+    assert.equal(await executeExpression("document.getElementById('multiLinkBtn').disabled"), true);
+});
+
+test("test_the_link_button_is_on_for_the_next_pair_after_a_linked_pair", async () => {
+    await startWithSelection("B_ONE", "B_TWO");
+    await clickNodeWithMouse("B_ONE");
+    await clickNodeWithMouse("B_FOUR", Modifier.Meta);
+    assert.equal(await executeExpression("document.getElementById('multiLinkBtn').disabled"), false);
+});
+
+// Replaced: a linked pair now turns the button off, so "blocks_that_have_this_arrow" is gone.
+// for (const [name, firstId, secondId] of [["a_decision_selected_first", "Q_A", "Q_B"], ["blocks_that_have_this_arrow", "B_ONE", "B_TWO"]] as const) {
+for (const [name, firstId, secondId] of [["a_decision_selected_first", "Q_A", "Q_B"]] as const) {
     test(`test_the_link_button_shows_the_add_picture_for_${name}`, async () => {
         await startWithSelection("B_ONE", "B_FOUR");
         await clickNodeWithMouse(firstId);

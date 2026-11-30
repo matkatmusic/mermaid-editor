@@ -141,6 +141,7 @@ export const inspectorStyle = `  #nodeActions[inert], #nodeInspector [inert] { o
   #multiClassPickerList { position: absolute; bottom: 100%; left: 0; min-width: 100%; width: max-content; z-index: 25; display: flex; flex-direction: column; overflow: auto; background: var(--bg); border: 1px solid var(--line); border-radius: 4px; }
   #multiClassPickerList[hidden] { display: none; }
   #multiNodeButtons button { display: flex; align-items: center; justify-content: center; width: 66px; height: 54px; padding: 2px; border: 1px solid var(--line); border-radius: 4px; background: #efefef; }
+  #multiNodeButtons button:disabled svg { opacity: 0.35; }
   #multiNodeButtons svg { width: 100%; height: 100%; fill: none; stroke: #000; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
   #multiNodeButtons svg .new { stroke: #2e8b3a; stroke-dasharray: 3 2; }
   #multiNodeButtons svg .dashed { stroke-dasharray: 3 2; }
