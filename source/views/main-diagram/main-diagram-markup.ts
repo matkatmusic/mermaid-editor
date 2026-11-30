@@ -15,6 +15,8 @@ export const mainDiagramStyle = `  #output { flex: 1; min-width: 0; height: 100%
   .level-badge-3 { font-size: 12px; }
   .level-badge-4 { font-size: 13px; }
   .level-badge-5 { font-size: 14px; }
+  /* The block text keeps each space, as typed. Not under #diagram, for the same reason. The inner divs are those of a sized block (node-size.ts). */
+  .node .nodeLabel, .node .nodeLabel div div:not(.level-badge) { white-space: break-spaces; }
   /* A block with a level (node-level-marks.ts). These rules come before the selected rule, so a selected block keeps its selected border. */
   #diagram g.node[data-level] rect, #diagram g.node[data-level] path, #diagram g.node[data-level] polygon { stroke-width: var(--level-border) !important; }
   /* #diagram g.node[data-level] .nodeLabel, #diagram g.node[data-level] .nodeLabel div:not(.level-badge), #diagram g.node[data-level] .nodeLabel p { color: var(--level-text) !important; } */

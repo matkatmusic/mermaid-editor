@@ -8,6 +8,8 @@ export const phoneStyle = `  #phoneWorkspace { flex: none; min-width: 0; min-hei
   .phone-block, .phone-question { width: 100%; box-sizing: border-box; padding: 16px 12px; color: #000; text-align: center; font: 14px/1.4 system-ui, sans-serif; }
   .phone-block { border-bottom: 1px solid var(--border-mid); width: calc(100% - 16px); overflow-x: auto; margin: 8px; }
   .phone-question { font-weight: 600; }
+  /* The block text keeps each space, as typed. */
+  .phone-block span, .phone-question span, .phone-choice { white-space: pre-wrap; }
   .phone-choice-row { display: flex; width: 100%; gap: 8px; padding: 8px; box-sizing: border-box; overflow-x: auto; }
   .phone-choice-count { padding: 0 8px; color: #fff; font: 11px/1.3 system-ui, sans-serif; }
   .phone-choice { flex: 1 0 100px; box-sizing: border-box; border: none; border-radius: 8px; background: #eee; color: #000; padding: 14px 8px; font: 13px/1.3 system-ui, sans-serif; cursor: pointer; }

@@ -30,6 +30,18 @@ const FLEX_ALIGN_ITEMS: Record<Alignment, string> = { top: 'flex-start', center:
 
 const SIZE_LINE_PATTERN = /^%% ==size==: ([A-Za-z0-9_]+) (\d+) (\d+)$/;
 const DECLARATION_PATTERN = /^(\s*)([A-Za-z0-9_]+)(\[|\{\{)"(.*)"(\]|\}\})\s*$/;
+const DIAMOND_DECLARATION_PATTERN = /^(\s*[A-Za-z0-9_]+)\{"(.*)"\}\s*$/;
+
+// Mermaid cuts the spaces at the two ends of a label. A diamond has no size wrapper, so a div keeps its spaces.
+function buildDiamondLineKeepingSpaces(line: string) {
+    const diamond = line.match(DIAMOND_DECLARATION_PATTERN);
+    if (!diamond)
+        return line;
+    const [, declarationStart, label] = diamond;
+    if (label === label.trim())
+        return line;
+    return `${declarationStart}{"<div>${label}</div>"}`;
+}
 
 export function parseSizeLine(line: string): NodeSize | null {
     const match = line.trim().match(SIZE_LINE_PATTERN);
@@ -96,7 +108,8 @@ export function buildSourceWithSizeWrappers(source: string) {
     for (const line of lines) {
         const declaration = line.match(DECLARATION_PATTERN);
         if (!declaration) {
-            wrappedLines.push(line);
+            // wrappedLines.push(line);
+            wrappedLines.push(buildDiamondLineKeepingSpaces(line));
             continue;
         }
         const size = sizes.get(declaration[2]);
