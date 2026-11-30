@@ -9,8 +9,8 @@ const DILUTING_COLOR: Rgb = [38, 38, 38];
 // The share of the class color at level 1; each level above adds the same step, up to all of it at level 5.
 const LOWEST_LEVEL_COLOR_SHARE = 0.4;
 const COLOR_SHARE_STEP = (1 - LOWEST_LEVEL_COLOR_SHARE) / (HIGHEST_LEVEL - 1);
-// The badge font at level n is this size plus n px.
-const BADGE_BASE_FONT_PX = 9;
+// // The badge font at level n is this size plus n px.
+// const BADGE_BASE_FONT_PX = 9;
 
 // A quoted or plain text in [ ], { }, {{ }} or ([ ]).
 const DECLARATION_PATTERN = /^(\s*)([A-Za-z0-9_]+)(\[|\{\{?|\(\[)("?)(.*?)\4(\]\)|\]|\}\}?)\s*$/;
@@ -48,9 +48,11 @@ export function chooseLevelTextColor(backgrounds: Rgb[]): Rgb {
     return lowestContrast(black) >= lowestContrast(white) ? black : white;
 }
 
+// The look is in main-diagram-markup.ts: Mermaid reads "#fff;" in a label as an entity and cuts characters of an inline style.
 function buildLevelBadge(level: number) {
-    const style = `display:block;width:fit-content;margin:0 auto 2px;padding:0 5px;border:1px solid #fff;border-radius:8px;background:#1a1a1a;color:#fff;font-size:${BADGE_BASE_FONT_PX + level}px;font-weight:bold;line-height:1.3;white-space:nowrap`;
-    return `<div class='level-badge' style='${style}'>⇧${level}</div>`;
+    // const style = `display:block;width:fit-content;margin:0 auto 2px;padding:0 5px;border:1px solid #fff;border-radius:8px;background:#1a1a1a;color:#fff;font-size:${BADGE_BASE_FONT_PX + level}px;font-weight:bold;line-height:1.3;white-space:nowrap`;
+    // return `<div class='level-badge' style='${style}'>⇧${level}</div>`;
+    return `<div class='level-badge level-badge-${level}'>⇧${level}</div>`;
 }
 
 // Only the render path uses this text. The badge is part of the block text, so Mermaid makes room for it and no arrow covers it.

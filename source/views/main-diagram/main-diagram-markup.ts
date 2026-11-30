@@ -8,6 +8,13 @@ export const mainDiagramStyle = `  #output { flex: 1; min-width: 0; height: 100%
   #diagram .dim { opacity: 0.15; }
   /* The negative margin of a label (node-size.ts) puts its text 4 px outside the label box; the label box clips it unless it is visible. */
   #diagram foreignObject { overflow: visible; }
+  /* The level badge of a block (node-level.ts). Not under #diagram: Mermaid measures each label outside #diagram. */
+  .level-badge { display: block; width: fit-content; margin: 0 auto 2px; padding: 0 5px; border: 1px solid #fff; border-radius: 8px; background: #1a1a1a; color: #fff; font-weight: bold; line-height: 1.3; white-space: nowrap; }
+  .level-badge-1 { font-size: 10px; }
+  .level-badge-2 { font-size: 11px; }
+  .level-badge-3 { font-size: 12px; }
+  .level-badge-4 { font-size: 13px; }
+  .level-badge-5 { font-size: 14px; }
   /* A block with a level (node-level-marks.ts). These rules come before the selected rule, so a selected block keeps its selected border. */
   #diagram g.node[data-level] rect, #diagram g.node[data-level] path, #diagram g.node[data-level] polygon { stroke-width: var(--level-border) !important; }
   /* #diagram g.node[data-level] .nodeLabel, #diagram g.node[data-level] .nodeLabel div:not(.level-badge), #diagram g.node[data-level] .nodeLabel p { color: var(--level-text) !important; } */
