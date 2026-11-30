@@ -99,6 +99,8 @@ export const inspectorStyle = `  #nodeActions[inert], #nodeInspector [inert] { o
   #nodeInspectorButtonsRow svg .removed { stroke: #d50000; }
   #nodeInspectorButtonsRow svg .cross { stroke: #d50000; stroke-width: 2.5; }
   #nodeInspectorButtonsRow svg .feet { fill: #1565c0; stroke: none; }
+  /* A held button moves, so the user sees that the click reached it. */
+  #nodeInspectorButtonsRow button:active:not(:disabled), #nodeAlignRow button:active:not(:disabled) { transform: translate(2px, 2px); }
   .inspector-destination-row:not([hidden]) { display: flex; align-items: center; gap: 6px; }
   .inspector-destination-row select { flex: 1; min-width: 0; padding: 6px 8px; font: inherit; }
   .inspector-destination-row { position: relative; }
