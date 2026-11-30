@@ -25,7 +25,10 @@ interface SecondPage {
 // A second browser tab on the same Chrome, with its own CDP connection.
 async function openSecondPage(): Promise<SecondPage> {
     // const target = await (await fetch(`http://localhost:${CDP_PORT}/json/new?about:blank`, { method: "PUT" })).json();
-    const target = await (await fetch(`http://localhost:${CDP_PORT}/json/new?about:blank`, { method: "PUT" })).json() as { id: string; webSocketDebuggerUrl: string };
+    // const target = await (await fetch(`http://localhost:${CDP_PORT}/json/new?about:blank`, { method: "PUT" })).json() as { id: string; webSocketDebuggerUrl: string };
+    // A new window, not a new tab: a new tab hides the first page, and Chrome stops the frames of a hidden page.
+    const { targetId } = await send<{ targetId: string }>("Target.createTarget", { url: "about:blank", newWindow: true });
+    const target = { id: targetId, webSocketDebuggerUrl: `ws://localhost:${CDP_PORT}/devtools/page/${targetId}` };
     const socket = new WebSocket(target.webSocketDebuggerUrl);
     await new Promise((resolve, reject) => {
         socket.addEventListener("open", resolve, { once: true });
@@ -102,6 +105,12 @@ function makeDiagramFile(directory: string, fileName: string, nodeId: string) {
     writeFileSync(path, `flowchart TD\n  ${nodeId}["${nodeId}"]\n`);
     return path;
 }
+
+// A hidden page draws no frames and gets little processor time, so every step on it can take longer than its wait.
+test("test_the_first_page_stays_visible_while_a_second_page_is_open", async () => {
+    await openSecondPage();
+    assert.equal(await executeExpression("document.visibilityState"), "visible");
+});
 
 test("test_each_tab_keeps_shows_and_saves_its_own_opened_file", async () => {
     // Step: two files on disk; the server may use both paths.
