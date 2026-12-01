@@ -1,5 +1,7 @@
 // import { codeBox } from './dom.ts';
-import { codeBox, errorLog, searchInput } from './dom.ts';
+// import { codeBox, errorLog, searchInput } from './dom.ts';
+import { codeBox, errorLog, openFileMessage, searchInput } from './dom.ts';
+import { loadList } from '../views/header-bar/diagram-io.ts';
 import { phonePath, state } from './state.ts';
 import { getEditorGraph } from '../model/editor-graph.ts';
 import { pendingSaveCount } from '../actions/file/diagram-save.ts';
@@ -10,7 +12,8 @@ import { insertStaticBefore, insertDecisionBefore } from '../actions/edit/editor
 // import { removeBlock, removeChoice, removeChoices } from '../actions/edit/editor-remove.ts';
 import { removeBlock, removeChoices } from '../actions/edit/editor-remove.ts';
 import { removeQuestion } from '../actions/edit/editor-remove-question.ts';
-import { applyEditorRedo, applyEditorUndo } from '../actions/edit/editor-history.ts';
+// import { applyEditorRedo, applyEditorUndo } from '../actions/edit/editor-history.ts';
+import { applyEditorRedo, applyEditorUndo, resetEditorHistory } from '../actions/edit/editor-history.ts';
 import { applyMainZoom } from '../views/main-diagram/zoom.ts';
 import { loadDiagram } from '../actions/file/diagram-load.ts';
 import { render } from '../views/main-diagram/render.ts';
@@ -37,24 +40,45 @@ import { readPhoneDrawnText } from '../views/phone/phone-drawn-text.ts';
 // loadList();
 applyMainZoom(false);
 // loadDiagram(sessionStorage.getItem('loadedDiagram') ?? 'accountability.mmd');
+function showOpenFileMessage() {
+  // No file is loaded, so the Editor Drawer holds no sample text.
+  codeBox.value = '';
+  resetEditorHistory('');
+  openFileMessage.hidden = false;
+  loadList();
+}
+async function loadPreviousDiagram(name: string) {
+  const diagramResponse = await fetch('/api/diagrams/' + encodeURIComponent(name));
+  if (diagramResponse.status === 404)
+    return showOpenFileMessage();
+  return loadDiagram(name);
+}
 async function loadLastOpened() {
   // A reloaded tab keeps the file it had; only a tab with no history asks the server for the last opened file.
   // const tabOpenedFile = JSON.parse(sessionStorage.getItem('tabOpenedFile') ?? 'null');
   const tabOpenedFile: { name?: string; path?: string } | null = JSON.parse(sessionStorage.getItem('tabOpenedFile') ?? 'null');
   if (tabOpenedFile?.name)
-    return loadDiagram(tabOpenedFile.name);
+    // return loadDiagram(tabOpenedFile.name);
+    return loadPreviousDiagram(tabOpenedFile.name);
   if (tabOpenedFile?.path) {
     const tabFileResponse = await fetch('/api/opened-file?path=' + encodeURIComponent(tabOpenedFile.path));
+    // A file that is gone is not replaced by a different file.
+    if (tabFileResponse.status === 404)
+      return showOpenFileMessage();
     if (tabFileResponse.ok)
       return showOpenedFile(tabOpenedFile.path, await tabFileResponse.text());
   }
   const response = await fetch('/api/last-opened');
   if (response.status === 204)
-    return loadDiagram('accountability.mmd');
+    // return loadDiagram('accountability.mmd');
+    return loadPreviousDiagram('accountability.mmd');
+  if (response.status === 404)
+    return showOpenFileMessage();
   // const saved = await response.json();
   const saved: { name?: string; path: string; text: string } = await response.json();
   if (saved.name)
-    return loadDiagram(saved.name);
+    // return loadDiagram(saved.name);
+    return loadPreviousDiagram(saved.name);
   showOpenedFile(saved.path, saved.text);
 }
 loadLastOpened();

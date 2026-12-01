@@ -47,11 +47,15 @@ export const mainDiagramStyle = `  #output { flex: 1; min-width: 0; height: 100%
   body.dark #diagram g.cluster .nodeLabel, body.dark #diagram g.cluster .nodeLabel p { color: var(--text); }
   /* Mermaid puts the fill of a class in the style of the box. Its title is black, as the text of a block with a class is. */
   body.dark #diagram g.cluster:has(> rect[style*="fill"]) .nodeLabel, body.dark #diagram g.cluster:has(> rect[style*="fill"]) .nodeLabel p { color: #000; }
-  #minimapView { fill: rgba(120,120,220,0.35); }`;
+  #minimapView { fill: rgba(120,120,220,0.35); }
+  /* The message fills the visible part of #output, so its text is in the center of it. */
+  #openFileMessage { width: 100cqw; height: 100cqh; display: grid; place-content: center; color: var(--text-quiet); font: 20px sans-serif; }
+  #openFileMessage[hidden] { display: none; }`;
 
 export const mainDiagramMarkup = `    <div id="multiSelectBadge" hidden></div>
     <div id="notInDiagramPopup" hidden></div>
     <div id="output">
+      <div id="openFileMessage" hidden>Open a file</div>
       <div id="diagram"></div>
       <div id="error"></div>
     </div>

@@ -2,7 +2,8 @@
 declare const mermaid: import('mermaid').Mermaid;
 // import { codeBox, darkModeToggle, decisionCounter, diagramBox, errorBox, errorLog, functionsOnlyToggle, getMermaidOptions, outputBox } from '../../app/dom.ts';
 // import { codeBox, darkModeToggle, decisionCounter, diagramBox, errorBox, errorLog, outputBox } from '../../app/dom.ts';
-import { codeBox, decisionCounter, diagramBox, errorBox, errorLog, outputBox } from '../../app/dom.ts';
+// import { codeBox, decisionCounter, diagramBox, errorBox, errorLog, outputBox } from '../../app/dom.ts';
+import { codeBox, decisionCounter, diagramBox, errorBox, errorLog, openFileMessage, outputBox } from '../../app/dom.ts';
 import { getEditorGraph } from '../../model/editor-graph.ts';
 import { clearInvalidPhonePreview, updateDecisionCounter } from '../../actions/navigation/decision-nav.ts';
 import { parseEdges } from '../../model/diagram-source.ts';
@@ -73,6 +74,8 @@ let drawnKey = '';
 let drawnSvg = '';
 
 export async function render() {
+  if (codeBox.value !== '')
+    openFileMessage.hidden = true;
   renderSourceLines();
   errorBox.textContent = '';
   try {

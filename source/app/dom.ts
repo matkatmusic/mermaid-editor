@@ -30,6 +30,7 @@ export const phoneDiagramBox = document.getElementById('phoneDiagram')!;
 export const previousDecisionBtn = document.getElementById('previousDecisionBtn')!;
 export const nextDecisionBtn = document.getElementById('nextDecisionBtn')!;
 export const decisionCounter = document.getElementById('decisionCounter')!;
+export const openFileMessage = document.getElementById('openFileMessage')!;
 export const zoomInBtn = document.getElementById('zoomInBtn') as HTMLButtonElement;
 export const zoomOutBtn = document.getElementById('zoomOutBtn') as HTMLButtonElement;
 export const zoomResetBtn = document.getElementById('zoomResetBtn') as HTMLButtonElement;

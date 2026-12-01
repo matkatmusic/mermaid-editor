@@ -4,7 +4,8 @@ import { mainDiagramStyle, insertMainDiagram } from "./main-diagram-markup.ts";
 
 // const MAIN_DIAGRAM_IDS = "multiSelectBadge output diagram error".split(" ");
 // const MAIN_DIAGRAM_IDS = "multiSelectBadge notInDiagramPopup output diagram error".split(" ");
-const MAIN_DIAGRAM_IDS = "multiSelectBadge notInDiagramPopup output diagram error minimap minimapDrawing minimapShapes minimapView".split(" ");
+// const MAIN_DIAGRAM_IDS = "multiSelectBadge notInDiagramPopup output diagram error minimap minimapDrawing minimapShapes minimapView".split(" ");
+const MAIN_DIAGRAM_IDS = "multiSelectBadge notInDiagramPopup openFileMessage output diagram error minimap minimapDrawing minimapShapes minimapView".split(" ");
 
 test("test_insertMainDiagram_adds_its_style_and_its_elements", () => {
     // Scenario: insertMainDiagram puts its own style and its own markup on the page.

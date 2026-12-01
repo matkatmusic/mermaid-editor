@@ -220,6 +220,8 @@ test("test_the_editor_keeps_its_text_when_the_opened_file_is_deleted", async () 
     await waitMilliseconds(1000);
     // Step: the editor still shows the text of the file.
     assert.match(await executeExpression("codeBox.value"), /B_DELETED/);
+    // Step: later tests do not see the deleted path.
+    unlinkSync(join(SHARED_DIAGRAMS_DIR, ".last-opened.json"));
 });
 
 test("test_a_new_tab_with_no_history_opens_what_a_fresh_page_opens", async () => {

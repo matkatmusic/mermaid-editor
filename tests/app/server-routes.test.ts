@@ -55,13 +55,18 @@ test("last-opened returns the name of the diagram fetched last", async () => {
     assert.deepEqual(lastOpened, { name });
 });
 
-test("test_last_opened_answers_that_nothing_is_opened_when_the_opened_file_is_deleted", async () => {
+// test("test_last_opened_answers_that_nothing_is_opened_when_the_opened_file_is_deleted",
+test("test_last_opened_answers_not_found_when_the_opened_file_is_deleted", async () => {
     const { baseUrl, lastOpenedFile } = getSharedServer();
     // Step: the last-opened file names a file that is not there.
     const missingPath = join(mkdtempSync(join(tmpdir(), "last-opened-missing-")), "gone.mmd");
     writeFileSync(lastOpenedFile, JSON.stringify({ path: missingPath }));
     // Step: the server answers as when nothing is opened, so the page loads its start diagram.
-    assert.equal((await fetch(`${baseUrl}/api/last-opened`)).status, 204);
+    // assert.equal((await fetch(`${baseUrl}/api/last-opened`)).status, 204);
+    // Step: the server answers "not found", so the page shows "Open a file".
+    assert.equal((await fetch(`${baseUrl}/api/last-opened`)).status, 404);
+    // Step: later test files do not see this path.
+    rmSync(lastOpenedFile);
 });
 
 test("watch route still fires after the file is replaced by rename, twice in a row", async (t) => {
