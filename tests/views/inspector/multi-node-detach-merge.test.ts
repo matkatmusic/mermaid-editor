@@ -85,6 +85,26 @@ test("test_two_fast_pushes_of_the_detach_button_are_one_step", async () => {
     assert.equal(await readHistoryLength(), lengthBefore + 1);
 });
 
+test("test_a_second_push_at_the_place_of_the_detach_button_keeps_the_detach", async () => {
+    await startWithSelection(CHAIN, "B_A", "B_B", "B_C");
+    const lengthBefore = await readHistoryLength();
+    const center = await executeExpression<{ x: number; y: number }>("(() => { const rect = multiDetachBtn.getBoundingClientRect(); return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }; })()");
+    for (const clickCount of [1, 2]) {
+        await send("Input.dispatchMouseEvent", { type: "mousePressed", x: center.x, y: center.y, button: "left", clickCount });
+        await send("Input.dispatchMouseEvent", { type: "mouseReleased", x: center.x, y: center.y, button: "left", clickCount });
+        await executeExpression("editorActionPromise");
+    }
+    assert.deepEqual(await readBodyLines(), DETACHED);
+    assert.equal(await readHistoryLength(), lengthBefore + 1);
+});
+
+test("test_a_single_push_at_the_same_place_after_a_detach_merges_again", async () => {
+    await startWithSelection(CHAIN, "B_A", "B_B", "B_C");
+    await clickAndWait("#multiDetachBtn");
+    await clickAndWait("#multiMergeBtn");
+    assert.deepEqual(await readBodyLines(), CHAIN);
+});
+
 test("test_the_detach_button_tells_which_node_it_takes_out", async () => {
     await startWithSelection(CHAIN, "B_C", "B_B", "B_A");
     assert.deepEqual(await readButton("multiDetachBtn"), [true, false, "Detach: take B_B out of the chain B_A --> B_B --> B_C"]);

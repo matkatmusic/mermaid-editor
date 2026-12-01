@@ -134,11 +134,22 @@ function moveArrowOfSelectedNodes(findMove: (graph: EditorGraph, ids: string[]) 
     appendEditorAction(applyMove);
 }
 
-function detachSelectedNode() {
+// function detachSelectedNode() {
+//     moveArrowOfSelectedNodes(findDetachMove);
+// }
+// One of the two buttons moves into the place of the other, so the second push of a double push does nothing.
+function detachSelectedNode(event: MouseEvent) {
+    if (event.detail > 1)
+        return;
     moveArrowOfSelectedNodes(findDetachMove);
 }
 
-function mergeSelectedNodes() {
+// function mergeSelectedNodes() {
+//     moveArrowOfSelectedNodes(findMergeMove);
+// }
+function mergeSelectedNodes(event: MouseEvent) {
+    if (event.detail > 1)
+        return;
     moveArrowOfSelectedNodes(findMergeMove);
 }
 
