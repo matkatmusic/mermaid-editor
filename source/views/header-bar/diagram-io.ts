@@ -5,6 +5,8 @@ export function showDecisionCounter(current: number, total: number) {
   decisionCounter.textContent = `${current} / ${total}`;
 }
 
+let statusClearTimer: ReturnType<typeof setTimeout>;
+
 export function setStatus(text: string) {
   statusBox.textContent = text;
   function clearStatusIfUnchanged() {
@@ -12,7 +14,10 @@ export function setStatus(text: string) {
       // statusBox.textContent = state.loadedPath ?? '';
       statusBox.textContent = '';
   }
-  setTimeout(clearStatusIfUnchanged, 2000);
+  // setTimeout(clearStatusIfUnchanged, 2000);
+  // The timer of an older, equal message must not remove this one.
+  clearTimeout(statusClearTimer);
+  statusClearTimer = setTimeout(clearStatusIfUnchanged, 2000);
 }
 
 export async function loadList() {
