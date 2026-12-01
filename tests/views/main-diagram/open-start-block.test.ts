@@ -1,5 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { SERVER_PORT, registerBrowserHooks } from "../../browser-harness.ts";
 import { executeExpression } from "../../cdp.ts";
 import { EDITOR_FIXTURE_NAME } from "../../fixtures.ts";
@@ -60,9 +62,37 @@ test('test_open_with_no_saved_block_and_scroll_zero_shows_the_starting_block', a
     assert.equal(await isBlockInView('B_START'), false);
 });
 
-test('test_open_with_no_saved_block_selects_no_block', async () => {
+// test('test_open_with_no_saved_block_selects_no_block', async () => {
+//     await openDiagram(ONE_START_BODY, NO_SELECTION_AT_ZERO);
+//     assert.equal(await executeExpression('state.selectedEditorNodeId'), null);
+// });
+test('test_open_with_no_saved_block_selects_the_first_starting_block', async () => {
     await openDiagram(ONE_START_BODY, NO_SELECTION_AT_ZERO);
-    assert.equal(await executeExpression('state.selectedEditorNodeId'), null);
+    assert.equal(await executeExpression('state.selectedEditorNodeId'), 'B_START');
+});
+
+test('test_open_with_a_saved_block_that_is_gone_selects_the_first_starting_block', async () => {
+    await openDiagram(ONE_START_BODY, { ...NO_SELECTION_AT_ZERO, lastSelectedNodeId: 'B_GONE' });
+    assert.equal(await executeExpression('state.selectedEditorNodeId'), 'B_START');
+});
+
+// The user's file, with the saved selected block taken out.
+const PUZZLE_RULES = readFileSync(join(import.meta.dirname, '..', '..', 'puzzle-solver-rules-v2.1.fixture.mmd'), 'utf8');
+const PUZZLE_RULES_WITHOUT_SAVED_BLOCK = PUZZLE_RULES.replace('"lastSelectedNodeId":"B_INCLUDE_EXCLUDE_SORT_LOOP_START"', '"lastSelectedNodeId":null');
+
+async function openFileText(text: string) {
+    await executeExpression("window.confirm = () => true");
+    await executeExpression(`showOpenedFile('/tmp/puzzle-solver-rules-v2.1.mmd', ${JSON.stringify(text)})`);
+}
+
+test('test_open_file_of_the_puzzle_rules_with_no_saved_block_selects_its_first_starting_block', async () => {
+    await openFileText(PUZZLE_RULES_WITHOUT_SAVED_BLOCK);
+    assert.equal(await executeExpression('state.selectedEditorNodeId'), 'B_START');
+});
+
+test('test_open_file_of_the_puzzle_rules_selects_its_saved_block', async () => {
+    await openFileText(PUZZLE_RULES);
+    assert.equal(await executeExpression('state.selectedEditorNodeId'), 'B_INCLUDE_EXCLUDE_SORT_LOOP_START');
 });
 
 test('test_open_with_no_saved_block_restores_a_saved_scroll_that_is_not_zero', async () => {

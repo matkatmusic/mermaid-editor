@@ -10,6 +10,7 @@ import { state } from '../../app/state.ts';
 import { updateOffscreenArrowHeads } from './offscreen-arrow-heads.ts';
 import { updateMinimapView } from './minimap.ts';
 import { updateZoomControls } from '../header-bar/zoom-controls.ts';
+import { selectEditorNode } from '../../actions/edit/editor-actions.ts';
 import type { EditorGraph, EditorMetadata, EditorNode } from '../../model/editor-types.ts';
 
 // export async function baseScale(edges: Edge[]) {
@@ -75,6 +76,12 @@ export function applyMainZoom(preserveViewportCenter = true) {
 }
 
 export function applyMainViewport(metadata: EditorMetadata | null, graph: EditorGraph) {
+  // With no valid saved selected block, the load selects the first starting block of the file.
+  if (!graph.nodes.has(metadata?.lastSelectedNodeId ?? '')) {
+    const firstStartBlockId = [...graph.nodes.keys()].find((id) => !graph.edges.some((edge) => edge.to === id));
+    if (firstStartBlockId)
+      selectEditorNode(firstStartBlockId);
+  }
   // With no saved selected block and no saved scroll except 0,0, the view shows the first starting block of the file.
   const hasScrolledAway = !!metadata?.outputScrollLeft || !!metadata?.outputScrollTop;
   if (!metadata?.lastSelectedNodeId) {
