@@ -81,8 +81,12 @@ export function renderMultiNodeInspector(graph: EditorGraph) {
 }
 
 function renderArrowMoveButton(button: HTMLButtonElement, move: ArrowMove | string) {
-    button.disabled = typeof move === 'string';
-    button.title = typeof move === 'string' ? move : move.tooltip;
+    // A button that cannot work for the selection is hidden, not off.
+    button.hidden = typeof move === 'string';
+    // button.disabled = typeof move === 'string';
+    // button.title = typeof move === 'string' ? move : move.tooltip;
+    if (typeof move !== 'string')
+        button.title = move.tooltip;
 }
 
 function renderLinkButton(graph: EditorGraph, fromId: string, toId: string) {
@@ -93,9 +97,10 @@ function renderLinkButton(graph: EditorGraph, fromId: string, toId: string) {
         ? `Link: replaces the arrow ${replacedArrow.from} --> ${replacedArrow.to}`
         : 'Link: add an arrow from the first selected node to the second';
     const isLinked = isAlreadyLinked(graph, fromId, toId);
-    multiLinkBtn.disabled = isLinked;
-    if (isLinked)
-        multiLinkBtn.title = `${fromId} is already linked to ${toId}`;
+    multiLinkBtn.hidden = isLinked;
+    // multiLinkBtn.disabled = isLinked;
+    // if (isLinked)
+    //     multiLinkBtn.title = `${fromId} is already linked to ${toId}`;
 }
 
 function toggleMultiClassPickerList() {

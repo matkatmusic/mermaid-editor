@@ -97,10 +97,12 @@ for (const [name, lines, ids, refusal] of [
     ["a_chain_that_closes_to_a_ring", [...CHAIN, "  B_C --> B_A"], ["B_A", "B_B", "B_C"], CHAIN_REFUSAL],
     ["a_choice", [...NODES, '  Q_CHOICE_A_YES["Yes"]', "  Q_CHOICE_A_YES --> B_B", "  B_B --> B_C"], ["Q_CHOICE_A_YES", "B_B", "B_C"], "Detach does not work with a choice"],
 ] as const) {
-    test(`test_the_detach_button_is_off_for_${name}`, async () => {
+    // test(`test_the_detach_button_is_off_for_${name}`, async () => {
+    test(`test_the_detach_button_is_hidden_for_${name}`, async () => {
         const [firstId, ...moreIds] = ids;
         await startWithSelection([...lines], firstId, ...moreIds);
-        assert.deepEqual(await readButton("multiDetachBtn"), [true, true, refusal]);
+        // assert.deepEqual(await readButton("multiDetachBtn"), [true, true, refusal]);
+        assert.equal((await readButton("multiDetachBtn"))[0], false, refusal);
     });
 }
 
@@ -160,10 +162,12 @@ for (const [name, lines, ids, refusal] of [
     ["two_nodes_that_have_parents", [...NODES, '  B_Q["Q"]', "  B_P --> B_A", "  B_Q --> B_B", "  B_A --> B_C", "  B_B --> B_C"], ["B_A", "B_B", "B_C"], "Merge needs a node without a parent: B_A and B_B both have one"],
     ["a_choice", [...NODES, '  Q_CHOICE_A_YES["Yes"]', "  Q_CHOICE_A_YES --> B_C", "  B_B --> B_C"], ["Q_CHOICE_A_YES", "B_B", "B_C"], "Merge does not work with a choice"],
 ] as const) {
-    test(`test_the_merge_button_is_off_for_${name}`, async () => {
+    // test(`test_the_merge_button_is_off_for_${name}`, async () => {
+    test(`test_the_merge_button_is_hidden_for_${name}`, async () => {
         const [firstId, ...moreIds] = ids;
         await startWithSelection([...lines], firstId, ...moreIds);
-        assert.deepEqual(await readButton("multiMergeBtn"), [true, true, refusal]);
+        // assert.deepEqual(await readButton("multiMergeBtn"), [true, true, refusal]);
+        assert.equal((await readButton("multiMergeBtn"))[0], false, refusal);
     });
 }
 
