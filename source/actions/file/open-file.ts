@@ -8,6 +8,7 @@ import { resetEditorHistory } from '../edit/editor-history.ts';
 import { setDrawerOpen } from '../../views/editor-drawer/drawer-open.ts';
 import { render } from '../../views/main-diagram/render.ts';
 import { selectEditorNode } from '../edit/editor-actions.ts';
+import { showPhonePathToSelectedBlock } from '../navigation/decision-nav.ts';
 import { getEditorGraph } from '../../model/editor-graph.ts';
 // import { applyMainZoom } from '../../views/main-diagram/zoom.ts';
 import { applyMainViewport, applyMainZoom } from '../../views/main-diagram/zoom.ts';
@@ -81,5 +82,6 @@ export async function showOpenedFile(path: string, text: string) {
   if (graph.nodes.has(metadata?.lastSelectedNodeId ?? ''))
     selectEditorNode(metadata!.lastSelectedNodeId);
   applyMainViewport(metadata, graph);
+  await showPhonePathToSelectedBlock(graph);
   // await rewriteDecisionsAsHexagons();
 }

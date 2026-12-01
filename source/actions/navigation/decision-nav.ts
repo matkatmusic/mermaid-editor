@@ -7,6 +7,7 @@ import { getEditorGraph } from '../../model/editor-graph.ts';
 import { chosenAnswers, phonePath, state } from '../../app/state.ts';
 // import type { Edge } from '../../app/dom.ts';
 import { parentOf } from '../../model/graph-slice.ts';
+import { parseEdges } from '../../model/diagram-source.ts';
 import { findRoots } from '../../model/path-view-model.ts';
 // import { findAnswersFromRoot } from '../../model/phone-render.ts';
 import { findAnswersFromRoot, listStartNodes } from '../../model/phone-render.ts';
@@ -56,6 +57,17 @@ export function selectPhonePathToNode(nodeId: string, edges: Edge[], graph: Edit
   state.phoneFocusNodeId = null;
   state.phoneFocusUsesDecisionContext = false;
   state.phonePreviewChoiceId = null;
+}
+
+// A file load shows the selected block in the phone, as a click on that block does.
+export async function showPhonePathToSelectedBlock(graph: EditorGraph) {
+  const nodeId = state.selectedEditorNodeId;
+  if (!nodeId)
+    return;
+  if (!graph.nodes.has(nodeId))
+    return;
+  selectPhonePathToNode(nodeId, parseEdges(codeBox.value), graph);
+  await render();
 }
 
 // Shortest answer list that buildHistoryRows walks from any start node to questionId.

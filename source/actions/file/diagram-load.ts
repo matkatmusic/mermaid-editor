@@ -16,6 +16,7 @@ import { setDrawerOpen } from '../../views/editor-drawer/drawer-open.ts';
 import { DEFAULT_CLASS_LINES } from '../../model/class-lines.ts';
 import { createDiagramWatcher, setLastSavedDiagramText } from './diagram-save.ts';
 import { setViewChoicesFromMetadata } from '../../views/header-bar/view-choices.ts';
+import { showPhonePathToSelectedBlock } from '../navigation/decision-nav.ts';
 
 export async function loadDiagram(name: string) {
   const diagramResponse = await fetch('/api/diagrams/' + encodeURIComponent(name));
@@ -67,6 +68,9 @@ export async function loadDiagram(name: string) {
     applyMainViewport(metadata, graph);
   loadList();
   createDiagramWatcher(name);
+  // Last, so a block that no phone path reaches cannot stop the steps above.
+  if (graph)
+    await showPhonePathToSelectedBlock(graph);
   // await rewriteDecisionsAsHexagons();
 }
 

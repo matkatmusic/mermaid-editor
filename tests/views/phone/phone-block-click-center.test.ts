@@ -76,7 +76,9 @@ test("test_clicking_a_phone_block_row_scrolls_the_main_view_to_center_that_block
     // The block starts far from the center of the main view.
     const offsetBefore = await measureCenterOffsetBetweenBlockAndMainView(CLICKED_BLOCK_ID);
     assert.ok(Math.abs(offsetBefore.vertical) > 200, `block must start off center, vertical offset was ${offsetBefore.vertical}`);
-    assert.deepEqual(await getHighlightedNodeIds(), []);
+    // assert.deepEqual(await getHighlightedNodeIds(), []);
+    // The load selects the first starting block.
+    assert.deepEqual(await getHighlightedNodeIds(), ["B_STEP_1"]);
     // Click the phone row with a real mouse, then wait for the smooth scroll to end.
     // const phoneViewBefore = await clickPhoneRowWithMouse(CLICKED_BLOCK_ID);
     // await waitMilliseconds(1500);

@@ -5,7 +5,14 @@ import { registerBrowserHooks } from "../../browser-harness.ts";
 import { executeExpression, waitForExpression, waitForRender } from "../../cdp.ts";
 import { resetEditorFixture, setEditorSource } from "../../editor-helpers.ts";
 
-registerBrowserHooks(import.meta.url);
+// registerBrowserHooks(import.meta.url);
+// A load starts the phone path at the selected block, and these tests start with no path.
+async function resetLoadedPhonePath() {
+  await executeExpression("document.getElementById('resetBtn').click()");
+  await waitForRender();
+}
+
+registerBrowserHooks(import.meta.url, resetLoadedPhonePath);
 
 test("test_diagram_loop_appends_the_repeated_nodes_instead_of_stopping", async () => {
   // Step: "No" loops back to "Me: Listen"; the phone log should keep going, not end at the masked decision.

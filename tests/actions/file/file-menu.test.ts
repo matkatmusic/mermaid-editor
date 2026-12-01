@@ -26,6 +26,8 @@ test('test_file_menu_replaces_the_four_toolbar_buttons', async () => {
   // Scenario: four file actions live in one dropdown menu; entries keep old ids and handlers.
   await executeExpression("loadDiagram('accountability.mmd')");
   await waitForRender();
+  // A load starts the phone path at the selected block, and this test starts with no path.
+  await executeAndWaitForRender(() => executeExpression("document.getElementById('resetBtn').click()"));
 
   // Step: the four actions are no longer bare toolbar buttons and now live inside #fileMenu.
   // const placement = await executeExpression(`JSON.stringify({
