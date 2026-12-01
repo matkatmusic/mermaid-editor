@@ -5,7 +5,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const SAVE_MILLISECONDS = 10_000;
-const SAVED_TEXTS = ["flowchart TD\n", `flowchart TD\n${"  B_A --> B_B\n".repeat(20_000)}`];
+// The first lines differ, so a long text that is cut to the short length is not the short text.
+const SAVED_TEXTS = ["flowchart TD\n", `flowchart LR\n${"  B_A --> B_B\n".repeat(20_000)}`];
 const baseUrl = () => `http://localhost:${process.env.SHARED_SERVER_PORT}`;
 
 // The server accepts a save to an opened file only after the last-opened file named its path.
