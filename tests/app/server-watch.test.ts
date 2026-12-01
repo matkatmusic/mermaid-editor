@@ -77,6 +77,28 @@ test("test_an_opened_file_watch_reports_a_deleted_file_once_and_its_return", asy
     await assertDeletionAndReturnAreReported(await openOpenedFileWatch("watch-deleted-opened.mmd"));
 });
 
+// The server saves by rename; the watch must report one save one time.
+async function assertOneEventForOneSave(watched: Watch, saveUrl: string) {
+    const decoder = new TextDecoder();
+    assert.equal((await fetch(saveUrl, { method: "PUT", body: "saved" })).status, 200);
+    let nextRead = watched.reader.read();
+    const readNextEvent = (milliseconds: number) => Promise.race([nextRead.then((chunk) => decoder.decode(chunk.value)), waitMilliseconds(milliseconds).then(() => "no event")]);
+    assert.equal(await readNextEvent(2000), "data: changed\n\n");
+    nextRead = watched.reader.read();
+    assert.equal(await readNextEvent(500), "no event");
+    await watched.reader.cancel();
+}
+
+test("test_a_named_diagram_watch_reports_one_save_one_time", async () => {
+    const watched = await openNamedWatch("watch-saved.mmd");
+    await assertOneEventForOneSave(watched, `${baseUrl()}/api/diagrams/watch-saved.mmd`);
+});
+
+test("test_an_opened_file_watch_reports_one_save_one_time", async () => {
+    const watched = await openOpenedFileWatch("watch-saved-opened.mmd");
+    await assertOneEventForOneSave(watched, `${baseUrl()}/api/open-file?path=${encodeURIComponent(watched.path)}`);
+});
+
 test("test_a_named_diagram_watch_reports_each_change_while_another_watch_starts", { timeout: 120_000 }, async () => {
     assert.equal(await countLostChanges(openNamedWatch), 0);
 });

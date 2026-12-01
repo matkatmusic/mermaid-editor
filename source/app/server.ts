@@ -1,8 +1,10 @@
 // import { watch } from "node:fs";
 // import { watch, type FSWatcher } from "node:fs";
 // import { renameSync, watch, type FSWatcher } from "node:fs";
-import { renameSync, statSync } from "node:fs";
-import { resolve } from "node:path";
+// import { renameSync, statSync } from "node:fs";
+import { accessSync, chmodSync, constants, lstatSync, readlinkSync, realpathSync, renameSync, statSync } from "node:fs";
+// import { resolve } from "node:path";
+import { dirname, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 
 // export function isValidName(name) {
@@ -71,6 +73,30 @@ function watchFileChanges(path: string, reportChange: () => void) {
     return () => clearInterval(timer);
 }
 
+// A save through a link writes the target, also when the target is missing.
+function findLinkTarget(path: string): string {
+    const facts = lstatSync(path, { throwIfNoEntry: false });
+    if (!facts)
+        return path;
+    if (!facts.isSymbolicLink())
+        return path;
+    return findLinkTarget(resolve(realpathSync(dirname(path)), readlinkSync(path)));
+}
+
+// A reader must never get a half file: write a new file next to the target, then rename it into place.
+async function writeFileByRename(path: string, text: string) {
+    const targetPath = findLinkTarget(path);
+    const targetFacts = statSync(targetPath, { throwIfNoEntry: false });
+    // A rename also replaces a read-only file, so refuse that here.
+    if (targetFacts)
+        accessSync(targetPath, constants.W_OK);
+    const temporaryPath = `${targetPath}.${crypto.randomUUID()}.tmp`;
+    await Bun.write(temporaryPath, text);
+    if (targetFacts)
+        chmodSync(temporaryPath, targetFacts.mode & 0o7777);
+    renameSync(temporaryPath, targetPath);
+}
+
 // stdout is ignored: the first server output must be the 'Mermaid viewer running at' line.
 // export function buildViewerBundle() {
 // export function buildViewerBundle(bundlePath: string = resolve(EDITOR_DIR, "viewer.js")) {
@@ -128,15 +154,17 @@ const server = import.meta.main && Bun.serve({
         if (!(await file.exists())) return new Response("Not found", { status: 404 });
         // await Bun.write(LAST_OPENED_FILE, JSON.stringify({ name }));
         // Pages read this file while it is written: write a new file, then rename it into place.
-        const temporaryPath = `${LAST_OPENED_FILE}.${crypto.randomUUID()}.tmp`;
-        await Bun.write(temporaryPath, JSON.stringify({ name }));
-        renameSync(temporaryPath, LAST_OPENED_FILE);
+        // const temporaryPath = `${LAST_OPENED_FILE}.${crypto.randomUUID()}.tmp`;
+        // await Bun.write(temporaryPath, JSON.stringify({ name }));
+        // renameSync(temporaryPath, LAST_OPENED_FILE);
+        await writeFileByRename(LAST_OPENED_FILE, JSON.stringify({ name }));
         return new Response(file, { headers: { "X-Diagram-Path": resolve(DIAGRAMS_DIR, name) } });
       }
 
       if (req.method === "PUT") {
         const text = await req.text();
-        await Bun.write(resolve(DIAGRAMS_DIR, name), text);
+        // await Bun.write(resolve(DIAGRAMS_DIR, name), text);
+        await writeFileByRename(resolve(DIAGRAMS_DIR, name), text);
         return new Response("OK");
       }
     }
@@ -185,9 +213,10 @@ const server = import.meta.main && Bun.serve({
       // openedFilePath = path;
       allowedOpenedPaths.add(path);
       // await Bun.write(LAST_OPENED_FILE, JSON.stringify({ path }));
-      const temporaryPath = `${LAST_OPENED_FILE}.${crypto.randomUUID()}.tmp`;
-      await Bun.write(temporaryPath, JSON.stringify({ path }));
-      renameSync(temporaryPath, LAST_OPENED_FILE);
+      // const temporaryPath = `${LAST_OPENED_FILE}.${crypto.randomUUID()}.tmp`;
+      // await Bun.write(temporaryPath, JSON.stringify({ path }));
+      // renameSync(temporaryPath, LAST_OPENED_FILE);
+      await writeFileByRename(LAST_OPENED_FILE, JSON.stringify({ path }));
       return Response.json({ path, text: await Bun.file(path).text() });
     }
 
@@ -246,7 +275,8 @@ const server = import.meta.main && Bun.serve({
     if (url.pathname === "/api/open-file" && req.method === "PUT") {
       const openedFilePath = getRequestedOpenedPath(url);
       if (openedFilePath === null) return new Response("No file opened", { status: 400 });
-      await Bun.write(openedFilePath, await req.text());
+      // await Bun.write(openedFilePath, await req.text());
+      await writeFileByRename(openedFilePath, await req.text());
       return new Response("OK");
     }
 
