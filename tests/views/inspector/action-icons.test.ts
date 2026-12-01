@@ -4,8 +4,22 @@ import { registerBrowserHooks } from "../../browser-harness.ts";
 import { executeExpression } from "../../cdp.ts";
 import { dispatchNodeClick, openEditorDrawer, resetEditorFixture } from "../../editor-helpers.ts";
 import { CHOICE_REMOVAL_REFUSAL } from "../../../source/model/editor-types.ts";
+import { ACTION_ICONS } from "../../../source/views/inspector/action-icons.ts";
 
 registerBrowserHooks(import.meta.url, openEditorDrawer);
+
+test("test_the_disconnect_picture_leaves_a_clear_gap_between_the_cut_arrow_and_the_child_block", async () => {
+    await resetEditorFixture();
+    await executeExpression(`document.querySelector('#walkBackBtn svg').innerHTML = ${JSON.stringify(ACTION_ICONS["remove-disconnect-child"])}`);
+    const picture = await executeExpression<{ gap: number; stubs: number; cuts: number }>(`(() => {
+        const svg = document.querySelector('#walkBackBtn svg');
+        const child = [...svg.querySelectorAll('rect')].at(-1).getBBox();
+        const lowestPath = Math.max(...[...svg.querySelectorAll('path')].map((path) => path.getBBox().y + path.getBBox().height));
+        return { gap: child.y - lowestPath, stubs: svg.querySelectorAll('path.removed.dashed').length, cuts: svg.querySelectorAll('path.cut').length };
+    })()`);
+    assert.ok(picture.gap >= 5, `gap: ${picture.gap}`);
+    assert.deepEqual([picture.stubs, picture.cuts], [1, 1]);
+});
 
 interface ShownButton {
     title: string;
