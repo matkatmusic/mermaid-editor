@@ -52,11 +52,11 @@ function isSourceReadOnly(): Promise<boolean> {
 // }
 
 // Adds the block to the selected block with a Cmd-click, then presses the Link button.
-async function linkSelectedBlockTo(id: string) {
-    await executeExpression(`document.querySelector('#diagram [id*="flowchart-${id}-"]').dispatchEvent(new MouseEvent('click', { bubbles: true, metaKey: true }))`);
-    await executeExpression("document.getElementById('multiLinkBtn').click()");
-    await waitForEditorAction();
-}
+// async function linkSelectedBlockTo(id: string) {
+//     await executeExpression(`document.querySelector('#diagram [id*="flowchart-${id}-"]').dispatchEvent(new MouseEvent('click', { bubbles: true, metaKey: true }))`);
+//     await executeExpression("document.getElementById('multiLinkBtn').click()");
+//     await waitForEditorAction();
+// }
 
 async function rightClickViewport() {
     // const point = JSON.parse(await executeExpression(`JSON.stringify((() => {
@@ -227,21 +227,23 @@ test('test_source_editor_stays_read_only_after_an_export_in_a_view', async () =>
     await waitForRender();
 });
 
-// test('test_shift_click_adds_no_arrow_in_a_view', async () => {
-test('test_the_link_button_adds_no_arrow_in_a_view', async () => {
-    await turnViewOn();
-    await selectBlock('B_START');
-    const before = await readSource();
-    // await dispatchShiftClick('B_END');
-    await linkSelectedBlockTo('B_END');
-    assert.equal(await readSource(), before);
-});
+// Task 183: the Link button works in a view. See path-view-multi-node-buttons.test.ts.
+// // test('test_shift_click_adds_no_arrow_in_a_view', async () => {
+// test('test_the_link_button_adds_no_arrow_in_a_view', async () => {
+//     await turnViewOn();
+//     await selectBlock('B_START');
+//     const before = await readSource();
+//     // await dispatchShiftClick('B_END');
+//     await linkSelectedBlockTo('B_END');
+//     assert.equal(await readSource(), before);
+// });
 
 test('test_refused_edit_shows_a_notice_that_says_why', async () => {
     await turnViewOn();
-    await selectBlock('B_START');
-    // await dispatchShiftClick('B_END');
-    await linkSelectedBlockTo('B_END');
+    // await selectBlock('B_START');
+    // // await dispatchShiftClick('B_END');
+    // await linkSelectedBlockTo('B_END');
+    await rightClickViewport();
     assert.equal(await readNotice(), 'Show the full diagram to make this change.');
 });
 

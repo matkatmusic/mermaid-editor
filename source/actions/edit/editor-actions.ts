@@ -16,6 +16,7 @@ import { refreshSearchMatches } from '../navigation/node-search.ts';
 import { updateHistoryButtons } from '../../views/header-bar/history-buttons.ts';
 import { commitTypingBurst } from './editor-history.ts';
 import { buildSourceWithEmptyTextsNamed } from '../../model/label-code.ts';
+import { closeViewWithoutRoute } from '../navigation/path-view.ts';
 
 declare global {
   interface Window {
@@ -48,6 +49,7 @@ export async function applyEditorSource(source: string, options?: { recordHistor
   // Each write here replaces the text: the drawer's own undo must not cross it.
   codeBox.clearUndoHistory();
   updateHistoryButtons();
+  closeViewWithoutRoute();
   await render();
   const hasSaveTarget = !!state.currentName || !!state.openedFileHandle || !!state.loadedPath;
   if (!hasSaveTarget)

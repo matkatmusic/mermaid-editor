@@ -111,6 +111,23 @@ export function isViewLimitingEdits(view: PathView | null): view is PathView {
     return view.clickedIds.length > 0;
 }
 
+// False when no start block leads through the clicked blocks, in the order of the clicks.
+export function hasViewRoute(view: PathView, graph: EditorGraph): boolean {
+    const { startIds, edges } = buildPathDiagram(graph);
+    if (!startIds.length)
+        return false;
+    if (view.kind === 'onePath')
+        return true;
+    let fromIds = startIds;
+    for (const clickedId of view.clickedIds) {
+        const reachedIds = [...fromIds, ...fromIds.flatMap((id) => collectDownstreamEdges(id, edges).map(([, to]) => to))];
+        if (!reachedIds.includes(clickedId))
+            return false;
+        fromIds = [clickedId];
+    }
+    return true;
+}
+
 // The reason an edit is refused while a view is on; null means the edit is allowed.
 export function findViewEditRefusal(view: PathView | null, graph: EditorGraph, edit: ViewEdit, nodeId: string | null): string | null {
     // if (!view)

@@ -5,7 +5,8 @@ import type { Alignment, Justification } from '../../model/node-align.ts';
 import { buildSourceWithNodesSwapped } from '../../model/source-edit.ts';
 import { renderNodeInspector } from '../../views/inspector/node-inspector.ts';
 import { renderEditorSelection } from '../../views/main-diagram/render-helpers.ts';
-import { refuseEditInPathView } from '../navigation/path-view.ts';
+// import { refuseEditInPathView } from '../navigation/path-view.ts';
+import { isNodeDrawn } from '../navigation/path-view.ts';
 import { setNodeClass } from './class-defs.ts';
 // import { buildSourceWithArrowAdded } from './editor-connect.ts';
 // import { buildSourceWithNodesLinked } from './editor-connect.ts';
@@ -23,7 +24,9 @@ import { removeNodesAndConnectParentsToChild, removeNodesAndDisconnectChild } fr
 // applyEditorSource ends with an empty selection; the panel keeps its blocks.
 async function applySourceAndKeepSelection(source: string, ids: string[]) {
     await applyEditorSource(source);
-    state.multiSelectedNodeIds = ids;
+    // state.multiSelectedNodeIds = ids;
+    // A view can leave out a selected block after the change.
+    state.multiSelectedNodeIds = ids.filter(isNodeDrawn);
     renderEditorSelection();
     renderNodeInspector();
 }
@@ -93,8 +96,9 @@ function removeSelectedNodes(event: MouseEvent) {
 }
 
 function swapSelectedNodes() {
-    if (refuseEditInPathView('changeDestination', null))
-        return;
+    // A filtered route view allows this change.
+    // if (refuseEditInPathView('changeDestination', null))
+    //     return;
     const ids = [...state.multiSelectedNodeIds];
     async function applySwap() {
         await applySourceAndKeepSelection(buildSourceWithNodesSwapped(getEditorGraph(), ids[0], ids[1]), ids);
@@ -104,8 +108,8 @@ function swapSelectedNodes() {
 
 // One arrow from the node that was selected first to the node that was selected second.
 function linkSelectedNodes() {
-    if (refuseEditInPathView('connectNodes', null))
-        return;
+    // if (refuseEditInPathView('connectNodes', null))
+    //     return;
     const ids = [...state.multiSelectedNodeIds];
     async function applyLink() {
         // await applySourceAndKeepSelection(buildSourceWithArrowAdded(getEditorGraph(), ids[0], ids[1]), ids);
@@ -120,8 +124,8 @@ function linkSelectedNodes() {
 }
 
 function moveArrowOfSelectedNodes(findMove: (graph: EditorGraph, ids: string[]) => ArrowMove | string) {
-    if (refuseEditInPathView('changeDestination', null))
-        return;
+    // if (refuseEditInPathView('changeDestination', null))
+    //     return;
     const ids = [...state.multiSelectedNodeIds];
     async function applyMove() {
         const graph = getEditorGraph();

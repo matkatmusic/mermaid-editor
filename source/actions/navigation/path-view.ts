@@ -19,7 +19,7 @@ import { renderPathNumber, renderPathViewControls } from '../../views/header-bar
 // import { findNeighbourDigits, findViewEditRefusal, listDigitMaximums, walkDigitPath } from './path-view-model.ts';
 // import { addFilterClick, buildPathEdges, collectDownstreamEdges, findNeighbourDigits, findShortestRouteIds, findViewEditRefusal, isViewLimitingEdits, listDigitMaximums, walkDigitPath } from './path-view-model.ts';
 // import { addFilterClick, buildPathDiagram, findNeighbourDigits, findRouteDigits, findShortestRouteIds, findViewEditRefusal, formatPathNumber, isViewLimitingEdits, listDigitMaximums, listRouteAndDownstreamEdges, walkDigitPath } from '../../model/path-view-model.ts';
-import { addFilterClick, buildPathDiagram, findNeighbourDigits, findRouteDigits, findShortestRouteIds, findUndoDecisionId, findViewEditRefusal, formatPathNumber, isViewLimitingEdits, listViewDigits } from '../../model/path-view-model.ts';
+import { addFilterClick, buildPathDiagram, findNeighbourDigits, findRouteDigits, findShortestRouteIds, findUndoDecisionId, findViewEditRefusal, formatPathNumber, hasViewRoute, isViewLimitingEdits, listViewDigits } from '../../model/path-view-model.ts';
 import type { PathDiagram, PathView, ViewEdit } from '../../model/path-view-model.ts';
 // import { findRoots } from './phone-render.ts';
 // import { findRoots, findRouteIdsToNode } from './phone-render.ts';
@@ -160,6 +160,16 @@ function closeViewWithRemovedBlock(graph: EditorGraph) {
 //         copyDownstreamCommandBtn.disabled = true;
 //     return buildSubsetSource(graph, view.shownNodeIds, shownEdges);
 // }
+
+// An edit or an undo that leaves the view no route to draw turns the view off.
+export function closeViewWithoutRoute() {
+    if (!isViewLimitingEdits(state.pathView))
+        return;
+    if (hasViewRoute(state.pathView, getEditorGraph()))
+        return;
+    state.pathView = null;
+    codeBox.readOnly = false;
+}
 
 // False only for a block that the view on screen leaves out.
 export function isNodeDrawn(id: string) {
