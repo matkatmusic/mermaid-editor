@@ -108,7 +108,15 @@ export function createInspectorActionButton(action: string, label: string, spanT
   return button;
 }
 
-// The coding standard for node names is capitals and underscores, so the box forces it while the user types.
+function createButtonDivider() {
+    const divider = document.createElement('span');
+    divider.className = 'button-divider';
+    divider.setAttribute('role', 'separator');
+    divider.setAttribute('aria-orientation', 'vertical');
+    return divider;
+}
+
+// The coding standard for node names is capitals and underscores, so the boxforces it while the user types.
 function forceNodeNameFormat() {
   // A subgraph id keeps its letter case, and a space in it is refused.
   if (state.selectedSubgraphId)
@@ -263,12 +271,14 @@ export function renderNodeInspector() {
   //   createInspectorActionButton('remove', 'Connect Parent to Child and Delete Node'),
   //   createInspectorActionButton('remove-disconnect-child', 'Disconnect Child and Delete Node'),
   // ];
-  const actions: HTMLButtonElement[] = node.kind === 'choice'
+  // const actions: HTMLButtonElement[] = node.kind === 'choice'
+  const actions: HTMLElement[] = node.kind === 'choice'
     ? [createInspectorActionButton('remove-choice', 'Remove choice')]
     : [
       createInspectorActionButton('remove', 'Connect Parent to Child and Delete Node'),
       createInspectorActionButton('remove-disconnect-child', 'Disconnect Child and Delete Node'),
     ];
+  actions.push(createButtonDivider());
   if (node.kind === 'question')
     actions.push(
       // createInspectorActionButton('add-choice', 'Add choice'),
@@ -276,6 +286,7 @@ export function renderNodeInspector() {
       // createInspectorActionButton('insert-static-before', 'insert static block before'),
       // createInspectorActionButton('insert-decision-before', 'insert Decision & leading choice before'),
       createInspectorActionButton('insert-static-before', 'insert static block before'),
+      createButtonDivider(),
       createInspectorActionButton('remove-choices', 'Remove choices'),
       createInspectorActionButton('insert-decision-before', 'insert Decision & leading choice before'),
       createInspectorActionButton('add-choice', 'Add choice'),
@@ -289,6 +300,7 @@ export function renderNodeInspector() {
       // createInspectorActionButton('insert-decision-before', 'insert Decision & leading choice before'),
       createInspectorActionButton('insert-static-after', 'Insert static block after'),
       createInspectorActionButton('insert-static-before', 'insert static block before'),
+      createButtonDivider(),
       createInspectorActionButton('insert-decision-after', 'Insert decision block after'),
       createInspectorActionButton('insert-decision-before', 'insert Decision & leading choice before'),
       createInspectorActionButton('add-decision-after', 'add Decision block after'),
@@ -301,10 +313,14 @@ export function renderNodeInspector() {
       // createInspectorActionButton('insert-static-after', 'Insert static block after'),
       createInspectorActionButton('insert-static-after', 'Insert static block after'),
       createInspectorActionButton('add-static-after', 'add static block after'),
+      createButtonDivider(),
       createInspectorActionButton('insert-decision-after', 'Insert decision block after'),
       createInspectorActionButton('add-decision-after', 'add Decision block after'),
     );
-  disableRefusedButtons(actions, graph, node.id);
+  // The line before Walk back.
+  actions.push(createButtonDivider());
+  // disableRefusedButtons(actions, graph, node.id);
+  disableRefusedButtons(actions.filter((part) => part instanceof HTMLButtonElement), graph, node.id);
   // if (node.kind === 'choice') {
   //   // The first two buttons remove the node.
   //   for (const button of actions.slice(0, 2)) {

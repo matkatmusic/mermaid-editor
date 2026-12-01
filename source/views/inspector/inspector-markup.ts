@@ -149,6 +149,8 @@ export const inspectorStyle = `  #nodeActions[inert], #nodeInspector [inert] { o
   #multiClassPickerList[hidden] { display: none; }
   #multiNodeButtons button { display: flex; align-items: center; justify-content: center; width: 66px; height: 54px; padding: 2px; border: 1px solid var(--line); border-radius: 4px; background: #efefef; }
   #multiNodeButtons button:disabled svg { opacity: 0.35; }
+  .button-divider { flex: none; align-self: stretch; width: 1px; background: var(--line); }
+  #multiNodeButtons:not(:has(#multiSwapBtn:not([hidden]), #multiLinkBtn:not([hidden]), #multiDetachBtn:not([hidden]), #multiMergeBtn:not([hidden]))) #multiArrowDivider { display: none; }
   /* #multiNodeButtons svg { width: 100%; height: 100%; fill: none; stroke: #000; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; } */
   #multiNodeButtons svg { width: 48px; height: 40px; fill: none; stroke: #000; }
   #multiNodeButtons svg .new { stroke: #2e8b3a; stroke-dasharray: 3 2; }
@@ -274,10 +276,12 @@ export const inspectorMarkup = `<aside id="nodeInspector" role="dialog" aria-lab
       <div id="multiNodeButtons" class="multi-node-row">
         <button type="button" data-action="remove" title="Connect Parent to Child and Delete Node" aria-label="Connect Parent to Child and Delete Node"><svg viewBox="0 0 48 40" aria-hidden="true">${ACTION_ICONS['remove']}</svg></button>
         <button type="button" data-action="remove-disconnect-child" title="Disconnect Child and Delete Node" aria-label="Disconnect Child and Delete Node"><svg viewBox="0 0 48 40" aria-hidden="true">${ACTION_ICONS['remove-disconnect-child']}</svg></button>
+        <span class="button-divider" role="separator" aria-orientation="vertical"></span>
         <button type="button" id="multiSwapBtn" title="Swap Positions" aria-label="Swap Positions" hidden><svg viewBox="0 0 48 40" aria-hidden="true">${ACTION_ICONS['swap-nodes']}</svg></button>
         <button type="button" id="multiLinkBtn" title="Link: add an arrow from the first selected node to the second" aria-label="Link the two nodes" hidden><svg viewBox="0 0 48 40" aria-hidden="true">${ACTION_ICONS['link-nodes']}</svg></button>
         <button type="button" id="multiDetachBtn" aria-label="Detach the middle node from the chain"><svg viewBox="0 0 48 40" aria-hidden="true">${ACTION_ICONS['detach-node']}</svg></button>
         <button type="button" id="multiMergeBtn" aria-label="Merge a node into the chain"><svg viewBox="0 0 48 40" aria-hidden="true">${ACTION_ICONS['merge-node']}</svg></button>
+        <span id="multiArrowDivider" class="button-divider" role="separator" aria-orientation="vertical"></span>
         <button type="button" id="multiCopyIdsBtn">copy IDs</button>
       </div>
     </div>
