@@ -15,6 +15,7 @@ import { CODE_BLOCK_STYLE, CODE_LINE_BREAK_PATTERN, FENCED_CODE_BLOCK_PATTERN } 
 // import { isViewLimitingEdits } from '../../model/path-view-model.ts';
 // import { findUndoDecisionId } from '../../actions/navigation/path-view.ts';
 import { findUndoDecisionId, isViewLimitingEdits } from '../../model/path-view-model.ts';
+import { findMainParentId, listParentIds, listShownIds, listSidePath } from '../../model/phone-side-paths.ts';
 
 // How long after a click the phone keeps the animated border on the clicked node; matches the CSS animation length.
 const PHONE_CLICKED_BORDER_MS = 3000;
@@ -122,6 +123,64 @@ function buildRowHtml(row: Row, graph: EditorGraph, edges: Edge[], isMasked: boo
   return `<div class="${wrapClass}">${question}<div class="phone-choice-count">${choices.length} choices</div>${buttonsHtml}</div>`;
 }
 
+function buildSideNodeHtml(nodeId: string, graph: EditorGraph) {
+  const node = graph.nodes.get(nodeId)!;
+  if (node.kind === 'choice')
+    return `<div class="phone-choice-row"><button type="button" class="phone-choice phone-choice-chosen" data-node-id="${nodeId}">${getLabelHtml(nodeId, graph)}</button></div>`;
+  const boxClass = node.kind === 'question' ? 'phone-question' : 'phone-block';
+  const { boxStyle, labelStyle } = getPhoneNodeAppearance(node, graph);
+  return `<div class="${boxClass}" data-node-id="${nodeId}" style="${boxStyle}"><span style="${labelStyle}">${getLabelHtml(nodeId, graph)}</span></div>`;
+}
+
+const SIDE_ARROW_HTML = '<div class="phone-side-arrow">&#8595;</div>';
+
+function buildSidePathHtml(sidePath: string[], shownIds: Set<string>, edges: Edge[], graph: EditorGraph): string {
+  const parts: string[] = [];
+  for (const [index, nodeId] of sidePath.entries()) {
+    const previousId = sidePath[index - 1];
+    const sideAreaHtml = buildSideAreaHtml(nodeId, previousId, shownIds, edges, graph);
+    parts.push(sideAreaHtml);
+    // A side area draws its own arrow; a choice sits right under its decision.
+    if (sideAreaHtml === '') {
+      if (previousId !== undefined) {
+        const isChoiceOfPrevious = graph.nodes.get(nodeId)!.kind === 'choice' && graph.nodes.get(previousId)!.kind === 'question';
+        if (!isChoiceOfPrevious)
+          parts.push(SIDE_ARROW_HTML);
+      }
+    }
+    parts.push(buildSideNodeHtml(nodeId, graph));
+  }
+  return `<div class="phone-side-path">${parts.join('')}${SIDE_ARROW_HTML}</div>`;
+}
+
+// The badges above a node with several parents, and the side paths that are open.
+function buildSideAreaHtml(nodeId: string, mainParentId: string | undefined, shownIds: Set<string>, edges: Edge[], graph: EditorGraph): string {
+  const parentIds = listParentIds(nodeId, edges);
+  if (parentIds.length < 2)
+    return '';
+  const paths: string[] = [];
+  const buttons: string[] = [];
+  for (const parentId of parentIds) {
+    if (parentId === mainParentId)
+      continue;
+    const sidePath = listSidePath(parentId, edges, shownIds);
+    if (sidePath.length === 0)
+      continue;
+    // The file path in the key keeps a side path closed in another file with the same node names.
+    const key = `${state.loadedPath}|${parentId}>${nodeId}`;
+    const isOpen = state.phoneOpenSidePaths.has(key);
+    const text = isOpen ? 'hide' : `(${sidePath.length})`;
+    buttons.push(`<button type="button" class="phone-undo phone-side-badge" data-side-toggle="${encodeHtml(key)}">${text}</button>`);
+    if (isOpen)
+      paths.push(buildSidePathHtml(sidePath, new Set([...shownIds, ...sidePath]), edges, graph));
+  }
+  if (buttons.length === 0)
+    return '';
+  const hasMainArrow = parentIds.some((id) => id === mainParentId);
+  const mainArrow = hasMainArrow ? '<div class="phone-main-arrow"></div>' : '';
+  return `<div class="phone-side-area">${mainArrow}<div class="phone-side-column">${paths.join('')}<div class="phone-side-badges">${buttons.join('')}</div></div></div>`;
+}
+
 // The one rule for the phone top bar: a button is enabled only when it has an action to take.
 // function buildTopBarHtml(graph: EditorGraph, rowCount: number) {
 function buildTopBarHtml(edges: Edge[], graph: EditorGraph, rowCount: number) {
@@ -179,13 +238,16 @@ export function renderPhone(edges: Edge[], graph: EditorGraph) {
   // A finished path has no open question, so everything scrolls.
   const historyParts: string[] = [];
   const footerParts: string[] = [];
+  const shownIds = listShownIds(rows);
   for (let i = 0; i < rows.length; i++) {
     const isMasked = i <= lastPastIndex;
     const html = buildRowHtml(rows[i], graph, edges, isMasked);
     const isAfterLastAnswer = i > lastPastIndex;
     const isFixedInPlace = isAfterLastAnswer ? hasOpenQuestion : false;
     const target = isFixedInPlace ? footerParts : historyParts;
-    target.push(html);
+    // target.push(html);
+    const mainParentId = findMainParentId(rows[i - 1], rows[i].id);
+    target.push(buildSideAreaHtml(rows[i].id, mainParentId, shownIds, edges, graph) + html);
   }
   const hasFixedRows = footerParts.length > 0;
   if (lastPastIndex >= 0) {

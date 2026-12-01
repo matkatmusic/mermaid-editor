@@ -30,6 +30,18 @@ export const phoneStyle = `  #phoneWorkspace { flex: none; min-width: 0; min-hei
   .phone-clicked { animation: phone-clicked-pulse 0.75s ease-in-out 4; }
   @keyframes phone-clicked-pulse { 0%, 100% { outline: 4px solid transparent; } 50% { outline: 4px solid #ff9800; } }
   .phone-separator { display: block; height: 20px; border: none; background: #000; margin: 0; }
+  .phone-side-area { display: flex; color: var(--text); }
+  /* The long line from the node above, at the left of the side paths. */
+  .phone-main-arrow { flex: 0 0 32px; position: relative; min-height: 36px; }
+  .phone-main-arrow::before { content: ""; position: absolute; left: 24px; top: 0; bottom: 2px; border-left: 1px solid currentColor; }
+  .phone-main-arrow::after { content: ""; position: absolute; left: 21px; bottom: 2px; width: 6px; height: 6px; border-right: 1px solid currentColor; border-bottom: 1px solid currentColor; transform: rotate(45deg); }
+  .phone-side-column { flex: 1; min-width: 0; margin-left: auto; }
+  .phone-side-path { margin: 4px 0 0 20px; }
+  .phone-side-path .phone-block { margin: 0 8px; width: calc(100% - 16px); padding: 10px 8px; }
+  .phone-side-path .phone-choice { cursor: pointer; }
+  .phone-side-arrow { text-align: center; font: 18px/1.2 system-ui, sans-serif; }
+  .phone-side-badges { display: flex; justify-content: flex-end; gap: 8px; padding: 4px 16px; }
+  .phone-side-badge { min-width: 64px; }
   .phone-decision:not(.phone-decision-past) .phone-question { font-size: 20px; margin-top: 20px; margin-bottom: 20px; }
   .phone-decision:not(.phone-decision-past) .phone-choice { font-size: 17px; }
   /* Code text in the Phone view is as small as the text of a picked choice button (.phone-choice, 13px), in every row. */

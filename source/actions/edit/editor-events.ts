@@ -179,7 +179,7 @@ const selectPhoneChoice = async (event: MouseEvent) => {
 };
 phoneDiagramBox.addEventListener('click', selectPhoneChoice);
 
-const scrollMainViewToPhoneRow = (event: MouseEvent) => {
+const scrollMainViewToPhoneRow = async (event: MouseEvent) => {
   const row = (event.target as HTMLElement).closest<HTMLElement>('.phone-block, .phone-question, .phone-choice-chosen');
   if (!row)
     return;
@@ -190,6 +190,16 @@ const scrollMainViewToPhoneRow = (event: MouseEvent) => {
   selectNodeSourceLine(row.dataset.nodeId!);
   selectEditorNode(row.dataset.nodeId!);
   saveEditorViewState();
+  // A tap on a side node does what a click on that node in the main view does.
+  if (row.closest('.phone-side-path')) {
+    if (state.pathView?.kind === 'downstream') {
+      filterDownstreamView(row.dataset.nodeId!);
+      return;
+    }
+    if (!state.pathView)
+      selectPhonePathToNode(row.dataset.nodeId!, parseEdges(codeBox.value), getEditorGraph());
+    await render();
+  }
   const node = diagramBox.querySelector('[id*="flowchart-' + row.dataset.nodeId + '-"]')!;
   const outputRect = outputBox.getBoundingClientRect();
   const nodeRect = node.getBoundingClientRect();
@@ -200,3 +210,19 @@ const scrollMainViewToPhoneRow = (event: MouseEvent) => {
   });
 };
 phoneDiagramBox.addEventListener('click', scrollMainViewToPhoneRow);
+
+const togglePhoneSidePath = async (event: MouseEvent) => {
+  const button = (event.target as HTMLElement).closest<HTMLButtonElement>('button[data-side-toggle]');
+  if (!button)
+    return;
+  const key = button.dataset.sideToggle!;
+  if (!state.phoneOpenSidePaths.delete(key))
+    state.phoneOpenSidePaths.add(key);
+  // renderPhone scrolls to the bottom; the tapped place must stay in view.
+  const historyTop = phoneDiagramBox.querySelector('#phoneHistory')!.scrollTop;
+  const footerTop = phoneDiagramBox.querySelector('#phoneFooter')!.scrollTop;
+  await render();
+  phoneDiagramBox.querySelector('#phoneHistory')!.scrollTop = historyTop;
+  phoneDiagramBox.querySelector('#phoneFooter')!.scrollTop = footerTop;
+};
+phoneDiagramBox.addEventListener('click', togglePhoneSidePath);
