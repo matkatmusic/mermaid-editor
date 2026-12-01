@@ -16,7 +16,7 @@ import { buildSourceWithNodesLinked, isAlreadyLinked } from './editor-connect.ts
 import { buildSourceWithArrowMoved, findDetachMove, findMergeMove, type ArrowMove } from './editor-connect.ts';
 import { multiDetachBtn, multiMergeBtn } from '../../app/dom.ts';
 import type { EditorGraph } from '../../model/editor-types.ts';
-import { appendEditorAction, applyEditorSource } from './editor-actions.ts';
+import { appendEditorAction, applyEditorSource, selectEditorNode } from './editor-actions.ts';
 import { updateDecisionShape, updateNodeLevel } from './editor-commit.ts';
 import { setNodeAlignment, setNodeJustification } from './editor-node-align.ts';
 import { removeNodesAndConnectParentsToChild, removeNodesAndDisconnectChild } from './editor-remove.ts';
@@ -26,7 +26,13 @@ async function applySourceAndKeepSelection(source: string, ids: string[]) {
     await applyEditorSource(source);
     // state.multiSelectedNodeIds = ids;
     // A view can leave out a selected block after the change.
-    state.multiSelectedNodeIds = ids.filter(isNodeDrawn);
+    // state.multiSelectedNodeIds = ids.filter(isNodeDrawn);
+    const drawnIds = ids.filter(isNodeDrawn);
+    if (drawnIds.length <= 1) {
+        selectEditorNode(drawnIds[0] ?? null);
+        return;
+    }
+    state.multiSelectedNodeIds = drawnIds;
     renderEditorSelection();
     renderNodeInspector();
 }
