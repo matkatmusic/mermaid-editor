@@ -37,6 +37,13 @@ test("test_a_decision_shows_remove_then_static_then_decision_buttons_then_walk_b
     ]);
 });
 
+test("test_remove_choices_and_add_choice_are_in_the_decision_group_of_a_decision", async () => {
+    // The decision group is the run of buttons between the static buttons and Walk back.
+    const buttons = await listShownButtonsLeftToRight("Q_ASK");
+    const decisionGroup = buttons.slice(buttons.indexOf("insert-static-before") + 1, buttons.indexOf("walkBackBtn"));
+    assert.deepEqual(decisionGroup, ["remove-choices", "insert-decision-before", "add-choice"]);
+});
+
 test("test_a_choice_shows_remove_then_static_then_decision_buttons_then_walk_back", async () => {
     assert.deepEqual(await listShownButtonsLeftToRight("Q_CHOICE_ASK_YES"), [
         // "remove", "remove-disconnect-child",
