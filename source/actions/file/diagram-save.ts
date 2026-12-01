@@ -37,6 +37,9 @@ export function createDiagramWatcher(name: string, watchUrl = '/api/watch/' + en
     const versionAtFetchStart = saveVersion;
     const saveInFlightAtFetchStart = pendingSaveCount > 0;
     const diagramResponse = await fetch(diskUrl);
+    // A deleted file: the editor keeps its text.
+    if (diagramResponse.status === 404)
+      return;
     const text = buildSourceInCurrentFileFormat(await diagramResponse.text());
     const isStaleWatcher = state.watcher !== source;
     if (isStaleWatcher)

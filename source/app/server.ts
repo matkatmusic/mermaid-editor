@@ -207,6 +207,8 @@ const server = import.meta.main && Bun.serve({
     if (url.pathname === "/api/opened-file" && req.method === "GET") {
       const openedFilePath = getRequestedOpenedPath(url);
       if (openedFilePath === null) return new Response("No file opened", { status: 400 });
+      // return new Response(Bun.file(openedFilePath));
+      if (!(await Bun.file(openedFilePath).exists())) return new Response("Not found", { status: 404 });
       return new Response(Bun.file(openedFilePath));
     }
 

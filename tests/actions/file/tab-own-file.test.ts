@@ -1,6 +1,7 @@
 import { afterEach, test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+// import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 // import { basename, join } from "node:path";
 import { join } from "node:path";
@@ -205,6 +206,20 @@ test("test_two_tabs_on_the_same_file_both_get_the_live_reload", async () => {
     // Step: both tabs show the new text.
     assert.match(await executeExpression("codeBox.value"), /B_SHARED_AFTER/);
     assert.match(await tabB.evaluate("codeBox.value"), /B_SHARED_AFTER/);
+});
+
+test("test_the_editor_keeps_its_text_when_the_opened_file_is_deleted", async () => {
+    // Step: the page shows an opened file and watches it.
+    const file = makeDiagramFile(mkdtempSync(join(tmpdir(), "deleted-file-")), "deleted.mmd", "B_DELETED");
+    await allowServerToUsePath(file);
+    await executeExpression(`showOpenedFile(${JSON.stringify(file)}, ${JSON.stringify(readFileSync(file, "utf8"))})`);
+    await waitForExpression('state.watcher.readyState === 1');
+    await waitMilliseconds(500);
+    // Step: the file is deleted; the watch reports it within 100 ms.
+    unlinkSync(file);
+    await waitMilliseconds(1000);
+    // Step: the editor still shows the text of the file.
+    assert.match(await executeExpression("codeBox.value"), /B_DELETED/);
 });
 
 test("test_a_new_tab_with_no_history_opens_what_a_fresh_page_opens", async () => {
