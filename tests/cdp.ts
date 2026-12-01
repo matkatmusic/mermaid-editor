@@ -66,7 +66,36 @@ export async function waitForFunction(name: string, timeoutMs = 5000) {
       return;
     await waitMilliseconds(50);
   }
-  throw new Error(`${name} was not defined within ${timeoutMs}ms`);
+  // throw new Error(`${name} was not defined within ${timeoutMs}ms`);
+  const pageFacts = await executeExpression<string>(PAGE_FACTS_EXPRESSION);
+  throw new Error(`${name} was not defined within ${timeoutMs}ms\npage: ${pageFacts}\nfirst page error: ${firstPageError}`);
+}
+
+// A script with no reply yet has no resource entry, so it shows no status and no length.
+const PAGE_FACTS_EXPRESSION = `JSON.stringify({
+    url: location.href,
+    readyState: document.readyState,
+    scripts: Array.from(document.scripts, (script) => {
+        const entry = performance.getEntriesByName(script.src)[0];
+        return { src: script.src, status: entry?.responseStatus, length: entry?.decodedBodySize };
+    }),
+})`;
+
+let firstPageError: string | undefined;
+
+interface PageEvent {
+    method?: string;
+    params?: { exceptionDetails?: { text: string; exception?: { description?: string } } };
+}
+
+function recordPageEvent(event: PageEvent) {
+    // A new page starts with no error.
+    if (event.method === "Runtime.executionContextsCleared")
+        firstPageError = undefined;
+    if (event.method === "Runtime.exceptionThrown") {
+        const details = event.params!.exceptionDetails!;
+        firstPageError ??= details.exception?.description ?? details.text;
+    }
 }
 
 export async function waitForExpression(expression: string, timeoutMs = 5000, evaluate: (expression: string) => Promise<unknown> = executeExpression) {
@@ -107,7 +136,9 @@ export async function waitForTwoFrames() {
 
 function receiveMessage(event: MessageEvent) {
   // const message = JSON.parse(event.data as string);
-  const message = JSON.parse(event.data as string) as { id: number; result: unknown };
+  // const message = JSON.parse(event.data as string) as { id: number; result: unknown };
+  const message = JSON.parse(event.data as string) as { id: number; result: unknown } & PageEvent;
+  recordPageEvent(message);
   const hasId = !!message.id;
   const isPending = pending.has(message.id);
   const isAnswer = hasId && isPending;
