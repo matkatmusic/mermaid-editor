@@ -56,6 +56,7 @@ export interface BrowserSession {
     diagramsCopyDir: string;
     serverProc: ChildProcess;
     chromeProc: ChildProcess;
+    viewerBundlePath: string;
 }
 
 export async function startServerAndChrome(serverPort: number, cdpPort: number): Promise<BrowserSession> {
@@ -75,7 +76,10 @@ export async function startServerAndChrome(serverPort: number, cdpPort: number):
     const diagramsCopyDir = mkdtempSync(join(tmpdir(), "diagrams-copy-"));
     cpSync(join(process.cwd(), "..", "diagrams"), diagramsCopyDir, { recursive: true });
     // const serverProc = spawn("bun", ["server.js", "--port", String(serverPort)], { stdio: "ignore", env: { ...process.env, DIAGRAMS_DIR: diagramsCopyDir, LAST_OPENED_FILE: join(diagramsCopyDir, ".last-opened.json") } });
-    const serverProc = spawn("bun", ["source/app/server.ts", "--port", String(serverPort)], { stdio: "ignore", env: { ...process.env, DIAGRAMS_DIR: diagramsCopyDir, LAST_OPENED_FILE: join(diagramsCopyDir, ".last-opened.json") } });
+    // const serverProc = spawn("bun", ["source/app/server.ts", "--port", String(serverPort)], { stdio: "ignore", env: { ...process.env, DIAGRAMS_DIR: diagramsCopyDir, LAST_OPENED_FILE: join(diagramsCopyDir, ".last-opened.json") } });
+    // A new folder for each run: only this server start can create the bundle, and no run shares it.
+    const viewerBundlePath = join(mkdtempSync(join(tmpdir(), "viewer-bundle-run-")), "viewer.js");
+    const serverProc = spawn("bun", ["source/app/server.ts", "--port", String(serverPort)], { stdio: "ignore", env: { ...process.env, DIAGRAMS_DIR: diagramsCopyDir, LAST_OPENED_FILE: join(diagramsCopyDir, ".last-opened.json"), VIEWER_BUNDLE_PATH: viewerBundlePath } });
     killWhenParentExits(serverProc.pid!);
     await waitForPort(serverPort);
 
@@ -88,7 +92,8 @@ export async function startServerAndChrome(serverPort: number, cdpPort: number):
     ], { stdio: "ignore" });
     killWhenParentExits(chromeProc.pid!);
     await waitForPort(cdpPort);
-    return { serverPort, cdpPort, diagramsCopyDir, serverProc, chromeProc };
+    // return { serverPort, cdpPort, diagramsCopyDir, serverProc, chromeProc };
+    return { serverPort, cdpPort, diagramsCopyDir, serverProc, chromeProc, viewerBundlePath };
 }
 
 // Gives every test file the same diagrams the first file saw: removes files tests created, restores files tests changed.

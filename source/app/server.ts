@@ -13,6 +13,7 @@ export function isValidName(name: string) {
 const EDITOR_DIR = import.meta.dirname;
 const DIAGRAMS_DIR = process.env.DIAGRAMS_DIR ?? resolve(EDITOR_DIR, "..", "..", "..", "diagrams");
 const LAST_OPENED_FILE = process.env.LAST_OPENED_FILE ?? resolve(EDITOR_DIR, "..", "..", ".last-opened.json");
+const VIEWER_BUNDLE_PATH = process.env.VIEWER_BUNDLE_PATH ?? resolve(EDITOR_DIR, "viewer.js");
 
 const portFlagIndex = process.argv.indexOf("--port");
 const PORT = portFlagIndex === -1 ? 0 : Number(process.argv[portFlagIndex + 1]);
@@ -34,7 +35,8 @@ function getRequestedOpenedPath(url: URL) {
 
 // stdout is ignored: the first server output must be the 'Mermaid viewer running at' line.
 // export function buildViewerBundle() {
-export function buildViewerBundle(bundlePath: string = resolve(EDITOR_DIR, "viewer.js")) {
+// export function buildViewerBundle(bundlePath: string = resolve(EDITOR_DIR, "viewer.js")) {
+export function buildViewerBundle(bundlePath: string = VIEWER_BUNDLE_PATH) {
     // const build = spawnSync("bun", ["build", "viewer.ts", "--outfile", "viewer.js"], { cwd: EDITOR_DIR, stdio: ["ignore", "ignore", "inherit"] });
     // const build = spawnSync("bun", ["build", "viewer.ts", "--format=iife", "--outfile", "viewer.js"], { cwd: EDITOR_DIR, stdio: ["ignore", "ignore", "inherit"] });
     // const build = spawnSync("bun", ["build", "viewer.ts", "--format=iife", "--outfile", bundlePath], { cwd: EDITOR_DIR, stdio: ["ignore", "ignore", "inherit"] });
@@ -62,7 +64,8 @@ const server = import.meta.main && Bun.serve({
     }
 
     if (url.pathname === "/viewer.js") {
-      return new Response(Bun.file(resolve(EDITOR_DIR, "viewer.js")), { headers: { "Content-Type": "text/javascript", "Cache-Control": "no-cache" } });
+      // return new Response(Bun.file(resolve(EDITOR_DIR, "viewer.js")), { headers: { "Content-Type": "text/javascript", "Cache-Control": "no-cache" } });
+      return new Response(Bun.file(VIEWER_BUNDLE_PATH), { headers: { "Content-Type": "text/javascript", "Cache-Control": "no-cache" } });
     }
 
     if (url.pathname === "/mermaid.min.js") {

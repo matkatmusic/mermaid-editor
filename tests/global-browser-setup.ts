@@ -56,6 +56,7 @@ export async function globalSetup() {
     process.env.SHARED_SERVER_PORT = String(session.serverPort);
     process.env.SHARED_CDP_PORT = String(session.cdpPort);
     process.env.SHARED_DIAGRAMS_DIR = session.diagramsCopyDir;
+    process.env.SHARED_VIEWER_BUNDLE_PATH = session.viewerBundlePath;
     // await collectTestProcesses();
     // sampleTimer = setInterval(collectTestProcesses, 100);
     sampler = new Worker(new URL("./test-process-sampler.ts", import.meta.url).href);
