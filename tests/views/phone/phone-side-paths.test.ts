@@ -50,7 +50,8 @@ const READABLE_CONTRAST = 4.5;
 // Opens the diagram and starts the phone walk at B_A.
 async function openWalk(lines: string[]) {
     await resetEditorFixture();
-    await executeExpression("phoneOpenSidePaths.clear()");
+    // await executeExpression("phoneOpenSidePaths.clear()");
+    await executeExpression("phoneOpenKeys.clear()");
     // The editor needs one declaration line for each node.
     const undeclaredIds = [...new Set(lines.join("\n").match(/\b[BQ]_\w+/g))].filter((id) => !lines.some((line) => line.startsWith(`${id}[`) || line.startsWith(`${id}{`)));
     const declarations = undeclaredIds.map((id) => `${id}["${id}"]`);
@@ -63,12 +64,15 @@ async function openWalk(lines: string[]) {
 
 // The phone from top to bottom: each node name, and each side button as its text.
 function listPhoneItems() {
-    return executeExpression<string>("JSON.stringify([...document.querySelectorAll('#phoneDiagram [data-node-id], #phoneDiagram [data-side-toggle]')].map(el => el.dataset.nodeId ?? el.textContent))").then(JSON.parse);
+    // return executeExpression<string>("JSON.stringify([...document.querySelectorAll('#phoneDiagram [data-node-id], #phoneDiagram [data-side-toggle]')].map(el => el.dataset.nodeId ?? el.textContent))").then(JSON.parse);
+    return executeExpression<string>("JSON.stringify([...document.querySelectorAll('#phoneDiagram [data-node-id], #phoneDiagram [data-open-toggle]')].map(el => el.dataset.nodeId ?? el.textContent))").then(JSON.parse);
 }
 
 async function tapSideButton(text: string) {
-    await executeExpression(`[...document.querySelectorAll('#phoneDiagram [data-side-toggle]')].find(el => el.textContent === ${JSON.stringify(text)}).click()`);
-    await waitForExpression(`![...document.querySelectorAll('#phoneDiagram [data-side-toggle]')].some(el => el.textContent === ${JSON.stringify(text)})`);
+    // await executeExpression(`[...document.querySelectorAll('#phoneDiagram [data-side-toggle]')].find(el => el.textContent === ${JSON.stringify(text)}).click()`);
+    // await waitForExpression(`![...document.querySelectorAll('#phoneDiagram [data-side-toggle]')].some(el => el.textContent === ${JSON.stringify(text)})`);
+    await executeExpression(`[...document.querySelectorAll('#phoneDiagram [data-open-toggle]')].find(el => el.textContent === ${JSON.stringify(text)}).click()`);
+    await waitForExpression(`![...document.querySelectorAll('#phoneDiagram [data-open-toggle]')].some(el => el.textContent === ${JSON.stringify(text)})`);
 }
 
 test("test_phone_shows_a_badge_with_the_side_node_count_above_the_merge_block", async () => {
@@ -126,7 +130,8 @@ test("test_a_choice_that_is_already_on_the_phone_gives_no_badge", async () => {
     await openWalk(DIAMOND);
     await executeExpression("document.querySelector('#phoneDiagram [data-choose=Q_CHOICE_ASK_YES]').click()");
     await waitForExpression("document.querySelector('#phoneDiagram [data-node-id=B_END]') !== null");
-    assert.equal(await executeExpression("document.querySelectorAll('#phoneDiagram [data-side-toggle]').length"), 0);
+    // assert.equal(await executeExpression("document.querySelectorAll('#phoneDiagram [data-side-toggle]').length"), 0);
+    assert.equal(await executeExpression("document.querySelectorAll('#phoneDiagram [data-open-toggle]').length"), 0);
 });
 
 const LONG_BRANCHES = [
@@ -146,7 +151,8 @@ async function walkYesToTheEnd(lines: string[]) {
 }
 
 function listSideButtonTexts() {
-    return executeExpression<string>("JSON.stringify([...document.querySelectorAll('#phoneDiagram [data-side-toggle]')].map(el => el.textContent))").then(JSON.parse);
+    // return executeExpression<string>("JSON.stringify([...document.querySelectorAll('#phoneDiagram [data-side-toggle]')].map(el => el.textContent))").then(JSON.parse);
+    return executeExpression<string>("JSON.stringify([...document.querySelectorAll('#phoneDiagram [data-open-toggle]')].map(el => el.textContent))").then(JSON.parse);
 }
 
 test("test_long_branches_that_join_again_give_no_badge", async () => {
@@ -203,7 +209,8 @@ for (const [settingName, isDark] of [["dark", true], ["light", false]] as const)
         await openWalk(ONE_SIDE_PATH);
         const contrast = await executeExpression<number>(`(() => {
             document.body.classList.toggle('dark', ${isDark});
-            const style = getComputedStyle(document.querySelector('#phoneDiagram [data-side-toggle]'));
+            // const style = getComputedStyle(document.querySelector('#phoneDiagram [data-side-toggle]'));
+            const style = getComputedStyle(document.querySelector('#phoneDiagram [data-open-toggle]'));
             const luminance = (color) => {
                 const [red, green, blue] = color.match(/[\\d.]+/g).slice(0, 3).map(Number).map((part) => part / 255)
                     .map((part) => part <= 0.03928 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4);

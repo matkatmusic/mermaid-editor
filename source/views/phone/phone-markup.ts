@@ -45,7 +45,14 @@ export const phoneStyle = `  #phoneWorkspace { flex: none; min-width: 0; min-hei
   .phone-decision:not(.phone-decision-past) .phone-question { font-size: 20px; margin-top: 20px; margin-bottom: 20px; }
   .phone-decision:not(.phone-decision-past) .phone-choice { font-size: 17px; }
   /* Code text in the Phone view is as small as the text of a picked choice button (.phone-choice, 13px), in every row. */
-  #phoneDiagram code { overflow-wrap: anywhere; font-size: 13px; }`;
+  #phoneDiagram code { overflow-wrap: anywhere; font-size: 13px; }
+  .phone-note { box-sizing: border-box; padding: 10px 12px; border: 1px solid var(--border-mid); color: var(--text); text-align: left; white-space: pre-wrap; overflow-x: auto; font: 14px/1.4 system-ui, sans-serif; }
+  /* A note sits directly under its block, in the width of the block. */
+  .phone-block:has(+ .phone-note-area), .phone-decision .phone-question:has(+ .phone-note-area) { margin-bottom: 0; }
+  .phone-block + .phone-note-area .phone-note { margin: 0 8px; }
+  .phone-choice-cell > .phone-choice { width: 100%; }
+  .phone-choice-cell .phone-side-badges { padding: 4px 0; }
+  .phone-choice-cell:has(> .phone-choice-chosen) { order: -1; }`;
 
 export const phoneMarkup = `  <div id="phoneWorkspace">
     <div id="phoneOutput">

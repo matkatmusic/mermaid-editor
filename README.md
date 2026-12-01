@@ -127,7 +127,7 @@ bun /Users/matkatmusicllc/Programming/relationship-mermaid/mermaid-editor/source
 - **Dark mode:** the **Dark mode** box at the top switches the colors. It is on at the start.
 - **Decisions:** click the left arrow or the right arrow after **Decisions:** to select and center the previous or next question. The keys **<** and **>** do the same, except while the cursor is in a text box. The counter shows, for example, `3 / 24`.
 - **Functions only:** tick **Functions only** to show only the blocks that are function calls, like `doThing(x)`, and the calls between them.
-- **Notes:** a node that has a note shows a small dot. The dot color is the opposite of the node color, so it stays easy to see.
+- **Notes:** a node that has a note shows a small dot. The dot color is the opposite of the node color, so it stays easy to see. In the phone view, a node that has a note has a **note** button directly under it. Tap **note** to show the note text under the node, in the width of the node. Tap **hide** to close it. The note shows line breaks and code text as block text does. A tap changes neither the diagram text nor the path in the phone view, and it is not an undo step.
 - **Source editor:** click the three-line button between the source editor and the diagram to show or hide the source editor. Type in it to change the diagram at once. A problem shows in the box under the text. Each "Line N" in that box is a link: click it to open the source editor, scroll to line N, and select that line. A node definition that runs over more than one line shows "the definition of ... must start and end on one line". The numbers on the left are line numbers.
 
 ### The node inspector

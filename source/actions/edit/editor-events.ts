@@ -211,13 +211,18 @@ const scrollMainViewToPhoneRow = async (event: MouseEvent) => {
 };
 phoneDiagramBox.addEventListener('click', scrollMainViewToPhoneRow);
 
-const togglePhoneSidePath = async (event: MouseEvent) => {
-  const button = (event.target as HTMLElement).closest<HTMLButtonElement>('button[data-side-toggle]');
+// const togglePhoneSidePath = async (event: MouseEvent) => {
+const togglePhoneOpenPart = async (event: MouseEvent) => {
+  // const button = (event.target as HTMLElement).closest<HTMLButtonElement>('button[data-side-toggle]');
+  const button = (event.target as HTMLElement).closest<HTMLButtonElement>('button[data-open-toggle]');
   if (!button)
     return;
-  const key = button.dataset.sideToggle!;
-  if (!state.phoneOpenSidePaths.delete(key))
-    state.phoneOpenSidePaths.add(key);
+  // const key = button.dataset.sideToggle!;
+  // if (!state.phoneOpenSidePaths.delete(key))
+  //   state.phoneOpenSidePaths.add(key);
+  const key = button.dataset.openToggle!;
+  if (!state.phoneOpenKeys.delete(key))
+    state.phoneOpenKeys.add(key);
   // renderPhone scrolls to the bottom; the tapped place must stay in view.
   const historyTop = phoneDiagramBox.querySelector('#phoneHistory')!.scrollTop;
   const footerTop = phoneDiagramBox.querySelector('#phoneFooter')!.scrollTop;
@@ -225,4 +230,5 @@ const togglePhoneSidePath = async (event: MouseEvent) => {
   phoneDiagramBox.querySelector('#phoneHistory')!.scrollTop = historyTop;
   phoneDiagramBox.querySelector('#phoneFooter')!.scrollTop = footerTop;
 };
-phoneDiagramBox.addEventListener('click', togglePhoneSidePath);
+// phoneDiagramBox.addEventListener('click', togglePhoneSidePath);
+phoneDiagramBox.addEventListener('click', togglePhoneOpenPart);

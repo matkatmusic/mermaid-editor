@@ -59,7 +59,13 @@ function getLabelOf(id: string, graph: EditorGraph) {
 // Text in single backticks shows as a code span; the backticks stay in the file.
 // The lines between two fences of three backticks show as one left-justified code block.
 function getLabelHtml(id: string, graph: EditorGraph) {
-  const pieces = getLabelOf(id, graph).split(FENCED_CODE_BLOCK_PATTERN);
+  return getTextHtml(getLabelOf(id, graph));
+}
+
+// The one drawing rule for the stored text of a block or of a note.
+function getTextHtml(storedText: string) {
+  // const pieces = getLabelOf(id, graph).split(FENCED_CODE_BLOCK_PATTERN);
+  const pieces = storedText.split(FENCED_CODE_BLOCK_PATTERN);
   const htmlPieces: string[] = [];
   for (const [index, piece] of pieces.entries()) {
     const isCodeBlock = index % 2 === 1;
@@ -75,6 +81,27 @@ function getLabelHtml(id: string, graph: EditorGraph) {
   return htmlPieces.join('');
 }
 
+// A node with a note has a mark under it; a tap on the mark opens the note there.
+function buildNoteAreaHtml(nodeId: string, graph: EditorGraph) {
+  const note = graph.nodes.get(nodeId)?.note;
+  if (!note)
+    return '';
+  const key = `${state.loadedPath}|note:${nodeId}`;
+  const isOpen = state.phoneOpenKeys.has(key);
+  const text = isOpen ? 'hide' : 'note';
+  const mark = `<button type="button" class="phone-undo phone-side-badge phone-note-mark" data-open-toggle="${encodeHtml(key)}" data-note-of="${nodeId}">${text}</button>`;
+  const noteBox = isOpen ? `<div class="phone-note" data-note-of="${nodeId}">${getTextHtml(note)}</div>` : '';
+  return `<div class="phone-note-area"><div class="phone-side-badges">${mark}</div>${noteBox}</div>`;
+}
+
+// A choice with a note shares one cell with its note, so the note is as wide as the choice.
+function addChoiceNote(buttonHtml: string, choiceId: string, flex: string, graph: EditorGraph) {
+  const noteAreaHtml = buildNoteAreaHtml(choiceId, graph);
+  if (!noteAreaHtml)
+    return buttonHtml;
+  return `<div class="phone-choice-cell" style="flex:${flex}">${buttonHtml}${noteAreaHtml}</div>`;
+}
+
 function buildChoiceButtonsHtml(choices: string[], row: Row, graph: EditorGraph) {
   const isPast = row.status === 'past';
   const declinedCount = choices.length - 1;
@@ -84,22 +111,26 @@ function buildChoiceButtonsHtml(choices: string[], row: Row, graph: EditorGraph)
     const label = getLabelHtml(choiceId, graph);
     const isActive = row.status === 'active';
     if (isActive) {
-      buttons.push(`<button type="button" class="phone-choice" data-node-id="${choiceId}" data-choose="${choiceId}">${label}</button>`);
+      // buttons.push(`<button type="button" class="phone-choice" data-node-id="${choiceId}" data-choose="${choiceId}">${label}</button>`);
+      buttons.push(addChoiceNote(`<button type="button" class="phone-choice" data-node-id="${choiceId}" data-choose="${choiceId}">${label}</button>`, choiceId, '1 0 100px', graph));
       continue;
     }
     if (!isPast)
       continue;
     const isChosen = choiceId === row.chosenChoiceId;
     if (isChosen) {
-      buttons.push(`<button type="button" class="phone-choice phone-choice-chosen" style="flex:0 1 70%" data-node-id="${choiceId}">${label}</button>`);
+      // buttons.push(`<button type="button" class="phone-choice phone-choice-chosen" style="flex:0 1 70%" data-node-id="${choiceId}">${label}</button>`);
+      buttons.push(addChoiceNote(`<button type="button" class="phone-choice phone-choice-chosen" style="flex:0 1 70%" data-node-id="${choiceId}">${label}</button>`, choiceId, '0 1 70%', graph));
       continue;
     }
     const style = `style="flex:0 1 ${declinedPct}%"`;
     const canRevert = row.revertIndex !== undefined;
     if (canRevert)
-      buttons.push(`<button type="button" class="phone-choice phone-choice-declined" ${style} data-node-id="${choiceId}" data-revert="${row.revertIndex}:${choiceId}">&#8634; ${label}</button>`);
+      // buttons.push(`<button type="button" class="phone-choice phone-choice-declined" ${style} data-node-id="${choiceId}" data-revert="${row.revertIndex}:${choiceId}">&#8634; ${label}</button>`);
+      buttons.push(addChoiceNote(`<button type="button" class="phone-choice phone-choice-declined" ${style} data-node-id="${choiceId}" data-revert="${row.revertIndex}:${choiceId}">&#8634; ${label}</button>`, choiceId, `0 1 ${declinedPct}%`, graph));
     else
-      buttons.push(`<button type="button" class="phone-choice phone-choice-declined" ${style} data-node-id="${choiceId}" disabled>${label}</button>`);
+      // buttons.push(`<button type="button" class="phone-choice phone-choice-declined" ${style} data-node-id="${choiceId}" disabled>${label}</button>`);
+      buttons.push(addChoiceNote(`<button type="button" class="phone-choice phone-choice-declined" ${style} data-node-id="${choiceId}" disabled>${label}</button>`, choiceId, `0 1 ${declinedPct}%`, graph));
   }
   return `<div class="phone-choice-row">${buttons.join('')}</div>`;
 }
@@ -111,7 +142,8 @@ function buildRowHtml(row: Row, graph: EditorGraph, edges: Edge[], isMasked: boo
   if (row.status === 'block') {
     const blockClass = isMasked ? 'phone-block phone-block-past' : 'phone-block';
     const { boxStyle, labelStyle } = getPhoneNodeAppearance(node, graph);
-    return `<div class="${blockClass}" data-node-id="${row.id}" style="${boxStyle}"><span style="${labelStyle}">${getLabelHtml(row.id, graph)}</span></div>`;
+    // return `<div class="${blockClass}" data-node-id="${row.id}" style="${boxStyle}"><span style="${labelStyle}">${getLabelHtml(row.id, graph)}</span></div>`;
+    return `<div class="${blockClass}" data-node-id="${row.id}" style="${boxStyle}"><span style="${labelStyle}">${getLabelHtml(row.id, graph)}</span></div>${buildNoteAreaHtml(row.id, graph)}`;
   }
   const choices = choicesOf(row.id, edges);
   const activeAttr = row.status === 'active' ? ' data-active-question' : '';
@@ -120,16 +152,19 @@ function buildRowHtml(row: Row, graph: EditorGraph, edges: Edge[], isMasked: boo
   const wrapClass = isMasked ? 'phone-decision phone-decision-past' : 'phone-decision';
   const isAutoPicked = row.status === 'past' && choices.length === 1;
   const buttonsHtml = isAutoPicked ? '' : buildChoiceButtonsHtml(choices, row, graph);
-  return `<div class="${wrapClass}">${question}<div class="phone-choice-count">${choices.length} choices</div>${buttonsHtml}</div>`;
+  // return `<div class="${wrapClass}">${question}<div class="phone-choice-count">${choices.length} choices</div>${buttonsHtml}</div>`;
+  return `<div class="${wrapClass}">${question}${buildNoteAreaHtml(row.id, graph)}<div class="phone-choice-count">${choices.length} choices</div>${buttonsHtml}</div>`;
 }
 
 function buildSideNodeHtml(nodeId: string, graph: EditorGraph) {
   const node = graph.nodes.get(nodeId)!;
   if (node.kind === 'choice')
-    return `<div class="phone-choice-row"><button type="button" class="phone-choice phone-choice-chosen" data-node-id="${nodeId}">${getLabelHtml(nodeId, graph)}</button></div>`;
+    // return `<div class="phone-choice-row"><button type="button" class="phone-choice phone-choice-chosen" data-node-id="${nodeId}">${getLabelHtml(nodeId, graph)}</button></div>`;
+    return `<div class="phone-choice-row">${addChoiceNote(`<button type="button" class="phone-choice phone-choice-chosen" data-node-id="${nodeId}">${getLabelHtml(nodeId, graph)}</button>`, nodeId, '1 0 100px', graph)}</div>`;
   const boxClass = node.kind === 'question' ? 'phone-question' : 'phone-block';
   const { boxStyle, labelStyle } = getPhoneNodeAppearance(node, graph);
-  return `<div class="${boxClass}" data-node-id="${nodeId}" style="${boxStyle}"><span style="${labelStyle}">${getLabelHtml(nodeId, graph)}</span></div>`;
+  // return `<div class="${boxClass}" data-node-id="${nodeId}" style="${boxStyle}"><span style="${labelStyle}">${getLabelHtml(nodeId, graph)}</span></div>`;
+  return `<div class="${boxClass}" data-node-id="${nodeId}" style="${boxStyle}"><span style="${labelStyle}">${getLabelHtml(nodeId, graph)}</span></div>${buildNoteAreaHtml(nodeId, graph)}`;
 }
 
 const SIDE_ARROW_HTML = '<div class="phone-side-arrow">&#8595;</div>';
@@ -169,9 +204,11 @@ function buildSideAreaHtml(nodeId: string, mainParentId: string | undefined, sho
       continue;
     // The file path in the key keeps a side path closed in another file with the same node names.
     const key = `${state.loadedPath}|${parentId}>${nodeId}`;
-    const isOpen = state.phoneOpenSidePaths.has(key);
+    // const isOpen = state.phoneOpenSidePaths.has(key);
+    const isOpen = state.phoneOpenKeys.has(key);
     const text = isOpen ? 'hide' : `(${sidePath.length})`;
-    buttons.push(`<button type="button" class="phone-undo phone-side-badge" data-side-toggle="${encodeHtml(key)}">${text}</button>`);
+    // buttons.push(`<button type="button" class="phone-undo phone-side-badge" data-side-toggle="${encodeHtml(key)}">${text}</button>`);
+    buttons.push(`<button type="button" class="phone-undo phone-side-badge" data-open-toggle="${encodeHtml(key)}">${text}</button>`);
     if (isOpen)
       paths.push(buildSidePathHtml(sidePath, new Set([...shownIds, ...sidePath]), edges, graph));
   }

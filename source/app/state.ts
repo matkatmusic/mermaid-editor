@@ -36,7 +36,8 @@ export const state = {
   phoneStartNodeId: null as string | null, // the start node the user clicked; the phone walk begins there
   phoneClickedNodeId: null as string | null, // the last node clicked in the main view; the phone shows a border around it for a bit
   phoneClickedAtMs: 0,
-  phoneOpenSidePaths: new Set<string>(), // the side paths the phone shows open; view state only
+  // phoneOpenSidePaths: new Set<string>(), // the side paths the phone shows open; view state only
+  phoneOpenKeys: new Set<string>(), // the side paths and notes the phone shows open; view state only
   diagramScale: null as number | null,
   mainZoomPercent: 100,
   // The next three are saved in the diagram file.
