@@ -24,7 +24,9 @@ const COLUMN_TEXT = [
 ].join("\n");
 
 // const COLUMN_WITH_SAVED_SCROLL_TEXT = COLUMN_TEXT + '\n%%%%====\n%% DO NOT MODIFY - AUTOMATICALLY GENERATED DURING EVERY SAVE\n%% {"lastSelectedNodeId":"B_ONE","outputScrollLeft":123,"outputScrollTop":45,"mainZoomPercent":100}\n%%%%====';
-const COLUMN_WITH_SAVED_SCROLL_TEXT = COLUMN_TEXT + '\n%%%%====\n%% DO NOT MODIFY - AUTOMATICALLY GENERATED DURING EVERY SAVE\n%% {"lastSelectedNodeId":null,"outputScrollLeft":123,"outputScrollTop":45,"mainZoomPercent":100}\n%%%%====';
+// const COLUMN_WITH_SAVED_SCROLL_TEXT = COLUMN_TEXT + '\n%%%%====\n%% DO NOT MODIFY - AUTOMATICALLY GENERATED DURING EVERY SAVE\n%% {"lastSelectedNodeId":null,"outputScrollLeft":123,"outputScrollTop":45,"mainZoomPercent":100}\n%%%%====';
+// A saved scroll is restored only with a saved selected block that the diagram still has.
+const COLUMN_WITH_SAVED_SCROLL_TEXT = COLUMN_TEXT + '\n%%%%====\n%% DO NOT MODIFY - AUTOMATICALLY GENERATED DURING EVERY SAVE\n%% {"lastSelectedNodeId":"B_ONE","outputScrollLeft":123,"outputScrollTop":45,"mainZoomPercent":100}\n%%%%====';
 
 interface ColumnMeasurement {
     areaCenterX: number;

@@ -76,23 +76,26 @@ export function applyMainZoom(preserveViewportCenter = true) {
 }
 
 export function applyMainViewport(metadata: EditorMetadata | null, graph: EditorGraph) {
-  // With no valid saved selected block, the load selects the first starting block of the file.
+  // With no valid saved selected block, the load selects and shows the first starting block of the file.
   if (!graph.nodes.has(metadata?.lastSelectedNodeId ?? '')) {
     const firstStartBlockId = [...graph.nodes.keys()].find((id) => !graph.edges.some((edge) => edge.to === id));
-    if (firstStartBlockId)
+    if (firstStartBlockId) {
       selectEditorNode(firstStartBlockId);
-  }
-  // With no saved selected block and no saved scroll except 0,0, the view shows the first starting block of the file.
-  const hasScrolledAway = !!metadata?.outputScrollLeft || !!metadata?.outputScrollTop;
-  if (!metadata?.lastSelectedNodeId) {
-    if (!hasScrolledAway) {
-      const firstStartId = [...graph.nodes.keys()].find((id) => !graph.edges.some((edge) => edge.to === id));
-      if (firstStartId) {
-        moveNodeToViewportCenter(outputBox, diagramBox, firstStartId);
-        return;
-      }
+      moveNodeToViewportCenter(outputBox, diagramBox, firstStartBlockId);
+      return;
     }
   }
+  // // With no saved selected block and no saved scroll except 0,0, the view shows the first starting block of the file.
+  // const hasScrolledAway = !!metadata?.outputScrollLeft || !!metadata?.outputScrollTop;
+  // if (!metadata?.lastSelectedNodeId) {
+  //   if (!hasScrolledAway) {
+  //     const firstStartId = [...graph.nodes.keys()].find((id) => !graph.edges.some((edge) => edge.to === id));
+  //     if (firstStartId) {
+  //       moveNodeToViewportCenter(outputBox, diagramBox, firstStartId);
+  //       return;
+  //     }
+  //   }
+  // }
   const hasSavedLeft = typeof metadata?.outputScrollLeft === 'number';
   const hasSavedTop = typeof metadata?.outputScrollTop === 'number';
   if (hasSavedLeft)
