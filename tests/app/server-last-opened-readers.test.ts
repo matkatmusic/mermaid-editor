@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { writeFileSync } from "node:fs";
+import { rmSync, writeFileSync } from "node:fs";
 import { rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
@@ -67,6 +67,10 @@ test("test_a_reader_gets_only_a_full_last_opened_reply_while_named_diagrams_are_
         }
     }
     await Promise.all([readNamedDiagram(diagramUrls[0]), readNamedDiagram(diagramUrls[1]), readNamedDiagram(diagramUrls[0]), readNamedDiagram(diagramUrls[1]), readLastOpened(), readLastOpened(), readLastOpened(), readLastOpened()]);
+    // Step: later test files see no diagram and no last-opened file from this test.
+    for (const name of names)
+        rmSync(join(process.env.SHARED_DIAGRAMS_DIR!, name));
+    rmSync(join(process.env.SHARED_DIAGRAMS_DIR!, ".last-opened.json"));
     // Step: each reply is a full reply; the first wrong one shows its status and body.
     console.log("replies", replyCount, "wrong", wrongReplies.length, wrongReplies[0]?.slice(0, 3000));
     assert.equal(wrongReplies.length, 0);
