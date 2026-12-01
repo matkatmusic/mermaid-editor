@@ -1,6 +1,7 @@
 // import { watch } from "node:fs";
 // import { watch, type FSWatcher } from "node:fs";
-import { renameSync, watch, type FSWatcher } from "node:fs";
+// import { renameSync, watch, type FSWatcher } from "node:fs";
+import { renameSync, statSync } from "node:fs";
 import { resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 
@@ -31,6 +32,29 @@ function getRequestedOpenedPath(url: URL) {
   if (requestedPath === null) return null;
   if (!allowedOpenedPaths.has(requestedPath)) return null;
   return requestedPath;
+}
+
+const WATCH_POLL_MILLISECONDS = 100;
+
+// fs.watch drops a waiting change when another watch starts or closes, so compare the file facts on a timer.
+function watchFileChanges(path: string, reportChange: () => void) {
+    let lastFacts = statSync(path);
+    function reportNewFacts() {
+        const facts = statSync(path, { throwIfNoEntry: false });
+        // An editor that saves by rename can leave the file missing for a moment.
+        if (!facts)
+            return;
+        const isSameWriteTime = facts.mtimeMs === lastFacts.mtimeMs;
+        const isSameSize = facts.size === lastFacts.size;
+        const isSameFile = facts.ino === lastFacts.ino;
+        const isUnchanged = isSameWriteTime && isSameSize && isSameFile;
+        if (isUnchanged)
+            return;
+        lastFacts = facts;
+        reportChange();
+    }
+    const timer = setInterval(reportNewFacts, WATCH_POLL_MILLISECONDS);
+    return () => clearInterval(timer);
 }
 
 // stdout is ignored: the first server output must be the 'Mermaid viewer running at' line.
@@ -107,17 +131,20 @@ const server = import.meta.main && Bun.serve({
       }
       const encoder = new TextEncoder();
       // let watcher;
-      let watcher: FSWatcher;
+      // let watcher: FSWatcher;
+      let stopWatching: () => void;
       // const stream = new ReadableStream({
       const stream = new ReadableStream<Uint8Array>({
         start(controller) {
           controller.enqueue(encoder.encode(":ok\n\n"));
-          watcher = watch(resolve(DIAGRAMS_DIR, name), () => {
+          // watcher = watch(resolve(DIAGRAMS_DIR, name), () => {
+          stopWatching = watchFileChanges(resolve(DIAGRAMS_DIR, name), () => {
             controller.enqueue(encoder.encode("data: changed\n\n"));
           });
         },
         cancel() {
-          watcher.close();
+          // watcher.close();
+          stopWatching();
         },
       });
       return new Response(stream, {
@@ -165,17 +192,20 @@ const server = import.meta.main && Bun.serve({
       if (openedFilePath === null) return new Response("No file opened", { status: 400 });
       const encoder = new TextEncoder();
       // let watcher;
-      let watcher: FSWatcher;
+      // let watcher: FSWatcher;
+      let stopWatching: () => void;
       // const stream = new ReadableStream({
       const stream = new ReadableStream<Uint8Array>({
         start(controller) {
           controller.enqueue(encoder.encode(":ok\n\n"));
-          watcher = watch(openedFilePath, () => {
+          // watcher = watch(openedFilePath, () => {
+          stopWatching = watchFileChanges(openedFilePath, () => {
             controller.enqueue(encoder.encode("data: changed\n\n"));
           });
         },
         cancel() {
-          watcher.close();
+          // watcher.close();
+          stopWatching();
         },
       });
       return new Response(stream, {
