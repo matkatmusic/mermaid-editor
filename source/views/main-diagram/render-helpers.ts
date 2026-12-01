@@ -111,6 +111,14 @@ export function reportEditorValidationError(error: unknown) {
   errorLog.scrollTop = errorLog.scrollHeight;
 }
 
+// Mermaid writes a class border as an important inline style, which the selected and level border rules cannot beat.
+export function removeImportantFromInlineStrokes() {
+  for (const shape of diagramBox.querySelectorAll<SVGElement>('g.node rect, g.node path, g.node polygon, g.cluster > rect')) {
+    for (const property of ['stroke', 'stroke-width'])
+      shape.style.setProperty(property, shape.style.getPropertyValue(property));
+  }
+}
+
 export function renderEditorSelection() {
   for (const el of diagramBox.querySelectorAll('.editor-selected'))
     el.classList.remove('editor-selected');

@@ -32,6 +32,8 @@ async function openClassesWindow(classLine: string) {
     await executeExpression("window.pageErrorTexts = []; window.addEventListener('error', (event) => window.pageErrorTexts.push(event.message)); window.addEventListener('unhandledrejection', (event) => window.pageErrorTexts.push(String(event.reason)))");
     await fetch(`http://localhost:${SERVER_PORT}/api/diagrams/${EDITOR_FIXTURE_NAME}`, { method: 'PUT', body: buildBody(classLine) });
     await executeExpression(`loadDiagram(${JSON.stringify(EDITOR_FIXTURE_NAME)})`);
+    // The load selects the first starting block, and a selected block has the selection border.
+    await executeExpression('selectEditorNode(null)');
     await executeExpression("document.getElementById('classesDialog').close(); document.getElementById('classesMenuBtn').click()");
 }
 

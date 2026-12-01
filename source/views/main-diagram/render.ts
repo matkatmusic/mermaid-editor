@@ -15,6 +15,7 @@ import { applyNodeTypeColors, applyNoteDots } from './node-type-colors.ts';
 // import { renderEditorSelection } from '../../actions/edit/editor-actions.ts';
 import { renderEditorSelection } from './render-helpers.ts';
 import { applyPathHighlight, reportEditorValidationError } from './render-helpers.ts';
+import { removeImportantFromInlineStrokes } from './render-helpers.ts';
 // import { /* baseScale, */ viewBoxOf } from './zoom.ts';
 import { viewBoxOf } from '../../model/svg-view-box.ts';
 import { renderPhone } from '../phone/phone-html.ts';
@@ -173,6 +174,7 @@ export async function render() {
         applyNodeTypeColors(graph);
         applyNodeLevelMarks(graph);
         applyNoteDots(graph);
+        removeImportantFromInlineStrokes();
         drawnKey = sourceKey;
         drawnSvg = regularSvg;
     }
