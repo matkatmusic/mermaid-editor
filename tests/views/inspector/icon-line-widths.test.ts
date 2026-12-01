@@ -57,6 +57,27 @@ test("test_a_picture_shows_at_one_screen_pixel_for_each_drawing_unit", async () 
     assert.deepEqual(size, [48, 40]);
 });
 
+async function readShownPictureSizes(windowWidth: number, nodeId: string) {
+    await send("Emulation.setDeviceMetricsOverride", { width: windowWidth, height: 1000, deviceScaleFactor: 1, mobile: false });
+    await resetEditorFixture();
+    await dispatchNodeClick(nodeId);
+    return executeExpression<{ pictures: string[]; outside: number }>(`(() => {
+        const panel = nodeInspector.getBoundingClientRect();
+        const buttons = [...document.querySelectorAll('#nodeInspectorButtonsRow button')].filter((button) => button.querySelector('svg') && button.checkVisibility());
+        const pictures = buttons.map((button) => { const box = button.querySelector('svg').getBoundingClientRect(); const frame = button.getBoundingClientRect(); return [box.width, box.height, Math.round(frame.width), Math.round(frame.height)].join(' '); });
+        const outside = buttons.filter((button) => { const box = button.getBoundingClientRect(); return box.bottom > panel.bottom || box.right > panel.right; }).length;
+        return { pictures, outside };
+    })()`);
+}
+
+for (const nodeId of ["B_LetGo", "Q_CHOICE_Q1_NEW2", "Q_Q1"]) {
+    test(`test_every_picture_of_${nodeId}_shows_at_48_by_40_px_in_a_wide_window`, async () => {
+        const { pictures, outside } = await readShownPictureSizes(1500, nodeId);
+        assert.deepEqual([...new Set(pictures.map((picture) => picture.split(" ").slice(0, 2).join(" ")))], ["48 40"], pictures.join(" | "));
+        assert.equal(outside, 0);
+    });
+}
+
 for (const rowId of ["nodeAlignRow", "multiNodeAlignRow"]) {
     test(`test_every_line_of_the_text_align_pictures_in_${rowId}_is_1_px`, async () => {
         await resetEditorFixture();

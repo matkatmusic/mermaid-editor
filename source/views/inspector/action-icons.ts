@@ -29,7 +29,9 @@ const FOOTPRINT = '<circle cx="3.9" cy="1.2" r="1.1"/><circle cx="2" cy="1.1" r=
 const SELECTED_TOP_BLOCK = '<rect class="selected" x="2" y="2" width="13" height="9" rx="2"/><rect x="2.5" y="29.5" width="12" height="9" rx="2"/>';
 const SELECTED_BOTTOM_BLOCK = '<rect x="2.5" y="2.5" width="12" height="9" rx="2"/><rect class="selected" x="2" y="29" width="13" height="10" rx="2"/>';
 const CROSSED_ARROW = '<path class="removed" d="M8.5 13.5V26.5M6.5 24.5l2 2 2-2"/><path class="cross" d="M5.5 17.5l6 6M11.5 17.5l-6 6"/>';
-const PLUS = '<path class="plus" d="M17.5 20.5h6M20.5 17.5v6"/>';
+// const PLUS = '<path class="plus" d="M17.5 20.5h6M20.5 17.5v6"/>';
+// The plus keeps the same distance from the cross and from the line of the left choice.
+const PLUS = '<path class="plus" d="M15.5 20.5h6M18.5 17.5v6"/>';
 
 const NEW_STATIC_BLOCK = '<path class="new" d="M17.5 6.5H36.5V12.5M34.5 10.5l2 2 2-2"/><rect class="new" x="29.5" y="15.5" width="14" height="9" rx="2"/>';
 const RETURN_FROM_STATIC_BLOCK = '<path class="new" d="M36.5 26.5V34.5H18.5M20.5 32.5l-2 2 2 2"/>';
@@ -45,7 +47,8 @@ const RETURN_FROM_LEADING_CHOICE = `<path class="new" d="${RETURN_PATH_FROM_CHOI
 export const ACTION_ICONS: Record<string, string> = {
     'remove': '<rect x="7.5" y="1.5" width="14" height="7" rx="2"/><path class="removed" d="M14.5 10V14M12.5 12l2 2 2-2M14.5 26V30M12.5 28l2 2 2-2"/><rect class="selected" x="7" y="16" width="15" height="8" rx="2"/><path class="cross" d="M12.5 18l4 4M16.5 18l-4 4"/><rect x="7.5" y="31.5" width="14" height="7" rx="2"/><path class="new" d="M23.5 4.5H38.5V35.5H23.5M25.5 33.5l-2 2 2 2"/>',
     // A short dashed stub and a cut mark end the arrow: a clear gap leaves the child alone.
-    'remove-disconnect-child': '<rect x="17.5" y="0.5" width="14" height="6" rx="2"/><path class="removed" d="M24.5 8V10.5M22.5 8.5l2 2 2-2"/><rect class="selected" x="17" y="12" width="15" height="8" rx="2"/><path class="cross" d="M22.5 14l4 4M26.5 14l-4 4"/><path class="removed dashed" style="stroke-dasharray: 1.5 1.5" d="M24.5 21.5V25"/><path class="cut removed" d="M21.5 28.5l6-2"/><rect x="17.5" y="33.5" width="14" height="6" rx="2"/>',
+    // 'remove-disconnect-child': '<rect x="17.5" y="0.5" width="14" height="6" rx="2"/><path class="removed" d="M24.5 8V10.5M22.5 8.5l2 2 2-2"/><rect class="selected" x="17" y="12" width="15" height="8" rx="2"/><path class="cross" d="M22.5 14l4 4M26.5 14l-4 4"/><path class="removed dashed" style="stroke-dasharray: 1.5 1.5" d="M24.5 21.5V25"/><path class="cut removed" d="M21.5 28.5l6-2"/><rect x="17.5" y="33.5" width="14" height="6" rx="2"/>',
+    'remove-disconnect-child': '<rect x="10.5" y="0.5" width="28" height="5" rx="2"/><path class="removed" d="M24.5 7V9M22.5 7.5l2 2 2-2"/><rect class="selected" x="10" y="11" width="29" height="9" rx="2"/><path class="cross" d="M22 13l5 5M27 13l-5 5"/><path class="removed dashed" style="stroke-dasharray: 1.5 1.5" d="M24.5 21.5V25"/><path class="cut removed" d="M17.5 28.5l14-4"/><rect x="10.5" y="33.5" width="28" height="6" rx="2"/>',
     // The user's picture "Swap nodes": A above B, a double arrow, then B above A.
     'swap-nodes': '<path d="M8.5 17.5V22.5M6.5 20.5l2 2 2-2"/><path class="new" d="M39.5 17.5V22.5M37.5 20.5l2 2 2-2"/><path class="joined" d="M20.5 17.5h7M25.5 15.5l2 2-2 2M20.5 23.5h7M25.5 21.5l2 2-2 2"/><rect class="selected" x="2" y="5" width="13" height="11" rx="2"/><rect class="selected" x="2" y="24" width="13" height="11" rx="2"/><rect class="selected" x="33" y="5" width="13" height="11" rx="2"/><rect class="selected" x="33" y="24" width="13" height="11" rx="2"/><text x="8.5" y="13.5">A</text><text x="8.5" y="32.5">B</text><text x="39.5" y="13.5">B</text><text x="39.5" y="32.5">A</text>',
     'link-nodes': '<rect class="selected" x="13" y="2" width="19" height="9" rx="2"/><rect class="selected" x="13" y="29" width="19" height="9" rx="2"/><path class="new" d="M22.5 13.5V26.5M20 24l2.5 2.5L25 24"/><path class="plus" d="M35.5 20.5h6M38.5 17.5v6"/>',
