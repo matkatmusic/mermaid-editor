@@ -91,9 +91,22 @@ async function copyFileWithItsExtraData(fromPath: string, toPath: string) {
         throw new Error(errorText);
 }
 
-// A reader must never get a half file: write a new file next to the target, then rename it into place.
-async function writeFileByRename(path: string, text: string) {
+const latestSaveByPath = new Map<string, Promise<void>>();
+
+// A rename of a file during its copy makes cp fail, so the saves of one file run one after the other.
+// ponytail: this orders one server process only; a rename by another program or server can still make cp fail.
+export async function writeFileByRename(path: string, text: string) {
     const targetPath = findLinkTarget(path);
+    const earlierSave = latestSaveByPath.get(targetPath);
+    const save = Promise.allSettled([earlierSave]).then(() => replaceFileByRename(targetPath, text));
+    latestSaveByPath.set(targetPath, save);
+    await save;
+}
+
+// A reader must never get a half file: write a new file next to the target, then rename it into place.
+// async function writeFileByRename(path: string, text: string) {
+async function replaceFileByRename(targetPath: string, text: string) {
+    // const targetPath = findLinkTarget(path);
     const targetFacts = statSync(targetPath, { throwIfNoEntry: false });
     // A rename also replaces a read-only file, so refuse that here.
     if (targetFacts)

@@ -4,6 +4,7 @@ import { chmodSync, lstatSync, mkdtempSync, readFileSync, rmSync, statSync, syml
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
+import { writeFileByRename } from "../../source/app/server.ts";
 
 const SAVE_MILLISECONDS = 10_000;
 const MAC_ONLY = { skip: process.platform !== "darwin" };
@@ -61,6 +62,35 @@ async function findPartialReplies(saveUrl: string, readUrl: string) {
     console.log("replies", replyCount, "not full", wrongReplies.length, wrongReplies.slice(0, 5));
     return wrongReplies;
 }
+
+// A rename of the file during the copy of a second save makes that copy fail, so saves of one file must not overlap.
+test("test_saves_of_one_file_run_one_after_the_other", async () => {
+    const path = join(mkdtempSync(join(tmpdir(), "save-order-")), "ordered.mmd");
+    writeFileSync(path, "flowchart TD\n");
+    // Step: start many saves of one file at the same time.
+    const finishedSaves: number[] = [];
+    const startedSaves = Array.from({ length: 40 }, (_, saveNumber) => saveNumber);
+    await Promise.all(startedSaves.map(async (saveNumber) => {
+        await writeFileByRename(path, `save ${saveNumber}\n`);
+        finishedSaves.push(saveNumber);
+    }));
+    // Step: the saves finish in the order of their start, and the file holds the text of the last save.
+    assert.deepEqual(finishedSaves, startedSaves);
+    assert.equal(readFileSync(path, "utf8"), "save 39\n");
+});
+
+test("test_a_save_runs_after_a_failed_save_of_the_same_file", { timeout: 10_000 }, async () => {
+    const path = join(mkdtempSync(join(tmpdir(), "save-after-failure-")), "refused.mmd");
+    writeFileSync(path, "flowchart TD\n");
+    // Step: a save of a read-only file fails, and its caller gets the error.
+    chmodSync(path, 0o444);
+    const refusedSave = writeFileByRename(path, "first\n");
+    await assert.rejects(refusedSave);
+    // Step: the file can be written again, and the next save works.
+    chmodSync(path, 0o644);
+    await writeFileByRename(path, "second\n");
+    assert.equal(readFileSync(path, "utf8"), "second\n");
+});
 
 test("test_a_reader_gets_only_full_texts_while_a_named_diagram_is_saved", { timeout: 60_000 }, async () => {
     const url = `${baseUrl()}/api/diagrams/save-readers-named.mmd`;
