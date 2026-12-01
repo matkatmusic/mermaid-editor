@@ -2,7 +2,14 @@ let ws: WebSocket;
 let targetId: string;
 let nextId = 1;
 // const pending = new Map<number, (value: any) => void>();
-const pending = new Map<number, (value: unknown) => void>();
+// const pending = new Map<number, (value: unknown) => void>();
+interface PendingSend {
+    method: string;
+    resolve: (value: unknown) => void;
+    reject: (error: Error) => void;
+}
+
+const pending = new Map<number, PendingSend>();
 
 function reportUnansweredSend(id: number, method: string, reject: (error: Error) => void) {
   const stillPending = pending.delete(id);
@@ -16,7 +23,8 @@ export function send<Result = unknown>(method: string, params: Record<string, un
   return new Promise<Result>((resolve, reject) => {
     const id = nextId++;
     // pending.set(id, resolve);
-    pending.set(id, resolve as (value: unknown) => void);
+    // pending.set(id, resolve as (value: unknown) => void);
+    pending.set(id, { method, resolve: resolve as (value: unknown) => void, reject });
     setTimeout(reportUnansweredSend, 15000, id, method, reject).unref();
     ws.send(JSON.stringify({ id, method, params }));
   });
@@ -145,14 +153,20 @@ export async function waitForTwoFrames() {
 function receiveMessage(event: MessageEvent) {
   // const message = JSON.parse(event.data as string);
   // const message = JSON.parse(event.data as string) as { id: number; result: unknown };
-  const message = JSON.parse(event.data as string) as { id: number; result: unknown } & PageEvent;
+  // const message = JSON.parse(event.data as string) as { id: number; result: unknown } & PageEvent;
+  const message = JSON.parse(event.data as string) as { id: number; result: unknown; error?: { message: string } } & PageEvent;
   recordPageEvent(message);
   const hasId = !!message.id;
   const isPending = pending.has(message.id);
   const isAnswer = hasId && isPending;
   if (isAnswer) {
-    pending.get(message.id)!(message.result);
+    // pending.get(message.id)!(message.result);
+    const sent = pending.get(message.id)!;
     pending.delete(message.id);
+    if (message.error)
+      sent.reject(new Error(`CDP ${sent.method} failed: ${message.error.message}`));
+    else
+      sent.resolve(message.result);
   }
 }
 
