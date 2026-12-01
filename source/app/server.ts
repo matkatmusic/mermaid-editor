@@ -83,6 +83,14 @@ function findLinkTarget(path: string): string {
     return findLinkTarget(resolve(realpathSync(dirname(path)), readlinkSync(path)));
 }
 
+// A copy keeps the extra file data (for example Finder tags) and the creation date. Bun and node have no call for that.
+async function copyFileWithItsExtraData(fromPath: string, toPath: string) {
+    const copy = Bun.spawn(["/bin/cp", "-cp", fromPath, toPath], { stdout: "ignore", stderr: "pipe" });
+    const [errorText, exitCode] = await Promise.all([new Response(copy.stderr).text(), copy.exited]);
+    if (exitCode !== 0)
+        throw new Error(errorText);
+}
+
 // A reader must never get a half file: write a new file next to the target, then rename it into place.
 async function writeFileByRename(path: string, text: string) {
     const targetPath = findLinkTarget(path);
@@ -91,6 +99,10 @@ async function writeFileByRename(path: string, text: string) {
     if (targetFacts)
         accessSync(targetPath, constants.W_OK);
     const temporaryPath = `${targetPath}.${crypto.randomUUID()}.tmp`;
+    if (targetFacts) {
+        if (process.platform === "darwin")
+            await copyFileWithItsExtraData(targetPath, temporaryPath);
+    }
     await Bun.write(temporaryPath, text);
     if (targetFacts)
         chmodSync(temporaryPath, targetFacts.mode & 0o7777);
@@ -158,7 +170,9 @@ const server = import.meta.main && Bun.serve({
         // await Bun.write(temporaryPath, JSON.stringify({ name }));
         // renameSync(temporaryPath, LAST_OPENED_FILE);
         await writeFileByRename(LAST_OPENED_FILE, JSON.stringify({ name }));
-        return new Response(file, { headers: { "X-Diagram-Path": resolve(DIAGRAMS_DIR, name) } });
+        // return new Response(file, { headers: { "X-Diagram-Path": resolve(DIAGRAMS_DIR, name) } });
+        // A new file object: exists() keeps the old size, and a save during the write above can make the file longer.
+        return new Response(Bun.file(resolve(DIAGRAMS_DIR, name)), { headers: { "X-Diagram-Path": resolve(DIAGRAMS_DIR, name) } });
       }
 
       if (req.method === "PUT") {

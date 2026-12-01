@@ -3,8 +3,20 @@ import assert from "node:assert/strict";
 import { chmodSync, lstatSync, mkdtempSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { spawnSync } from "node:child_process";
 
 const SAVE_MILLISECONDS = 10_000;
+const MAC_ONLY = { skip: process.platform !== "darwin" };
+// A Finder tag list as a property list: one red tag.
+const FINDER_TAG_HEX = Buffer.from('<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><array><string>Red\n6</string></array></plist>').toString("hex");
+const OWN_VALUE_HEX = Buffer.from("own value").toString("hex");
+const EXTRA_FILE_DATA = [["com.apple.metadata:_kMDItemUserTags", FINDER_TAG_HEX], ["com.example.own", OWN_VALUE_HEX]];
+
+function runXattr(args: string[]) {
+    const result = spawnSync("/usr/bin/xattr", args, { encoding: "utf8" });
+    assert.equal(result.status, 0, result.stderr);
+    return result.stdout.replace(/\s/g, "").toLowerCase();
+}
 // The first lines differ, so a long text that is cut to the short length is not the short text.
 const SAVED_TEXTS = ["flowchart TD\n", `flowchart LR\n${"  B_A --> B_B\n".repeat(20_000)}`];
 const baseUrl = () => `http://localhost:${process.env.SHARED_SERVER_PORT}`;
@@ -110,4 +122,35 @@ test("test_a_save_through_a_link_with_a_missing_target_makes_the_target", async 
     assert.equal((await saveOpenedFile(link, "two")).status, 200);
     assert.equal(readFileSync(target, "utf8"), "two");
     assert.ok(lstatSync(link).isSymbolicLink());
+});
+
+test("test_a_save_keeps_the_finder_tags_and_the_other_extra_file_data", MAC_ONLY, async () => {
+    // Step: the file has a Finder tag and one more extra attribute.
+    const path = join(mkdtempSync(join(tmpdir(), "save-extra-data-")), "tagged.mmd");
+    writeFileSync(path, "a long old text");
+    for (const [name, valueHex] of EXTRA_FILE_DATA)
+        runXattr(["-wx", name, valueHex, path]);
+    await allowServerToUsePath(path);
+    // Step: after a save of a shorter text, the file holds only that text and still has both attributes.
+    assert.equal((await saveOpenedFile(path, "two")).status, 200);
+    assert.equal(readFileSync(path, "utf8"), "two");
+    for (const [name, valueHex] of EXTRA_FILE_DATA)
+        assert.equal(runXattr(["-px", name, path]), valueHex);
+});
+
+test("test_a_save_keeps_the_creation_date_of_the_file", MAC_ONLY, async () => {
+    const path = join(mkdtempSync(join(tmpdir(), "save-creation-date-")), "dated.mmd");
+    writeFileSync(path, "one");
+    const creationTimeBefore = statSync(path).birthtimeMs;
+    await allowServerToUsePath(path);
+    assert.equal((await saveOpenedFile(path, "two")).status, 200);
+    assert.equal(statSync(path).birthtimeMs, creationTimeBefore);
+});
+
+test("test_a_save_of_an_empty_text_makes_the_file_empty", async () => {
+    const path = join(mkdtempSync(join(tmpdir(), "save-empty-")), "empty.mmd");
+    writeFileSync(path, "one");
+    await allowServerToUsePath(path);
+    assert.equal((await saveOpenedFile(path, "")).status, 200);
+    assert.equal(readFileSync(path, "utf8"), "");
 });
