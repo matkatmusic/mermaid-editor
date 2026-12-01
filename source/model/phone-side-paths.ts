@@ -49,13 +49,21 @@ function listAncestorIds(nodeId: string, edges: Edge[], stopId: string) {
     return ancestorIds;
 }
 
+// The parent that the main path goes through. A preview leaves some questions out, so it can be below mainParentId.
+export function findMainPathParentId(nodeId: string, mainParentId: string | undefined, edges: Edge[]) {
+    const parentIds = listParentIds(nodeId, edges);
+    return parentIds.find((id) => id === mainParentId)
+        ?? parentIds.find((id) => listAncestorIds(id, edges, nodeId).has(mainParentId!));
+}
+
 // The parents that start a side path: no ancestor in common with the main path, or with another parent when there is no main path.
 export function listSideParentIds(nodeId: string, mainParentId: string | undefined, edges: Edge[]) {
     const parentIds = listParentIds(nodeId, edges);
     // const hasMainPath = parentIds.some((id) => id === mainParentId);
     // A preview leaves some questions out, so the main path can reach the node through a node below mainParentId.
-    const mainPathParentId = parentIds.find((id) => id === mainParentId)
-        ?? parentIds.find((id) => listAncestorIds(id, edges, nodeId).has(mainParentId!));
+    // const mainPathParentId = parentIds.find((id) => id === mainParentId)
+    //     ?? parentIds.find((id) => listAncestorIds(id, edges, nodeId).has(mainParentId!));
+    const mainPathParentId = findMainPathParentId(nodeId, mainParentId, edges);
     const hasMainPath = mainPathParentId !== undefined;
     return parentIds.filter((parentId) => {
         // if (parentId === mainParentId)

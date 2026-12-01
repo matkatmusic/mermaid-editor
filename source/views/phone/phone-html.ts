@@ -15,7 +15,7 @@ import { CODE_BLOCK_STYLE, CODE_LINE_BREAK_PATTERN, FENCED_CODE_BLOCK_PATTERN } 
 // import { isViewLimitingEdits } from '../../model/path-view-model.ts';
 // import { findUndoDecisionId } from '../../actions/navigation/path-view.ts';
 import { findUndoDecisionId, isViewLimitingEdits } from '../../model/path-view-model.ts';
-import { findMainParentId, listParentIds, listShownIds, listSideParentIds, listSidePath } from '../../model/phone-side-paths.ts';
+import { findMainParentId, findMainPathParentId, listParentIds, listShownIds, listSideParentIds, listSidePath } from '../../model/phone-side-paths.ts';
 
 // How long after a click the phone keeps the animated border on the clicked node; matches the CSS animation length.
 const PHONE_CLICKED_BORDER_MS = 3000;
@@ -214,7 +214,8 @@ function buildSideAreaHtml(nodeId: string, mainParentId: string | undefined, sho
   }
   if (buttons.length === 0)
     return '';
-  const hasMainArrow = parentIds.some((id) => id === mainParentId);
+  // const hasMainArrow = parentIds.some((id) => id === mainParentId);
+  const hasMainArrow = findMainPathParentId(nodeId, mainParentId, edges) !== undefined;
   const mainArrow = hasMainArrow ? '<div class="phone-main-arrow"></div>' : '';
   return `<div class="phone-side-area">${mainArrow}<div class="phone-side-column">${paths.join('')}<div class="phone-side-badges">${buttons.join('')}</div></div></div>`;
 }
