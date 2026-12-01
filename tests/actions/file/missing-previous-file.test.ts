@@ -4,9 +4,30 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { registerBrowserHooks, SERVER_PORT } from "../../browser-harness.ts";
-import { executeExpression, send, waitForExpression, waitForFunction, waitMilliseconds } from "../../cdp.ts";
+// import { executeExpression, send, waitForExpression, waitForFunction, waitMilliseconds } from "../../cdp.ts";
+import { executeExpression, send, waitForExpression, waitForFunction } from "../../cdp.ts";
 
-registerBrowserHooks(import.meta.url);
+// registerBrowserHooks(import.meta.url);
+registerBrowserHooks(import.meta.url, startPageThatCountsItsReads);
+
+// Each new page counts its open server reads, so a test can wait until the old page has none.
+const COUNT_OPEN_READS = `window.openReadCount = 0;
+const readFromServer = window.fetch;
+window.fetch = (...request) => {
+    window.openReadCount++;
+    return readFromServer(...request).finally(() => window.openReadCount--);
+};`;
+
+async function startPageThatCountsItsReads() {
+    await send("Page.addScriptToEvaluateOnNewDocument", { source: COUNT_OPEN_READS });
+    await loadPageAgain();
+}
+
+// The reply comes after the new page replaced the old one, so the wait cannot pass on the old page.
+async function loadPageAgain() {
+    await send("Page.navigate", { url: `http://localhost:${SERVER_PORT}` });
+    await waitForFunction("loadDiagram");
+}
 
 const LAST_OPENED_FILE = join(process.env.SHARED_DIAGRAMS_DIR!, ".last-opened.json");
 const IS_MESSAGE_SHOWN = "document.getElementById('openFileMessage')?.checkVisibility() === true";
@@ -28,12 +49,16 @@ async function startPageAgain(tabFile: PreviousFile | null, lastOpenedFile: Prev
     else
         await executeExpression("sessionStorage.removeItem('tabOpenedFile')");
     // The old page's watcher reads its diagram late, and that read writes the last-opened file.
+    // The old page's start ends with an open watcher or with the message.
+    await waitForExpression(`state.watcher?.readyState === 1 || ${IS_MESSAGE_SHOWN}`);
     await executeExpression("state.watcher?.close()");
-    await waitMilliseconds(300);
+    // await waitMilliseconds(300);
+    await waitForExpression("window.openReadCount === 0");
     writeFileSync(LAST_OPENED_FILE, JSON.stringify(lastOpenedFile));
-    await send("Page.reload");
-    await waitMilliseconds(300);
-    await waitForFunction("loadDiagram");
+    // await send("Page.reload");
+    // await waitMilliseconds(300);
+    // await waitForFunction("loadDiagram");
+    await loadPageAgain();
 }
 
 async function assertPageShowsOpenAFile() {
