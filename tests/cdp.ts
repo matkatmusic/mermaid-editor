@@ -40,11 +40,14 @@ export async function waitForPort(port: number, timeoutMs = 5000) {
 // export async function executeExpression(expression: string) {
 export async function executeExpression<Value = unknown>(expression: string): Promise<Value> {
   // const { result } = await send("Runtime.evaluate", {
-  const { result } = await send<{ result: { value: Value } }>("Runtime.evaluate", {
+  // const { result } = await send<{ result: { value: Value } }>("Runtime.evaluate", {
+  const { result, exceptionDetails } = await send<{ result: { value: Value } } & PageException>("Runtime.evaluate", {
     expression,
     awaitPromise: true,
     returnByValue: true,
   });
+  if (exceptionDetails)
+    throw new Error(`page expression failed: ${exceptionDetails.exception?.description ?? exceptionDetails.text}\nexpression: ${expression}`);
   return result.value;
 }
 
@@ -83,9 +86,14 @@ const PAGE_FACTS_EXPRESSION = `JSON.stringify({
 
 let firstPageError: string | undefined;
 
+interface PageException {
+    exceptionDetails?: { text: string; exception?: { description?: string } };
+}
+
 interface PageEvent {
     method?: string;
-    params?: { exceptionDetails?: { text: string; exception?: { description?: string } } };
+    // params?: { exceptionDetails?: { text: string; exception?: { description?: string } } };
+    params?: PageException;
 }
 
 function recordPageEvent(event: PageEvent) {
