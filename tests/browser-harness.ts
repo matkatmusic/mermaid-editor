@@ -91,7 +91,8 @@ export async function startServerAndChrome(serverPort: number, cdpPort: number):
         `--user-data-dir=${userDataDir}`,
     ], { stdio: "ignore" });
     killWhenParentExits(chromeProc.pid!);
-    await waitForPort(cdpPort);
+    // await waitForPort(cdpPort);
+    await waitForPort(cdpPort, 30000);
     // return { serverPort, cdpPort, diagramsCopyDir, serverProc, chromeProc };
     return { serverPort, cdpPort, diagramsCopyDir, serverProc, chromeProc, viewerBundlePath };
 }
