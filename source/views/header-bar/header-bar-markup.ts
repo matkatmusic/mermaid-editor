@@ -58,7 +58,8 @@ export const headerBarStyle = `  /* #header { display: flex; gap: 8px; align-ite
   /* A popup below the header: a message takes no room in the header row and does not move the diagram. */
   #status { position: absolute; top: calc(100% + 4px); right: 12px; z-index: 40; max-width: 80vw; padding: 4px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg-card); color: var(--text); font-size: 12px; white-space: normal; overflow-wrap: anywhere; pointer-events: none; }
   #status:empty { display: none; }
-  #keyHintRow { flex: none; display: flex; gap: 20px; overflow: hidden; white-space: nowrap; padding: 2px 8px; font-size: 11px; border-bottom: 1px solid var(--line); }`;
+  #keyHintRow { flex: none; display: flex; gap: 20px; overflow: hidden; white-space: nowrap; padding: 2px 8px; font-size: 11px; border-bottom: 1px solid var(--line); }
+  #keyHintRow .hint-key { color: var(--select-stroke); }`;
 
 // "<" is a key name in the list; "&" is not in any row.
 function convertKeyTextToHtml(text: string) {
@@ -199,11 +200,17 @@ export const headerBarMarkup = `<div id="header">
   <div id="status"></div>
 </div>
 <div id="keyHintRow">
+  <!-- One color for each item:
   <span>Click node: Show in Single Node inspector</span>
-  <span>${getPlatformKeyText('Cmd-click')}: add Node to selected blocks list</span>
-  <!-- Shift-click linking is off: <span id="linkNodesHint" hidden>Shift-Click: link the two Nodes</span> -->
+  <span>\${getPlatformKeyText('Cmd-click')}: add Node to selected blocks list</span>
   <span>Delete: Connect Parent To Child and Delete Node</span>
-  <span>${getPlatformKeyText('Cmd Delete')}: Disconnect Child and Delete Node</span>
+  <span>\${getPlatformKeyText('Cmd Delete')}: Disconnect Child and Delete Node</span>
+  -->
+  <span><span class="hint-key">Click node:</span> <span>Show in Single Node inspector</span></span>
+  <span><span class="hint-key">${getPlatformKeyText('Cmd-click')}:</span> <span>add Node to selected blocks list</span></span>
+  <!-- Shift-click linking is off: <span id="linkNodesHint" hidden>Shift-Click: link the two Nodes</span> -->
+  <span><span class="hint-key">Delete:</span> <span>Connect Parent To Child and Delete Node</span></span>
+  <span><span class="hint-key">${getPlatformKeyText('Cmd Delete')}:</span> <span>Disconnect Child and Delete Node</span></span>
 </div>`;
 
 export function insertHeaderBar(parent: Element) {

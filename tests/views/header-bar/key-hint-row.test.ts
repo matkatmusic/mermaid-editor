@@ -23,7 +23,24 @@ async function startWithNoSelection(windowWidth = 1500) {
 }
 
 async function readShownHints() {
-    return JSON.parse(await executeExpression<string>("JSON.stringify([...document.querySelectorAll('#keyHintRow span')].filter((hint) => hint.checkVisibility()).map((hint) => hint.textContent))")) as string[];
+    // return JSON.parse(await executeExpression<string>("JSON.stringify([...document.querySelectorAll('#keyHintRow span')].filter((hint) => hint.checkVisibility()).map((hint) => hint.textContent))")) as string[];
+    // Each item is one direct child span: its key part and its description part are spans inside it.
+    return JSON.parse(await executeExpression<string>("JSON.stringify([...document.querySelectorAll('#keyHintRow > span')].filter((hint) => hint.checkVisibility()).map((hint) => hint.textContent))")) as string[];
+}
+
+for (const theme of ["light", "dark"] as const) {
+    test(`test_each_hint_shows_its_key_command_and_its_description_in_two_colors_in_the_${theme}_theme`, async () => {
+        await startWithNoSelection();
+        await executeExpression(`document.body.classList.toggle('dark', ${theme === "dark"})`);
+        const hints = await executeExpression<[string, string, boolean][]>(`[...document.querySelectorAll('#keyHintRow > span')].map((hint) => {
+            const [key, action] = hint.children;
+            return [key.textContent, action.textContent, getComputedStyle(key).color !== getComputedStyle(action).color];
+        })`);
+        assert.deepEqual(hints, HINTS_WITHOUT_LINK.map((hint) => {
+            const [key, action] = hint.split(": ");
+            return [`${key}:`, action, true];
+        }));
+    });
 }
 
 test("test_the_hint_row_lies_directly_under_the_header_with_the_full_window_width", async () => {
@@ -72,7 +89,8 @@ test("test_the_hint_row_has_the_font_of_the_file_name", async () => {
 
 test("test_the_hints_stay_on_one_line_in_a_narrow_window", async () => {
     await startWithNoSelection(600);
-    const lines = await executeExpression<number>("new Set([...document.querySelectorAll('#keyHintRow span')].filter((hint) => hint.checkVisibility()).map((hint) => hint.getBoundingClientRect().top)).size");
+    // const lines = await executeExpression<number>("new Set([...document.querySelectorAll('#keyHintRow span')].filter((hint) => hint.checkVisibility()).map((hint) => hint.getBoundingClientRect().top)).size");
+    const lines = await executeExpression<number>("new Set([...document.querySelectorAll('#keyHintRow > span')].filter((hint) => hint.checkVisibility()).map((hint) => hint.getBoundingClientRect().top)).size");
     assert.equal(lines, 1);
     assert.equal(await executeExpression("document.documentElement.scrollWidth"), 600);
 });
