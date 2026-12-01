@@ -94,14 +94,6 @@ test("test_disconnect_of_a_middle_block_removes_its_lines_and_adds_no_arrow_to_i
     assert.deepEqual(await readDrawnArrows(), ALL_ARROWS.filter((arrow) => !arrow.includes('B_MIDDLE')));
 });
 
-// Disabled: a choice cannot be removed alone.
-test.skip("test_disconnect_of_a_choice_removes_its_arrows_and_keeps_the_block_after_it", async () => {
-    await openDiagram();
-    await disconnectByButton("Q_CHOICE_ASK_NO");
-    assert.deepEqual(await readBodyLines(), listLinesWithout('  Q_CHOICE_ASK_NO["No"]', '  Q_ASK --> Q_CHOICE_ASK_NO', '  Q_CHOICE_ASK_NO -- "later" --> B_AFTER_NO'));
-    assert.deepEqual(await readDrawnArrows(), ALL_ARROWS.filter((arrow) => !arrow.includes('Q_CHOICE_ASK_NO')));
-});
-
 test("test_disconnect_of_a_decision_removes_its_choices_and_keeps_the_blocks_after_them", async () => {
     await openDiagram();
     await disconnectByButton("Q_ASK");
@@ -189,12 +181,6 @@ test("test_connect_of_a_block_on_a_chain_line_keeps_the_other_arrow_of_the_line"
 test("test_connect_of_a_decision_keeps_the_other_arrows_of_its_chain_lines", async () => {
     await removeWithDeleteKey([...ONE_DECISION, '  B_O --> B_A --> Q_ASK', '  Q_ASK --> Q_CHOICE_ASK_YES', '  Q_CHOICE_ASK_YES --> B_C --> B_D'], "Q_ASK");
     assert.deepEqual(await readArrowLines(), ['  B_A --> B_C', '  B_C --> B_D', '  B_O --> B_A']);
-});
-
-// Disabled: a choice cannot be removed alone.
-test.skip("test_connect_of_a_choice_keeps_the_other_arrow_of_its_chain_line", async () => {
-    await removeWithDeleteKey([...ONE_DECISION, '  Q_ASK --> Q_CHOICE_ASK_YES', '  Q_CHOICE_ASK_YES --> B_C --> B_D'], "Q_CHOICE_ASK_YES");
-    assert.deepEqual(await readArrowLines(), ['  B_C --> B_D']);
 });
 
 test("test_remove_choice_keeps_the_other_arrow_of_its_chain_line", async () => {

@@ -84,12 +84,6 @@ async function renameSelectedBlock(namePart: string) {
     // await waitMilliseconds(600);
 }
 
-async function dispatchShiftClick(id: string) {
-    await executeExpression(`document.querySelector('#diagram [id*="flowchart-${id}-"]').dispatchEvent(new MouseEvent('click', { bubbles: true, shiftKey: true }))`);
-    // await waitMilliseconds(600);
-    await waitForEditorAction();
-}
-
 test('test_block_click_with_the_downstream_toggle_off_only_selects_the_block', async () => {
     await loadFullDiagram();
     await clickFilter('B_YES');
@@ -389,15 +383,6 @@ test('test_right_click_opens_the_add_block_menu_with_no_filter', async () => {
     // await waitMilliseconds(200);
     assert.equal(await executeExpression("document.getElementById('viewportMenu').hidden"), false);
     await executeExpression("document.getElementById('viewportMenu').hidden = true");
-});
-
-// Disabled: Shift-click linking is off, so a Shift-click is a plain click.
-test.skip('test_shift_click_in_the_downstream_view_does_not_filter', async () => {
-    await turnToggleOn();
-    await executeExpression('selectEditorNode(null)');
-    await dispatchShiftClick('B_YES');
-    assert.deepEqual(await readJson('filteredRouteView.clickedIds'), []);
-    await assertShown(ALL_NODE_IDS);
 });
 
 test('test_command_click_selects_the_block_and_does_not_filter', async () => {
