@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { registerBrowserHooks } from '../../browser-harness.ts';
 // import { executeExpression, waitMilliseconds } from '../../cdp.ts';
-import { executeAndWaitForRender, executeExpression } from '../../cdp.ts';
+import { executeAndWaitForRender, executeExpression, waitForTwoFrames } from '../../cdp.ts';
 import { openEditorDrawer, resetEditorFixture, setEditorSource } from '../../editor-helpers.ts';
 import { clickNodeWithMouse } from '../../real-input.ts';
 // import { PATH_VIEW_SOURCE, clickButtonWithMouse, readErrorLog, readShownNodeIds } from '../../path-view-helpers.ts';
@@ -111,10 +111,12 @@ test('test_click_on_a_main_view_block_keeps_the_phone_view_on_the_shown_path', a
 
 test('test_phone_click_on_a_block_outside_the_view_raises_no_error', async () => {
     await turnOnePathViewOn();
-    await executeExpression("window.capturedErrors = []; window.addEventListener('error', (event) => window.capturedErrors.push(String(event.message)));");
+    // await executeExpression("window.capturedErrors = []; window.addEventListener('error', (event) => window.capturedErrors.push(String(event.message)));");
+    await executeExpression("window.capturedErrors = []; window.addEventListener('error', (event) => window.capturedErrors.push(String(event.message))); window.addEventListener('unhandledrejection', (event) => window.capturedErrors.push(String(event.reason)));");
     // The phone shows only drawn blocks, so the row for a hidden block is made by hand.
     await executeExpression("(() => { const row = document.createElement('div'); row.className = 'phone-block'; row.dataset.nodeId = 'B_NO'; document.getElementById('phoneDiagram').append(row); row.click(); })()");
     // await waitMilliseconds(500);
+    await waitForTwoFrames();
     // assert.deepEqual(await readJson('window.capturedErrors'), []);
     assert.deepEqual(await readJson<string[]>('window.capturedErrors'), []);
 });
