@@ -25,7 +25,8 @@ export const phoneStyle = `  #phoneWorkspace { flex: none; min-width: 0; min-hei
   #phoneDiagram button:not(:disabled):active { transform: translateY(3px); }
   .phone-decision-past, .phone-block-past { position: relative; }
   .phone-decision-past::after, .phone-block-past::after { content: ""; position: absolute; inset: 0; background: var(--mask); pointer-events: none; }
-  #phoneStartPrompt { padding: 40px 24px; text-align: center; color: #000; font: 16px/1.4 system-ui, sans-serif; }
+  /* #phoneStartPrompt { padding: 40px 24px; text-align: center; color: #000; font: 16px/1.4 system-ui, sans-serif; } */
+  #phoneStartPrompt { padding: 40px 24px; text-align: center; color: var(--text); font: 16px/1.4 system-ui, sans-serif; }
   .phone-clicked { animation: phone-clicked-pulse 0.75s ease-in-out 4; }
   @keyframes phone-clicked-pulse { 0%, 100% { outline: 4px solid transparent; } 50% { outline: 4px solid #ff9800; } }
   .phone-separator { display: block; height: 20px; border: none; background: #000; margin: 0; }
