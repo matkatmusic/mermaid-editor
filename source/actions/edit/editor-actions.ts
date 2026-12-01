@@ -51,14 +51,16 @@ export async function applyEditorSource(source: string, options?: { recordHistor
   updateHistoryButtons();
   closeViewWithoutRoute();
   await render();
-  const hasSaveTarget = !!state.currentName || !!state.openedFileHandle || !!state.loadedPath;
-  if (!hasSaveTarget)
-    throw new Error('No diagram file is loaded to auto-save into');
-  await saveDiagram();
+  // const hasSaveTarget = !!state.currentName || !!state.openedFileHandle || !!state.loadedPath;
+  // if (!hasSaveTarget)
+  //   throw new Error('No diagram file is loaded to auto-save into');
+  // await saveDiagram();
   refreshSearchMatches();
   // selectEditorNode(null);
   // selectEditorNode(state.selectedEditorNodeId);
   selectEditorNode(state.selectedEditorNodeId, state.selectedSubgraphId);
+  // Last, because with no file this opens the save window, and the edit is then complete on screen.
+  await saveDiagram();
 }
 
 // Retired by task 87 change: both Q_X{"text"} (diamond) and Q_X{{"text"}} (hexagon) stay valid, so a load changes nothing.

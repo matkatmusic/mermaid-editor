@@ -104,6 +104,8 @@ test("test_classes_popup_shows_the_new_class_in_a_new_document_that_has_no_file_
     // Step: start a new document with the New button; it has no file to auto-save into.
     await resetEditorFixture();
     await executeExpression("window.confirm = () => true");
+    // The edit opens the save window; here the user closes it with no choice.
+    await executeExpression("window.showSaveFilePicker = async () => { throw new DOMException('closed with no choice', 'AbortError'); }");
     await executeExpression("document.getElementById('newBtn').click()");
     await waitForRender();
     // Step: open File > Classes and count the rows.
