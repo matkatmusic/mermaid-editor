@@ -112,7 +112,11 @@ const server = import.meta.main && Bun.serve({
 
       if (req.method === "GET") {
         if (!(await file.exists())) return new Response("Not found", { status: 404 });
-        await Bun.write(LAST_OPENED_FILE, JSON.stringify({ name }));
+        // await Bun.write(LAST_OPENED_FILE, JSON.stringify({ name }));
+        // Pages read this file while it is written: write a new file, then rename it into place.
+        const temporaryPath = `${LAST_OPENED_FILE}.${crypto.randomUUID()}.tmp`;
+        await Bun.write(temporaryPath, JSON.stringify({ name }));
+        renameSync(temporaryPath, LAST_OPENED_FILE);
         return new Response(file, { headers: { "X-Diagram-Path": resolve(DIAGRAMS_DIR, name) } });
       }
 
@@ -166,7 +170,10 @@ const server = import.meta.main && Bun.serve({
       const path = stdout.trim();
       // openedFilePath = path;
       allowedOpenedPaths.add(path);
-      await Bun.write(LAST_OPENED_FILE, JSON.stringify({ path }));
+      // await Bun.write(LAST_OPENED_FILE, JSON.stringify({ path }));
+      const temporaryPath = `${LAST_OPENED_FILE}.${crypto.randomUUID()}.tmp`;
+      await Bun.write(temporaryPath, JSON.stringify({ path }));
+      renameSync(temporaryPath, LAST_OPENED_FILE);
       return Response.json({ path, text: await Bun.file(path).text() });
     }
 
@@ -174,7 +181,9 @@ const server = import.meta.main && Bun.serve({
       const lastOpened = Bun.file(LAST_OPENED_FILE);
       if (!(await lastOpened.exists())) return new Response(null, { status: 204 });
       // const saved = await lastOpened.json();
-      const saved: { name?: string; path: string } = await lastOpened.json();
+      // const saved: { name?: string; path: string } = await lastOpened.json();
+      // exists() keeps the size of the file it saw; a new file object reads the full file that is there now.
+      const saved: { name?: string; path: string } = await Bun.file(LAST_OPENED_FILE).json();
       if (saved.name) return Response.json(saved);
       // openedFilePath = saved.path;
       allowedOpenedPaths.add(saved.path);
