@@ -1,6 +1,7 @@
 // import { codeBox, statusBox } from '../../app/dom.ts';
 // import { codeBox, selectBox, statusBox } from '../../app/dom.ts';
-import { codeBox, currentFileName, selectBox, statusBox } from '../../app/dom.ts';
+// import { codeBox, currentFileName, selectBox, statusBox } from '../../app/dom.ts';
+import { codeBox, currentFileName, statusBox } from '../../app/dom.ts';
 import { phonePath, state } from '../../app/state.ts';
 import { selectEditorNode } from '../edit/editor-actions.ts';
 import type { EditorGraph } from '../../model/editor-types.ts';
@@ -103,10 +104,10 @@ async function resetEditorToNewDiagram() {
 }
 document.getElementById('newBtn')!.addEventListener('click', resetEditorToNewDiagram);
 
-function loadSelectedDiagram() {
-  loadDiagram(selectBox.value);
-}
-selectBox.addEventListener('change', loadSelectedDiagram);
+// function loadSelectedDiagram() {
+//   loadDiagram(selectBox.value);
+// }
+// selectBox.addEventListener('change', loadSelectedDiagram);
 
 // The tooltip text is the full file path, and a tooltip cannot be selected.
 async function copyLoadedFilePath() {

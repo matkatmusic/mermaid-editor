@@ -1,4 +1,5 @@
-import { currentFileName, decisionCounter, selectBox, statusBox } from '../../app/dom.ts';
+// import { currentFileName, decisionCounter, selectBox, statusBox } from '../../app/dom.ts';
+import { currentFileName, decisionCounter, statusBox } from '../../app/dom.ts';
 import { state } from '../../app/state.ts';
 
 export function showDecisionCounter(current: number, total: number) {
@@ -24,16 +25,16 @@ export async function loadList() {
   // currentFileName.textContent = state.currentName ?? '';
   currentFileName.textContent = state.currentName ?? state.loadedPath?.split('/').pop() ?? '';
   currentFileName.title = state.loadedPath ?? '';
-  const listResponse = await fetch('/api/diagrams');
-  // const names = await listResponse.json();
-  const names: string[] = await listResponse.json();
-  selectBox.innerHTML = '<option value="" disabled ' + (state.currentName ? '' : 'selected') + '>Diagrams</option>';
-  for (const name of names) {
-    const option = document.createElement('option');
-    option.value = name;
-    option.textContent = name;
-    if (name === state.currentName)
-      option.selected = true;
-    selectBox.appendChild(option);
-  }
+  // const listResponse = await fetch('/api/diagrams');
+  // // const names = await listResponse.json();
+  // const names: string[] = await listResponse.json();
+  // selectBox.innerHTML = '<option value="" disabled ' + (state.currentName ? '' : 'selected') + '>Diagrams</option>';
+  // for (const name of names) {
+  //   const option = document.createElement('option');
+  //   option.value = name;
+  //   option.textContent = name;
+  //   if (name === state.currentName)
+  //     option.selected = true;
+  //   selectBox.appendChild(option);
+  // }
 }

@@ -205,3 +205,9 @@ test('test_open_file_menu_list_stacks_above_the_selected_item_widget', async () 
   const zIndexes = await executeExpression<{ menu: number; widget: number }>("({ menu: Number(getComputedStyle(document.getElementById('fileMenuItems')).zIndex), widget: Number(getComputedStyle(document.getElementById('nodeInspector')).zIndex) })");
   assert.ok(zIndexes.menu > zIndexes.widget);
 });
+
+test('test_file_menu_has_no_diagrams_submenu', async () => {
+  // Step: the page has no Diagrams submenu and no diagram list.
+  assert.equal(await executeExpression("document.getElementById('diagramsMenu')"), null);
+  assert.equal(await executeExpression("document.getElementById('diagramSelect')"), null);
+});

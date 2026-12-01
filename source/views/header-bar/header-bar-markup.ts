@@ -101,12 +101,12 @@ export const headerBarMarkup = `<div id="header">
       <button id="openFileBtn">Open file...</button>
       <button id="resetBtn">Reset</button>
       <button id="classesMenuBtn">Classes...</button>
-      <details id="diagramsMenu">
+      <!-- <details id="diagramsMenu">
         <summary>Diagrams</summary>
         <select id="diagramSelect">
           <option value="" disabled selected>Diagrams</option>
         </select>
-      </details>
+      </details> -->
     </div>
     <input type="file" id="openFileInput" accept=".mmd,text/plain" style="display:none">
   </details>

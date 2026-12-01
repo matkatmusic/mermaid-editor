@@ -55,8 +55,8 @@ async function assertPageShowsOpenAFile() {
     })()`);
     assert.ok(distance.x <= 2, JSON.stringify(distance));
     assert.ok(distance.y <= 2, JSON.stringify(distance));
-    // Step: the diagram menu lists the diagrams, so the user can pick one.
-    await waitForExpression("document.getElementById('diagramSelect').options.length > 1");
+    // // Step: the diagram menu lists the diagrams, so the user can pick one.
+    // await waitForExpression("document.getElementById('diagramSelect').options.length > 1");
 }
 
 test("test_a_new_tab_shows_open_a_file_when_the_last_opened_file_is_deleted", async () => {

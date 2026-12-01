@@ -1,7 +1,8 @@
 import { state } from '../../app/state.ts';
 import { applyTypeMetadata, buildSourceInCurrentFileFormat, splitEditorMetadata } from '../../model/editor-metadata.ts';
 // import { codeBox, selectBox, statusBox } from '../../app/dom.ts';
-import { codeBox, openFileBtn, selectBox, statusBox } from '../../app/dom.ts';
+// import { codeBox, openFileBtn, selectBox, statusBox } from '../../app/dom.ts';
+import { codeBox, openFileBtn, statusBox } from '../../app/dom.ts';
 // import { applyMainViewport, loadList, resetEditorHistory, setDrawerOpen } from '../../views/header-bar/diagram-io.ts';
 import { loadList } from '../../views/header-bar/diagram-io.ts';
 import { resetEditorHistory } from '../edit/editor-history.ts';
@@ -70,7 +71,7 @@ export async function showOpenedFile(path: string, text: string) {
   codeBox.value = text;
   applyTypeMetadata(metadata);
   resetEditorHistory(codeBox.value);
-  selectBox.value = '';
+  // selectBox.value = '';
   await render();
   applyMainZoom(false);
   loadList();

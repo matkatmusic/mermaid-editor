@@ -1,5 +1,6 @@
 // import { classesMenuBtn, codeBox, destinationRow, nodeActions, nodeAlignRow, nodeClassRow, nodeInspectorActions, nodeInspectorRemovalPreview, nodeLevelRow, nodeTextInput, openFileBtn, phoneDiagramBox, selectBox } from '../../app/dom.ts';
-import { classesMenuBtn, codeBox, destinationRow, multiNodeActions, nodeActions, nodeAlignRow, nodeClassRow, nodeInspectorActions, nodeInspectorRemovalPreview, nodeLevelRow, nodeTextInput, openFileBtn, phoneDiagramBox, selectBox } from '../../app/dom.ts';
+// import { classesMenuBtn, codeBox, destinationRow, multiNodeActions, nodeActions, nodeAlignRow, nodeClassRow, nodeInspectorActions, nodeInspectorRemovalPreview, nodeLevelRow, nodeTextInput, openFileBtn, phoneDiagramBox, selectBox } from '../../app/dom.ts';
+import { classesMenuBtn, codeBox, destinationRow, multiNodeActions, nodeActions, nodeAlignRow, nodeClassRow, nodeInspectorActions, nodeInspectorRemovalPreview, nodeLevelRow, nodeTextInput, openFileBtn, phoneDiagramBox } from '../../app/dom.ts';
 // import type { Edge } from '../../app/dom.ts';
 import type { Edge } from '../../model/editor-types.ts';
 // import { parseEdges } from './diagram-source.ts';
@@ -50,7 +51,7 @@ export async function writeAllPaths() {
 function disableDiagramEdits() {
   (document.getElementById('newBtn') as HTMLButtonElement).disabled = true;
   (openFileBtn as HTMLButtonElement).disabled = true;
-  selectBox.disabled = true;
+  // selectBox.disabled = true;
   (classesMenuBtn as HTMLButtonElement).disabled = true;
   (document.getElementById('editorUndoBtn') as HTMLButtonElement).disabled = true;
   (document.getElementById('editorRedoBtn') as HTMLButtonElement).disabled = true;
@@ -71,7 +72,7 @@ function disableDiagramEdits() {
 function enableDiagramEdits() {
   (document.getElementById('newBtn') as HTMLButtonElement).disabled = false;
   (openFileBtn as HTMLButtonElement).disabled = false;
-  selectBox.disabled = false;
+  // selectBox.disabled = false;
   (classesMenuBtn as HTMLButtonElement).disabled = false;
   // (document.getElementById('editorUndoBtn') as HTMLButtonElement).disabled = false;
   // (document.getElementById('editorRedoBtn') as HTMLButtonElement).disabled = false;
