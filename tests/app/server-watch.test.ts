@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, writeFileSync } from "node:fs";
+// import { mkdtempSync, writeFileSync } from "node:fs";
+import { mkdtempSync, unlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { waitMilliseconds } from "../cdp.ts";
@@ -50,6 +51,31 @@ async function countLostChanges(openWatch: (fileName: string) => Promise<Watch>)
     }
     return lostCount;
 }
+
+// Deletes a watched file, waits for one change event and no second one, then makes the file again.
+async function assertDeletionAndReturnAreReported(watched: Watch) {
+    const decoder = new TextDecoder();
+    // Step: the file disappears; the watch reports it.
+    unlinkSync(watched.path);
+    let nextRead = watched.reader.read();
+    const readNextEvent = (milliseconds: number) => Promise.race([nextRead.then((chunk) => decoder.decode(chunk.value)), waitMilliseconds(milliseconds).then(() => "no event")]);
+    assert.equal(await readNextEvent(2000), "data: changed\n\n");
+    // Step: the file stays away; the watch reports nothing more.
+    nextRead = watched.reader.read();
+    assert.equal(await readNextEvent(500), "no event");
+    // Step: the file comes back; the watch reports it.
+    writeFileSync(watched.path, "one");
+    assert.equal(await readNextEvent(2000), "data: changed\n\n");
+    await watched.reader.cancel();
+}
+
+test("test_a_named_diagram_watch_reports_a_deleted_file_once_and_its_return", async () => {
+    await assertDeletionAndReturnAreReported(await openNamedWatch("watch-deleted.mmd"));
+});
+
+test("test_an_opened_file_watch_reports_a_deleted_file_once_and_its_return", async () => {
+    await assertDeletionAndReturnAreReported(await openOpenedFileWatch("watch-deleted-opened.mmd"));
+});
 
 test("test_a_named_diagram_watch_reports_each_change_while_another_watch_starts", { timeout: 120_000 }, async () => {
     assert.equal(await countLostChanges(openNamedWatch), 0);

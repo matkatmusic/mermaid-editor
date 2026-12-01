@@ -38,12 +38,26 @@ const WATCH_POLL_MILLISECONDS = 100;
 
 // fs.watch drops a waiting change when another watch starts or closes, so compare the file facts on a timer.
 function watchFileChanges(path: string, reportChange: () => void) {
-    let lastFacts = statSync(path);
+    // let lastFacts = statSync(path);
+    // undefined: the file is missing, and that is already reported.
+    let lastFacts: ReturnType<typeof statSync> | undefined = statSync(path);
     function reportNewFacts() {
         const facts = statSync(path, { throwIfNoEntry: false });
         // An editor that saves by rename can leave the file missing for a moment.
-        if (!facts)
+        // if (!facts)
+        //     return;
+        if (!facts) {
+            if (lastFacts) {
+                lastFacts = undefined;
+                reportChange();
+            }
             return;
+        }
+        if (!lastFacts) {
+            lastFacts = facts;
+            reportChange();
+            return;
+        }
         const isSameWriteTime = facts.mtimeMs === lastFacts.mtimeMs;
         const isSameSize = facts.size === lastFacts.size;
         const isSameFile = facts.ino === lastFacts.ino;
