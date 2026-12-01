@@ -89,9 +89,14 @@ export async function saveDiagram() {
     }
     catch (error) {
       const isUserCancel = (error as DOMException).name === 'AbortError';
-      if (!isUserCancel)
+      // The browser refuses the window when the last click is too old: the next edit asks again.
+      const isWindowRefused = (error as DOMException).name === 'SecurityError';
+      const hasNoChosenFile = isUserCancel || isWindowRefused;
+      // if (!isUserCancel)
+      if (!hasNoChosenFile)
         throw error;
-      console.log('User canceled Save');
+      // console.log('User canceled Save');
+      console.log('No file chosen for Save');
       return;
     }
   }

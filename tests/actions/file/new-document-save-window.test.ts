@@ -10,6 +10,7 @@ registerBrowserHooks(import.meta.url, openEditorDrawer);
 // The save window of the system cannot be driven, so the page gets a stand-in that records each opening and each write.
 const USER_CHOOSES_A_FILE = "return { name: 'chosen.mmd', createWritable: async () => ({ write: async (text) => fileWrites.push(text), close: async () => {} }) };";
 const USER_CLOSES_THE_WINDOW = "throw new DOMException('closed with no choice', 'AbortError');";
+const BROWSER_REFUSES_THE_WINDOW = "throw new DOMException('Must be handling a user gesture to show a file picker.', 'SecurityError');";
 
 async function startNewDocument(userAnswer: string) {
     await resetEditorFixture();
@@ -54,6 +55,17 @@ test("test_the_next_edit_saves_into_the_chosen_file_with_no_new_save_window", as
     assert.match(await executeExpression<string>("fileWrites.at(-1)"), /class B_NEW No-path/);
     // Step: only the first edit opened a save window.
     assert.equal(await executeExpression("saveWindows.length"), 1);
+});
+
+test("test_a_save_window_that_the_browser_refuses_keeps_the_edit_and_the_next_edit_asks_again", async () => {
+    await startNewDocument(BROWSER_REFUSES_THE_WINDOW);
+    // Step: the edit ends with no error although the last click is too old for a save window.
+    await assignClassToTheSelectedBlock("Yes-path");
+    assert.match(await executeExpression<string>("codeBox.value"), /class B_NEW Yes-path/);
+    assert.equal(await executeExpression("document.getElementById('error').textContent"), "");
+    // Step: the next edit asks for the save window again.
+    await assignClassToTheSelectedBlock("No-path");
+    assert.equal(await executeExpression("saveWindows.length"), 2);
 });
 
 test("test_a_closed_save_window_keeps_the_edit_and_the_next_edit_asks_again", async () => {
