@@ -201,6 +201,8 @@ const server = import.meta.main && Bun.serve({
       if (saved.name) return Response.json(saved);
       // openedFilePath = saved.path;
       allowedOpenedPaths.add(saved.path);
+      // A deleted file counts as nothing opened: the page then loads its start diagram.
+      if (!(await Bun.file(saved.path).exists())) return new Response(null, { status: 204 });
       return Response.json({ path: saved.path, text: await Bun.file(saved.path).text() });
     }
 

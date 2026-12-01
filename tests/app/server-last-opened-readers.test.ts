@@ -1,9 +1,43 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { writeFileSync } from "node:fs";
+import { rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 const READ_MILLISECONDS = 10_000;
+
+// A diagram can get a new text, by rename, between the server's check of the file and its reply.
+// Off: it passed before any repair (22771 replies, 0 wrong), so it proves no fault.
+test.skip("test_a_reader_gets_only_a_full_diagram_while_the_diagram_is_replaced", { timeout: 60_000 }, async () => {
+    // Step: one diagram with a short text and a long text.
+    const baseUrl = `http://localhost:${process.env.SHARED_SERVER_PORT}`;
+    const path = join(process.env.SHARED_DIAGRAMS_DIR!, "replaced-while-read.mmd");
+    const texts = ["flowchart TD\n", `flowchart TD\n${"  B_A --> B_B\n".repeat(200)}`];
+    writeFileSync(path, texts[0]);
+    // Step: one loop replaces the file by rename and four loops read it.
+    const endTime = Date.now() + READ_MILLISECONDS;
+    let replyCount = 0;
+    const wrongReplies: string[] = [];
+    async function replaceDiagram() {
+        for (let i = 0; Date.now() < endTime; i++) {
+            await writeFile(`${path}.tmp`, texts[i % 2]);
+            await rename(`${path}.tmp`, path);
+        }
+    }
+    async function readDiagram() {
+        while (Date.now() < endTime) {
+            const response = await fetch(`${baseUrl}/api/diagrams/replaced-while-read.mmd`, { signal: AbortSignal.timeout(5000) });
+            const body = await response.text();
+            replyCount++;
+            if (!texts.includes(body))
+                wrongReplies.push(`${response.status} length ${body.length} ${body.slice(0, 300)}`);
+        }
+    }
+    await Promise.all([replaceDiagram(), readDiagram(), readDiagram(), readDiagram(), readDiagram()]);
+    // Step: each reply is one of the two full texts.
+    console.log("diagram replies", replyCount, "wrong", wrongReplies.length, wrongReplies[0]);
+    assert.equal(wrongReplies.length, 0);
+});
 
 // Each GET of a named diagram writes the last-opened file while pages read it.
 test("test_a_reader_gets_only_a_full_last_opened_reply_while_named_diagrams_are_read", { timeout: 60_000 }, async () => {
