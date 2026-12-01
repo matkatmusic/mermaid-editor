@@ -91,16 +91,22 @@ export const inspectorStyle = `  #nodeActions[inert], #nodeInspector [inert] { o
   #nodeInspectorButtonsRow button { display: flex; align-items: center; justify-content: center; flex: 0 1 66px; min-width: 0; height: auto; aspect-ratio: 66 / 54; padding: 2px; border: 1px solid var(--line); border-radius: 4px; background: #efefef; }
   #nodeInspectorButtonsRow button[hidden] { display: none; }
   #nodeInspectorButtonsRow button:disabled svg { opacity: 0.35; }
-  #nodeInspectorButtonsRow svg { width: 100%; height: 100%; fill: none; stroke: #000; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  /* #nodeInspectorButtonsRow svg { width: 100%; height: 100%; fill: none; stroke: #000; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; } */
+  #nodeInspectorButtonsRow svg { width: 48px; height: 40px; max-width: 100%; max-height: 100%; fill: none; stroke: #000; }
   #nodeInspectorButtonsRow svg .new { stroke: #2e8b3a; stroke-dasharray: 3 2; }
   #nodeInspectorButtonsRow svg .dashed { stroke-dasharray: 3 2; }
-  #nodeInspectorButtonsRow svg .decision { fill: #e29138; }
+  /* No heavy fills: #nodeInspectorButtonsRow svg .decision { fill: #e29138; } */
   #nodeInspectorButtonsRow svg .joined { stroke: #2e8b3a; }
+  /* Line widths now come from the rules at the end of this style, in screen px:
   #nodeInspectorButtonsRow svg .selected { stroke: #1565c0; stroke-width: 2.5; }
   #nodeInspectorButtonsRow svg .plus { stroke: #2e8b3a; stroke-width: 2.5; }
-  #nodeInspectorButtonsRow svg .removed { stroke: #d50000; }
   #nodeInspectorButtonsRow svg .cross { stroke: #d50000; stroke-width: 2.5; }
   #nodeInspectorButtonsRow svg .light-cross { stroke: #ff8a80; stroke-width: 2.5; }
+  */
+  #nodeInspectorButtonsRow svg .selected { stroke: #1565c0; }
+  #nodeInspectorButtonsRow svg .plus { stroke: #2e8b3a; }
+  #nodeInspectorButtonsRow svg .removed { stroke: #d50000; }
+  #nodeInspectorButtonsRow svg .cross { stroke: #d50000; }
   #nodeInspectorButtonsRow svg .feet { fill: #1565c0; stroke: none; }
   /* A held button moves, so the user sees that the click reached it. */
   #nodeInspectorButtonsRow button:active:not(:disabled), #nodeAlignRow button:active:not(:disabled) { transform: translate(2px, 2px); }
@@ -143,15 +149,25 @@ export const inspectorStyle = `  #nodeActions[inert], #nodeInspector [inert] { o
   #multiClassPickerList[hidden] { display: none; }
   #multiNodeButtons button { display: flex; align-items: center; justify-content: center; width: 66px; height: 54px; padding: 2px; border: 1px solid var(--line); border-radius: 4px; background: #efefef; }
   #multiNodeButtons button:disabled svg { opacity: 0.35; }
-  #multiNodeButtons svg { width: 100%; height: 100%; fill: none; stroke: #000; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  /* #multiNodeButtons svg { width: 100%; height: 100%; fill: none; stroke: #000; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; } */
+  #multiNodeButtons svg { width: 48px; height: 40px; fill: none; stroke: #000; }
   #multiNodeButtons svg .new { stroke: #2e8b3a; stroke-dasharray: 3 2; }
   #multiNodeButtons svg .dashed { stroke-dasharray: 3 2; }
   #multiNodeButtons svg .joined { stroke: #2e8b3a; }
+  /* Line widths now come from the rules below, in screen px:
   #multiNodeButtons svg .selected { stroke: #1565c0; stroke-width: 2.5; }
-  #multiNodeButtons svg .removed { stroke: #d50000; }
   #multiNodeButtons svg .cross { stroke: #d50000; stroke-width: 2.5; }
   #multiNodeButtons svg .plus { stroke: #2e8b3a; stroke-width: 2.5; }
-  #multiNodeButtons svg text { fill: #000; stroke: none; font: bold 8px system-ui, sans-serif; text-anchor: middle; }`;
+  #multiNodeButtons svg text { fill: #000; stroke: none; font: bold 8px system-ui, sans-serif; text-anchor: middle; }
+  */
+  #multiNodeButtons svg .selected { stroke: #1565c0; }
+  #multiNodeButtons svg .removed { stroke: #d50000; }
+  #multiNodeButtons svg .cross { stroke: #d50000; }
+  #multiNodeButtons svg .plus { stroke: #2e8b3a; }
+  #multiNodeButtons svg text { fill: #000; stroke: none; font: 9px system-ui, sans-serif; text-anchor: middle; }
+  /* Thin even lines in screen px; only the selected block has a 2 px outline. */
+  :is(#nodeInspectorButtonsRow, #multiNodeButtons, .align-button-row) svg * { stroke-width: 1px; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; }
+  :is(#nodeInspectorButtonsRow, #multiNodeButtons) svg :is(rect.selected, .decision.selected, rect.target) { stroke-width: 2px; }`;
 
 export const inspectorMarkup = `<aside id="nodeInspector" role="dialog" aria-labelledby="nodeInspectorTitle" hidden>
   <div id="nodeInspectorResizeHandle"></div>
@@ -170,14 +186,22 @@ export const inspectorMarkup = `<aside id="nodeInspector" role="dialog" aria-lab
     <div id="nodeAlignRow" hidden>
       <span>Text align</span>
       <div class="align-button-row" role="group" aria-label="Text justification">
+        <button type="button" data-justification="left" aria-label="Justify left" aria-pressed="false"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" aria-hidden="true"><path d="M2 3.5h12M2 8.5h7M2 12.5h10"/></svg></button>
+        <button type="button" data-justification="center" aria-label="Justify center" aria-pressed="false"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" aria-hidden="true"><path d="M2 3.5h12M4.5 8.5h7M3 12.5h10"/></svg></button>
+        <button type="button" data-justification="right" aria-label="Justify right" aria-pressed="false"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" aria-hidden="true"><path d="M2 3.5h12M7 8.5h7M4 12.5h10"/></svg></button>
+      </div>
+      <!-- Retired heavy align pictures:
         <button type="button" data-justification="left" aria-label="Justify left" aria-pressed="false"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2 3.5h12M2 8h7M2 12.5h10"/></svg></button>
         <button type="button" data-justification="center" aria-label="Justify center" aria-pressed="false"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2 3.5h12M4.5 8h7M3 12.5h10"/></svg></button>
         <button type="button" data-justification="right" aria-label="Justify right" aria-pressed="false"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2 3.5h12M7 8h7M4 12.5h10"/></svg></button>
-      </div>
-      <div class="align-button-row" role="group" aria-label="Text alignment">
         <button type="button" data-alignment="top" aria-label="Align top" aria-pressed="false"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2 2.5h12"/><rect x="5" y="5.5" width="6" height="8" rx="1"/></svg></button>
         <button type="button" data-alignment="center" aria-label="Align center" aria-pressed="false"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><rect x="5" y="4" width="6" height="8" rx="1"/><path d="M1.5 8h3M11.5 8h3"/></svg></button>
         <button type="button" data-alignment="bottom" aria-label="Align bottom" aria-pressed="false"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><rect x="5" y="2.5" width="6" height="8" rx="1"/><path d="M2 13.5h12"/></svg></button>
+      -->
+      <div class="align-button-row" role="group" aria-label="Text alignment">
+        <button type="button" data-alignment="top" aria-label="Align top" aria-pressed="false"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" aria-hidden="true"><path d="M2 2.5h12"/><rect x="5.5" y="5.5" width="5" height="8" rx="1"/></svg></button>
+        <button type="button" data-alignment="center" aria-label="Align center" aria-pressed="false"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" aria-hidden="true"><rect x="5.5" y="4.5" width="5" height="7" rx="1"/><path d="M1.5 8.5h2M12.5 8.5h2"/></svg></button>
+        <button type="button" data-alignment="bottom" aria-label="Align bottom" aria-pressed="false"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" aria-hidden="true"><rect x="5.5" y="2.5" width="5" height="8" rx="1"/><path d="M2 13.5h12"/></svg></button>
       </div>
     </div>
   </div>

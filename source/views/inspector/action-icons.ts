@@ -1,6 +1,7 @@
 // The pictures of the inspector action buttons, drawn after the user's mockups on a 48 x 40 field.
 // Blue: the selected block. Green: new. Red: removed. Black: kept. inspector-markup.ts holds the colors.
 
+/* Retired picture parts: larger arrow heads and corners off the pixel grid.
 // const ARROW_BETWEEN_BLOCKS = '<path d="M9.5 11V28M7 25l2.5 3.5L12 25"/>';
 const REMOVED_ARROW_BETWEEN_BLOCKS = '<path class="removed" d="M9.5 11V28M7 25l2.5 3.5L12 25"/>';
 const CROSSED_ARROW = `${REMOVED_ARROW_BETWEEN_BLOCKS}<path class="cross" d="M6 16l7 7M13 16l-7 7"/>`;
@@ -19,10 +20,55 @@ const RETURN_PATH_FROM_CHOICE = 'M26 32V34.5H18M21 32l-3 2.5 3 2.5';
 // The old destination hangs on the new choice.
 const OLD_DESTINATION_AFTER_CHOICE = `<path class="joined new" d="${RETURN_PATH_FROM_CHOICE}"/>`;
 const RETURN_FROM_LEADING_CHOICE = `<path class="new" d="${RETURN_PATH_FROM_CHOICE}"/>`;
+*/
 
 // A left footprint on a 5 x 10 field: three toes and a sole.
 const FOOTPRINT = '<circle cx="3.9" cy="1.2" r="1.1"/><circle cx="2" cy="1.1" r="0.75"/><circle cx="0.7" cy="2.2" r="0.65"/><path d="M0.6 4.3C0.6 3 4.9 3 4.9 4.3C4.9 5.7 3.9 6.1 3.9 7.1C3.9 7.9 4.3 8.3 3.9 9.1C3.3 10.1 1.7 10.1 1.3 9.1C1 8.3 1.7 7.5 1.5 6.5C1.3 5.7 0.6 5.3 0.6 4.3Z"/>';
 
+// The pictures show at one screen px for each unit. A 1 px outline lies on half units, a 2 px outline on whole units.
+const SELECTED_TOP_BLOCK = '<rect class="selected" x="2" y="2" width="13" height="9" rx="2"/><rect x="2.5" y="29.5" width="12" height="9" rx="2"/>';
+const SELECTED_BOTTOM_BLOCK = '<rect x="2.5" y="2.5" width="12" height="9" rx="2"/><rect class="selected" x="2" y="29" width="13" height="10" rx="2"/>';
+const CROSSED_ARROW = '<path class="removed" d="M8.5 13.5V26.5M6.5 24.5l2 2 2-2"/><path class="cross" d="M5.5 17.5l6 6M11.5 17.5l-6 6"/>';
+const PLUS = '<path class="plus" d="M17.5 20.5h6M20.5 17.5v6"/>';
+
+const NEW_STATIC_BLOCK = '<path class="new" d="M17.5 6.5H36.5V12.5M34.5 10.5l2 2 2-2"/><rect class="new" x="29.5" y="15.5" width="14" height="9" rx="2"/>';
+const RETURN_FROM_STATIC_BLOCK = '<path class="new" d="M36.5 26.5V34.5H18.5M20.5 32.5l-2 2 2 2"/>';
+
+const DECISION_AFTER_TOP_BLOCK = '<path class="new" d="M17.5 6.5H35.5V9.5"/><path class="decision new" d="M35.5 10.5l7 6-7 6-7-6z"/>';
+const NEW_CHOICES = `${DECISION_AFTER_TOP_BLOCK}<path class="new" d="M28.5 16.5H25.5V24.5M42.5 16.5H43.5V24.5"/><rect class="new" x="21.5" y="25.5" width="8" height="6" rx="1.5"/><rect class="new" x="39.5" y="25.5" width="8" height="6" rx="1.5"/>`;
+const NEW_LEADING_CHOICE = `${DECISION_AFTER_TOP_BLOCK}<path class="new" d="M28.5 16.5H25.5V23.5"/><rect class="new" x="21.5" y="24.5" width="8" height="7" rx="1.5"/>`;
+const RETURN_PATH_FROM_CHOICE = 'M25.5 33V34.5H18.5M20.5 32.5l-2 2 2 2';
+// The old destination hangs on the new choice.
+const OLD_DESTINATION_AFTER_CHOICE = `<path class="joined new" d="${RETURN_PATH_FROM_CHOICE}"/>`;
+const RETURN_FROM_LEADING_CHOICE = `<path class="new" d="${RETURN_PATH_FROM_CHOICE}"/>`;
+
+export const ACTION_ICONS: Record<string, string> = {
+    'remove': '<rect x="7.5" y="1.5" width="14" height="7" rx="2"/><path class="removed" d="M14.5 10V14M12.5 12l2 2 2-2M14.5 26V30M12.5 28l2 2 2-2"/><rect class="selected" x="7" y="16" width="15" height="8" rx="2"/><path class="cross" d="M12.5 18l4 4M16.5 18l-4 4"/><rect x="7.5" y="31.5" width="14" height="7" rx="2"/><path class="new" d="M23.5 4.5H38.5V35.5H23.5M25.5 33.5l-2 2 2 2"/>',
+    // A short dashed stub and a cut mark end the arrow: a clear gap leaves the child alone.
+    'remove-disconnect-child': '<rect x="17.5" y="0.5" width="14" height="6" rx="2"/><path class="removed" d="M24.5 8V10.5M22.5 8.5l2 2 2-2"/><rect class="selected" x="17" y="12" width="15" height="8" rx="2"/><path class="cross" d="M22.5 14l4 4M26.5 14l-4 4"/><path class="removed dashed" style="stroke-dasharray: 1.5 1.5" d="M24.5 21.5V25"/><path class="cut removed" d="M21.5 28.5l6-2"/><rect x="17.5" y="33.5" width="14" height="6" rx="2"/>',
+    // The user's picture "Swap nodes": A above B, a double arrow, then B above A.
+    'swap-nodes': '<path d="M8.5 17.5V22.5M6.5 20.5l2 2 2-2"/><path class="new" d="M39.5 17.5V22.5M37.5 20.5l2 2 2-2"/><path class="joined" d="M20.5 17.5h7M25.5 15.5l2 2-2 2M20.5 23.5h7M25.5 21.5l2 2-2 2"/><rect class="selected" x="2" y="5" width="13" height="11" rx="2"/><rect class="selected" x="2" y="24" width="13" height="11" rx="2"/><rect class="selected" x="33" y="5" width="13" height="11" rx="2"/><rect class="selected" x="33" y="24" width="13" height="11" rx="2"/><text x="8.5" y="13.5">A</text><text x="8.5" y="32.5">B</text><text x="39.5" y="13.5">B</text><text x="39.5" y="32.5">A</text>',
+    'link-nodes': '<rect class="selected" x="13" y="2" width="19" height="9" rx="2"/><rect class="selected" x="13" y="29" width="19" height="9" rx="2"/><path class="new" d="M22.5 13.5V26.5M20 24l2.5 2.5L25 24"/><path class="plus" d="M35.5 20.5h6M38.5 17.5v6"/>',
+    // The arrow to the right is the old arrow out of the first block.
+    'link-nodes-replace': '<rect class="selected" x="13" y="2" width="19" height="9" rx="2"/><rect class="selected" x="13" y="29" width="19" height="9" rx="2"/><path class="new" d="M22.5 13.5V26.5M20 24l2.5 2.5L25 24"/><path class="removed" d="M34.5 6.5H40.5V15.5M38.5 13.5l2 2 2-2"/><path class="cross" d="M37.5 20.5l6 6M43.5 20.5l-6 6"/>',
+    // The user's picture "Detach": the chain A, B, C, a double arrow, then A to C and B beside it.
+    'detach-node': '<rect x="2.5" y="1.5" width="12" height="7" rx="2"/><path d="M8.5 10V14M6.5 12l2 2 2-2M8.5 26V30M6.5 28l2 2 2-2"/><rect class="selected" x="2" y="16" width="13" height="8" rx="2"/><rect x="2.5" y="31.5" width="12" height="7" rx="2"/><path class="joined" d="M18.5 17.5h5M21.5 15.5l2 2-2 2M18.5 22.5h5M21.5 20.5l2 2-2 2"/><rect x="27.5" y="1.5" width="10" height="7" rx="2"/><path d="M32.5 10V30M30.5 28l2 2 2-2"/><rect class="joined" x="38.5" y="16.5" width="8" height="7" rx="2"/><path class="dashed" d="M42.5 25V35.5H39.5"/><path d="M41.5 33.5l-2 2 2 2"/><rect x="27.5" y="31.5" width="10" height="7" rx="2"/>',
+    // The user's picture "Merge": B beside the arrow from A to C, a double arrow, then the chain A, B, C.
+    'merge-node': '<path d="M7.5 0.5V4M5.5 2l2 2 2-2M7.5 14V31M5.5 29l2 2 2-2"/><rect x="2.5" y="5.5" width="10" height="7" rx="2"/><rect class="selected" x="12" y="16" width="9" height="9" rx="2"/><path class="dashed" d="M16.5 26.5V36.5H14.5"/><path d="M16 34.5l-2 2 2 2"/><rect x="2.5" y="32.5" width="10" height="7" rx="2"/><path class="joined" d="M23.5 18.5h6M27.5 16.5l2 2-2 2M23.5 23.5h6M27.5 21.5l2 2-2 2"/><path d="M40.5 0.5V4M38.5 2l2 2 2-2M40.5 14V18M38.5 16l2 2 2-2M40.5 27V31M38.5 29l2 2 2-2"/><rect x="34.5" y="5.5" width="12" height="7" rx="2"/><rect class="joined" x="34.5" y="19.5" width="12" height="6" rx="2"/><rect x="34.5" y="32.5" width="12" height="7" rx="2"/>',
+    'walk-back': `<rect x="11.5" y="1.5" width="16" height="8" rx="2"/><path d="M19.5 11.5V26.5M17 24l2.5 2.5L22 24"/><rect class="selected" x="11" y="29" width="17" height="10" rx="2"/><path class="selected" d="M30.5 34.5H40.5V28.5M40.5 11.5V5.5H30.5M33 3l-2.5 2.5L33 8"/><g class="feet"><g transform="translate(34.5 15)">${FOOTPRINT}</g><g transform="translate(46 11) scale(-1 1)">${FOOTPRINT}</g></g>`,
+    'add-choice': '<path class="decision selected" d="M24 2l10 7-10 7-10-7z"/><path d="M12.5 9.5H8.5V26.5M6.5 24.5l2 2 2-2"/><rect x="2.5" y="29.5" width="12" height="8" rx="2"/><path class="new" d="M35.5 9.5H39.5V26.5M37.5 24.5l2 2 2-2"/><rect class="new" x="33.5" y="29.5" width="12" height="8" rx="2"/><path class="plus" d="M21.5 26.5h6M24.5 23.5v6"/>',
+    'remove-choices': '<path class="decision selected" d="M24 1l9 7-9 7-9-7z"/><path class="removed dashed" d="M13.5 8.5H9.5V15.5M34.5 8.5H38.5V15.5"/><rect class="removed dashed" x="3.5" y="17.5" width="12" height="8" rx="1.5"/><rect class="removed dashed" x="32.5" y="17.5" width="12" height="8" rx="1.5"/><rect x="3.5" y="31.5" width="12" height="7" rx="1.5"/><rect x="32.5" y="31.5" width="12" height="7" rx="1.5"/><path class="cross" d="M6.5 18.5l6 6M12.5 18.5l-6 6M35.5 18.5l6 6M41.5 18.5l-6 6"/>',
+    // The user's picture "Remove choice": the left choice is crossed out, the block under it stays with no arrow into it.
+    'remove-choice': '<path class="decision joined" d="M24.5 1.5l7 5-7 5-7-5z"/><path class="removed dashed" d="M16.5 6.5H9.5V12.5M7.5 10.5l2 2 2-2"/><rect class="removed target" x="3" y="15" width="13" height="9" rx="2"/><path class="cross" d="M6.5 16.5l6 6M12.5 16.5l-6 6"/><rect x="3.5" y="31.5" width="12" height="7" rx="2"/><path d="M32.5 6.5H38.5V12.5M36.5 10.5l2 2 2-2M38.5 25.5V29.5M36.5 27.5l2 2 2-2"/><rect x="32.5" y="14.5" width="12" height="9" rx="2"/><rect x="32.5" y="31.5" width="12" height="7" rx="2"/>',
+    'add-static-after': `${SELECTED_TOP_BLOCK}${CROSSED_ARROW}${PLUS}${NEW_STATIC_BLOCK}`,
+    'insert-static-after': `${SELECTED_TOP_BLOCK}${CROSSED_ARROW}${PLUS}${NEW_STATIC_BLOCK}${RETURN_FROM_STATIC_BLOCK}`,
+    'insert-static-before': `${SELECTED_BOTTOM_BLOCK}${CROSSED_ARROW}${PLUS}${NEW_STATIC_BLOCK}${RETURN_FROM_STATIC_BLOCK}`,
+    'add-decision-after': `${SELECTED_TOP_BLOCK}${CROSSED_ARROW}${PLUS}${NEW_CHOICES}`,
+    'insert-decision-after': `${SELECTED_TOP_BLOCK}${CROSSED_ARROW}${PLUS}${NEW_CHOICES}${OLD_DESTINATION_AFTER_CHOICE}`,
+    'insert-decision-before': `${SELECTED_BOTTOM_BLOCK}${CROSSED_ARROW}${PLUS}${NEW_LEADING_CHOICE}${RETURN_FROM_LEADING_CHOICE}`,
+};
+
+/* Retired pictures: heavy lines and corners off the pixel grid.
 export const ACTION_ICONS: Record<string, string> = {
     // 'remove': `<rect x="2" y="2" width="15" height="9" rx="2"/><rect x="2" y="29" width="15" height="9" rx="2"/><rect class="selected" x="29" y="15" width="16" height="10" rx="2"/><path class="cross new" d="M17 6.5H37V15M37 25V33.5H18"/><path class="joined new" d="M9.5 11V28M7 25l2.5 3.5L12 25"/><path class="joined plus" d="M19.5 15.5v7M16 19h7"/><path class="cross" d="M30 11l14 18M44 11L30 29"/>`,
     'remove': '<rect x="6" y="1" width="18" height="7" rx="2"/><path class="removed" d="M15 8V17M12.5 14.5L15 17l2.5-2.5M15 25.5V32M12.5 29.5L15 32l2.5-2.5"/><rect class="selected" x="6" y="18.5" width="18" height="7" rx="2"/><rect x="6" y="32" width="18" height="7" rx="2"/><path class="new" d="M24 4.5H39V35.5H25M28 32.5l-3 3 3 3"/><path class="cross" d="M10 19l10 6M20 19l-10 6"/>',
@@ -51,3 +97,4 @@ export const ACTION_ICONS: Record<string, string> = {
     'insert-decision-after': `${SELECTED_TOP_BLOCK}${CROSSED_ARROW}${PLUS}${NEW_CHOICES}${OLD_DESTINATION_AFTER_CHOICE}`,
     'insert-decision-before': `${SELECTED_BOTTOM_BLOCK}${CROSSED_ARROW}${PLUS}${NEW_LEADING_CHOICE}${RETURN_FROM_LEADING_CHOICE}`,
 };
+*/
