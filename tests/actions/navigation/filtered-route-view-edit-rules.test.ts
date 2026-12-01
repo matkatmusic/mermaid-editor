@@ -7,21 +7,21 @@ import { dispatchNodeClick, openEditorDrawer, resetEditorFixture, setEditorSourc
 import { clickInspectorAction } from '../../inspector-helpers.ts';
 import { KeyName, Modifier, clickNodeWithMouse, pressKey } from '../../real-input.ts';
 // import { PATH_VIEW_SOURCE, clickButtonWithMouse, readErrorLog } from '../../path-view-helpers.ts';
-import { PATH_VIEW_SOURCE, PathViewChoice, choosePathView, readErrorLog } from '../../path-view-helpers.ts';
+import { FILTERED_ROUTE_VIEW_SOURCE, FilteredRouteViewChoice, chooseFilteredRouteView, readErrorLog } from '../../filtered-route-view-helpers.ts';
 
 registerBrowserHooks(import.meta.url, openEditorDrawer);
 
 async function loadFullDiagram() {
     await resetEditorFixture();
     // A view stays on until a diagram is loaded, so reset first and then set the source.
-    await setEditorSource(PATH_VIEW_SOURCE);
+    await setEditorSource(FILTERED_ROUTE_VIEW_SOURCE);
     // await waitMilliseconds(500);
 }
 
 async function turnViewOn() {
     await loadFullDiagram();
     // await clickButtonWithMouse('#onePathViewBtn');
-    await choosePathView(PathViewChoice.OnePath);
+    await chooseFilteredRouteView(FilteredRouteViewChoice.OnePath);
 }
 
 async function selectBlock(id: string) {
@@ -96,7 +96,7 @@ test('test_turning_the_view_on_disables_the_buttons_of_the_selected_block', asyn
     await selectBlock('Q_ASK');
     assert.equal(await isActionDisabled('remove'), false);
     // await clickButtonWithMouse('#onePathViewBtn');
-    await choosePathView(PathViewChoice.OnePath);
+    await chooseFilteredRouteView(FilteredRouteViewChoice.OnePath);
     assert.equal(await isActionDisabled('remove'), true);
 });
 
@@ -104,7 +104,7 @@ test('test_turning_the_view_off_enables_the_buttons_of_the_selected_block', asyn
     await turnViewOn();
     await selectBlock('Q_ASK');
     // await clickButtonWithMouse('#fullDiagramBtn');
-    await choosePathView(PathViewChoice.All);
+    await chooseFilteredRouteView(FilteredRouteViewChoice.All);
     assert.equal(await isActionDisabled('remove'), false);
 });
 
@@ -186,7 +186,7 @@ test('test_source_editor_is_read_only_while_a_view_is_on', async () => {
 test('test_source_editor_accepts_typing_after_the_view_turns_off', async () => {
     await turnViewOn();
     // await clickButtonWithMouse('#fullDiagramBtn');
-    await choosePathView(PathViewChoice.All);
+    await chooseFilteredRouteView(FilteredRouteViewChoice.All);
     assert.equal(await isSourceReadOnly(), false);
 });
 
@@ -199,7 +199,7 @@ test('test_source_editor_accepts_typing_after_another_diagram_loads', async () =
 
 test('test_source_editor_accepts_typing_after_a_file_opens', async () => {
     await turnViewOn();
-    await executeExpression(`showOpenedFile('/tmp/path-view-rules.mmd', ${JSON.stringify(PATH_VIEW_SOURCE)})`);
+    await executeExpression(`showOpenedFile('/tmp/path-view-rules.mmd', ${JSON.stringify(FILTERED_ROUTE_VIEW_SOURCE)})`);
     // await waitMilliseconds(800);
     assert.equal(await isSourceReadOnly(), false);
 });
@@ -213,11 +213,11 @@ test('test_source_editor_accepts_typing_after_a_new_diagram', async () => {
 });
 
 test('test_source_editor_stays_read_only_after_an_export_in_a_view', async () => {
-    await fetch(`http://localhost:${SERVER_PORT}/api/diagrams/view-export.mmd`, { method: 'PUT', body: PATH_VIEW_SOURCE });
+    await fetch(`http://localhost:${SERVER_PORT}/api/diagrams/view-export.mmd`, { method: 'PUT', body: FILTERED_ROUTE_VIEW_SOURCE });
     await executeExpression("loadDiagram('view-export.mmd')");
     // await waitMilliseconds(500);
     // await clickButtonWithMouse('#onePathViewBtn');
-    await choosePathView(PathViewChoice.OnePath);
+    await chooseFilteredRouteView(FilteredRouteViewChoice.OnePath);
     await executeExpression("document.getElementById('exportAllPathsBtn').click()");
     // await waitMilliseconds(1500);
     await waitForExpression(`document.getElementById('status').textContent === 'Wrote 2 paths' && !document.getElementById('exportAllPathsBtn').disabled`);
@@ -227,7 +227,7 @@ test('test_source_editor_stays_read_only_after_an_export_in_a_view', async () =>
     await waitForRender();
 });
 
-// Task 183: the Link button works in a view. See path-view-multi-node-buttons.test.ts.
+// Task 183: the Link button works in a view. See filtered-route-view-multi-node-buttons.test.ts.
 // // test('test_shift_click_adds_no_arrow_in_a_view', async () => {
 // test('test_the_link_button_adds_no_arrow_in_a_view', async () => {
 //     await turnViewOn();

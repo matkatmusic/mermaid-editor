@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { registerBrowserHooks, SERVER_PORT } from "../../browser-harness.ts";
 import { executeExpression, send } from "../../cdp.ts";
 import { EDITOR_FIXTURE_NAME } from "../../fixtures.ts";
-import { dispatchClickWithMouse } from "../../path-view-helpers.ts";
+import { dispatchClickWithMouse } from "../../filtered-route-view-helpers.ts";
 import { clickNodeWithMouse, Modifier } from "../../real-input.ts";
 
 registerBrowserHooks(import.meta.url);

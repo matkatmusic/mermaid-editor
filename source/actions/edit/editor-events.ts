@@ -28,7 +28,7 @@ import './editor-inspector-events.ts';
 import './editor-class-events.ts';
 import './editor-classes-dialog.ts';
 // import { filterDownstreamView } from './path-view.ts';
-import { filterDownstreamView, handlePhoneTapInPathView, isNodeDrawn } from '../navigation/path-view.ts';
+import { filterDownstreamView, handlePhoneTapInFilteredRouteView, isNodeDrawn } from '../navigation/filtered-route-view.ts';
 
 // async function copyNodeIdsOnSelect(event: MouseEvent, ids: string[]) {
 //   // Only the user's click copies; a click that the program makes does not.
@@ -86,13 +86,13 @@ const selectClickedNode = (event: MouseEvent) => {
   if (id) {
     // copyNodeIdsOnSelect(event, [id]);
     // In the downstream view a plain click filters; shift-click and command-click returned above.
-    if (state.pathView?.kind === 'downstream') {
+    if (state.filteredRouteView?.kind === 'downstream') {
       filterDownstreamView(id);
       return;
     }
     // selectPhonePathToNode(id, parseEdges(codeBox.value), getEditorGraph());
     // A view sets the phone path itself in render().
-    if (!state.pathView)
+    if (!state.filteredRouteView)
       selectPhonePathToNode(id, parseEdges(codeBox.value), getEditorGraph());
     render();
   }
@@ -125,8 +125,8 @@ const selectPhoneChoice = async (event: MouseEvent) => {
     await writeChosenPath();
     return;
   }
-  if (state.pathView) {
-    const isHandled = await handlePhoneTapInPathView(target);
+  if (state.filteredRouteView) {
+    const isHandled = await handlePhoneTapInFilteredRouteView(target);
     if (isHandled)
       return;
   }
@@ -192,11 +192,11 @@ const scrollMainViewToPhoneRow = async (event: MouseEvent) => {
   saveEditorViewState();
   // A tap on a side node does what a click on that node in the main view does.
   if (row.closest('.phone-side-path')) {
-    if (state.pathView?.kind === 'downstream') {
+    if (state.filteredRouteView?.kind === 'downstream') {
       filterDownstreamView(row.dataset.nodeId!);
       return;
     }
-    if (!state.pathView)
+    if (!state.filteredRouteView)
       selectPhonePathToNode(row.dataset.nodeId!, parseEdges(codeBox.value), getEditorGraph());
     await render();
   }

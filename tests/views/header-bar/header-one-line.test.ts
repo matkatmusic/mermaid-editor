@@ -15,8 +15,8 @@ async function startAtWideWindow() {
     await executeExpression("loadDiagram('accountability.mmd')");
 }
 
-async function choosePathView(view: string) {
-    await executeExpression(`(() => { const select = document.getElementById('pathViewSelect'); select.value = '${view}'; select.dispatchEvent(new Event('change')); })()`);
+async function chooseFilteredRouteView(view: string) {
+    await executeExpression(`(() => { const select = document.getElementById('filteredRouteViewSelect'); select.value = '${view}'; select.dispatchEvent(new Event('change')); })()`);
 }
 
 async function readHeaderLine() {
@@ -31,9 +31,9 @@ async function readHeaderLine() {
 for (const view of ["all", "downstream", "onePath"]) {
     test(`test_all_header_parts_sit_on_one_line_in_the_${view}_view`, async () => {
         await startAtWideWindow();
-        await choosePathView(view);
+        await chooseFilteredRouteView(view);
         const line = await readHeaderLine();
-        await choosePathView("all");
+        await chooseFilteredRouteView("all");
         assert.ok(line.middleSpread <= 1, JSON.stringify(line));
         assert.ok(line.height <= ONE_LINE_HEADER_MAX_HEIGHT, JSON.stringify(line));
         assert.ok(line.rightEdge <= WINDOW_WIDTH, JSON.stringify(line));

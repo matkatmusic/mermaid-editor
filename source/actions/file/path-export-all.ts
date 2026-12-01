@@ -6,7 +6,7 @@ import type { Edge } from '../../model/editor-types.ts';
 // import { parseEdges } from './diagram-source.ts';
 // import { findUnusedChoices } from './path-view-model.ts';
 // import { findUnusedChoices, isViewLimitingEdits } from '../../model/path-view-model.ts';
-import { isViewLimitingEdits, listAllPathIds } from '../../model/path-view-model.ts';
+import { isViewLimitingEdits, listAllPathIds } from '../../model/filtered-route-view-model.ts';
 import { getEditorGraph } from '../../model/editor-graph.ts';
 import { setStatus } from '../../views/header-bar/diagram-io.ts';
 import { state } from '../../app/state.ts';
@@ -88,9 +88,9 @@ function enableDiagramEdits() {
   multiNodeActions.inert = false;
   phoneDiagramBox.classList.remove('writing-all-paths');
   // codeBox.readOnly = false;
-  // A path view keeps the source editor read-only.
+  // A filtered route view keeps the source editor read-only.
   // codeBox.readOnly = state.pathView !== null;
-  codeBox.readOnly = isViewLimitingEdits(state.pathView);
+  codeBox.readOnly = isViewLimitingEdits(state.filteredRouteView);
   (document.getElementById('exportAllPathsBtn') as HTMLButtonElement).disabled = false;
 }
 

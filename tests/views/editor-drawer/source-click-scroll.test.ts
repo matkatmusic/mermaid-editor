@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../../browser-harness.ts";
 import { executeExpression, send, waitForTwoFrames } from "../../cdp.ts";
 import { openEditorDrawer, resetEditorFixture, setEditorSource } from "../../editor-helpers.ts";
-import { PATH_VIEW_SOURCE, PathViewChoice, choosePathView } from "../../path-view-helpers.ts";
+import { FILTERED_ROUTE_VIEW_SOURCE, FilteredRouteViewChoice, chooseFilteredRouteView } from "../../filtered-route-view-helpers.ts";
 
 registerBrowserHooks(import.meta.url, openEditorDrawer);
 
@@ -98,8 +98,8 @@ test("test_click_on_block_text_does_not_scroll_the_diagram", async () => {
 // The one path view of this source takes the Yes choice, so it hides B_NO. Line 7 declares B_NO.
 async function loadOnePathView() {
     await resetEditorFixture();
-    await setEditorSource(PATH_VIEW_SOURCE);
-    await choosePathView(PathViewChoice.OnePath);
+    await setEditorSource(FILTERED_ROUTE_VIEW_SOURCE);
+    await chooseFilteredRouteView(FilteredRouteViewChoice.OnePath);
 }
 
 async function readShownPopupText(): Promise<string> {
@@ -112,7 +112,7 @@ test("test_click_on_the_name_of_a_hidden_block_shows_the_not_in_diagram_popup", 
     assert.equal(await readShownPopupText(), "not in diagram: hidden by view type");
 });
 
-test("test_click_on_block_text_in_a_path_view_shows_no_popup", async () => {
+test("test_click_on_block_text_in_a_filtered_route_view_shows_no_popup", async () => {
     // Step: "block" is part of a block text, not a block name.
     await loadOnePathView();
     await executeExpression("document.getElementById('notInDiagramPopup').hidden = true");

@@ -31,7 +31,7 @@ import { applyNodeLevelMarks } from './node-level-marks.ts';
 import { buildSourceWithoutClassLevelKeys } from '../../model/class-source.ts';
 import { updateOffscreenArrowHeads } from './offscreen-arrow-heads.ts';
 import { drawMinimap } from './minimap.ts';
-import { buildMainViewSource } from '../../actions/navigation/path-view.ts';
+import { buildMainViewSource } from '../../actions/navigation/filtered-route-view.ts';
 import { splitEditorMetadata } from '../../model/editor-metadata.ts';
 
 // A label wraps at 80 "0" characters of the Mermaid label font, as an IDE wraps its lines.

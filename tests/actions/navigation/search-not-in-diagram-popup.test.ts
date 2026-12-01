@@ -4,7 +4,7 @@ import { registerBrowserHooks } from "../../browser-harness.ts";
 import { executeExpression, waitMilliseconds } from "../../cdp.ts";
 import { openEditorDrawer, selectEditorNode, setEditorSource, resetEditorFixture } from "../../editor-helpers.ts";
 // import { PATH_VIEW_SOURCE, clickButtonWithMouse, dispatchClickWithMouse } from "../../path-view-helpers.ts";
-import { PATH_VIEW_SOURCE, PathViewChoice, choosePathView, dispatchClickWithMouse } from "../../path-view-helpers.ts";
+import { FILTERED_ROUTE_VIEW_SOURCE, FilteredRouteViewChoice, chooseFilteredRouteView, dispatchClickWithMouse } from "../../filtered-route-view-helpers.ts";
 import { nodeIsInMainView, searchState, typeSearch } from "../../search-helpers.ts";
 
 registerBrowserHooks(import.meta.url, openEditorDrawer);
@@ -44,12 +44,12 @@ async function startPopupSearch(query: string, source: string = POPUP_SOURCE) {
     await typeSearch(query);
 }
 
-// The Yes path view hides the block with the text "No block".
-async function startPathViewSearch(query: string) {
+// The Yes filtered route view hides the block with the text "No block".
+async function startFilteredRouteViewSearch(query: string) {
     await resetEditorFixture();
-    await setEditorSource(PATH_VIEW_SOURCE);
+    await setEditorSource(FILTERED_ROUTE_VIEW_SOURCE);
     // await clickButtonWithMouse('#onePathViewBtn');
-    await choosePathView(PathViewChoice.OnePath);
+    await chooseFilteredRouteView(FilteredRouteViewChoice.OnePath);
     await typeSearch('');
     await typeSearch(query);
 }
@@ -194,17 +194,17 @@ test('test_search_with_a_parse_error_shows_no_popup', async () => {
     assert.equal(await popupIsVisible(), false);
 });
 
-test('test_search_match_hidden_by_the_path_view_shows_the_view_type_reason', async () => {
-    // Action: search the text of a block that the path view hides.
-    await startPathViewSearch('No block');
+test('test_search_match_hidden_by_the_filtered_route_view_shows_the_view_type_reason', async () => {
+    // Action: search the text of a block that the filtered route view hides.
+    await startFilteredRouteViewSearch('No block');
     // Check: the popup names the view type.
     assert.equal(await popupIsVisible(), true);
     assert.equal(await readPopupText(), 'not in diagram: hidden by view type');
 });
 
 test('test_search_next_button_with_every_match_hidden_shows_the_popup_again', async () => {
-    // Action: search a block name that the path view hides, then let the popup go.
-    await startPathViewSearch('B_NO');
+    // Action: search a block name that the filtered route view hides, then let the popup go.
+    await startFilteredRouteViewSearch('B_NO');
     await waitMilliseconds(3500);
     assert.equal(await popupIsVisible(), false);
     // Action: click >.

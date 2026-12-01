@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../../browser-harness.ts";
 import { waitMilliseconds } from "../../cdp.ts";
 import { openEditorDrawer, selectEditorNode, setEditorSource, resetEditorFixture } from "../../editor-helpers.ts";
-import { dispatchClickWithMouse } from "../../path-view-helpers.ts";
+import { dispatchClickWithMouse } from "../../filtered-route-view-helpers.ts";
 import { nodeIsInMainView, searchState, typeSearch } from "../../search-helpers.ts";
 
 registerBrowserHooks(import.meta.url, openEditorDrawer);

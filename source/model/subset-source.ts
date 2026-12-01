@@ -2,8 +2,8 @@ import { buildClassStyleIndex } from './class-style-index.ts';
 import { getDeclarationSuffix } from './editor-parse.ts';
 import { parsePropsLine } from './node-props.ts';
 // import { buildPathEdges } from './path-view-model.ts';
-import { buildPathDiagram, buildPathEdges, findRouteDigits, listRouteAndDownstreamEdges, listViewDigits, walkDigitPath } from './path-view-model.ts';
-import type { PathDiagram, PathView } from './path-view-model.ts';
+import { buildPathDiagram, buildPathEdges, findRouteDigits, listRouteAndDownstreamEdges, listViewDigits, walkDigitPath } from './filtered-route-view-model.ts';
+import type { PathDiagram, FilteredRouteView } from './filtered-route-view-model.ts';
 // import type { Edge } from '../app/dom.ts';
 import type { Edge } from './editor-types.ts';
 import type { EditorGraph } from './editor-types.ts';
@@ -54,23 +54,23 @@ export function buildPathSource(graph: EditorGraph, pathIds: string[]): string {
     return buildSubsetSource(graph, [...new Set(pathIds)], buildPathEdges(pathIds));
 }
 
-export interface PathViewSource {
+export interface FilteredRouteViewSource {
     source: string;
     pathIds: string[] | null;
     shownNodeIds: string[];
     protectedIds: string[];
 }
 
-export interface OnePathSource extends PathViewSource {
+export interface OnePathSource extends FilteredRouteViewSource {
     diagram: PathDiagram;
     digits: number[];
 }
 
-export interface DownstreamSource extends PathViewSource {
+export interface DownstreamSource extends FilteredRouteViewSource {
     hasNoPathNumber: boolean;
 }
 
-export function buildOnePathSource(view: PathView, graph: EditorGraph): OnePathSource {
+export function buildOnePathSource(view: FilteredRouteView, graph: EditorGraph): OnePathSource {
     const diagram = buildPathDiagram(graph);
     const path = walkDigitPath(diagram, listViewDigits(view, diagram));
     return {

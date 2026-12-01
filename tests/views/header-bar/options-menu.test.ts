@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../../browser-harness.ts";
 import { executeExpression, waitForExpression } from "../../cdp.ts";
 import { resetEditorFixture } from "../../editor-helpers.ts";
-import { dispatchClickWithMouse } from "../../path-view-helpers.ts";
+import { dispatchClickWithMouse } from "../../filtered-route-view-helpers.ts";
 
 registerBrowserHooks(import.meta.url);
 
@@ -72,7 +72,7 @@ test("test_a_click_on_export_all_paths_closes_the_options_menu", async () => {
 test("test_the_closed_view_menu_shows_its_longest_name_whole", async () => {
     await startWithTheMenuClosed();
     const widths = JSON.parse(await executeExpression<string>(`JSON.stringify((() => {
-        const select = document.getElementById('pathViewSelect');
+        const select = document.getElementById('filteredRouteViewSelect');
         const shown = select.getBoundingClientRect().width;
         select.style.maxWidth = 'none';
         const whole = select.getBoundingClientRect().width;

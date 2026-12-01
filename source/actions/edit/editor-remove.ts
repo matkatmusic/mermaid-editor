@@ -7,7 +7,7 @@ import { getEditorGraph } from '../../model/editor-graph.ts';
 // import { buildBlockRemovedSource, buildChoicesRemovedSource, buildSourceWithNodesDisconnected, buildSourceWithNodesRemoved } from '../../model/source-edit.ts';
 import { buildBlockRemovedSource, buildChoiceRemovedSource, buildChoicesRemovedSource, buildSourceWithNodesDisconnected, buildSourceWithNodesRemoved } from '../../model/source-edit.ts';
 import { codeBox } from '../../app/dom.ts';
-import { refuseEditInPathView } from '../navigation/path-view.ts';
+import { refuseEditInFilteredRouteView } from '../navigation/filtered-route-view.ts';
 // import { applyEditorSource, selectEditorNode } from './editor-actions.ts';
 // import { applyEditorSource, selectEditorNode, setEditorActionPromise } from './editor-actions.ts';
 // import { selectEditorNode, setEditorActionPromise } from './editor-actions.ts';
@@ -48,7 +48,7 @@ export function removeNodesAndConnectParentsToChild(ids: string[]) {
     }
     // One refused node stops the whole delete.
     for (const id of ids) {
-        if (refuseEditInPathView('removeNode', id))
+        if (refuseEditInFilteredRouteView('removeNode', id))
             return;
     }
     const newSource = buildSourceWithNodesRemoved(codeBox.value, ids);
@@ -66,7 +66,7 @@ export function removeNodesAndDisconnectChild(ids: string[]) {
     }
     // One refused node stops the whole delete.
     for (const id of ids) {
-        if (refuseEditInPathView('removeNode', id))
+        if (refuseEditInFilteredRouteView('removeNode', id))
             return;
     }
     const newSource = buildSourceWithNodesDisconnected(getEditorGraph(), ids);

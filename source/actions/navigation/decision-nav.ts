@@ -8,7 +8,7 @@ import { chosenAnswers, phonePath, state } from '../../app/state.ts';
 // import type { Edge } from '../../app/dom.ts';
 import { parentOf } from '../../model/graph-slice.ts';
 import { parseEdges } from '../../model/diagram-source.ts';
-import { findRoots } from '../../model/path-view-model.ts';
+import { findRoots } from '../../model/filtered-route-view-model.ts';
 // import { findAnswersFromRoot } from '../../model/phone-render.ts';
 import { findAnswersFromRoot, listStartNodes } from '../../model/phone-render.ts';
 // import { decisionCounter, diagramBox, outputBox } from '../../app/dom.ts';
@@ -26,7 +26,7 @@ import { selectEditorNode } from '../edit/editor-actions.ts';
 import { render } from '../../views/main-diagram/render.ts';
 // import { findNearestFeedingChoice } from '../../model/decision-search.ts';
 import { findNearestFeedingChoice, listDecisionNodes } from '../../model/decision-search.ts';
-import { isNodeDrawn } from './path-view.ts';
+import { isNodeDrawn } from './filtered-route-view.ts';
 import { moveNodeToViewportCenter } from '../../views/main-diagram/zoom.ts';
 
 // A click on any main-view node: the phone shows the path from a start node to it, then walks on to the next open decision.

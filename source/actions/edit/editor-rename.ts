@@ -25,7 +25,7 @@ function renameStateIds(renames: Map<string, string>) {
   state.phonePreviewChoiceId = rename(state.phonePreviewChoiceId);
   state.currentDecisionId = rename(state.currentDecisionId);
   state.selectedSubgraphId = rename(state.selectedSubgraphId);
-  const view = state.pathView;
+  const view = state.filteredRouteView;
   if (view) {
     view.clickedIds = view.clickedIds.map((id) => rename(id)!);
     view.clickHistory = view.clickHistory.map((ids) => ids.map((id) => rename(id)!));

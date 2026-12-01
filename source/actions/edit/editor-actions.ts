@@ -16,7 +16,7 @@ import { refreshSearchMatches } from '../navigation/node-search.ts';
 import { updateHistoryButtons } from '../../views/header-bar/history-buttons.ts';
 import { commitTypingBurst } from './editor-history.ts';
 import { buildSourceWithEmptyTextsNamed } from '../../model/label-code.ts';
-import { closeViewWithoutRoute } from '../navigation/path-view.ts';
+import { closeViewWithoutRoute } from '../navigation/filtered-route-view.ts';
 
 declare global {
   interface Window {

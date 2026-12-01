@@ -7,7 +7,7 @@ import { render } from '../../views/main-diagram/render.ts';
 // import { moveNodeToViewportCenter } from './decision-nav.ts';
 import { moveNodeToViewportCenter } from '../../views/main-diagram/zoom.ts';
 import { showMatchInSourceEditor } from '../../views/editor-drawer/source-lines.ts';
-import { isNodeDrawn } from './path-view.ts';
+import { isNodeDrawn } from './filtered-route-view.ts';
 // import { findNodeIdAtMatch, findShownMatchIndex, findSourceMatches } from '../../model/source-search.ts';
 import { NotInDiagramReason, findNoBlockReason, findNodeIdAtMatch, findShownMatchIndex, findSourceMatches } from '../../model/source-search.ts';
 import type { SearchMatch } from '../../model/source-search.ts';

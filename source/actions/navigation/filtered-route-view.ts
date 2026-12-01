@@ -2,7 +2,7 @@
 // import { diagramBox, fullDiagramBtn, functionsOnlyToggle, nextViewPathBtn, onePathViewBtn, outputBox, pathViewControls, previousViewPathBtn, viewPathLabel, codeBox, downstreamViewBtn, downstreamViewControls, backDownstreamViewBtn, resetDownstreamViewBtn } from './dom.ts';
 // import { diagramBox, fullDiagramBtn, functionsOnlyToggle, nextViewPathBtn, onePathViewBtn, outputBox, pathViewControls, previousViewPathBtn, viewPathLabel, codeBox, downstreamViewBtn, downstreamViewControls, backDownstreamViewBtn, resetDownstreamViewBtn, copyPathCommandBtn, copyDownstreamCommandBtn } from '../../app/dom.ts';
 // import { diagramBox, fullDiagramBtn, nextViewPathBtn, onePathViewBtn, outputBox, previousViewPathBtn, codeBox, downstreamViewBtn, backDownstreamViewBtn, resetDownstreamViewBtn, copyPathCommandBtn, copyDownstreamCommandBtn } from '../../app/dom.ts';
-import { diagramBox, nextViewPathBtn, outputBox, pathViewSelect, previousViewPathBtn, codeBox, backDownstreamViewBtn, resetDownstreamViewBtn, copyPathCommandBtn, copyDownstreamCommandBtn } from '../../app/dom.ts';
+import { diagramBox, nextViewPathBtn, outputBox, filteredRouteViewSelect, previousViewPathBtn, codeBox, backDownstreamViewBtn, resetDownstreamViewBtn, copyPathCommandBtn, copyDownstreamCommandBtn } from '../../app/dom.ts';
 // import type { Edge } from '../../app/dom.ts';
 import type { Edge } from '../../model/editor-types.ts';
 // import { moveNodeToViewportCenter } from './decision-nav.ts';
@@ -12,15 +12,15 @@ import { getEditorGraph } from '../../model/editor-graph.ts';
 // import { showInspectorNotice } from '../edit/editor-rename.ts';
 // import { renderNodeInspector } from '../../views/inspector/node-inspector.ts';
 import { renderNodeInspector, showInspectorNotice } from '../../views/inspector/node-inspector.ts';
-import { renderPathNumber, renderPathViewControls } from '../../views/header-bar/path-view-controls.ts';
+import { renderPathNumber, renderFilteredRouteViewControls } from '../../views/header-bar/filtered-route-view-controls.ts';
 // import { buildPathEdges, findPathByNumber } from './path-view-model.ts';
 // import { buildPathEdges, findPathByNumber, findViewEditRefusal } from './path-view-model.ts';
 // import type { ViewEdit } from './path-view-model.ts';
 // import { findNeighbourDigits, findViewEditRefusal, listDigitMaximums, walkDigitPath } from './path-view-model.ts';
 // import { addFilterClick, buildPathEdges, collectDownstreamEdges, findNeighbourDigits, findShortestRouteIds, findViewEditRefusal, isViewLimitingEdits, listDigitMaximums, walkDigitPath } from './path-view-model.ts';
 // import { addFilterClick, buildPathDiagram, findNeighbourDigits, findRouteDigits, findShortestRouteIds, findViewEditRefusal, formatPathNumber, isViewLimitingEdits, listDigitMaximums, listRouteAndDownstreamEdges, walkDigitPath } from '../../model/path-view-model.ts';
-import { addFilterClick, buildPathDiagram, findNeighbourDigits, findRouteDigits, findShortestRouteIds, findUndoDecisionId, findViewEditRefusal, formatPathNumber, hasViewRoute, isViewLimitingEdits, listViewDigits } from '../../model/path-view-model.ts';
-import type { PathDiagram, PathView, ViewEdit } from '../../model/path-view-model.ts';
+import { addFilterClick, buildPathDiagram, findNeighbourDigits, findRouteDigits, findShortestRouteIds, findUndoDecisionId, findViewEditRefusal, formatPathNumber, hasViewRoute, isViewLimitingEdits, listViewDigits } from '../../model/filtered-route-view-model.ts';
+import type { PathDiagram, FilteredRouteView, ViewEdit } from '../../model/filtered-route-view-model.ts';
 // import { findRoots } from './phone-render.ts';
 // import { findRoots, findRouteIdsToNode } from './phone-render.ts';
 import { findRouteIdsToNode } from '../../model/phone-render.ts';
@@ -75,7 +75,7 @@ import type { EditorGraph } from '../../model/editor-types.ts';
 // }
 
 // Digits are stored by decision id, so an edit keeps the digit of each decision that stays.
-function storeViewDigits(view: PathView, diagram: PathDiagram, digits: number[]) {
+function storeViewDigits(view: FilteredRouteView, diagram: PathDiagram, digits: number[]) {
     view.startDigit = digits[0];
     for (const [index, id] of diagram.decisionIds.entries())
         view.decisionDigits[id] = digits[index + 1];
@@ -121,12 +121,12 @@ function storeViewDigits(view: PathView, diagram: PathDiagram, digits: number[])
 
 // An edit or an undo that takes a clicked block away turns the view off.
 function closeViewWithRemovedBlock(graph: EditorGraph) {
-    const view = state.pathView;
+    const view = state.filteredRouteView;
     if (!view)
         return;
     for (const id of view.clickedIds) {
         if (!graph.nodes.has(id)) {
-            state.pathView = null;
+            state.filteredRouteView = null;
             codeBox.readOnly = false;
             return;
         }
@@ -163,23 +163,23 @@ function closeViewWithRemovedBlock(graph: EditorGraph) {
 
 // An edit or an undo that leaves the view no route to draw turns the view off.
 export function closeViewWithoutRoute() {
-    if (!isViewLimitingEdits(state.pathView))
+    if (!isViewLimitingEdits(state.filteredRouteView))
         return;
-    if (hasViewRoute(state.pathView, getEditorGraph()))
+    if (hasViewRoute(state.filteredRouteView, getEditorGraph()))
         return;
-    state.pathView = null;
+    state.filteredRouteView = null;
     codeBox.readOnly = false;
 }
 
 // False only for a block that the view on screen leaves out.
 export function isNodeDrawn(id: string) {
-    if (!state.pathView)
+    if (!state.filteredRouteView)
         return true;
-    return state.pathView.shownNodeIds.includes(id);
+    return state.filteredRouteView.shownNodeIds.includes(id);
 }
 
 // The phone walks the drawn route: one answer for each decision on it.
-function showRouteInPhone(view: PathView, graph: EditorGraph) {
+function showRouteInPhone(view: FilteredRouteView, graph: EditorGraph) {
     phonePath.length = 0;
     for (let i = 0; i + 1 < view.protectedIds.length; i++) {
         if (graph.nodes.get(view.protectedIds[i])!.kind === 'question')
@@ -191,8 +191,8 @@ function showRouteInPhone(view: PathView, graph: EditorGraph) {
 // The diagram text the main view draws: the whole file, or the blocks and arrows of the view.
 export function buildMainViewSource(graph: EditorGraph): string {
     closeViewWithRemovedBlock(graph);
-    renderPathViewControls();
-    const view = state.pathView;
+    renderFilteredRouteViewControls();
+    const view = state.filteredRouteView;
     if (!view) {
         if (state.functionsOnly)
             return filterToFunctions(codeBox.value);
@@ -235,20 +235,20 @@ export function buildMainViewSource(graph: EditorGraph): string {
 }
 
 // True when the view on screen refuses the edit; the pop-up says why.
-export function refuseEditInPathView(edit: ViewEdit, nodeId: string | null) {
+export function refuseEditInFilteredRouteView(edit: ViewEdit, nodeId: string | null) {
     // if (!state.pathView)
     //     return false;
-    if (!isViewLimitingEdits(state.pathView))
+    if (!isViewLimitingEdits(state.filteredRouteView))
         return false;
-    const refusal = findViewEditRefusal(state.pathView, getEditorGraph(), edit, nodeId);
+    const refusal = findViewEditRefusal(state.filteredRouteView, getEditorGraph(), edit, nodeId);
     if (!refusal)
         return false;
     showInspectorNotice(refusal);
     return true;
 }
 
-async function closePathView() {
-    state.pathView = null;
+async function closeFilteredRouteView() {
+    state.filteredRouteView = null;
     codeBox.readOnly = false;
     await render();
     renderNodeInspector();
@@ -264,13 +264,13 @@ async function openOnePathView() {
     // }
     // state.pathView = { kind: 'onePath', anchorId: null, pathNumber: 1, pathIds: null, shownNodeIds: [], protectedIds: [] };
     // state.pathView = { kind: 'onePath', anchorId: null, startDigit: 0, decisionDigits: {}, pathIds: null, shownNodeIds: [], protectedIds: [] };
-    state.pathView = { kind: 'onePath', clickedIds: [], clickHistory: [], startDigit: 0, decisionDigits: {}, pathIds: null, shownNodeIds: [], protectedIds: [] };
+    state.filteredRouteView = { kind: 'onePath', clickedIds: [], clickHistory: [], startDigit: 0, decisionDigits: {}, pathIds: null, shownNodeIds: [], protectedIds: [] };
     codeBox.readOnly = true;
     await render();
     renderNodeInspector();
     const selectedId = state.selectedEditorNodeId;
-    const isSelectedShown = state.pathView.shownNodeIds.includes(selectedId!);
-    const centeredId = isSelectedShown ? selectedId! : state.pathView.pathIds![0];
+    const isSelectedShown = state.filteredRouteView.shownNodeIds.includes(selectedId!);
+    const centeredId = isSelectedShown ? selectedId! : state.filteredRouteView.pathIds![0];
     moveNodeToViewportCenter(outputBox, diagramBox, centeredId);
 }
 
@@ -283,7 +283,7 @@ async function openOnePathView() {
 
 // The button is disabled when no path lies in that direction.
 async function moveToViewPath(step: 1 | -1) {
-    const view = state.pathView!;
+    const view = state.filteredRouteView!;
     const diagram = buildPathDiagram(getEditorGraph());
     storeViewDigits(view, diagram, findNeighbourDigits(diagram, listViewDigits(view, diagram), step)!);
     await render();
@@ -311,19 +311,19 @@ async function openDownstreamView() {
     //     await closePathView();
     //     return;
     // }
-    state.pathView = { kind: 'downstream', clickedIds: [], clickHistory: [], startDigit: 0, decisionDigits: {}, pathIds: null, shownNodeIds: [], protectedIds: [] };
+    state.filteredRouteView = { kind: 'downstream', clickedIds: [], clickHistory: [], startDigit: 0, decisionDigits: {}, pathIds: null, shownNodeIds: [], protectedIds: [] };
     await render();
     renderNodeInspector();
 }
 
 // A change from one view to the other closes the first view, then opens the second.
-async function applyPathViewChoice() {
+async function applyFilteredRouteViewChoice() {
     // Read the choice first: closing a view draws the page, which sets the menu again.
-    const choice = pathViewSelect.value;
+    const choice = filteredRouteViewSelect.value;
     // The menu gives up the focus, so keys work at once and an arrow key does not change the view.
-    pathViewSelect.blur();
-    if (state.pathView)
-        await closePathView();
+    filteredRouteViewSelect.blur();
+    if (state.filteredRouteView)
+        await closeFilteredRouteView();
     if (choice === 'onePath')
         await openOnePathView();
     if (choice === 'downstream')
@@ -332,7 +332,7 @@ async function applyPathViewChoice() {
 
 // A plain click on a block in the downstream view.
 export async function filterDownstreamView(nodeId: string) {
-    const view = state.pathView!;
+    const view = state.filteredRouteView!;
     // const nextClickedIds = addFilterClick(view.clickedIds, view.protectedIds, nodeId);
     let nextClickedIds: string[];
     if (view.shownNodeIds.includes(nodeId))
@@ -353,7 +353,7 @@ export async function filterDownstreamView(nodeId: string) {
 }
 
 async function undoFilterClick() {
-    const view = state.pathView!;
+    const view = state.filteredRouteView!;
     view.clickedIds = view.clickHistory.pop()!;
     codeBox.readOnly = isViewLimitingEdits(view);
     if (!view.clickedIds.length)
@@ -363,7 +363,7 @@ async function undoFilterClick() {
 }
 
 async function resetDownstreamFilter() {
-    const view = state.pathView!;
+    const view = state.filteredRouteView!;
     view.clickedIds = [];
     view.clickHistory = [];
     codeBox.readOnly = false;
@@ -396,8 +396,8 @@ async function renderAfterPhoneTap() {
 }
 
 // A tap on a phone button while a view is on. False means the button works as it does without a view.
-export async function handlePhoneTapInPathView(button: HTMLButtonElement): Promise<boolean> {
-    const view = state.pathView;
+export async function handlePhoneTapInFilteredRouteView(button: HTMLButtonElement): Promise<boolean> {
+    const view = state.filteredRouteView;
     if (!view)
         return false;
     const isUndo = button.dataset.undo !== undefined;
@@ -485,13 +485,13 @@ async function copyPrintCommand(pathNumber: string, options: string) {
 }
 
 function copyOnePathCommand() {
-    const view = state.pathView!;
+    const view = state.filteredRouteView!;
     const diagram = buildPathDiagram(getEditorGraph());
     copyPrintCommand(formatPathNumber(listViewDigits(view, diagram)), '');
 }
 
 function copyDownstreamCommand() {
-    const view = state.pathView!;
+    const view = state.filteredRouteView!;
     const diagram = buildPathDiagram(getEditorGraph());
     const latestId = view.clickedIds[view.clickedIds.length - 1];
     // copyPrintCommand(formatPathNumber(findRouteDigits(diagram, view.protectedIds)), ` --to ${latestId} --includeAfter`);
@@ -503,7 +503,7 @@ copyPathCommandBtn.addEventListener('click', copyOnePathCommand);
 copyDownstreamCommandBtn.addEventListener('click', copyDownstreamCommand);
 // onePathViewBtn.addEventListener('click', toggleOnePathView);
 // fullDiagramBtn.addEventListener('click', closePathView);
-pathViewSelect.addEventListener('change', applyPathViewChoice);
+filteredRouteViewSelect.addEventListener('change', applyFilteredRouteViewChoice);
 previousViewPathBtn.addEventListener('click', showPreviousViewPath);
 nextViewPathBtn.addEventListener('click', showNextViewPath);
 // downstreamViewBtn.addEventListener('click', toggleDownstreamView);

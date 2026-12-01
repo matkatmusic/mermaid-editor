@@ -56,7 +56,7 @@ export async function showOpenedFile(path: string, text: string) {
   // statusBox.textContent = path;
   statusBox.textContent = '';
   state.pathFolderHandle = null;
-  state.pathView = null;
+  state.filteredRouteView = null;
   codeBox.readOnly = false;
   state.phoneFocusNodeId = null;
   state.phoneFocusUsesDecisionContext = false;

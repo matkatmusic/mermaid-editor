@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 // import { buildPathEdges, collectDownstreamEdges, findPathByNumber, findViewEditRefusal, walkPaths } from './path-view-model.ts';
 // import type { PathView, ViewEdit } from './path-view-model.ts';
 // import { buildPathEdges, collectDownstreamEdges, findNeighbourDigits, findViewEditRefusal, listDigitMaximums, walkDigitPath } from './path-view-model.ts';
-import { addFilterClick, buildPathEdges, collectDownstreamEdges, findNeighbourDigits, findShortestRouteIds, findViewEditRefusal, listDigitMaximums, walkDigitPath } from './path-view-model.ts';
-import type { PathDiagram, PathView, ViewEdit } from './path-view-model.ts';
-import { findPrintedRoute, findRoots, findRouteDigits, formatPathNumber, listRouteAndDownstreamEdges, parsePathNumber } from './path-view-model.ts';
+import { addFilterClick, buildPathEdges, collectDownstreamEdges, findNeighbourDigits, findShortestRouteIds, findViewEditRefusal, listDigitMaximums, walkDigitPath } from './filtered-route-view-model.ts';
+import type { PathDiagram, FilteredRouteView, ViewEdit } from './filtered-route-view-model.ts';
+import { findPrintedRoute, findRoots, findRouteDigits, formatPathNumber, listRouteAndDownstreamEdges, parsePathNumber } from './filtered-route-view-model.ts';
 import { parseEditorGraph } from './editor-graph-parse.ts';
 // import type { Edge } from '../app/dom.ts';
 import type { Edge } from './editor-types.ts';
@@ -74,10 +74,10 @@ const { graph: RULE_GRAPH } = parseEditorGraph([
 const YES_PATH = ['B_START', 'Q_ASK', 'Q_CHOICE_ASK_YES', 'B_YES', 'B_END'];
 // const ONE_PATH_VIEW: PathView = { kind: 'onePath', anchorId: null, pathNumber: 1, pathIds: YES_PATH, shownNodeIds: YES_PATH, protectedIds: YES_PATH };
 // const ONE_PATH_VIEW: PathView = { kind: 'onePath', anchorId: null, startDigit: 0, decisionDigits: {}, pathIds: YES_PATH, shownNodeIds: YES_PATH, protectedIds: YES_PATH };
-const ONE_PATH_VIEW: PathView = { kind: 'onePath', clickedIds: [], clickHistory: [], startDigit: 0, decisionDigits: {}, pathIds: YES_PATH, shownNodeIds: YES_PATH, protectedIds: YES_PATH };
+const ONE_PATH_VIEW: FilteredRouteView = { kind: 'onePath', clickedIds: [], clickHistory: [], startDigit: 0, decisionDigits: {}, pathIds: YES_PATH, shownNodeIds: YES_PATH, protectedIds: YES_PATH };
 // const DOWNSTREAM_ALL_VIEW: PathView = { kind: 'downstream', anchorId: 'Q_ASK', pathNumber: null, pathIds: null, shownNodeIds: [], protectedIds: ['B_START', 'Q_ASK'] };
 // const DOWNSTREAM_ALL_VIEW: PathView = { kind: 'downstream', anchorId: 'Q_ASK', startDigit: 0, decisionDigits: {}, pathIds: null, shownNodeIds: [], protectedIds: ['B_START', 'Q_ASK'] };
-const DOWNSTREAM_VIEW: PathView = { kind: 'downstream', clickedIds: ['Q_ASK'], clickHistory: [[]], startDigit: 0, decisionDigits: {}, pathIds: null, shownNodeIds: [], protectedIds: ['B_START', 'Q_ASK'] };
+const DOWNSTREAM_VIEW: FilteredRouteView = { kind: 'downstream', clickedIds: ['Q_ASK'], clickHistory: [[]], startDigit: 0, decisionDigits: {}, pathIds: null, shownNodeIds: [], protectedIds: ['B_START', 'Q_ASK'] };
 
 function findOnePathRefusal(edit: ViewEdit, nodeId: string | null) {
     return findViewEditRefusal(ONE_PATH_VIEW, RULE_GRAPH, edit, nodeId);
@@ -234,7 +234,7 @@ test('test_previous_digits_reach_every_path_once_when_the_file_order_differs_fro
 });
 
 test('test_every_edit_is_allowed_in_the_downstream_view_with_no_filter', () => {
-    const view: PathView = { ...DOWNSTREAM_VIEW, clickedIds: [], clickHistory: [], protectedIds: [] };
+    const view: FilteredRouteView = { ...DOWNSTREAM_VIEW, clickedIds: [], clickHistory: [], protectedIds: [] };
     const edits: ViewEdit[] = ['removeNode', 'removeChoices', 'changeDestination', 'connectNodes', 'addStandaloneBlock', 'addStaticAfter', 'insertStaticAfter', 'addChoice'];
     for (const edit of edits)
         assert.equal(findViewEditRefusal(view, RULE_GRAPH, edit, 'Q_ASK'), null);

@@ -4,7 +4,7 @@ import { registerBrowserHooks, SERVER_PORT } from "../../browser-harness.ts";
 import { executeAndWaitForRender, executeExpression, send } from "../../cdp.ts";
 import { openEditorDrawer } from "../../editor-helpers.ts";
 import { EDITOR_FIXTURE_NAME } from "../../fixtures.ts";
-import { PathViewChoice, choosePathView, dispatchClickWithMouse, readErrorLog, readShownNodeIds } from "../../path-view-helpers.ts";
+import { FilteredRouteViewChoice, chooseFilteredRouteView, dispatchClickWithMouse, readErrorLog, readShownNodeIds } from "../../filtered-route-view-helpers.ts";
 import { clickNodeWithMouse, Modifier } from "../../real-input.ts";
 
 registerBrowserHooks(import.meta.url, openEditorDrawer);
@@ -43,7 +43,7 @@ async function clickButtonInView(view: string, selectedIds: string[], buttonId: 
     await send("Emulation.setDeviceMetricsOverride", { width: 1500, height: 1000, deviceScaleFactor: 1, mobile: false });
     await fetch(`http://localhost:${SERVER_PORT}/api/diagrams/${EDITOR_FIXTURE_NAME}`, { method: "PUT", body: source.join("\n") });
     await executeExpression(`loadDiagram(${JSON.stringify(EDITOR_FIXTURE_NAME)})`);
-    await choosePathView(view as typeof PathViewChoice.OnePath);
+    await chooseFilteredRouteView(view as typeof FilteredRouteViewChoice.OnePath);
     const [firstId, ...moreIds] = selectedIds;
     // A plain click starts a render; in the downstream view it also turns the filter on.
     await executeAndWaitForRender(() => clickNodeWithMouse(firstId!));
@@ -59,12 +59,12 @@ function readBodyLines() {
 
 async function assertViewStaysOnWithSelectionDrawn(view: string, selectedIds: string[]) {
     assert.equal(await readErrorLog(), "");
-    assert.equal(await executeExpression("state.pathView.kind"), view);
+    assert.equal(await executeExpression("state.filteredRouteView.kind"), view);
     const shownIds = await readShownNodeIds();
     assert.deepEqual(selectedIds.filter((id) => !shownIds.includes(id)), []);
 }
 
-for (const view of [PathViewChoice.OnePath, PathViewChoice.Downstream]) {
+for (const view of [FilteredRouteViewChoice.OnePath, FilteredRouteViewChoice.Downstream]) {
     test(`test_the_link_button_adds_the_arrow_in_the_${view}_view`, async () => {
         // A block has one outgoing arrow, so the link replaces B_R --> B_C.
         const selectedIds = ["B_R", "Q_ASK"];
@@ -100,7 +100,7 @@ for (const view of [PathViewChoice.OnePath, PathViewChoice.Downstream]) {
 
     test(`test_the_panel_drops_the_selected_block_that_leaves_the_${view}_view`, async () => {
         await clickButtonInView(view, ["B_A", "B_B", "B_C"], "multiDetachBtn", CHAIN);
-        assert.equal(await executeExpression("state.pathView.kind"), view);
+        assert.equal(await executeExpression("state.filteredRouteView.kind"), view);
         assert.equal(await executeExpression("document.getElementById('multiNodeIdList').value"), "B_A\nB_C");
     });
 
@@ -111,8 +111,8 @@ for (const view of [PathViewChoice.OnePath, PathViewChoice.Downstream]) {
 }
 
 async function assertViewIsOffWithSelectionKept(selectedIds: string[]) {
-    assert.equal(await executeExpression("state.pathView"), null);
-    assert.equal(await executeExpression("document.getElementById('pathViewSelect').value"), "all");
+    assert.equal(await executeExpression("state.filteredRouteView"), null);
+    assert.equal(await executeExpression("document.getElementById('filteredRouteViewSelect').value"), "all");
     assert.equal(await executeExpression("codeBox.readOnly"), false);
     assert.equal(await readErrorLog(), "");
     assert.equal(await executeExpression("document.getElementById('multiNodeIdList').value"), selectedIds.join("\n"));
@@ -123,8 +123,8 @@ const TWO_ROUTES = ["flowchart TD", '  B_S["S"]', '  Q_ASK{{"Ask?"}}', '  Q_CHOI
     "  B_S --> Q_ASK", "  Q_ASK --> Q_CHOICE_ASK_ONE", "  Q_ASK --> Q_CHOICE_ASK_TWO", "  Q_CHOICE_ASK_ONE --> B_X", "  B_X --> B_Y", "  Q_CHOICE_ASK_TWO --> B_Y"];
 
 test("test_the_one_block_inspector_shows_when_one_selected_block_stays_in_the_view", async () => {
-    await clickButtonInView(PathViewChoice.Downstream, ["B_X", "B_Y"], "multiSwapBtn", TWO_ROUTES);
-    assert.equal(await executeExpression("state.pathView.kind"), PathViewChoice.Downstream);
+    await clickButtonInView(FilteredRouteViewChoice.Downstream, ["B_X", "B_Y"], "multiSwapBtn", TWO_ROUTES);
+    assert.equal(await executeExpression("state.filteredRouteView.kind"), FilteredRouteViewChoice.Downstream);
     assert.equal((await readShownNodeIds()).includes("B_Y"), false);
     assert.equal(await executeExpression("multiNodeInspector.hidden"), true);
     assert.equal(await executeExpression("nodeInspector.hidden"), false);
@@ -136,7 +136,7 @@ test("test_the_downstream_view_turns_off_when_a_swap_leaves_no_route_between_the
     await send("Emulation.setDeviceMetricsOverride", { width: 1500, height: 1000, deviceScaleFactor: 1, mobile: false });
     await fetch(`http://localhost:${SERVER_PORT}/api/diagrams/${EDITOR_FIXTURE_NAME}`, { method: "PUT", body: CHAIN.join("\n") });
     await executeExpression(`loadDiagram(${JSON.stringify(EDITOR_FIXTURE_NAME)})`);
-    await choosePathView(PathViewChoice.Downstream);
+    await chooseFilteredRouteView(FilteredRouteViewChoice.Downstream);
     // Two plain clicks make B_A and B_C the clicked blocks of the view.
     await executeAndWaitForRender(() => clickNodeWithMouse("B_A"));
     await executeAndWaitForRender(() => clickNodeWithMouse("B_C"));

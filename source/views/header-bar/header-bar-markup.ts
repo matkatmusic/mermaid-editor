@@ -170,12 +170,12 @@ export const headerBarMarkup = `<div id="header">
     </div>
   </details>
   <!-- <button id="onePathViewBtn" type="button" aria-pressed="false">One path view</button> -->
-  <select id="pathViewSelect" aria-label="View">
+  <select id="filteredRouteViewSelect" aria-label="View">
     <option value="all">All paths (full diagram)</option>
     <option value="downstream">Downstream Only from clicked</option>
     <option value="onePath">One Path at a time (&lt; &gt; to cycle)</option>
   </select>
-  <span id="pathViewControls" hidden>
+  <span id="filteredRouteViewControls" hidden>
     <button id="previousViewPathBtn" type="button" aria-label="Previous path">&lt;</button>
     <output id="viewPathLabel" aria-live="polite"></output>
     <button id="nextViewPathBtn" type="button" aria-label="Next path">&gt;</button>

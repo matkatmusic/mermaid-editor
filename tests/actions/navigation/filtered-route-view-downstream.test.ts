@@ -7,7 +7,7 @@ import { openEditorDrawer, resetEditorFixture, setEditorSource } from '../../edi
 import { clickInspectorAction } from '../../inspector-helpers.ts';
 import { KeyName, Modifier, clickNodeWithMouse, pressKey } from '../../real-input.ts';
 // import { PATH_VIEW_SOURCE, clickButtonWithMouse, readErrorLog, readShownNodeIds } from '../../path-view-helpers.ts';
-import { PATH_VIEW_SOURCE, PathViewChoice, choosePathView, clickButtonWithMouse, readErrorLog, readShownNodeIds } from '../../path-view-helpers.ts';
+import { FILTERED_ROUTE_VIEW_SOURCE, FilteredRouteViewChoice, chooseFilteredRouteView, clickButtonWithMouse, readErrorLog, readShownNodeIds } from '../../filtered-route-view-helpers.ts';
 
 registerBrowserHooks(import.meta.url, openEditorDrawer);
 
@@ -17,14 +17,14 @@ const NO_NODE_IDS = ['B_END', 'B_NO', 'B_START', 'Q_ASK', 'Q_CHOICE_ASK_NO'];
 
 async function loadFullDiagram() {
     await resetEditorFixture();
-    await setEditorSource(PATH_VIEW_SOURCE);
+    await setEditorSource(FILTERED_ROUTE_VIEW_SOURCE);
     // await waitMilliseconds(500);
 }
 
 async function turnToggleOn() {
     await loadFullDiagram();
     // await clickButtonWithMouse('#downstreamViewBtn');
-    await choosePathView(PathViewChoice.Downstream);
+    await chooseFilteredRouteView(FilteredRouteViewChoice.Downstream);
 }
 
 async function clickFilter(id: string) {
@@ -60,7 +60,7 @@ function readSource(): Promise<string> {
 
 function readTogglePressed(): Promise<string> {
     // return executeExpression("document.getElementById('downstreamViewBtn').getAttribute('aria-pressed')");
-    return executeExpression("String(document.getElementById('pathViewSelect').value === 'downstream')");
+    return executeExpression("String(document.getElementById('filteredRouteViewSelect').value === 'downstream')");
 }
 
 async function assertShown(expectedIds: string[]) {
@@ -143,7 +143,7 @@ test('test_back_button_undoes_the_last_filter_click', async () => {
     await clickFilter('B_NO');
     await clickButtonWithMouse('#backDownstreamViewBtn');
     await assertShown(ALL_NODE_IDS);
-    assert.deepEqual(await readJson('pathView.clickedIds'), ['Q_ASK']);
+    assert.deepEqual(await readJson('filteredRouteView.clickedIds'), ['Q_ASK']);
 });
 
 test('test_back_after_a_route_click_restores_the_earlier_click_list', async () => {
@@ -153,7 +153,7 @@ test('test_back_after_a_route_click_restores_the_earlier_click_list', async () =
     await clickFilter('Q_ASK');
     await clickButtonWithMouse('#backDownstreamViewBtn');
     await assertShown(NO_NODE_IDS);
-    assert.deepEqual(await readJson('pathView.clickedIds'), ['Q_ASK', 'B_NO']);
+    assert.deepEqual(await readJson('filteredRouteView.clickedIds'), ['Q_ASK', 'B_NO']);
 });
 
 test('test_back_walks_each_filter_state_to_no_filter', async () => {
@@ -163,7 +163,7 @@ test('test_back_walks_each_filter_state_to_no_filter', async () => {
     await clickButtonWithMouse('#backDownstreamViewBtn');
     await clickButtonWithMouse('#backDownstreamViewBtn');
     await assertShown(ALL_NODE_IDS);
-    assert.deepEqual(await readJson('pathView.clickedIds'), []);
+    assert.deepEqual(await readJson('filteredRouteView.clickedIds'), []);
     assert.equal(await isDisabled('#backDownstreamViewBtn'), true);
 });
 
@@ -199,7 +199,7 @@ test('test_downstream_toggle_off_restores_the_full_diagram', async () => {
     await turnToggleOn();
     await clickFilter('B_YES');
     // await clickButtonWithMouse('#downstreamViewBtn');
-    await choosePathView(PathViewChoice.All);
+    await chooseFilteredRouteView(FilteredRouteViewChoice.All);
     await assertShown(ALL_NODE_IDS);
     await assertViewIsOff();
 });
@@ -207,7 +207,7 @@ test('test_downstream_toggle_off_restores_the_full_diagram', async () => {
 test('test_downstream_view_shows_no_path_buttons', async () => {
     await turnToggleOn();
     await clickFilter('B_YES');
-    assert.equal(await executeExpression("document.getElementById('pathViewControls').hidden"), true);
+    assert.equal(await executeExpression("document.getElementById('filteredRouteViewControls').hidden"), true);
     // The view menu replaced the rule "one view disables the button of the other view".
     // assert.equal(await isDisabled('#onePathViewBtn'), true);
 });
@@ -222,7 +222,7 @@ test('test_add_choice_in_the_downstream_view_keeps_the_shown_path', async () => 
     await turnToggleOn();
     await clickFilter('Q_ASK');
     await runInspectorAction('add-choice');
-    assert.deepEqual(await readJson('pathView.protectedIds'), ['B_START', 'Q_ASK']);
+    assert.deepEqual(await readJson('filteredRouteView.protectedIds'), ['B_START', 'Q_ASK']);
     assert.equal((await readShownNodeIds()).length, ALL_NODE_IDS.length + 1);
     assert.equal(await readErrorLog(), '');
 });
@@ -239,7 +239,7 @@ test('test_downstream_view_follows_a_rename_of_a_clicked_block', async () => {
     await turnToggleOn();
     await clickFilter('B_YES');
     await renameSelectedBlock('AGREED');
-    assert.deepEqual(await readJson('pathView.clickedIds'), ['B_AGREED']);
+    assert.deepEqual(await readJson('filteredRouteView.clickedIds'), ['B_AGREED']);
     assert.ok((await readShownNodeIds()).includes('B_AGREED'));
     assert.equal(await readErrorLog(), '');
 });
@@ -252,7 +252,7 @@ test('test_back_after_a_rename_restores_the_renamed_click_list', async () => {
     await selectBlock('B_YES');
     await renameSelectedBlock('AGREED');
     await clickButtonWithMouse('#backDownstreamViewBtn');
-    assert.deepEqual(await readJson('pathView.clickedIds'), ['Q_ASK', 'B_AGREED']);
+    assert.deepEqual(await readJson('filteredRouteView.clickedIds'), ['Q_ASK', 'B_AGREED']);
     assert.equal(await readErrorLog(), '');
 });
 
@@ -327,11 +327,11 @@ test('test_reset_button_unlocks_the_source_editor', async () => {
 });
 
 test('test_export_with_no_filter_leaves_the_source_editor_unlocked', async () => {
-    await fetch(`http://localhost:${SERVER_PORT}/api/diagrams/downstream-export.mmd`, { method: 'PUT', body: PATH_VIEW_SOURCE });
+    await fetch(`http://localhost:${SERVER_PORT}/api/diagrams/downstream-export.mmd`, { method: 'PUT', body: FILTERED_ROUTE_VIEW_SOURCE });
     await executeExpression("loadDiagram('downstream-export.mmd')");
     // await waitMilliseconds(500);
     // await clickButtonWithMouse('#downstreamViewBtn');
-    await choosePathView(PathViewChoice.Downstream);
+    await chooseFilteredRouteView(FilteredRouteViewChoice.Downstream);
     await executeExpression("document.getElementById('exportAllPathsBtn').click()");
     // await waitMilliseconds(1500);
     await waitForExpression("document.getElementById('status').textContent === 'Wrote 2 paths'");
@@ -396,7 +396,7 @@ test.skip('test_shift_click_in_the_downstream_view_does_not_filter', async () =>
     await turnToggleOn();
     await executeExpression('selectEditorNode(null)');
     await dispatchShiftClick('B_YES');
-    assert.deepEqual(await readJson('pathView.clickedIds'), []);
+    assert.deepEqual(await readJson('filteredRouteView.clickedIds'), []);
     await assertShown(ALL_NODE_IDS);
 });
 
@@ -405,7 +405,7 @@ test('test_command_click_selects_the_block_and_does_not_filter', async () => {
     await executeExpression('selectEditorNode(null)');
     await clickNodeWithMouse('B_YES', Modifier.Meta);
     // await waitMilliseconds(600);
-    assert.deepEqual(await readJson('pathView.clickedIds'), []);
+    assert.deepEqual(await readJson('filteredRouteView.clickedIds'), []);
     await assertShown(ALL_NODE_IDS);
     assert.equal(await executeExpression("document.querySelectorAll('#diagram .editor-selected').length"), 1);
 });

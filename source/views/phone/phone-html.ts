@@ -14,7 +14,7 @@ import { getNodeAlign } from '../../model/node-align.ts';
 import { CODE_BLOCK_STYLE, CODE_LINE_BREAK_PATTERN, FENCED_CODE_BLOCK_PATTERN } from '../../model/label-code.ts';
 // import { isViewLimitingEdits } from '../../model/path-view-model.ts';
 // import { findUndoDecisionId } from '../../actions/navigation/path-view.ts';
-import { findUndoDecisionId, isViewLimitingEdits } from '../../model/path-view-model.ts';
+import { findUndoDecisionId, isViewLimitingEdits } from '../../model/filtered-route-view-model.ts';
 import { findMainParentId, findMainPathParentId, listParentIds, listShownIds, listSideParentIds, listSidePath } from '../../model/phone-side-paths.ts';
 
 // How long after a click the phone keeps the animated border on the clicked node; matches the CSS animation length.
@@ -232,7 +232,7 @@ function buildTopBarHtml(edges: Edge[], graph: EditorGraph, rowCount: number) {
     hasChosenStart = state.phoneStartNodeId !== null;
   let canReset = canUndo || hasChosenStart || state.phoneFocusNodeId !== null;
   const canWritePath = rowCount > 0;
-  const view = state.pathView;
+  const view = state.filteredRouteView;
   if (view?.kind === 'onePath') {
     canUndo = findUndoDecisionId(view, graph) !== undefined;
     canReset = canUndo || view.startDigit !== 0;

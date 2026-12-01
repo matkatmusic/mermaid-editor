@@ -4,7 +4,7 @@ import { registerBrowserHooks, SERVER_PORT } from "../../browser-harness.ts";
 import { executeExpression, send, waitForExpression, waitForFunction } from "../../cdp.ts";
 import { dispatchNodeClick, openEditorDrawer, resetEditorFixture } from "../../editor-helpers.ts";
 import { EDITOR_FIXTURE_NAME, editorFixtureSource } from "../../fixtures.ts";
-import { dispatchClickWithMouse } from "../../path-view-helpers.ts";
+import { dispatchClickWithMouse } from "../../filtered-route-view-helpers.ts";
 
 registerBrowserHooks(import.meta.url);
 
@@ -137,14 +137,14 @@ test("test_the_phone_button_has_the_text_Phone_and_the_style_of_the_dark_button"
 for (const view of ["all", "onePath"]) {
     test(`test_the_dark_button_is_the_last_part_at_the_right_edge_of_the_header_in_the_${view}_view`, async () => {
         await startAtDefaults();
-        await executeExpression(`(() => { const select = document.getElementById('pathViewSelect'); select.value = '${view}'; select.dispatchEvent(new Event('change')); })()`);
+        await executeExpression(`(() => { const select = document.getElementById('filteredRouteViewSelect'); select.value = '${view}'; select.dispatchEvent(new Event('change')); })()`);
         const gaps = await executeExpression<{ edge: number; nearest: number }>(`(() => {
             const button = document.getElementById('lightDarkModeBtn').getBoundingClientRect();
             const header = document.getElementById('header');
             const others = [...header.children].filter((each) => each.id !== 'status' && each.id !== 'lightDarkModeBtn' && each.checkVisibility()).map((each) => each.getBoundingClientRect().right);
             return { edge: header.getBoundingClientRect().right - button.right, nearest: button.left - Math.max(...others) };
         })()`);
-        await executeExpression("(() => { const select = document.getElementById('pathViewSelect'); select.value = 'all'; select.dispatchEvent(new Event('change')); })()");
+        await executeExpression("(() => { const select = document.getElementById('filteredRouteViewSelect'); select.value = 'all'; select.dispatchEvent(new Event('change')); })()");
         assert.ok(Math.abs(gaps.edge - 8) <= 1, JSON.stringify(gaps));
         assert.ok(gaps.nearest >= 0, JSON.stringify(gaps));
     });

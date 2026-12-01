@@ -3,7 +3,7 @@ import { parseEditorGraph } from '../../model/editor-graph-parse.ts';
 import { NotInDiagramReason } from '../../model/source-search.ts';
 import { moveNodeToViewportCenter } from '../../views/main-diagram/zoom.ts';
 import { showNotInDiagramPopup } from '../../views/main-diagram/not-in-diagram-popup.ts';
-import { isNodeDrawn } from './path-view.ts';
+import { isNodeDrawn } from './filtered-route-view.ts';
 
 function scrollBlockIntoView(id: string) {
     if (!isNodeDrawn(id)) {

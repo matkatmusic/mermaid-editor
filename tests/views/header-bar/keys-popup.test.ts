@@ -4,7 +4,7 @@ import { registerBrowserHooks } from "../../browser-harness.ts";
 import { executeExpression, send, waitForExpression } from "../../cdp.ts";
 import { resetEditorFixture } from "../../editor-helpers.ts";
 import { clickNodeWithMouse, getHighlightedNodeIds, KeyName, pressKey } from "../../real-input.ts";
-import { dispatchClickWithMouse } from "../../path-view-helpers.ts";
+import { dispatchClickWithMouse } from "../../filtered-route-view-helpers.ts";
 import { KEY_GROUPS } from "../../../source/views/header-bar/key-list.ts";
 
 registerBrowserHooks(import.meta.url);

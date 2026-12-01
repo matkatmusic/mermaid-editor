@@ -2,7 +2,7 @@
 // import type { Edge } from '../app/dom.ts';
 import type { Edge } from './editor-types.ts';
 // import { phonePath, state } from '../app/state.ts';
-import { choicesOf } from './path-view-model.ts';
+import { choicesOf } from './filtered-route-view-model.ts';
 import type { PhoneViewState } from './phone-render.ts';
 
 export function parentOf(id: string, edges: Edge[]) {

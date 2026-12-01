@@ -6,7 +6,7 @@ import { buildSourceWithNodesSwapped } from '../../model/source-edit.ts';
 import { renderNodeInspector } from '../../views/inspector/node-inspector.ts';
 import { renderEditorSelection } from '../../views/main-diagram/render-helpers.ts';
 // import { refuseEditInPathView } from '../navigation/path-view.ts';
-import { isNodeDrawn } from '../navigation/path-view.ts';
+import { isNodeDrawn } from '../navigation/filtered-route-view.ts';
 import { setNodeClass } from './class-defs.ts';
 // import { buildSourceWithArrowAdded } from './editor-connect.ts';
 // import { buildSourceWithNodesLinked } from './editor-connect.ts';

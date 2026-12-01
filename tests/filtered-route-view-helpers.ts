@@ -4,16 +4,16 @@ import { executeAndWaitForRender, executeExpression, send } from './cdp.ts';
 import { resetEditorFixture } from './editor-helpers.ts';
 
 // The option values of the view menu in the header bar.
-export const PathViewChoice = { All: 'all', Downstream: 'downstream', OnePath: 'onePath' } as const;
-type PathViewChoiceValue = (typeof PathViewChoice)[keyof typeof PathViewChoice];
+export const FilteredRouteViewChoice = { All: 'all', Downstream: 'downstream', OnePath: 'onePath' } as const;
+type FilteredRouteViewChoiceValue = (typeof FilteredRouteViewChoice)[keyof typeof FilteredRouteViewChoice];
 
 // A user's choice in the view menu: the menu has the focus and fires one change event.
-export async function choosePathView(choice: PathViewChoiceValue) {
-    await executeAndWaitForRender(() => executeExpression(`(() => { const menu = document.getElementById('pathViewSelect'); menu.focus(); menu.value = '${choice}'; menu.dispatchEvent(new Event('change', { bubbles: true })); })()`));
+export async function chooseFilteredRouteView(choice: FilteredRouteViewChoiceValue) {
+    await executeAndWaitForRender(() => executeExpression(`(() => { const menu = document.getElementById('filteredRouteViewSelect'); menu.focus(); menu.value = '${choice}'; menu.dispatchEvent(new Event('change', { bubbles: true })); })()`));
 }
 
 // Two paths and one decision.
-export const PATH_VIEW_SOURCE = [
+export const FILTERED_ROUTE_VIEW_SOURCE = [
     'flowchart TD',
     '  B_START["Start"]',
     '  Q_ASK{{"Ask?"}}',
@@ -31,7 +31,7 @@ export const PATH_VIEW_SOURCE = [
     '  B_NO --> B_END',
 ].join('\n');
 
-export async function loadPathViewSource(source: string = PATH_VIEW_SOURCE) {
+export async function loadFilteredRouteViewSource(source: string = FILTERED_ROUTE_VIEW_SOURCE) {
     await resetEditorFixture();
     await executeExpression(`showOpenedFile('/tmp/path-view.mmd', ${JSON.stringify(source)})`);
     // await waitMilliseconds(1000);

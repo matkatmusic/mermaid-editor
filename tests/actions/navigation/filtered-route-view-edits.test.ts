@@ -8,14 +8,14 @@ import { EDITOR_FIXTURE_NAME } from '../../fixtures.ts';
 import { clickInspectorAction } from '../../inspector-helpers.ts';
 import { KeyName, clickNodeWithMouse, pressKey } from '../../real-input.ts';
 // import { PATH_VIEW_SOURCE, clickButtonWithMouse, readErrorLog, readShownEdgeIds, readShownNodeIds } from '../../path-view-helpers.ts';
-import { PATH_VIEW_SOURCE, PathViewChoice, choosePathView, clickButtonWithMouse, readErrorLog, readShownEdgeIds, readShownNodeIds } from '../../path-view-helpers.ts';
+import { FILTERED_ROUTE_VIEW_SOURCE, FilteredRouteViewChoice, chooseFilteredRouteView, clickButtonWithMouse, readErrorLog, readShownEdgeIds, readShownNodeIds } from '../../filtered-route-view-helpers.ts';
 
 registerBrowserHooks(import.meta.url, openEditorDrawer);
 
 const YES_NODE_IDS = ['B_END', 'B_START', 'B_YES', 'Q_ASK', 'Q_CHOICE_ASK_YES'];
 
 // A second decision that only the No path reaches.
-const TWO_DECISION_SOURCE = PATH_VIEW_SOURCE.replace('  B_NO --> B_END', [
+const TWO_DECISION_SOURCE = FILTERED_ROUTE_VIEW_SOURCE.replace('  B_NO --> B_END', [
     '  Q_SECOND{{"Second?"}}',
     '  Q_CHOICE_SECOND_YES["Yes"]',
     '  B_NO --> Q_SECOND',
@@ -23,12 +23,12 @@ const TWO_DECISION_SOURCE = PATH_VIEW_SOURCE.replace('  B_NO --> B_END', [
     '  Q_CHOICE_SECOND_YES --> B_END',
 ].join('\n'));
 
-async function turnViewOn(source: string = PATH_VIEW_SOURCE) {
+async function turnViewOn(source: string = FILTERED_ROUTE_VIEW_SOURCE) {
     await resetEditorFixture();
     await setEditorSource(source);
     // await waitMilliseconds(500);
     // await clickButtonWithMouse('#onePathViewBtn');
-    await choosePathView(PathViewChoice.OnePath);
+    await chooseFilteredRouteView(FilteredRouteViewChoice.OnePath);
 }
 
 async function selectBlock(id: string) {
@@ -88,7 +88,7 @@ test('test_rename_of_a_decision_in_a_view_keeps_its_digit', async () => {
     await clickButtonWithMouse('#nextViewPathBtn');
     await selectBlock('Q_ASK');
     await renameSelectedBlock('DONE');
-    assert.equal(await executeExpression('pathView.decisionDigits.Q_DONE'), 1);
+    assert.equal(await executeExpression('filteredRouteView.decisionDigits.Q_DONE'), 1);
     assert.equal(await readPathLabel(), 'Path 0x01');
     assert.equal(await readErrorLog(), '');
 });

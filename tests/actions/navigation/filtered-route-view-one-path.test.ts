@@ -5,11 +5,11 @@ import { registerBrowserHooks } from '../../browser-harness.ts';
 import { executeExpression } from '../../cdp.ts';
 import { openEditorDrawer, resetEditorFixture } from '../../editor-helpers.ts';
 // import { PATH_VIEW_SOURCE, clickButtonWithMouse, loadPathViewSource, readErrorLog, readShownEdgeIds, readShownNodeIds } from '../../path-view-helpers.ts';
-import { PathViewChoice, choosePathView } from '../../path-view-helpers.ts';
-import { PATH_VIEW_SOURCE, clickButtonWithMouse, dispatchClickWithMouse, loadPathViewSource,readErrorLog, readShownEdgeIds, readShownNodeIds } from '../../path-view-helpers.ts';
+import { FilteredRouteViewChoice, chooseFilteredRouteView } from '../../filtered-route-view-helpers.ts';
+import { FILTERED_ROUTE_VIEW_SOURCE, clickButtonWithMouse, dispatchClickWithMouse, loadFilteredRouteViewSource,readErrorLog, readShownEdgeIds, readShownNodeIds } from '../../filtered-route-view-helpers.ts';
 // import { walkPaths } from '../path-view-model.ts';
-import { findNeighbourDigits, walkDigitPath } from '../../../source/model/path-view-model.ts';
-import type { PathDiagram } from '../../../source/model/path-view-model.ts';
+import { findNeighbourDigits, walkDigitPath } from '../../../source/model/filtered-route-view-model.ts';
+import type { PathDiagram } from '../../../source/model/filtered-route-view-model.ts';
 // import type { Edge } from '../../../source/app/dom.ts';
 import type { Edge } from '../../../source/model/editor-types.ts';
 
@@ -17,7 +17,7 @@ registerBrowserHooks(import.meta.url, openEditorDrawer);
 
 // The No branch is hidden on Path 1; its block has a size, a note and a class.
 const HIDDEN_DETAIL_SOURCE = [
-    PATH_VIEW_SOURCE,
+    FILTERED_ROUTE_VIEW_SOURCE,
     '  %% ==props==: {"blockId":"B_NO","width":240,"height":80,"note":"hidden note"}',
     '  classDef warm fill:#f00,stroke:#000',
     '  class B_NO warm',
@@ -50,12 +50,12 @@ const LOOP_SOURCE = [
 ].join('\n');
 
 async function turnViewOn(source: string = HIDDEN_DETAIL_SOURCE) {
-    await loadPathViewSource(source);
+    await loadFilteredRouteViewSource(source);
     // B_NO is hidden on Path 1; the loop source has no B_NO.
     if (source === HIDDEN_DETAIL_SOURCE)
         await executeExpression("selectEditorNode('B_NO')");
     // await clickButtonWithMouse('#onePathViewBtn');
-    await choosePathView(PathViewChoice.OnePath);
+    await chooseFilteredRouteView(FilteredRouteViewChoice.OnePath);
 }
 
 function readText(id: string): Promise<string> {
@@ -67,9 +67,9 @@ function readProperty(id: string, property: string): Promise<unknown> {
 }
 
 async function assertViewIsOff() {
-    assert.equal(await readProperty('pathViewControls', 'hidden'), true);
+    assert.equal(await readProperty('filteredRouteViewControls', 'hidden'), true);
     // assert.equal(await executeExpression("document.getElementById('onePathViewBtn').getAttribute('aria-pressed')"), 'false');
-    assert.equal(await executeExpression("document.getElementById('pathViewSelect').value"), 'all');
+    assert.equal(await executeExpression("document.getElementById('filteredRouteViewSelect').value"), 'all');
     assert.equal(await readErrorLog(), '');
 }
 
@@ -86,7 +86,7 @@ async function replaceSourceAndRender(from: string, to: string) {
 // });
 
 test('test_every_digit_path_is_an_export_all_path', async () => {
-    await loadPathViewSource(LOOP_SOURCE);
+    await loadFilteredRouteViewSource(LOOP_SOURCE);
     const edges: Edge[] = [['S', 'Q'], ['Q', 'A'], ['A', 'Q'], ['Q', 'B'], ['B', 'Q'], ['Q', 'E'], ['T', 'Q']];
     // const exported: string[][] = await executeExpression(`JSON.stringify(listAllPathIds(${JSON.stringify(edges)}))`).then(JSON.parse);
     const exported: string[][] = await executeExpression<string>(`JSON.stringify(listAllPathIds(${JSON.stringify(edges)}))`).then(JSON.parse);
@@ -116,7 +116,7 @@ test('test_one_path_toggle_draws_only_the_arrows_of_the_first_path', async () =>
 test('test_all_paths_choice_closes_the_one_path_view', async () => {
     await turnViewOn();
     // await clickButtonWithMouse('#onePathViewBtn');
-    await choosePathView(PathViewChoice.All);
+    await chooseFilteredRouteView(FilteredRouteViewChoice.All);
     assert.deepEqual(await readShownNodeIds(), ALL_NODE_IDS);
     await assertViewIsOff();
 });
@@ -130,10 +130,10 @@ test('test_all_paths_choice_closes_the_one_path_view', async () => {
 // });
 
 test('test_one_path_view_leaves_the_source_unchanged', async () => {
-    await loadPathViewSource(HIDDEN_DETAIL_SOURCE);
+    await loadFilteredRouteViewSource(HIDDEN_DETAIL_SOURCE);
     const before = await executeExpression('codeBox.value');
     // await clickButtonWithMouse('#onePathViewBtn');
-    await choosePathView(PathViewChoice.OnePath);
+    await chooseFilteredRouteView(FilteredRouteViewChoice.OnePath);
     assert.equal(await executeExpression('codeBox.value'), before);
     assert.equal(await readErrorLog(), '');
 });
@@ -146,8 +146,8 @@ test('test_path_label_reads_all_zeros', async () => {
 });
 
 test('test_path_controls_are_hidden_when_no_view_is_on', async () => {
-    await loadPathViewSource();
-    assert.equal(await executeExpression("document.getElementById('pathViewControls').getClientRects().length"), 0);
+    await loadFilteredRouteViewSource();
+    assert.equal(await executeExpression("document.getElementById('filteredRouteViewControls').getClientRects().length"), 0);
 });
 
 test('test_functions_only_is_disabled_while_a_view_is_on', async () => {
@@ -174,7 +174,7 @@ test('test_loading_another_diagram_turns_the_view_off', async () => {
 
 test('test_opening_a_file_turns_the_view_off', async () => {
     await turnViewOn();
-    await executeExpression(`showOpenedFile('/tmp/path-view-other.mmd', ${JSON.stringify(PATH_VIEW_SOURCE)})`);
+    await executeExpression(`showOpenedFile('/tmp/path-view-other.mmd', ${JSON.stringify(FILTERED_ROUTE_VIEW_SOURCE)})`);
     // await waitMilliseconds(800);
     await assertViewIsOff();
 });
@@ -216,7 +216,7 @@ test('test_path_buttons_reach_both_orders_of_a_loop_with_the_same_blocks', async
     // for (let pathNumber = 1; pathNumber <= 5; pathNumber++) {
     for (let pathNumber = 1; pathNumber <= 3; pathNumber++) {
         // const pathIds: string[] = await executeExpression('JSON.stringify(pathView.pathIds)').then(JSON.parse);
-        const pathIds: string[] = await executeExpression<string>('JSON.stringify(pathView.pathIds)').then(JSON.parse);
+        const pathIds: string[] = await executeExpression<string>('JSON.stringify(filteredRouteView.pathIds)').then(JSON.parse);
         choiceOrders.push(pathIds.filter((id) => id.startsWith('Q_CHOICE')).join(' '));
         assert.equal(await readErrorLog(), '');
         // if (pathNumber < 5)

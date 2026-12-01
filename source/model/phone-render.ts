@@ -3,7 +3,7 @@ import type { Edge } from './editor-types.ts';
 import type { EditorGraph, EditorNode } from './editor-types.ts';
 // import { phonePath, state } from '../app/state.ts';
 import { choicesOf, parentOf } from './graph-slice.ts';
-import { findRoots } from './path-view-model.ts';
+import { findRoots } from './filtered-route-view-model.ts';
 
 // Every start node (no incoming edge), in the order the edges list them.
 // export function findRoots(edges: Edge[]) {

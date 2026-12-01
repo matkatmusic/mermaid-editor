@@ -10,8 +10,8 @@ import { executeExpression, waitForExpression } from '../../cdp.ts';
 import { openEditorDrawer, resetEditorFixture } from '../../editor-helpers.ts';
 import { clickNodeWithMouse } from '../../real-input.ts';
 // import { PATH_VIEW_SOURCE, clickButtonWithMouse, readShownNodeIds } from '../../path-view-helpers.ts';
-import { PathViewChoice, choosePathView } from '../../path-view-helpers.ts';
-import { PATH_VIEW_SOURCE, clickButtonWithMouse, dispatchClickWithMouse, readShownNodeIds } from '../../path-view-helpers.ts';
+import { FilteredRouteViewChoice, chooseFilteredRouteView } from '../../filtered-route-view-helpers.ts';
+import { FILTERED_ROUTE_VIEW_SOURCE, clickButtonWithMouse, dispatchClickWithMouse, readShownNodeIds } from '../../filtered-route-view-helpers.ts';
 import { parseEditorGraph } from '../../../source/model/editor-graph-parse.ts';
 
 registerBrowserHooks(import.meta.url, openEditorDrawer);
@@ -41,7 +41,7 @@ const LOOP_SOURCE = [
 
 // The command runs the tool on a real file, so each test opens a file that exists; its folder name has a space.
 // async function openDiagramFile() {
-async function openDiagramFile(source: string = PATH_VIEW_SOURCE) {
+async function openDiagramFile(source: string = FILTERED_ROUTE_VIEW_SOURCE) {
     const file = join(mkdtempSync(join(tmpdir(), 'copy command ')), 'diagram.mmd');
     // writeFileSync(file, PATH_VIEW_SOURCE);
     writeFileSync(file, source);
@@ -88,7 +88,7 @@ test('test_copy_command_buttons_are_hidden_with_no_view', async () => {
 test('test_one_path_copy_button_copies_the_command_for_the_shown_path', async () => {
     const file = await openDiagramFile();
     // await clickButtonWithMouse('#onePathViewBtn');
-    await choosePathView(PathViewChoice.OnePath);
+    await chooseFilteredRouteView(FilteredRouteViewChoice.OnePath);
     await clickButtonWithMouse('#nextViewPathBtn');
     // await clickButtonWithMouse('#copyPathCommandBtn');
     await dispatchClickWithMouse('#copyPathCommandBtn');
@@ -99,7 +99,7 @@ test('test_one_path_copy_button_copies_the_command_for_the_shown_path', async ()
 test('test_copied_one_path_command_prints_the_shown_path_to_its_last_choice', async () => {
     await openDiagramFile();
     // await clickButtonWithMouse('#onePathViewBtn');
-    await choosePathView(PathViewChoice.OnePath);
+    await chooseFilteredRouteView(FilteredRouteViewChoice.OnePath);
     await clickButtonWithMouse('#nextViewPathBtn');
     // await clickButtonWithMouse('#copyPathCommandBtn');
     await dispatchClickWithMouse('#copyPathCommandBtn');
@@ -111,7 +111,7 @@ test('test_copied_one_path_command_prints_the_shown_path_to_its_last_choice', as
 test('test_downstream_copy_button_copies_the_command_for_the_clicked_route', async () => {
     const file = await openDiagramFile();
     // await clickButtonWithMouse('#downstreamViewBtn');
-    await choosePathView(PathViewChoice.Downstream);
+    await chooseFilteredRouteView(FilteredRouteViewChoice.Downstream);
     await clickFilter('B_NO');
     // The block click copies the block ID; this test reads only what the button copies.
     await executeExpression('window.copied = []');
@@ -124,7 +124,7 @@ test('test_downstream_copy_button_copies_the_command_for_the_clicked_route', asy
 test('test_copied_downstream_command_prints_the_blocks_on_screen', async () => {
     await openDiagramFile();
     // await clickButtonWithMouse('#downstreamViewBtn');
-    await choosePathView(PathViewChoice.Downstream);
+    await chooseFilteredRouteView(FilteredRouteViewChoice.Downstream);
     await clickFilter('Q_ASK');
     await clickFilter('B_NO');
     const shownIds = await readShownNodeIds();
@@ -140,7 +140,7 @@ test('test_copied_downstream_command_prints_the_blocks_on_screen', async () => {
 test('test_downstream_copy_button_is_disabled_with_no_filter', async () => {
     await openDiagramFile();
     // await clickButtonWithMouse('#downstreamViewBtn');
-    await choosePathView(PathViewChoice.Downstream);
+    await chooseFilteredRouteView(FilteredRouteViewChoice.Downstream);
     assert.equal(await isDisabled('copyDownstreamCommandBtn'), true);
     await clickFilter('B_NO');
     assert.equal(await isDisabled('copyDownstreamCommandBtn'), false);
@@ -152,12 +152,12 @@ test('test_copy_buttons_are_disabled_for_a_diagram_with_no_file', async () => {
     await openDiagramFile();
     await executeExpression('loadedPath = null');
     // await clickButtonWithMouse('#onePathViewBtn');
-    await choosePathView(PathViewChoice.OnePath);
+    await chooseFilteredRouteView(FilteredRouteViewChoice.OnePath);
     assert.equal(await isDisabled('copyPathCommandBtn'), true);
     // await clickButtonWithMouse('#fullDiagramBtn');
-    await choosePathView(PathViewChoice.All);
+    await chooseFilteredRouteView(FilteredRouteViewChoice.All);
     // await clickButtonWithMouse('#downstreamViewBtn');
-    await choosePathView(PathViewChoice.Downstream);
+    await chooseFilteredRouteView(FilteredRouteViewChoice.Downstream);
     await clickFilter('B_NO');
     assert.equal(await isDisabled('copyDownstreamCommandBtn'), true);
 });
@@ -165,7 +165,7 @@ test('test_copy_buttons_are_disabled_for_a_diagram_with_no_file', async () => {
 test('test_downstream_copy_button_is_disabled_for_a_route_with_no_path_number', async () => {
     await openDiagramFile(LOOP_SOURCE);
     // await clickButtonWithMouse('#downstreamViewBtn');
-    await choosePathView(PathViewChoice.Downstream);
+    await chooseFilteredRouteView(FilteredRouteViewChoice.Downstream);
     await clickFilter('B_A');
     assert.equal(await isDisabled('copyDownstreamCommandBtn'), false);
     await clickFilter('B_END');

@@ -1,7 +1,7 @@
 import { codeBox } from './dom.ts';
 import type { PendingRemoval } from '../model/editor-types.ts';
 import { DEFAULT_DRAWER_FONT_SIZE_PX, DEFAULT_INSPECTOR_FONT_SIZE_PX } from '../model/editor-types.ts';
-import type { PathView } from '../model/path-view-model.ts';
+import type { FilteredRouteView } from '../model/filtered-route-view-model.ts';
 
 export const MAIN_ZOOM_STEP = 10;
 // export const MIN_MAIN_ZOOM = 20;
@@ -45,7 +45,7 @@ export const state = {
   drawerFontSizePx: DEFAULT_DRAWER_FONT_SIZE_PX,
   inspectorFontSizePx: DEFAULT_INSPECTOR_FONT_SIZE_PX,
   functionsOnly: false,
-  pathView: null as PathView | null, // the main view draws one path while this is set
+  filteredRouteView: null as FilteredRouteView | null, // the main view draws one path while this is set
   selectedEditorNodeId: null as string | null,
   selectedSubgraphId: null as string | null, // selectedEditorNodeId is null while a subgraph is selected, so no block action reads it
   multiSelectedNodeIds: [] as string[], // two or more Cmd-clicked nodes; selectedEditorNodeId is null while this has entries

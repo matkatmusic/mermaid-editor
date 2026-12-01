@@ -38,7 +38,7 @@ export async function loadDiagram(name: string) {
   // statusBox.textContent = state.loadedPath ?? '';
   statusBox.textContent = '';
   phonePath.length = 0;
-  state.pathView = null;
+  state.filteredRouteView = null;
   codeBox.readOnly = false;
   state.phoneFocusNodeId = null;
   state.phoneFocusUsesDecisionContext = false;
@@ -89,7 +89,7 @@ async function resetEditorToNewDiagram() {
   state.phoneFocusUsesDecisionContext = false;
   state.phonePreviewChoiceId = null;
   state.diagramScale = null;
-  state.pathView = null;
+  state.filteredRouteView = null;
   codeBox.readOnly = false;
   state.currentDecisionId = null;
   applyTypeMetadata(null);

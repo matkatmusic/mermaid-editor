@@ -32,10 +32,10 @@ export function collectDownstreamEdges(anchorId: string, edges: Edge[]): Edge[] 
     return downstreamEdges;
 }
 
-export type PathViewKind = 'onePath' | 'downstream';
+export type FilteredRouteViewKind = 'onePath' | 'downstream';
 
-export interface PathView {
-    kind: PathViewKind;
+export interface FilteredRouteView {
+    kind: FilteredRouteViewKind;
     // anchorId: string | null;
     // The downstream view's filter clicks in click order; empty in the one-path view.
     clickedIds: string[];
@@ -103,7 +103,7 @@ export type ViewEdit = 'removeNode' | 'removeChoices' | 'changeDestination' | 'c
 
 
 // A view limits edits, but the downstream view does not before its first filter click.
-export function isViewLimitingEdits(view: PathView | null): view is PathView {
+export function isViewLimitingEdits(view: FilteredRouteView | null): view is FilteredRouteView {
     if (!view)
         return false;
     if (view.kind === 'onePath')
@@ -112,7 +112,7 @@ export function isViewLimitingEdits(view: PathView | null): view is PathView {
 }
 
 // False when no start block leads through the clicked blocks, in the order of the clicks.
-export function hasViewRoute(view: PathView, graph: EditorGraph): boolean {
+export function hasViewRoute(view: FilteredRouteView, graph: EditorGraph): boolean {
     const { startIds, edges } = buildPathDiagram(graph);
     if (!startIds.length)
         return false;
@@ -129,7 +129,7 @@ export function hasViewRoute(view: PathView, graph: EditorGraph): boolean {
 }
 
 // The reason an edit is refused while a view is on; null means the edit is allowed.
-export function findViewEditRefusal(view: PathView | null, graph: EditorGraph, edit: ViewEdit, nodeId: string | null): string | null {
+export function findViewEditRefusal(view: FilteredRouteView | null, graph: EditorGraph, edit: ViewEdit, nodeId: string | null): string | null {
     // if (!view)
     //     return null;
     if (!isViewLimitingEdits(view))
@@ -484,14 +484,14 @@ export function findRouteDigits(diagram: PathDiagram, routeIds: string[]): numbe
 }
 
 // The view's number in this diagram. A digit that names no choice any more becomes 0.
-export function listViewDigits(view: PathView, diagram: PathDiagram): number[] {
+export function listViewDigits(view: FilteredRouteView, diagram: PathDiagram): number[] {
     const maximums = listDigitMaximums(diagram);
     const storedDigits = [view.startDigit, ...diagram.decisionIds.map((id) => view.decisionDigits[id] ?? 0)];
     return storedDigits.map((digit, i) => digit > maximums[i] ? 0 : digit);
 }
 
 // The last decision on the one path that does not take its first choice. The start digit does not count.
-export function findUndoDecisionId(view: PathView, graph: EditorGraph): string | undefined {
+export function findUndoDecisionId(view: FilteredRouteView, graph: EditorGraph): string | undefined {
     const answeredIds = view.protectedIds.slice(0, -1).filter((id) => graph.nodes.get(id)!.kind === 'question');
     const changedIds = answeredIds.filter((id) => view.decisionDigits[id] !== 0);
     return changedIds[changedIds.length - 1];

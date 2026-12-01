@@ -14,7 +14,7 @@ import { createDecisionAfter, createStaticAfter } from './editor-insert-after.ts
 import { destinationSelect, diagramBox, nodeLevelSelect, nodeNotesInput, nodeTextInput, outputBox } from '../../app/dom.ts';
 import { buildSourceWithNodeProps } from '../../model/node-props.ts';
 import { buildSourceWithoutNodeSize } from '../../model/node-size.ts';
-import { refuseEditInPathView } from '../navigation/path-view.ts';
+import { refuseEditInFilteredRouteView } from '../navigation/filtered-route-view.ts';
 import type { EditorGraph } from '../../model/editor-types.ts';
 import { buildSubgraphTitledSource, findSubgraph } from '../../model/subgraph.ts';
 
@@ -172,7 +172,7 @@ export function applyDestination(destination: string) {
 }
 
 export function applyDestinationSelection() {
-  if (refuseEditInPathView('changeDestination', null))
+  if (refuseEditInFilteredRouteView('changeDestination', null))
     return;
   applyDestination(destinationSelect.value);
 }

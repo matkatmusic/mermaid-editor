@@ -29,8 +29,8 @@ import { showDestinationInInput } from './destination-picker.ts';
 import { ACTION_ICONS } from './action-icons.ts';
 // import { disableRefusedButtons } from '../../actions/navigation/path-view.ts';
 // import { isViewLimitingEdits } from '../../model/path-view-model.ts';
-import { findViewEditRefusal, isViewLimitingEdits } from '../../model/path-view-model.ts';
-import type { ViewEdit } from '../../model/path-view-model.ts';
+import { findViewEditRefusal, isViewLimitingEdits } from '../../model/filtered-route-view-model.ts';
+import type { ViewEdit } from '../../model/filtered-route-view-model.ts';
 
 // function beginInlineEdit(nodeEl: Element, id: string, kind: EditorNodeKind) {
 //   const label = nodeEl.querySelector('.nodeLabel') as HTMLElement | null;
@@ -143,7 +143,7 @@ function disableRefusedButtons(buttons: HTMLButtonElement[], graph: EditorGraph,
     const edit = VIEW_EDIT_BY_ACTION[button.dataset.action!];
     if (!edit)
       continue;
-    const refusal = findViewEditRefusal(state.pathView, graph, edit, nodeId);
+    const refusal = findViewEditRefusal(state.filteredRouteView, graph, edit, nodeId);
     if (!refusal)
       continue;
     button.disabled = true;
@@ -331,9 +331,9 @@ export function renderNodeInspector() {
   nodeInspectorActions.replaceChildren(...actions);
   const hasDestination = node.kind !== 'question';
   destinationRow.hidden = !hasDestination;
-  // A path view does not allow a new destination.
+  // A filtered route view does not allow a new destination.
   // if (state.pathView)
-  if (isViewLimitingEdits(state.pathView))
+  if (isViewLimitingEdits(state.filteredRouteView))
     destinationRow.hidden = true;
   destinationSelect.replaceChildren();
   if (hasDestination) {

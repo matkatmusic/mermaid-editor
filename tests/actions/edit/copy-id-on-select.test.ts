@@ -4,7 +4,7 @@ import { registerBrowserHooks, SERVER_PORT } from '../../browser-harness.ts';
 import { executeExpression, send, waitForEditorAction, waitForExpression, waitForFunction } from '../../cdp.ts';
 import { dispatchNodeClick, openEditorDrawer, resetEditorFixture, selectEditorNode, setEditorSource } from '../../editor-helpers.ts';
 import { clickNodeWithMouse, Modifier } from '../../real-input.ts';
-import { dispatchClickWithMouse } from '../../path-view-helpers.ts';
+import { dispatchClickWithMouse } from '../../filtered-route-view-helpers.ts';
 import { typeSearch } from '../../search-helpers.ts';
 
 registerBrowserHooks(import.meta.url);

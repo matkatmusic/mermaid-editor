@@ -23,8 +23,8 @@ import { openWalkBackDialog } from '../../views/inspector/walk-back-dialog.ts';
 import { setNodeAlignment, setNodeJustification } from './editor-node-align.ts';
 import { resetNodeSize } from './editor-node-size.ts';
 import type { Alignment, Justification } from '../../model/node-align.ts';
-import { isViewLimitingEdits } from '../../model/path-view-model.ts';
-import { isNodeDrawn } from '../navigation/path-view.ts';
+import { isViewLimitingEdits } from '../../model/filtered-route-view-model.ts';
+import { isNodeDrawn } from '../navigation/filtered-route-view.ts';
 
 // The first click of a double click selects the node, the inspector grows and the diagram moves up to about 12 px.
 // So "on the text" is decided at the first press, where the user aimed, not at the double click.
@@ -91,9 +91,9 @@ function dispatchInspectorAction(event: MouseEvent) {
   // else if (action === 'add-decision-after')
   //   applyDestination(NEW_DECISION_DESTINATION);
   else if (action === 'add-decision-after') {
-    // applyDestination replaces the destination; a path view keeps the end point, so the decision goes into the arrow.
+    // applyDestination replaces the destination; a filtered route view keeps the end point, so the decision goes into the arrow.
     // if (state.pathView) {
-    if (isViewLimitingEdits(state.pathView)) {
+    if (isViewLimitingEdits(state.filteredRouteView)) {
       if (!state.selectedEditorNodeId)
         return;
       setEditorActionPromise(insertDecisionAfterNode(state.selectedEditorNodeId, getEditorGraph()));

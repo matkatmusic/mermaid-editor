@@ -6,7 +6,7 @@ import { executeAndWaitForRender, executeExpression } from '../../cdp.ts';
 import { openEditorDrawer, resetEditorFixture, setEditorSource } from '../../editor-helpers.ts';
 import { clickNodeWithMouse } from '../../real-input.ts';
 // import { PATH_VIEW_SOURCE, clickButtonWithMouse, readErrorLog, readShownNodeIds } from '../../path-view-helpers.ts';
-import { PATH_VIEW_SOURCE, PathViewChoice, choosePathView, clickButtonWithMouse, readErrorLog, readShownNodeIds } from '../../path-view-helpers.ts';
+import { FILTERED_ROUTE_VIEW_SOURCE, FilteredRouteViewChoice, chooseFilteredRouteView, clickButtonWithMouse, readErrorLog, readShownNodeIds } from '../../filtered-route-view-helpers.ts';
 
 registerBrowserHooks(import.meta.url, openEditorDrawer);
 
@@ -31,22 +31,22 @@ const LOOP_SOURCE = [
     '  B_B --> Q_LOOP',
 ].join('\n');
 
-async function loadFullDiagram(source: string = PATH_VIEW_SOURCE) {
+async function loadFullDiagram(source: string = FILTERED_ROUTE_VIEW_SOURCE) {
     await resetEditorFixture();
     await setEditorSource(source);
     // await waitMilliseconds(500);
 }
 
-async function turnOnePathViewOn(source: string = PATH_VIEW_SOURCE) {
+async function turnOnePathViewOn(source: string = FILTERED_ROUTE_VIEW_SOURCE) {
     await loadFullDiagram(source);
     // await clickButtonWithMouse('#onePathViewBtn');
-    await choosePathView(PathViewChoice.OnePath);
+    await chooseFilteredRouteView(FilteredRouteViewChoice.OnePath);
 }
 
 async function turnDownstreamToggleOn() {
     await loadFullDiagram();
     // await clickButtonWithMouse('#downstreamViewBtn');
-    await choosePathView(PathViewChoice.Downstream);
+    await chooseFilteredRouteView(FilteredRouteViewChoice.Downstream);
 }
 
 async function clickBlock(id: string) {
@@ -147,7 +147,7 @@ test('test_downstream_toggle_with_no_filter_leaves_the_phone_view_unchanged', as
     await loadFullDiagram();
     const before = await readPhoneIds('[data-node-id]');
     // await clickButtonWithMouse('#downstreamViewBtn');
-    await choosePathView(PathViewChoice.Downstream);
+    await chooseFilteredRouteView(FilteredRouteViewChoice.Downstream);
     assert.deepEqual(await readPhoneIds('[data-node-id]'), before);
 });
 
@@ -156,7 +156,7 @@ test('test_phone_choice_tap_in_the_downstream_view_filters_on_that_choice', asyn
     await clickBlock('Q_ASK');
     await tapPhone(CHOOSE_NO);
     // assert.deepEqual(await readJson('pathView.clickedIds'), ['Q_ASK', 'Q_CHOICE_ASK_NO']);
-    assert.deepEqual(await readJson<string[]>('pathView.clickedIds'), ['Q_ASK', 'Q_CHOICE_ASK_NO']);
+    assert.deepEqual(await readJson<string[]>('filteredRouteView.clickedIds'), ['Q_ASK', 'Q_CHOICE_ASK_NO']);
     assert.equal(await readErrorLog(), '');
 });
 
@@ -164,7 +164,7 @@ test('test_phone_choice_tap_with_no_filter_starts_the_filter', async () => {
     await turnDownstreamToggleOn();
     await tapPhone(CHOOSE_NO);
     // assert.deepEqual(await readJson('pathView.clickedIds'), ['Q_CHOICE_ASK_NO']);
-    assert.deepEqual(await readJson<string[]>('pathView.clickedIds'), ['Q_CHOICE_ASK_NO']);
+    assert.deepEqual(await readJson<string[]>('filteredRouteView.clickedIds'), ['Q_CHOICE_ASK_NO']);
 });
 
 // test('test_phone_revert_tap_with_no_filter_starts_the_filter', async () => {
@@ -180,7 +180,7 @@ test('test_phone_revert_tap_in_the_downstream_view_filters_on_its_decision', asy
     await clickBlock('B_YES');
     await tapPhone(REVERT_TO_NO);
     // assert.deepEqual(await readJson('pathView.clickedIds'), ['Q_ASK']);
-    assert.deepEqual(await readJson<string[]>('pathView.clickedIds'), ['Q_ASK']);
+    assert.deepEqual(await readJson<string[]>('filteredRouteView.clickedIds'), ['Q_ASK']);
     assert.equal(await readErrorLog(), '');
 });
 
@@ -190,7 +190,7 @@ test('test_back_after_a_phone_revert_tap_restores_the_earlier_click_list', async
     await tapPhone(REVERT_TO_NO);
     await clickButtonWithMouse('#backDownstreamViewBtn');
     // assert.deepEqual(await readJson('pathView.clickedIds'), ['B_YES']);
-    assert.deepEqual(await readJson<string[]>('pathView.clickedIds'), ['B_YES']);
+    assert.deepEqual(await readJson<string[]>('filteredRouteView.clickedIds'), ['B_YES']);
 });
 
 test('test_phone_choice_tap_on_an_earlier_decision_switches_the_branch', async () => {
@@ -199,7 +199,7 @@ test('test_phone_choice_tap_on_an_earlier_decision_switches_the_branch', async (
     await clickButtonWithMouse('#nextDecisionBtn');
     await tapPhone(CHOOSE_NO);
     // assert.deepEqual(await readJson('pathView.clickedIds'), ['Q_ASK', 'Q_CHOICE_ASK_NO']);
-    assert.deepEqual(await readJson<string[]>('pathView.clickedIds'), ['Q_ASK', 'Q_CHOICE_ASK_NO']);
+    assert.deepEqual(await readJson<string[]>('filteredRouteView.clickedIds'), ['Q_ASK', 'Q_CHOICE_ASK_NO']);
     assert.ok((await readShownNodeIds()).includes('B_NO'));
     assert.equal(await readErrorLog(), '');
 });
@@ -211,7 +211,7 @@ test('test_back_after_a_branch_switch_restores_the_dropped_clicks', async () => 
     await tapPhone(CHOOSE_NO);
     await clickButtonWithMouse('#backDownstreamViewBtn');
     // assert.deepEqual(await readJson('pathView.clickedIds'), ['B_YES']);
-    assert.deepEqual(await readJson<string[]>('pathView.clickedIds'), ['B_YES']);
+    assert.deepEqual(await readJson<string[]>('filteredRouteView.clickedIds'), ['B_YES']);
 });
 
 test('test_phone_undo_with_a_filter_does_the_view_back', async () => {
@@ -220,7 +220,7 @@ test('test_phone_undo_with_a_filter_does_the_view_back', async () => {
     await clickBlock('B_NO');
     await tapPhone('[data-undo]');
     // assert.deepEqual(await readJson('pathView.clickedIds'), ['Q_ASK']);
-    assert.deepEqual(await readJson<string[]>('pathView.clickedIds'), ['Q_ASK']);
+    assert.deepEqual(await readJson<string[]>('filteredRouteView.clickedIds'), ['Q_ASK']);
 });
 
 test('test_phone_reset_with_a_filter_does_the_view_reset', async () => {
@@ -228,20 +228,20 @@ test('test_phone_reset_with_a_filter_does_the_view_reset', async () => {
     await clickBlock('B_YES');
     await tapPhone('[data-reset-decisions]');
     // assert.deepEqual(await readJson('[pathView.clickedIds, pathView.clickHistory]'), [[], []]);
-    assert.deepEqual(await readJson<[string[], string[][]]>('[pathView.clickedIds, pathView.clickHistory]'), [[], []]);
+    assert.deepEqual(await readJson<[string[], string[][]]>('[filteredRouteView.clickedIds, filteredRouteView.clickHistory]'), [[], []]);
     // assert.equal(await executeExpression("document.getElementById('downstreamViewBtn').getAttribute('aria-pressed')"), 'true');
-    assert.equal(await executeExpression("document.getElementById('pathViewSelect').value"), 'downstream');
+    assert.equal(await executeExpression("document.getElementById('filteredRouteViewSelect').value"), 'downstream');
 });
 
 test('test_phone_undo_with_no_filter_removes_the_last_phone_answer', async () => {
     await loadFullDiagram();
     await tapPhone(CHOOSE_YES);
     // await clickButtonWithMouse('#downstreamViewBtn');
-    await choosePathView(PathViewChoice.Downstream);
+    await chooseFilteredRouteView(FilteredRouteViewChoice.Downstream);
     await tapPhone('[data-undo]');
     assert.deepEqual(await readPhoneIds('.phone-choice-chosen'), []);
     // assert.deepEqual(await readJson('pathView.clickedIds'), []);
-    assert.deepEqual(await readJson<string[]>('pathView.clickedIds'), []);
+    assert.deepEqual(await readJson<string[]>('filteredRouteView.clickedIds'), []);
 });
 
 // test('test_phone_undo_tap_in_the_one_path_view_keeps_the_shown_path', async () => {
@@ -261,7 +261,7 @@ test('test_phone_undo_with_no_filter_removes_the_last_phone_answer', async () =>
 // });
 
 // A second decision that only the No answer reaches.
-const SECOND_DECISION_SOURCE = PATH_VIEW_SOURCE.replace('  B_NO --> B_END', [
+const SECOND_DECISION_SOURCE = FILTERED_ROUTE_VIEW_SOURCE.replace('  B_NO --> B_END', [
     '  Q_SECOND{{"Second?"}}',
     '  Q_CHOICE_SECOND_A["A"]',
     '  Q_CHOICE_SECOND_B["B"]',
@@ -287,10 +287,10 @@ test('test_phone_revert_tap_with_no_filter_starts_no_filter', async () => {
     await loadFullDiagram();
     await tapPhone(CHOOSE_YES);
     // await clickButtonWithMouse('#downstreamViewBtn');
-    await choosePathView(PathViewChoice.Downstream);
+    await chooseFilteredRouteView(FilteredRouteViewChoice.Downstream);
     await tapPhone(REVERT_TO_NO);
     // assert.deepEqual(await readJson('pathView.clickedIds'), []);
-    assert.deepEqual(await readJson<string[]>('pathView.clickedIds'), []);
+    assert.deepEqual(await readJson<string[]>('filteredRouteView.clickedIds'), []);
     assert.deepEqual(await readPhoneIds('.phone-choice-chosen'), ['Q_CHOICE_ASK_NO']);
 });
 
@@ -341,7 +341,7 @@ test('test_phone_undo_with_a_filter_and_no_answered_decision_does_the_view_back'
     assert.equal(await isPhoneButtonDisabled('[data-undo]'), false);
     await tapPhone('[data-undo]');
     // assert.deepEqual(await readJson('pathView.clickedIds'), []);
-    assert.deepEqual(await readJson<string[]>('pathView.clickedIds'), []);
+    assert.deepEqual(await readJson<string[]>('filteredRouteView.clickedIds'), []);
 });
 
 test('test_phone_view_shows_the_start_after_back_empties_the_filter', async () => {
@@ -394,7 +394,7 @@ test('test_phone_undo_is_greyed_out_in_the_one_path_view_when_every_decision_dig
     assert.equal(await isPhoneButtonDisabled('[data-write-path]'), false);
 });
 
-const TWO_START_SOURCE = PATH_VIEW_SOURCE.replace('  B_START --> Q_ASK', [
+const TWO_START_SOURCE = FILTERED_ROUTE_VIEW_SOURCE.replace('  B_START --> Q_ASK', [
     '  B_START --> Q_ASK',
     '  B_OTHER["Other"]',
     '  B_OTHER --> Q_ASK',

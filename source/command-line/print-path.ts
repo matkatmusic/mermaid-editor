@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { parseEditorGraph } from '../model/editor-graph-parse.ts';
 import { buildSourceWithPropsLines } from '../model/file-format.ts';
-import { buildPathDiagram, findPrintedRoute, listRouteAndDownstreamEdges, parsePathNumber } from '../model/path-view-model.ts';
+import { buildPathDiagram, findPrintedRoute, listRouteAndDownstreamEdges, parsePathNumber } from '../model/filtered-route-view-model.ts';
 import { buildPathSource, buildSubsetSource } from '../model/subset-source.ts';
 
 // const USAGE = 'Usage: bun print-path.ts <diagram.mmd> --path 0x01A [--to <blockId>] [--includeAfter]';

@@ -11,7 +11,7 @@ import { setEditorActionPromise } from './editor-actions.ts';
 import { diagramBox, outputBox } from '../../app/dom.ts';
 // import { moveNodeToViewportCenter } from '../navigation/decision-nav.ts';
 import { moveNodeToViewportCenter } from '../../views/main-diagram/zoom.ts';
-import { isViewLimitingEdits } from '../../model/path-view-model.ts';
+import { isViewLimitingEdits } from '../../model/filtered-route-view-model.ts';
 
 export async function createStaticAfter(sourceId: string, graph: EditorGraph) {
   const staticId = getNextEditorId('B_NEW', graph);
@@ -57,9 +57,9 @@ export async function insertDecisionAfterNode(sourceId: string, graph: EditorGra
   //   `  ${decisionId} --> ${yesId}`,
   //   `  ${decisionId} --> ${noId}`,
   // ];
-  // A path view keeps the old end point, so the new decision gets one choice there.
+  // A filtered route view keeps the old end point, so the new decision gets one choice there.
   // const isViewOn = state.pathView !== null;
-  const isViewOn = isViewLimitingEdits(state.pathView);
+  const isViewOn = isViewLimitingEdits(state.filteredRouteView);
   const newLines = [`  ${decisionId}{{"New Decision"}}`, `  ${yesId}["Yes"]`];
   if (!isViewOn)
     newLines.push(`  ${noId}["No"]`);

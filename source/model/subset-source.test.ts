@@ -6,7 +6,7 @@ import { parseEditorGraph } from './editor-graph-parse.ts';
 import { buildDownstreamSource, buildOnePathSource, buildPathSource, buildSubsetSource } from './subset-source.ts';
 // import type { Edge } from '../app/dom.ts';
 import type { Edge } from './editor-types.ts';
-import type { PathView } from './path-view-model.ts';
+import type { FilteredRouteView } from './filtered-route-view-model.ts';
 
 const SOURCE = [
     'flowchart LR',
@@ -95,7 +95,7 @@ const BRANCH_SOURCE = [
     '  Q_CHOICE_NO --> B_END',
 ].join('\n');
 
-function buildSecondChoiceView(): PathView {
+function buildSecondChoiceView(): FilteredRouteView {
     return { kind: 'onePath', clickedIds: [], clickHistory: [], startDigit: 0, decisionDigits: { Q_ASK: 1 }, pathIds: null, shownNodeIds: [], protectedIds: [] };
 }
 

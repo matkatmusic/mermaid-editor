@@ -4,7 +4,7 @@ import { SERVER_PORT, registerBrowserHooks } from "../../browser-harness.ts";
 import { executeAndWaitForRender, executeExpression } from "../../cdp.ts";
 import { EDITOR_FIXTURE_NAME } from "../../fixtures.ts";
 import { dispatchNodeClick } from "../../editor-helpers.ts";
-import { PathViewChoice, choosePathView } from "../../path-view-helpers.ts";
+import { FilteredRouteViewChoice, chooseFilteredRouteView } from "../../filtered-route-view-helpers.ts";
 import { computeContrastRatio } from "../../../source/model/node-level.ts";
 import type { Rgb } from "../../../source/model/node-level.ts";
 
@@ -145,14 +145,14 @@ test('test_a_hatched_block_keeps_its_hatch_in_the_level_shade', async () => {
     assert.match((await readLook('B_HATCH')).fill, /url\(.*unclassed-stripe-pattern-level-1.*\)/);
 });
 
-test('test_a_path_view_shows_the_level_marks', async () => {
+test('test_a_filtered_route_view_shows_the_level_marks', async () => {
     await openLevels();
-    await choosePathView(PathViewChoice.OnePath);
+    await chooseFilteredRouteView(FilteredRouteViewChoice.OnePath);
     // The first path ends at the block with no level; the next path ends at the level 1 block.
     await executeAndWaitForRender(() => executeExpression("document.getElementById('nextViewPathBtn').click()"));
     assert.equal((await readLook('B_L1')).badgeText, '⇧1');
     assert.equal((await readLook('B_L1')).strokeWidth, 2);
-    await choosePathView(PathViewChoice.All);
+    await chooseFilteredRouteView(FilteredRouteViewChoice.All);
 });
 
 test('test_the_minimap_draws_one_box_for_each_block_with_a_level', async () => {

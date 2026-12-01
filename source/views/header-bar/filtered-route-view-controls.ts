@@ -1,21 +1,21 @@
 // import { backDownstreamViewBtn, copyDownstreamCommandBtn, copyPathCommandBtn, downstreamViewBtn, downstreamViewControls, functionsOnlyToggle, nextViewPathBtn, onePathViewBtn, pathViewControls, previousViewPathBtn, viewPathLabel } from '../../app/dom.ts';
-import { backDownstreamViewBtn, copyDownstreamCommandBtn, copyPathCommandBtn, downstreamViewControls, functionsOnlyToggle, nextViewPathBtn, pathViewControls, pathViewSelect, previousViewPathBtn, viewPathLabel } from '../../app/dom.ts';
+import { backDownstreamViewBtn, copyDownstreamCommandBtn, copyPathCommandBtn, downstreamViewControls, functionsOnlyToggle, nextViewPathBtn, filteredRouteViewControls, filteredRouteViewSelect, previousViewPathBtn, viewPathLabel } from '../../app/dom.ts';
 import { state } from '../../app/state.ts';
-import { findNeighbourDigits, formatPathNumber } from '../../model/path-view-model.ts';
-import type { PathDiagram } from '../../model/path-view-model.ts';
+import { findNeighbourDigits, formatPathNumber } from '../../model/filtered-route-view-model.ts';
+import type { PathDiagram } from '../../model/filtered-route-view-model.ts';
 
-export function renderPathViewControls() {
-    const view = state.pathView;
+export function renderFilteredRouteViewControls() {
+    const view = state.filteredRouteView;
     const isOnePath = view?.kind === 'onePath';
     const isDownstream = view?.kind === 'downstream';
-    pathViewControls.hidden = !isOnePath;
+    filteredRouteViewControls.hidden = !isOnePath;
     // onePathViewBtn.setAttribute('aria-pressed', String(isOnePath));
     // onePathViewBtn.disabled = state.functionsOnly || isDownstream;
     downstreamViewControls.hidden = !isDownstream;
     // downstreamViewBtn.setAttribute('aria-pressed', String(isDownstream));
     // downstreamViewBtn.disabled = state.functionsOnly || isOnePath;
-    pathViewSelect.value = view?.kind ?? 'all';
-    pathViewSelect.disabled = state.functionsOnly;
+    filteredRouteViewSelect.value = view?.kind ?? 'all';
+    filteredRouteViewSelect.disabled = state.functionsOnly;
     backDownstreamViewBtn.disabled = !view?.clickHistory.length;
     functionsOnlyToggle.disabled = !!view;
     // A copy button needs a file for the command, and the downstream one needs a clicked route.
