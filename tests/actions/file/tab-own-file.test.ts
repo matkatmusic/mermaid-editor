@@ -95,9 +95,18 @@ async function reloadFirstPage() {
 }
 
 // The server only reads and writes a path it got from the Open dialog or the last-opened file; this seeds it the second way.
-async function allowServerToUsePath(path: string) {
-    writeFileSync(join(SHARED_DIAGRAMS_DIR, ".last-opened.json"), JSON.stringify({ path }));
-    await fetch(`http://localhost:${SERVER_PORT}/api/last-opened`);
+async function allowServerToUsePath(path: string, runBeforeRequest: () => Promise<unknown> = async () => {}) {
+    // writeFileSync(join(SHARED_DIAGRAMS_DIR, ".last-opened.json"), JSON.stringify({ path }));
+    // await fetch(`http://localhost:${SERVER_PORT}/api/last-opened`);
+    // A page's GET of a named diagram writes the same file, so seed again until the server answers with this path.
+    for (let attempt = 0; attempt < 20; attempt++) {
+        writeFileSync(join(SHARED_DIAGRAMS_DIR, ".last-opened.json"), JSON.stringify({ path }));
+        await runBeforeRequest();
+        const lastOpened = await (await fetch(`http://localhost:${SERVER_PORT}/api/last-opened`)).json() as { path?: string };
+        if (lastOpened.path === path)
+            return;
+    }
+    throw new Error(`the server did not answer with the seeded path ${path} in 20 attempts`);
 }
 
 function makeDiagramFile(directory: string, fileName: string, nodeId: string) {
@@ -105,6 +114,23 @@ function makeDiagramFile(directory: string, fileName: string, nodeId: string) {
     writeFileSync(path, `flowchart TD\n  ${nodeId}["${nodeId}"]\n`);
     return path;
 }
+
+// A page's watcher can read a named diagram late, and that GET writes the last-opened file again.
+test("test_the_server_may_use_a_seeded_path_after_a_late_read_of_a_named_diagram", async () => {
+    const directory = mkdtempSync(join(tmpdir(), "seed-race-"));
+    const file = makeDiagramFile(directory, "raced.mmd", "B_RACED");
+    // Step: one GET of a named diagram lands between the seed write and the seed request.
+    let requestCount = 0;
+    const readNamedDiagramOnce = async () => {
+        requestCount++;
+        if (requestCount === 1)
+            await fetch(`http://localhost:${SERVER_PORT}/api/diagrams/${EDITOR_FIXTURE_NAME}`);
+    };
+    await allowServerToUsePath(file, readNamedDiagramOnce);
+    // Step: the server accepts the seeded path.
+    const reply = await fetch(`http://localhost:${SERVER_PORT}/api/opened-file?path=${encodeURIComponent(file)}`);
+    assert.equal(reply.status, 200);
+});
 
 // A hidden page draws no frames and gets little processor time, so every step on it can take longer than its wait.
 test("test_the_first_page_stays_visible_while_a_second_page_is_open", async () => {
