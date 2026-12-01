@@ -44,13 +44,13 @@ interface CenterDistance {
 
 // Starts the page again. The tab history names the file that was loaded before; null is a tab with no history.
 async function startPageAgain(tabFile: PreviousFile | null, lastOpenedFile: PreviousFile) {
+    // The old page's start ends with an open watcher or with the message. Before that, the start can change the tab history.
+    await waitForExpression(`state.watcher?.readyState === 1 || ${IS_MESSAGE_SHOWN}`);
     if (tabFile)
         await executeExpression(`sessionStorage.setItem('tabOpenedFile', ${JSON.stringify(JSON.stringify(tabFile))})`);
     else
         await executeExpression("sessionStorage.removeItem('tabOpenedFile')");
     // The old page's watcher reads its diagram late, and that read writes the last-opened file.
-    // The old page's start ends with an open watcher or with the message.
-    await waitForExpression(`state.watcher?.readyState === 1 || ${IS_MESSAGE_SHOWN}`);
     await executeExpression("state.watcher?.close()");
     // await waitMilliseconds(300);
     await waitForExpression("window.openReadCount === 0");
