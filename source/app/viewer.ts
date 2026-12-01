@@ -70,8 +70,7 @@ async function loadLastOpened() {
   }
   const response = await fetch('/api/last-opened');
   if (response.status === 204)
-    // return loadDiagram('accountability.mmd');
-    return loadPreviousDiagram('accountability.mmd');
+    return loadDiagram('accountability.mmd');
   if (response.status === 404)
     return showOpenFileMessage();
   // const saved = await response.json();

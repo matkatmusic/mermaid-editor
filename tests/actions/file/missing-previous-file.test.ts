@@ -42,6 +42,9 @@ async function assertPageShowsOpenAFile() {
     assert.equal(await executeExpression("document.getElementById('openFileMessage').textContent"), "Open a file");
     assert.equal(await executeExpression("codeBox.value"), "");
     assert.equal(await executeExpression("document.getElementById('error').textContent"), "");
+    // Step: the area holds no drawing and does not scroll, so the message stays where it is.
+    assert.equal(await executeExpression("document.querySelector('#diagram svg')"), null);
+    assert.equal(await executeExpression("(() => { const area = document.getElementById('output'); return area.scrollHeight <= area.clientHeight && area.scrollWidth <= area.clientWidth; })()"), true, "the area scrolls");
     // Step: the message is in the center of the main diagram area.
     const distance = await executeExpression<CenterDistance>(`(() => {
         const textRange = document.createRange();

@@ -50,7 +50,9 @@ export const mainDiagramStyle = `  #output { flex: 1; min-width: 0; height: 100%
   #minimapView { fill: rgba(120,120,220,0.35); }
   /* The message fills the visible part of #output, so its text is in the center of it. */
   #openFileMessage { width: 100cqw; height: 100cqh; display: grid; place-content: center; color: var(--text-quiet); font: 20px sans-serif; }
-  #openFileMessage[hidden] { display: none; }`;
+  #openFileMessage[hidden] { display: none; }
+  /* The empty drawing and error box have padding, which would let the user scroll the message away. */
+  #openFileMessage:not([hidden]) ~ * { display: none; }`;
 
 export const mainDiagramMarkup = `    <div id="multiSelectBadge" hidden></div>
     <div id="notInDiagramPopup" hidden></div>
