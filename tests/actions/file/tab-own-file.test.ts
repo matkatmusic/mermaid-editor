@@ -37,13 +37,20 @@ async function openSecondPage(): Promise<SecondPage> {
     });
     let nextId = 1;
     // const pending = new Map<number, (result: any) => void>();
-    const pending = new Map<number, (result: unknown) => void>();
+    // const pending = new Map<number, (result: unknown) => void>();
+    const pending = new Map<number, { method: string; resolve: (result: unknown) => void; reject: (error: Error) => void }>();
     socket.addEventListener("message", (event) => {
         // const message = JSON.parse(event.data as string);
-        const message = JSON.parse(event.data as string) as { id: number; result: unknown };
+        // const message = JSON.parse(event.data as string) as { id: number; result: unknown };
+        const message = JSON.parse(event.data as string) as { id: number; result: unknown; error?: { message: string } };
         if (pending.has(message.id)) {
-            pending.get(message.id)!(message.result);
+            // pending.get(message.id)!(message.result);
+            const sent = pending.get(message.id)!;
             pending.delete(message.id);
+            if (message.error)
+                sent.reject(new Error(`CDP ${sent.method} failed: ${message.error.message}`));
+            else
+                sent.resolve(message.result);
         }
     });
     // A tab that never answers (a native dialog blocks it) must fail the call, not wait forever.
@@ -51,7 +58,8 @@ async function openSecondPage(): Promise<SecondPage> {
     const sendToPage = <Result = unknown>(method: string, params: Record<string, unknown> = {}) => new Promise<Result>((resolve, reject) => {
         const id = nextId++;
         // pending.set(id, resolve);
-        pending.set(id, resolve as (result: unknown) => void);
+        // pending.set(id, resolve as (result: unknown) => void);
+        pending.set(id, { method, resolve: resolve as (result: unknown) => void, reject });
         setTimeout(() => {
             if (pending.delete(id))
                 reject(new Error(`CDP ${method} got no reply within 15000ms`));
@@ -149,6 +157,12 @@ test("test_the_second_page_evaluate_fails_when_the_page_expression_throws", asyn
     const tabB = await openSecondPage();
     // Step: the page expression throws, so the call fails with the text of the page error.
     await assert.rejects(tabB.evaluate("(() => { throw new Error('second page fault'); })()"), /page expression failed: Error: second page fault/);
+});
+
+test("test_the_second_page_send_fails_when_chrome_refuses_the_command", async () => {
+    const tabB = await openSecondPage();
+    // Step: Chrome refuses to give a symbol by value, so the call fails with the method name and the text of the Chrome error.
+    await assert.rejects(tabB.evaluate("Symbol('refused')"), /CDP Runtime\.evaluate failed: Object couldn't be returned by value/);
 });
 
 test("test_each_tab_keeps_shows_and_saves_its_own_opened_file", async () => {
