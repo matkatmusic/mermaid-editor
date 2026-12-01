@@ -23,6 +23,8 @@ async function clickNewButton() {
     await resetEditorFixture();
     // await executeExpression("document.getElementById('newBtn').click()");
     // await waitMilliseconds(1000);
+    // An edit in a new document opens the save window; here the user closes it with no choice.
+    await executeExpression("window.showSaveFilePicker = async () => { throw new DOMException('closed with no choice', 'AbortError'); }");
     await executeAndWaitForRender(() => executeExpression("document.getElementById('newBtn').click()"));
 }
 
