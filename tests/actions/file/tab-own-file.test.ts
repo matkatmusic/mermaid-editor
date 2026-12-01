@@ -59,7 +59,13 @@ async function openSecondPage(): Promise<SecondPage> {
         socket.send(JSON.stringify({ id, method, params }));
     });
     // const evaluate = async (expression: string) => (await sendToPage("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true })).result.value;
-    const evaluate = async (expression: string) => (await sendToPage<{ result: { value: string } }>("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true })).result.value;
+    // const evaluate = async (expression: string) => (await sendToPage<{ result: { value: string } }>("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true })).result.value;
+    const evaluate = async (expression: string) => {
+        const { result, exceptionDetails } = await sendToPage<{ result: { value: string }; exceptionDetails?: { text: string; exception?: { description?: string } } }>("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true });
+        if (exceptionDetails)
+            throw new Error(`page expression failed: ${exceptionDetails.exception?.description ?? exceptionDetails.text}\nexpression: ${expression}`);
+        return result.value;
+    };
     const close = async () => {
         socket.close();
         await fetch(`http://localhost:${CDP_PORT}/json/close/${target.id}`, { signal: AbortSignal.timeout(5000) });
@@ -137,6 +143,12 @@ test("test_the_server_may_use_a_seeded_path_after_a_late_read_of_a_named_diagram
 test("test_the_first_page_stays_visible_while_a_second_page_is_open", async () => {
     await openSecondPage();
     assert.equal(await executeExpression("document.visibilityState"), "visible");
+});
+
+test("test_the_second_page_evaluate_fails_when_the_page_expression_throws", async () => {
+    const tabB = await openSecondPage();
+    // Step: the page expression throws, so the call fails with the text of the page error.
+    await assert.rejects(tabB.evaluate("(() => { throw new Error('second page fault'); })()"), /page expression failed: Error: second page fault/);
 });
 
 test("test_each_tab_keeps_shows_and_saves_its_own_opened_file", async () => {
