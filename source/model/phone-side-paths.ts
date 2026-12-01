@@ -36,6 +36,38 @@ export function findMainParentId(previousRow: Row | undefined, nodeId: string) {
     return previousRow.chosenChoiceId;
 }
 
+// The node and every node above it. The search does not go up past stopId.
+function listAncestorIds(nodeId: string, edges: Edge[], stopId: string) {
+    const ancestorIds = new Set([nodeId]);
+    // A Set gives the ids added during the loop too.
+    for (const id of ancestorIds) {
+        if (id === stopId)
+            continue;
+        for (const parentId of listParentIds(id, edges))
+            ancestorIds.add(parentId);
+    }
+    return ancestorIds;
+}
+
+// The parents that start a side path: no ancestor in common with the main path, or with another parent when there is no main path.
+export function listSideParentIds(nodeId: string, mainParentId: string | undefined, edges: Edge[]) {
+    const parentIds = listParentIds(nodeId, edges);
+    const hasMainPath = parentIds.some((id) => id === mainParentId);
+    return parentIds.filter((parentId) => {
+        if (parentId === mainParentId)
+            return false;
+        const ancestorIds = listAncestorIds(parentId, edges, nodeId);
+        const otherIds = hasMainPath ? [mainParentId!] : parentIds.filter((id) => id !== parentId);
+        return otherIds.every((otherId) => {
+            const otherAncestorIds = listAncestorIds(otherId, edges, nodeId);
+            // The main path goes on into the node itself, so a parent that comes from the node shares it.
+            if (hasMainPath)
+                otherAncestorIds.add(nodeId);
+            return ![...ancestorIds].some((id) => otherAncestorIds.has(id));
+        });
+    });
+}
+
 // The nodes of one side path, top first. It follows the first parent that is not on screen yet.
 export function listSidePath(parentId: string, edges: Edge[], shownIds: Set<string>) {
     const sidePath: string[] = [];

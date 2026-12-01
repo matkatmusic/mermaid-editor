@@ -15,7 +15,7 @@ import { CODE_BLOCK_STYLE, CODE_LINE_BREAK_PATTERN, FENCED_CODE_BLOCK_PATTERN } 
 // import { isViewLimitingEdits } from '../../model/path-view-model.ts';
 // import { findUndoDecisionId } from '../../actions/navigation/path-view.ts';
 import { findUndoDecisionId, isViewLimitingEdits } from '../../model/path-view-model.ts';
-import { findMainParentId, listParentIds, listShownIds, listSidePath } from '../../model/phone-side-paths.ts';
+import { findMainParentId, listParentIds, listShownIds, listSideParentIds, listSidePath } from '../../model/phone-side-paths.ts';
 
 // How long after a click the phone keeps the animated border on the clicked node; matches the CSS animation length.
 const PHONE_CLICKED_BORDER_MS = 3000;
@@ -160,9 +160,10 @@ function buildSideAreaHtml(nodeId: string, mainParentId: string | undefined, sho
     return '';
   const paths: string[] = [];
   const buttons: string[] = [];
-  for (const parentId of parentIds) {
-    if (parentId === mainParentId)
-      continue;
+  // for (const parentId of parentIds) {
+  //   if (parentId === mainParentId)
+  //     continue;
+  for (const parentId of listSideParentIds(nodeId, mainParentId, edges)) {
     const sidePath = listSidePath(parentId, edges, shownIds);
     if (sidePath.length === 0)
       continue;

@@ -4,6 +4,8 @@ import { registerBrowserHooks } from "../../browser-harness.ts";
 import { executeExpression, waitForExpression } from "../../cdp.ts";
 import { openEditorDrawer, resetEditorFixture } from "../../editor-helpers.ts";
 import { clickNodeWithMouse } from "../../real-input.ts";
+import type { Edge } from "../../../source/model/editor-types.ts";
+import { listSideParentIds } from "../../../source/model/phone-side-paths.ts";
 
 registerBrowserHooks(import.meta.url, openEditorDrawer);
 
@@ -125,6 +127,51 @@ test("test_a_choice_that_is_already_on_the_phone_gives_no_badge", async () => {
     await executeExpression("document.querySelector('#phoneDiagram [data-choose=Q_CHOICE_ASK_YES]').click()");
     await waitForExpression("document.querySelector('#phoneDiagram [data-node-id=B_END]') !== null");
     assert.equal(await executeExpression("document.querySelectorAll('#phoneDiagram [data-side-toggle]').length"), 0);
+});
+
+const LONG_BRANCHES = [
+    "B_A --> Q_ASK",
+    'Q_ASK{"Ask?"}',
+    'Q_CHOICE_ASK_YES["Yes"]',
+    'Q_CHOICE_ASK_NO["No"]',
+    "Q_ASK --> Q_CHOICE_ASK_YES --> B_Y1 --> B_Y2 --> B_END",
+    "Q_ASK --> Q_CHOICE_ASK_NO --> B_N1 --> B_N2 --> B_END",
+];
+
+// Answers YES and waits for the block where the branches join.
+async function walkYesToTheEnd(lines: string[]) {
+    await openWalk(lines);
+    await executeExpression("document.querySelector('#phoneDiagram [data-choose=Q_CHOICE_ASK_YES]').click()");
+    await waitForExpression("document.querySelector('#phoneDiagram [data-node-id=B_END]') !== null");
+}
+
+function listSideButtonTexts() {
+    return executeExpression<string>("JSON.stringify([...document.querySelectorAll('#phoneDiagram [data-side-toggle]')].map(el => el.textContent))").then(JSON.parse);
+}
+
+test("test_long_branches_that_join_again_give_no_badge", async () => {
+    await walkYesToTheEnd(LONG_BRANCHES);
+    assert.deepEqual(await listSideButtonTexts(), []);
+});
+
+test("test_only_the_parent_with_no_common_ancestor_with_the_main_path_gets_a_badge", async () => {
+    await walkYesToTheEnd([...LONG_BRANCHES, "B_OTHER --> B_END"]);
+    assert.deepEqual(await listSideButtonTexts(), ["(1)"]);
+});
+
+test("test_with_no_main_path_parents_with_a_common_ancestor_get_no_badge", () => {
+    const edges: Edge[] = [["Q", "YES"], ["Q", "NO"], ["YES", "X"], ["NO", "X"], ["SIDE", "X"]];
+    assert.deepEqual(listSideParentIds("X", undefined, edges), ["SIDE"]);
+});
+
+test("test_a_loop_from_below_the_node_to_the_main_path_keeps_the_side_badge", () => {
+    const edges: Edge[] = [["A", "X"], ["SIDE", "X"], ["X", "A"]];
+    assert.deepEqual(listSideParentIds("X", "A", edges), ["SIDE"]);
+});
+
+test("test_a_parent_that_comes_from_the_node_itself_gets_no_badge", () => {
+    const edges: Edge[] = [["A", "X"], ["X", "BACK"], ["BACK", "X"]];
+    assert.deepEqual(listSideParentIds("X", "A", edges), []);
 });
 
 test("test_a_tap_on_a_side_node_selects_it_and_starts_the_phone_walk_there", async () => {
