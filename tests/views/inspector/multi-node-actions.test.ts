@@ -14,6 +14,8 @@ const SOURCE = [
     '  B_TWO["Two"]',
     '  B_THREE["Three"]',
     '  B_FOUR["Four"]',
+    '  B_LONE["Lone"]',
+    '  B_SPARE["Spare"]',
     '  Q_A{"A?"}',
     '  Q_B{{"B?"}}',
     '  Q_CHOICE_A_YES["Yes"]',
@@ -195,6 +197,11 @@ test("test_the_swap_button_is_hidden_for_three_static_blocks", async () => {
 
 test("test_the_swap_button_is_hidden_for_a_block_and_a_decision", async () => {
     await startWithSelection("B_ONE", "Q_A");
+    assert.equal(await isShown("multiSwapBtn"), false);
+});
+
+test("test_the_swap_button_is_hidden_for_two_static_blocks_with_no_arrows", async () => {
+    await startWithSelection("B_LONE", "B_SPARE");
     assert.equal(await isShown("multiSwapBtn"), false);
 });
 

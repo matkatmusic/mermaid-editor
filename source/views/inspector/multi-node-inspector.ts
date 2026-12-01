@@ -14,6 +14,7 @@ import { findArrowReplacedByLink, isAlreadyLinked } from '../../actions/edit/edi
 // import { multiDetachBtn } from '../../app/dom.ts';
 import { findDetachMove, findMergeMove, type ArrowMove } from '../../actions/edit/editor-connect.ts';
 import { multiDetachBtn, multiMergeBtn } from '../../app/dom.ts';
+import { buildSourceWithNodesSwapped } from '../../model/source-edit.ts';
 
 // The panel uses the level choices and the align buttons of the single-node inspector.
 multiNodeLevelSelect.innerHTML = nodeLevelSelect.innerHTML;
@@ -71,7 +72,13 @@ export function renderMultiNodeInspector(graph: EditorGraph) {
         button.title = hasChoice ? CHOICE_REMOVAL_REFUSAL : button.getAttribute('aria-label')!;
     }
     const isPair = nodes.length === 2;
-    multiSwapBtn.hidden = !(isPair && kind === 'block');
+    // multiSwapBtn.hidden = !(isPair && kind === 'block');
+    multiSwapBtn.hidden = true;
+    if (isPair) {
+        // A swap of two blocks with no arrows changes nothing.
+        if (kind === 'block')
+            multiSwapBtn.hidden = buildSourceWithNodesSwapped(graph, nodes[0].id, nodes[1].id) === source;
+    }
     multiLinkBtn.hidden = !isPair;
     if (isPair)
         renderLinkButton(graph, nodes[0].id, nodes[1].id);
