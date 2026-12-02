@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../../browser-harness.ts";
 import { executeExpression } from "../../cdp.ts";
 import { EDITOR_FIXTURE_NAME, editorFixtureSource } from "../../fixtures.ts";
-import { assertEditorSourceIsSavedAndValid, dispatchNodeClick, openEditorDrawer, resetEditorFixture } from "../../editor-helpers.ts";
+import { assertEditorSourceIsSavedAndValid, dispatchNodeClick, executeEditorAction, openEditorDrawer, resetEditorFixture } from "../../editor-helpers.ts";
 import { clickInspectorAction, inspectorState } from "../../inspector-helpers.ts";
 import { splitEditorMetadata } from "../../../source/model/editor-metadata.ts";
 
@@ -101,6 +101,29 @@ test('test_insert_decision_before_adds_one_leading_choice_and_splices_incoming_e
   // const undoneSource = await executeExpression('codeBox.value');
   const undoneSource = await executeExpression<string>('codeBox.value');
   assert.equal(undoneSource.split('\n%%%%====')[0], editorFixtureSource.split('\n%%%%====')[0]);
+  await assertEditorSourceIsSavedAndValid();
+});
+
+test('test_insert_decision_with_two_choices_before_adds_yes_and_no_and_splices_incoming_edges', async () => {
+  await resetEditorFixture();
+  // Step: select the fan-in target "Let it go" and insert a Decision with two choices before it.
+  await dispatchNodeClick('B_LetGo');
+  const historyBefore = await executeExpression<number>('editorHistory.length');
+  await executeEditorAction('insertDecisionWithTwoChoicesBefore');
+  const source = await executeExpression<string>('codeBox.value');
+  // Step: the new Decision has the choices Yes and No.
+  assert.ok(source.includes('Q_NEW_1{{"New Decision"}}'));
+  assert.ok(source.includes('Q_CHOICE_NEW_1_Y["Yes"]'));
+  assert.ok(source.includes('Q_CHOICE_NEW_1_N["No"]'));
+  assert.equal((source.match(/Q_NEW_1 -->/g) || []).length, 2);
+  // Step: Yes leads to "Let it go", and No leads nowhere.
+  assert.ok(source.includes('Q_CHOICE_NEW_1_Y --> B_LetGo'));
+  assert.ok(!source.includes('Q_CHOICE_NEW_1_N -->'));
+  // Step: every former incoming edge is redirected to the new Decision.
+  assert.ok(source.includes('Q_CHOICE_Q1_NEW2 --> Q_NEW_1'));
+  assert.ok(source.includes('Q_CHOICE_Q4_NEW2 --> Q_NEW_1'));
+  assert.ok(!source.includes('Q_CHOICE_Q1_NEW2 --> B_LetGo'));
+  assert.equal(await executeExpression('editorHistory.length'), historyBefore + 1);
   await assertEditorSourceIsSavedAndValid();
 });
 

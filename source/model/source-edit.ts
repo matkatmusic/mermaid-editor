@@ -237,6 +237,38 @@ export function buildDecisionInsertedBeforeSource(graph: EditorGraph, nodeId: st
   return buildSourceWithLinesReplaced(graph, removedLineIndexes, newLines);
 }
 
+// The decision goes before the selected block: every block above leads to it, Yes leads to the selected block, No leads nowhere.
+export function buildDecisionWithTwoChoicesInsertedBeforeSource(graph: EditorGraph, nodeId: string) {
+  const selectedNode = graph.nodes.get(nodeId)!;
+  const removedLineIndexes = new Set<number>();
+  const predecessors: EditorEdge[] = [];
+  for (const edge of graph.allEdges) {
+    if (edge.to !== nodeId)
+      continue;
+    predecessors.push(edge);
+    removedLineIndexes.add(edge.lineIndex);
+  }
+  const decisionId = getNextEditorId('Q_NEW', graph);
+  const yesId = buildChoiceId(decisionId, 'Y');
+  const noId = buildChoiceId(decisionId, 'N');
+  const newLines: string[] = [
+    `  ${decisionId}{{"New Decision"}}`,
+    `  ${yesId}["Yes"]`,
+    `  ${noId}["No"]`,
+    `  ${decisionId} --> ${yesId}`,
+    `  ${decisionId} --> ${noId}`,
+  ];
+  const isSelectedOnRemovedLine = removedLineIndexes.has(selectedNode.lineIndex);
+  if (isSelectedOnRemovedLine)
+    newLines.push(`  ${nodeId}${getDeclarationSuffix(selectedNode)}`);
+  for (const edge of predecessors)
+    appendInlineDecl(edge, edge.from, graph, newLines);
+  for (const edge of predecessors)
+    newLines.push(edge.label ? `  ${edge.from} -- "${edge.label}" --> ${decisionId}` : `  ${edge.from} --> ${decisionId}`);
+  newLines.push(`  ${yesId} --> ${nodeId}`);
+  return buildSourceWithLinesReplaced(graph, removedLineIndexes, newLines);
+}
+
 export function buildStaticInsertedAfterSource(graph: EditorGraph, nodeId: string) {
   const staticId = getNextEditorId('B_NEW', graph);
   // const oldDestination = findOutgoingDestination(nodeId, graph);
