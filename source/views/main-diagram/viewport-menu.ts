@@ -7,6 +7,7 @@ import { appendEditorAction } from '../../actions/edit/editor-actions.ts';
 import { addStandaloneDecisionBlock, addStandaloneStaticBlock } from '../../actions/edit/editor-add-standalone.ts';
 import { selectClickedNode } from '../../actions/edit/editor-events.ts';
 import { runInspectorAction } from '../../actions/edit/editor-inspector-events.ts';
+import { insertDecisionWithTwoChoicesBefore } from '../../actions/edit/editor-insert-before.ts';
 import { findDetachMove, findMergeMove, isAlreadyLinked } from '../../actions/edit/editor-connect.ts';
 import { linkSelectedNodes, moveArrowOfSelectedNodes, swapSelectedNodes } from '../../actions/edit/editor-multi-node.ts';
 import { getSelectedNodeIds } from '../../actions/edit/editor-multiselect.ts';
@@ -91,6 +92,7 @@ function addStandaloneBlockInView(addBlock: () => Promise<void>) {
 
 // The one list of menu items, in the order the menu shows them. "Add decision after" is left out: it has the text of "Insert Decision After".
 const MENU_ITEMS: MenuItem[] = [
+  { text: 'Insert Decision Before', action: 'insert-decision-before-two-choices', isShown: isOneNodeOfKind('question', 'block'), run: insertDecisionWithTwoChoicesBefore },
   { text: 'Insert Decision & Leading Choice Before', action: 'insert-decision-before', isShown: isOneNodeOfKind('question', 'block'), run: () => runInspectorAction('insert-decision-before') },
   { text: 'Insert Decision After', action: 'insert-decision-after', isShown: isOneNodeOfKind('block', 'choice'), run: () => runInspectorAction('insert-decision-after') },
   { text: 'Insert Block Before', action: 'insert-static-before', isShown: isOneNodeOfKind('question', 'block'), run: () => runInspectorAction('insert-static-before') },

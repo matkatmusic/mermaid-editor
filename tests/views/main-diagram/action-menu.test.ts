@@ -43,7 +43,7 @@ test("test_the_menu_of_a_static_block_lists_the_insert_and_remove_items", async 
     await startWithSource(SOURCE);
     await rightClickNodeWithMouse("B_TWO");
     assert.deepEqual(await readActionMenuTexts(), [
-        "Insert Decision & Leading Choice Before", "Insert Decision After", "Insert Block Before", "Insert Block After",
+        "Insert Decision Before", "Insert Decision & Leading Choice Before", "Insert Decision After", "Insert Block Before", "Insert Block After",
         "Remove and disconnect", "Remove & delink", ...ADD_BLOCKS,
     ]);
 });
@@ -52,7 +52,7 @@ test("test_the_menu_of_a_decision_lists_the_choice_items_and_has_no_insert_after
     await startWithSource(SOURCE);
     await rightClickNodeWithMouse("Q_ASK");
     assert.deepEqual(await readActionMenuTexts(), [
-        "Insert Decision & Leading Choice Before", "Insert Block Before", "Add Choice", "Remove Choices",
+        "Insert Decision Before", "Insert Decision & Leading Choice Before", "Insert Block Before", "Add Choice", "Remove Choices",
         "Remove and disconnect", "Remove & delink", ...ADD_BLOCKS,
     ]);
 });
@@ -135,6 +135,16 @@ test("test_the_insert_block_after_item_adds_a_block_after_the_selected_block", a
     const source = await executeExpression<string>("codeBox.value");
     assert.ok(source.includes("B_TWO --> B_NEW"), source);
     assert.equal(source.includes("B_TWO --> B_THREE"), false);
+});
+
+test("test_the_insert_decision_before_item_adds_a_decision_with_two_choices_before_the_selected_block", async () => {
+    await startWithSource(SOURCE);
+    await rightClickNodeWithMouse("B_TWO");
+    await clickActionMenuItem("Insert Decision Before");
+    const source = await executeExpression<string>("codeBox.value");
+    assert.ok(source.includes("Q_NEW_1 --> Q_CHOICE_NEW_1_Y"), source);
+    assert.ok(source.includes("Q_NEW_1 --> Q_CHOICE_NEW_1_N"), source);
+    assert.ok(source.includes("--> B_TWO"), source);
 });
 
 test("test_the_menu_opens_in_a_filtered_route_view_and_lists_the_block_items", async () => {
