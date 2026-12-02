@@ -239,10 +239,16 @@ export function buildDecisionInsertedBeforeSource(graph: EditorGraph, nodeId: st
 
 export function buildStaticInsertedAfterSource(graph: EditorGraph, nodeId: string) {
   const staticId = getNextEditorId('B_NEW', graph);
-  const oldDestination = findOutgoingDestination(nodeId, graph);
+  // const oldDestination = findOutgoingDestination(nodeId, graph);
   const newLines = [`  ${staticId}["New static block"]`];
-  if (oldDestination)
-    newLines.push(`  ${staticId} --> ${oldDestination}`);
+  // if (oldDestination)
+  //   newLines.push(`  ${staticId} --> ${oldDestination}`);
+  // Every block that was below the selected block hangs below the new block, and each arrow keeps its text.
+  for (const edge of graph.allEdges) {
+    if (edge.from !== nodeId)
+      continue;
+    newLines.push(edge.label ? `  ${staticId} -- "${edge.label}" --> ${edge.to}` : `  ${staticId} --> ${edge.to}`);
+  }
   return `${replaceOutgoing(nodeId, staticId, graph)}\n${newLines.join('\n')}`;
 }
 

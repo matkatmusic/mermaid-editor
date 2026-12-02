@@ -127,6 +127,21 @@ test('test_insert_decision_after_a_terminal_node_creates_two_terminal_choices', 
   await assertEditorSourceIsSavedAndValid();
 });
 
+test('test_insert_static_after_a_choice_with_two_blocks_below_hangs_both_below_the_new_block', async () => {
+  // Scenario: Insert Block After on a choice with two arrows out keeps both arrows, now out of the new block.
+  await resetEditorFixture();
+  await setEditorSource('flowchart TD\n  Q_PICK{"Pick"}\n  Q_CHOICE_PICK_A["A"]\n  B_C["C"]\n  B_D["D"]\n  Q_PICK --> Q_CHOICE_PICK_A\n  Q_CHOICE_PICK_A --> B_C\n  Q_CHOICE_PICK_A --> B_D');
+  await dispatchNodeClick('Q_CHOICE_PICK_A');
+  await clickInspectorAction('insert-static-after');
+  const source = await executeExpression<string>('codeBox.value');
+  assert.ok(source.includes('Q_CHOICE_PICK_A --> B_NEW_1'));
+  assert.ok(source.includes('B_NEW_1 --> B_C'));
+  assert.ok(source.includes('B_NEW_1 --> B_D'));
+  assert.ok(!source.includes('Q_CHOICE_PICK_A --> B_C'));
+  assert.ok(!source.includes('Q_CHOICE_PICK_A --> B_D'));
+  await assertEditorSourceIsSavedAndValid();
+});
+
 test('test_new_static_text_enter_keeps_selection_and_focuses_destination', async () => {
   await resetEditorFixture();
   await dispatchNodeClick('B_LetGo');
