@@ -70,6 +70,20 @@ export async function closeActionMenu() {
     await executeExpression("document.getElementById('viewportMenu').hidden = true");
 }
 
+// Moves the real mouse onto the center of the menu item with the action key.
+export async function hoverActionMenuItemWithMouse(action: string) {
+    const center: { x: number; y: number } = JSON.parse(await executeExpression<string>(`JSON.stringify((() => {
+        const rect = document.querySelector('#viewportMenu button[data-menu-action="${action}"]').getBoundingClientRect();
+        return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+    })())`));
+    await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: center.x, y: center.y });
+}
+
+// Moves the real mouse to the top left corner of the page, away from the menu.
+export async function moveMouseAwayFromActionMenu() {
+    await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: 1, y: 1 });
+}
+
 // Opens the menu on the selection and tells whether the item with the action key is in it.
 export async function isActionMenuItemShown(action: string) {
     await openActionMenuOnSelection();

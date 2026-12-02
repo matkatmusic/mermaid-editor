@@ -23,6 +23,7 @@ export const mainDiagramStyle = `  #output { flex: 1; min-width: 0; height: 100%
   #diagram g.node:is([data-level], [data-levels-off]) .nodeLabel,#diagram g.node:is([data-level], [data-levels-off]) .nodeLabel div:not(.level-badge), #diagram g.node:is([data-level], [data-levels-off]) .nodeLabel p { color: var(--level-text) !important; }
   #diagram g.node.editor-selected rect, #diagram g.node.editor-selected path, #diagram g.node.editor-selected polygon { stroke: var(--select-stroke) !important; stroke-width: 4px !important; }
   #diagram g.cluster.editor-selected > rect { stroke: var(--select-stroke) !important; stroke-width: 4px !important; }
+  #diagram g.node.menu-dimmed { opacity: 0.25; }
   #diagram g.node.editor-preview rect, #diagram g.node.editor-preview path, #diagram g.node.editor-preview polygon { stroke: var(--preview-stroke) !important; stroke-width: 4px !important; stroke-dasharray: 6 4; }
   /* #diagram .nodeLabel[contenteditable="true"] { outline: 2px solid #1565c0; background: #fff; } */
   #multiSelectBadge { position: absolute; top: 8px; left: 8px; z-index: 2147483647; pointer-events: none; padding: 4px 10px; border-radius: 12px; background: var(--select-stroke); color: #fff; font: 13px/1.3 sans-serif; }
