@@ -36,7 +36,9 @@ function readBlurredBlocksOf(svgSelector: string) {
 //     assert.deepEqual(Object.keys(WORKED_ON_NODE_COUNTS).sort(), Object.keys(ACTION_ICONS).sort());
 // });
 
-for (const [container, svgSelector] of [["single_node", "#walkBackBtn svg"], ["multiple_node", "#multiSwapBtn svg"]] as const) {
+// The multiple-node Swap button is gone (task 188), so the pictures are drawn into the Walk back button only.
+// for (const [container, svgSelector] of [["single_node", "#walkBackBtn svg"], ["multiple_node", "#multiSwapBtn svg"]] as const) {
+for (const [container, svgSelector] of [["single_node", "#walkBackBtn svg"]] as const) {
     for (const [name, workedOnCount] of Object.entries(WORKED_ON_NODE_COUNTS)) {
         test(`test_the_${name}_picture_has_2_px_node_lines_and_1_px_other_lines_in_the_${container}_inspector`, async () => {
             await resetEditorFixture();

@@ -14,7 +14,9 @@ test('test_new_decision_button_and_destination_option_have_identical_source_and_
   await dispatchNodeClick('B_B');
   // const buttonHistoryLength = await executeExpression('editorHistory.length');
   const buttonHistoryLength = await executeExpression<number>('editorHistory.length');
-  await clickInspectorAction('add-decision-after');
+  // The Add decision after button is gone: the destination list is the one way to add a decision after.
+  // await clickInspectorAction('add-decision-after');
+  await chooseDestination('new-decision');
   // const buttonSource = await executeExpression('codeBox.value');
   const buttonSource = await executeExpression<string>('codeBox.value');
   assert.ok(buttonSource.includes('B_A --> B_B'));

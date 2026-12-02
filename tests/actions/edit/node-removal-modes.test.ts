@@ -6,6 +6,8 @@ import { executeAndWaitForRender, executeExpression, send, waitForEditorAction }
 import { openEditorDrawer, selectEditorNode, setEditorSource } from "../../editor-helpers.ts";
 import { EDITOR_FIXTURE_NAME } from "../../fixtures.ts";
 import { KeyName, Modifier, clickNodeWithMouse } from "../../real-input.ts";
+import { clickInspectorAction } from "../../inspector-helpers.ts";
+import { closeActionMenu, openActionMenuOnSelection, readActionMenuTexts } from "../../action-menu-helpers.ts";
 
 registerBrowserHooks(import.meta.url, openEditorDrawer);
 
@@ -60,8 +62,9 @@ function listLinesWithout(...removedLines: string[]) {
 
 async function disconnectByButton(id: string) {
     await selectEditorNode(id);
-    await executeExpression(`document.querySelector('#nodeInspectorButtonsRow button[data-action="remove-disconnect-child"]').click()`);
-    await waitForEditorAction();
+    // await executeExpression(`document.querySelector('#nodeInspectorButtonsRow button[data-action="remove-disconnect-child"]').click()`);
+    // await waitForEditorAction();
+    await clickInspectorAction("remove-disconnect-child");
 }
 
 async function pressDeleteKey(key: typeof KeyName.Delete | typeof KeyName.Backspace, modifiers: number) {
@@ -71,15 +74,16 @@ async function pressDeleteKey(key: typeof KeyName.Delete | typeof KeyName.Backsp
     await waitForEditorAction();
 }
 
-test("test_the_two_remove_buttons_come_first_with_their_names", async () => {
-    await openDiagram();
-    await selectEditorNode("B_MIDDLE");
-    const buttons = await executeExpression(`[...document.querySelectorAll('#nodeInspectorButtonsRow button[data-action]')].slice(0, 2).map((button) => [button.dataset.action, button.title, button.getAttribute('aria-label')])`);
-    assert.deepEqual(buttons, [
-        ['remove', 'Connect Parent to Child and Delete Node', 'Connect Parent to Child and Delete Node'],
-        ['remove-disconnect-child', 'Disconnect Child and Delete Node', 'Disconnect Child and Delete Node'],
-    ]);
-});
+// Disabled: the inspector has no action buttons (task 188).
+// test("test_the_two_remove_buttons_come_first_with_their_names", async () => {
+//     await openDiagram();
+//     await selectEditorNode("B_MIDDLE");
+//     const buttons = await executeExpression(`[...document.querySelectorAll('#nodeInspectorButtonsRow button[data-action]')].slice(0, 2).map((button) => [button.dataset.action, button.title, button.getAttribute('aria-label')])`);
+//     assert.deepEqual(buttons, [
+//         ['remove', 'Connect Parent to Child and Delete Node', 'Connect Parent to Child and Delete Node'],
+//         ['remove-disconnect-child', 'Disconnect Child and Delete Node', 'Disconnect Child and Delete Node'],
+//     ]);
+// });
 
 test("test_disconnect_of_a_block_on_a_chain_line_keeps_the_other_arrow_of_the_line", async () => {
     await openDiagram();
@@ -192,8 +196,9 @@ test("test_remove_choice_keeps_the_other_arrow_of_its_chain_line", async () => {
 test("test_remove_choices_keeps_the_other_arrow_of_a_chain_line", async () => {
     await openLines([...ONE_DECISION, '  Q_ASK --> Q_CHOICE_ASK_YES', '  Q_CHOICE_ASK_YES --> B_C --> B_D']);
     await selectEditorNode("Q_ASK");
-    await executeExpression(`document.querySelector('#nodeInspectorButtonsRow button[data-action="remove-choices"]').click()`);
-    await waitForEditorAction();
+    // await executeExpression(`document.querySelector('#nodeInspectorButtonsRow button[data-action="remove-choices"]').click()`);
+    // await waitForEditorAction();
+    await clickInspectorAction("remove-choices");
     assert.deepEqual(await readArrowLines(), ['  B_C --> B_D']);
 });
 
@@ -251,26 +256,30 @@ const CHOICE_REFUSAL = 'Select one choice to use "Remove choice", or use "Remove
 //     assert.deepEqual(buttons, [[true, CHOICE_REFUSAL], [true, CHOICE_REFUSAL]]);
 // });
 
-function readInspectorRemoveButtons() {
-    return executeExpression(`[...document.querySelectorAll('#nodeInspectorButtonsRow button[data-action^="remove"]')].map((button) => [button.dataset.action, button.title])`);
+async function readMenuRemoveTexts() {
+    await openActionMenuOnSelection();
+    const removeTexts = (await readActionMenuTexts()).filter((text) => text.startsWith("Remove"));
+    await closeActionMenu();
+    return removeTexts;
 }
 
 async function removeChoiceByButton(id: string) {
     await selectEditorNode(id);
-    await executeExpression(`document.querySelector('#nodeInspectorButtonsRow button[data-action="remove-choice"]').click()`);
-    await waitForEditorAction();
+    // await executeExpression(`document.querySelector('#nodeInspectorButtonsRow button[data-action="remove-choice"]').click()`);
+    // await waitForEditorAction();
+    await clickInspectorAction("remove-choice");
 }
 
-test("test_a_selected_choice_shows_only_the_remove_choice_button_to_remove_it", async () => {
+test("test_a_selected_choice_shows_only_the_remove_choice_item_to_remove_it", async () => {
     await openDiagram();
     await selectEditorNode("Q_CHOICE_ASK_NO");
-    assert.deepEqual(await readInspectorRemoveButtons(), [["remove-choice", "Remove choice"]]);
+    assert.deepEqual(await readMenuRemoveTexts(), ["Remove Choice"]);
 });
 
-test("test_a_selected_static_block_shows_no_remove_choice_button", async () => {
+test("test_a_selected_static_block_shows_no_remove_choice_item", async () => {
     await openDiagram();
     await selectEditorNode("B_MIDDLE");
-    assert.equal(await executeExpression(`document.querySelector('#nodeInspectorButtonsRow button[data-action="remove-choice"]')`), null);
+    assert.deepEqual(await readMenuRemoveTexts(), ["Remove and disconnect", "Remove & delink"]);
 });
 
 test("test_remove_choice_removes_only_the_choice_and_its_arrows", async () => {
@@ -289,27 +298,20 @@ test("test_remove_choice_is_one_undo_step", async () => {
     assert.deepEqual(await readBodyLines(), DIAGRAM.split('\n'));
 });
 
-function readMultiNodeRemoveButtons() {
-    return executeExpression("[...document.querySelectorAll('#multiNodeButtons button[data-action]')].map((button) => [button.disabled, button.title])");
-}
-
-test("test_the_two_multiple_node_remove_buttons_are_disabled_when_a_choice_is_selected", async () => {
+test("test_the_two_multiple_node_remove_items_are_hidden_when_a_choice_is_selected", async () => {
     await openDiagram();
     await clickNodeWithMouse("B_MIDDLE");
     await clickNodeWithMouse("Q_CHOICE_ASK_NO", Modifier.Meta);
-    assert.deepEqual(await readMultiNodeRemoveButtons(), [[true, CHOICE_REFUSAL], [true, CHOICE_REFUSAL]]);
+    assert.deepEqual(await readMenuRemoveTexts(), []);
 });
 
-test("test_the_two_multiple_node_remove_buttons_work_again_without_a_choice", async () => {
+test("test_the_two_multiple_node_remove_items_show_again_without_a_choice", async () => {
     await openDiagram();
     await clickNodeWithMouse("B_MIDDLE");
     await clickNodeWithMouse("Q_CHOICE_ASK_NO", Modifier.Meta);
     await clickNodeWithMouse("Q_CHOICE_ASK_NO", Modifier.Meta);
     await clickNodeWithMouse("B_END", Modifier.Meta);
-    assert.deepEqual(await readMultiNodeRemoveButtons(), [
-        [false, 'Connect Parent to Child and Delete Node'],
-        [false, 'Disconnect Child and Delete Node'],
-    ]);
+    assert.deepEqual(await readMenuRemoveTexts(), ["Remove and disconnect", "Remove & delink"]);
 });
 
 for (const [keyName, modifier] of [["delete", Modifier.None], ["command_delete", Modifier.Meta]] as const) {

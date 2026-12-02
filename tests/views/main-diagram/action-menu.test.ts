@@ -147,6 +147,14 @@ test("test_the_insert_decision_before_item_adds_a_decision_with_two_choices_befo
     assert.ok(source.includes("--> B_TWO"), source);
 });
 
+test("test_a_right_click_on_a_block_in_the_downstream_view_selects_it_and_does_not_filter", async () => {
+    await loadFilteredRouteViewSource(FILTERED_ROUTE_VIEW_SOURCE);
+    await chooseFilteredRouteView(FilteredRouteViewChoice.Downstream);
+    await rightClickNodeWithMouse("B_YES");
+    assert.deepEqual(await readSelectedIds(), ["B_YES"]);
+    assert.deepEqual(await executeExpression("state.filteredRouteView.clickedIds"), []);
+});
+
 test("test_the_menu_opens_in_a_filtered_route_view_and_lists_the_block_items", async () => {
     await loadFilteredRouteViewSource(FILTERED_ROUTE_VIEW_SOURCE);
     await chooseFilteredRouteView(FilteredRouteViewChoice.OnePath);

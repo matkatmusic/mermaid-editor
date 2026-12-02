@@ -5,6 +5,8 @@ import { executeExpression, send } from "../../cdp.ts";
 import { EDITOR_FIXTURE_NAME } from "../../fixtures.ts";
 import { dispatchClickWithMouse } from "../../filtered-route-view-helpers.ts";
 import { clickNodeWithMouse, Modifier } from "../../real-input.ts";
+import { clickInspectorAction } from "../../inspector-helpers.ts";
+import { isActionMenuItemShown, openActionMenuOnSelection } from "../../action-menu-helpers.ts";
 
 registerBrowserHooks(import.meta.url);
 
@@ -27,7 +29,15 @@ async function startWithSelection(lines: string[], firstId: string, ...moreIds: 
         await clickNodeWithMouse(id, Modifier.Meta);
 }
 
+// The two buttons moved into the right-click menu (task 188).
+const MENU_ACTION_BY_BUTTON_SELECTOR: Record<string, string> = { "#multiDetachBtn": "detach-node", "#multiMergeBtn": "merge-node" };
+
 async function clickAndWait(selector: string) {
+    const menuAction = MENU_ACTION_BY_BUTTON_SELECTOR[selector];
+    if (menuAction) {
+        await clickInspectorAction(menuAction);
+        return;
+    }
     await dispatchClickWithMouse(selector);
     await executeExpression("editorActionPromise");
 }
@@ -80,15 +90,19 @@ test("test_one_undo_takes_a_detach_back", async () => {
 test("test_two_fast_pushes_of_the_detach_button_are_one_step", async () => {
     await startWithSelection(CHAIN, "B_A", "B_B", "B_C");
     const lengthBefore = await readHistoryLength();
-    await executeExpression("multiDetachBtn.click(); multiDetachBtn.click(); editorActionPromise");
+    // await executeExpression("multiDetachBtn.click(); multiDetachBtn.click(); editorActionPromise");
+    await openActionMenuOnSelection();
+    await executeExpression("(() => { const item = document.querySelector('#viewportMenu button[data-menu-action=\"detach-node\"]'); item.click(); item.click(); })(); editorActionPromise");
     assert.deepEqual(await readBodyLines(), DETACHED);
     assert.equal(await readHistoryLength(), lengthBefore + 1);
 });
 
-test("test_a_second_push_at_the_place_of_the_detach_button_keeps_the_detach", async () => {
+test("test_a_second_click_at_the_place_of_the_detach_item_keeps_the_detach", async () => {
     await startWithSelection(CHAIN, "B_A", "B_B", "B_C");
     const lengthBefore = await readHistoryLength();
-    const center = await executeExpression<{ x: number; y: number }>("(() => { const rect = multiDetachBtn.getBoundingClientRect(); return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }; })()");
+    // const center = await executeExpression<{ x: number; y: number }>("(() => { const rect = multiDetachBtn.getBoundingClientRect(); return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }; })()");
+    await openActionMenuOnSelection();
+    const center = await executeExpression<{ x: number; y: number }>("(() => { const rect = document.querySelector('#viewportMenu button[data-menu-action=\"detach-node\"]').getBoundingClientRect(); return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }; })()");
     for (const clickCount of [1, 2]) {
         await send("Input.dispatchMouseEvent", { type: "mousePressed", x: center.x, y: center.y, button: "left", clickCount });
         await send("Input.dispatchMouseEvent", { type: "mouseReleased", x: center.x, y: center.y, button: "left", clickCount });
@@ -105,10 +119,11 @@ test("test_a_single_push_at_the_same_place_after_a_detach_merges_again", async (
     assert.deepEqual(await readBodyLines(), CHAIN);
 });
 
-test("test_the_detach_button_tells_which_node_it_takes_out", async () => {
-    await startWithSelection(CHAIN, "B_C", "B_B", "B_A");
-    assert.deepEqual(await readButton("multiDetachBtn"), [true, false, "Detach: take B_B out of the chain B_A --> B_B --> B_C"]);
-});
+// Disabled: the menu items have no tooltip (task 188).
+// test("test_the_detach_button_tells_which_node_it_takes_out", async () => {
+//     await startWithSelection(CHAIN, "B_C", "B_B", "B_A");
+//     assert.deepEqual(await readButton("multiDetachBtn"), [true, false, "Detach: take B_B out of the chain B_A --> B_B --> B_C"]);
+// });
 
 const CHAIN_REFUSAL = "Detach needs 3 nodes in one chain: A --> B --> C";
 for (const [name, lines, ids, refusal] of [
@@ -118,11 +133,12 @@ for (const [name, lines, ids, refusal] of [
     ["a_choice", [...NODES, '  Q_CHOICE_A_YES["Yes"]', "  Q_CHOICE_A_YES --> B_B", "  B_B --> B_C"], ["Q_CHOICE_A_YES", "B_B", "B_C"], "Detach does not work with a choice"],
 ] as const) {
     // test(`test_the_detach_button_is_off_for_${name}`, async () => {
-    test(`test_the_detach_button_is_hidden_for_${name}`, async () => {
+    test(`test_the_detach_item_is_hidden_for_${name}`, async () => {
         const [firstId, ...moreIds] = ids;
         await startWithSelection([...lines], firstId, ...moreIds);
         // assert.deepEqual(await readButton("multiDetachBtn"), [true, true, refusal]);
-        assert.equal((await readButton("multiDetachBtn"))[0], false, refusal);
+        // assert.equal((await readButton("multiDetachBtn"))[0], false, refusal);
+        assert.equal(await isActionMenuItemShown("detach-node"), false, refusal);
     });
 }
 
@@ -164,15 +180,18 @@ test("test_one_undo_takes_a_merge_back", async () => {
 test("test_two_fast_pushes_of_the_merge_button_are_one_step", async () => {
     await startWithSelection(DETACHED, "B_A", "B_B", "B_C");
     const lengthBefore = await readHistoryLength();
-    await executeExpression("multiMergeBtn.click(); multiMergeBtn.click(); editorActionPromise");
+    // await executeExpression("multiMergeBtn.click(); multiMergeBtn.click(); editorActionPromise");
+    await openActionMenuOnSelection();
+    await executeExpression("(() => { const item = document.querySelector('#viewportMenu button[data-menu-action=\"merge-node\"]'); item.click(); item.click(); })(); editorActionPromise");
     assert.deepEqual(await readBodyLines(), CHAIN);
     assert.equal(await readHistoryLength(), lengthBefore + 1);
 });
 
-test("test_the_merge_button_tells_which_node_goes_into_the_middle", async () => {
-    await startWithSelection(DETACHED, "B_A", "B_B", "B_C");
-    assert.deepEqual(await readButton("multiMergeBtn"), [true, false, "Merge: put B_B between B_A and B_C"]);
-});
+// Disabled: the menu items have no tooltip (task 188).
+// test("test_the_merge_button_tells_which_node_goes_into_the_middle", async () => {
+//     await startWithSelection(DETACHED, "B_A", "B_B", "B_C");
+//     assert.deepEqual(await readButton("multiMergeBtn"), [true, false, "Merge: put B_B between B_A and B_C"]);
+// });
 
 const CHILD_REFUSAL = "Merge needs two of the 3 nodes to point to the third";
 for (const [name, lines, ids, refusal] of [
@@ -183,16 +202,18 @@ for (const [name, lines, ids, refusal] of [
     ["a_choice", [...NODES, '  Q_CHOICE_A_YES["Yes"]', "  Q_CHOICE_A_YES --> B_C", "  B_B --> B_C"], ["Q_CHOICE_A_YES", "B_B", "B_C"], "Merge does not work with a choice"],
 ] as const) {
     // test(`test_the_merge_button_is_off_for_${name}`, async () => {
-    test(`test_the_merge_button_is_hidden_for_${name}`, async () => {
+    test(`test_the_merge_item_is_hidden_for_${name}`, async () => {
         const [firstId, ...moreIds] = ids;
         await startWithSelection([...lines], firstId, ...moreIds);
         // assert.deepEqual(await readButton("multiMergeBtn"), [true, true, refusal]);
-        assert.equal((await readButton("multiMergeBtn"))[0], false, refusal);
+        // assert.equal((await readButton("multiMergeBtn"))[0], false, refusal);
+        assert.equal(await isActionMenuItemShown("merge-node"), false, refusal);
     });
 }
 
-test("test_every_multiple_node_button_lies_inside_the_inspector", async () => {
-    await startWithSelection(CHAIN, "B_A", "B_B");
-    const outsideIds = await executeExpression<string[]>("(() => { const panel = nodeInspector.getBoundingClientRect(); return [...document.querySelectorAll('#multiNodeButtons button')].filter((button) => button.checkVisibility()).filter((button) => { const box = button.getBoundingClientRect(); return box.bottom > panel.bottom || box.right > panel.right; }).map((button) => button.id || button.dataset.action); })()");
-    assert.deepEqual(outsideIds, []);
-});
+// Disabled: the panel has no action buttons (task 188).
+// test("test_every_multiple_node_button_lies_inside_the_inspector", async () => {
+//     await startWithSelection(CHAIN, "B_A", "B_B");
+//     const outsideIds = await executeExpression<string[]>("(() => { const panel = nodeInspector.getBoundingClientRect(); return [...document.querySelectorAll('#multiNodeButtons button')].filter((button) => button.checkVisibility()).filter((button) => { const box = button.getBoundingClientRect(); return box.bottom > panel.bottom || box.right > panel.right; }).map((button) => button.id || button.dataset.action); })()");
+//     assert.deepEqual(outsideIds, []);
+// });

@@ -4,6 +4,7 @@ import { registerBrowserHooks } from "../../browser-harness.ts";
 import { executeExpression, send, waitMilliseconds } from "../../cdp.ts";
 import { openEditorDrawer, resetEditorFixture, setEditorSource } from "../../editor-helpers.ts";
 import { clickNodeWithMouse, Modifier } from "../../real-input.ts";
+import { clickInspectorAction } from "../../inspector-helpers.ts";
 
 registerBrowserHooks(import.meta.url, openEditorDrawer);
 
@@ -130,8 +131,9 @@ test("test_clicking_the_switch_turns_a_hexagon_decision_into_a_diamond_and_chang
 
 test("test_a_new_decision_block_starts_as_a_hexagon_with_the_switch_on_the_hexagon_side", async () => {
     await loadFixtureAndSelect("B_END");
-    await executeExpression("document.querySelector('#nodeInspectorActions [data-action=\"insert-decision-after\"]').click()");
-    await executeExpression("window.editorActionPromise");
+    // await executeExpression("document.querySelector('#nodeInspectorActions [data-action=\"insert-decision-after\"]').click()");
+    // await executeExpression("window.editorActionPromise");
+    await clickInspectorAction("insert-decision-after");
     // await waitMilliseconds(500);
     await clickNodeWithMouse("Q_NEW_1");
     // await waitMilliseconds(300);

@@ -47,6 +47,7 @@ async function measureShownButtons(): Promise<string[]> {
 }
 
 // test("test_every_inspector_picture_button_is_54_pixels_wide_and_44_pixels_high", async () => {
+/* Disabled: the inspector has no action buttons, so their size is not tested (task 188).
 test("test_every_inspector_picture_button_is_66_pixels_wide_and_54_pixels_high", async () => {
     // Step: select a decision block; Walk back and its action buttons show.
     await resetEditorFixture();
@@ -77,6 +78,7 @@ test("test_in_a_narrow_window_the_picture_buttons_stay_on_one_row_and_get_smalle
         assert.ok(Math.abs(box.height / box.width - 54 / 66) < 0.02, `size ${box.width} x ${box.height}`);
     }
 });
+*/
 
 test("test_no_picture_button_shows_during_the_removal_preview", async () => {
     // Step: Remove on a decision block opens the removal preview.

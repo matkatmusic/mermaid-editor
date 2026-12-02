@@ -67,10 +67,10 @@ export const multiClassPickerSwatch = document.getElementById('multiClassPickerS
 export const multiClassPickerLabel = document.getElementById('multiClassPickerLabel')!;
 export const multiClassPickerList = document.getElementById('multiClassPickerList')!;
 export const multiNodeButtons = document.getElementById('multiNodeButtons')!;
-export const multiSwapBtn = document.getElementById('multiSwapBtn') as HTMLButtonElement;
-export const multiLinkBtn = document.getElementById('multiLinkBtn') as HTMLButtonElement;
-export const multiDetachBtn = document.getElementById('multiDetachBtn') as HTMLButtonElement;
-export const multiMergeBtn = document.getElementById('multiMergeBtn') as HTMLButtonElement;
+// export const multiSwapBtn = document.getElementById('multiSwapBtn') as HTMLButtonElement;
+// export const multiLinkBtn = document.getElementById('multiLinkBtn') as HTMLButtonElement;
+// export const multiDetachBtn = document.getElementById('multiDetachBtn') as HTMLButtonElement;
+// export const multiMergeBtn = document.getElementById('multiMergeBtn') as HTMLButtonElement;
 export const nodeInspectorTitle = document.getElementById('nodeInspectorTitle')!;
 export const nodeTextInput = document.getElementById('nodeTextInput') as HTMLTextAreaElement;
 // Retired: the free-form Node Identifier box is replaced by the Node Name box.

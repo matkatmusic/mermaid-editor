@@ -5,6 +5,7 @@ import { registerBrowserHooks } from "../../browser-harness.ts";
 import { executeAndWaitForRender, executeExpression, waitForRender } from "../../cdp.ts";
 import { openEditorDrawer, selectEditorNode, setEditorSource } from "../../editor-helpers.ts";
 import { SEARCH_FIXTURE } from "../../fixtures.ts";
+import { clickInspectorAction } from "../../inspector-helpers.ts";
 import { nodeIsInMainView, searchState, startSearchTest, typeSearch } from "../../search-helpers.ts";
 
 registerBrowserHooks(import.meta.url, openEditorDrawer);
@@ -122,7 +123,8 @@ test('test_remove_deletes_a_question_with_no_edges_and_the_search_count_drops_by
   assert.equal((await searchState()).counter, '1 / 3');
   // Step: select the question with no edges and click Remove.
   await selectEditorNode('Q_LONELY');
-  await executeExpression(`document.querySelector('#nodeInspectorActions button[data-action="remove"]').click(); window.editorActionPromise`);
+  // await executeExpression(`document.querySelector('#nodeInspectorActions button[data-action="remove"]').click(); window.editorActionPromise`);
+  await clickInspectorAction('remove');
   // await waitMilliseconds(500);
   // Step: the definition line is gone from the source and the diagram.
   assert.equal(await executeExpression("codeBox.value.includes('Q_LONELY')"), false);

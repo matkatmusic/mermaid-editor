@@ -3,10 +3,12 @@ import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../../browser-harness.ts";
 import { executeExpression } from "../../cdp.ts";
 import { assertEditorSourceIsSavedAndValid, dispatchNodeClick, openEditorDrawer, resetEditorFixture, setEditorSource } from "../../editor-helpers.ts";
-import { clickInspectorAction, inspectorActions, inspectorState } from "../../inspector-helpers.ts";
+// import { clickInspectorAction, inspectorActions, inspectorState } from "../../inspector-helpers.ts";
+import { clickInspectorAction, inspectorState } from "../../inspector-helpers.ts";
 
 registerBrowserHooks(import.meta.url, openEditorDrawer);
 
+/* Disabled: the inspector has no action buttons; tests/views/main-diagram/action-menu.test.ts lists the items of each block kind (task 188).
 test('test_inspector_add_after_controls_exist_only_for_static_and_choice_blocks', async () => {
   await resetEditorFixture();
   await dispatchNodeClick('B_LetGo');
@@ -59,6 +61,7 @@ test('test_inspector_add_after_controls_exist_only_for_static_and_choice_blocks'
     { action: 'add-choice', text: 'Add choice', spanTwoColumns: false },
   ]);
 });
+*/
 
 test('test_inspector_remove_button_dispatches_removal_by_node_kind', async () => {
   await resetEditorFixture();

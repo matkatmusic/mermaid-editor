@@ -274,6 +274,7 @@ export const inspectorMarkup = `<aside id="nodeInspector" role="dialog" aria-lab
         </div>
       </div>
       <div id="multiNodeButtons" class="multi-node-row">
+        <!-- Task 188: the graph actions are in the right-click menu (viewport-menu.ts).
         <button type="button" data-action="remove" title="Connect Parent to Child and Delete Node" aria-label="Connect Parent to Child and Delete Node"><svg viewBox="0 0 48 40" aria-hidden="true">${ACTION_ICONS['remove']}</svg></button>
         <button type="button" data-action="remove-disconnect-child" title="Disconnect Child and Delete Node" aria-label="Disconnect Child and Delete Node"><svg viewBox="0 0 48 40" aria-hidden="true">${ACTION_ICONS['remove-disconnect-child']}</svg></button>
         <span class="button-divider" role="separator" aria-orientation="vertical"></span>
@@ -282,6 +283,7 @@ export const inspectorMarkup = `<aside id="nodeInspector" role="dialog" aria-lab
         <button type="button" id="multiDetachBtn" aria-label="Detach the middle node from the chain"><svg viewBox="0 0 48 40" aria-hidden="true">${ACTION_ICONS['detach-node']}</svg></button>
         <button type="button" id="multiMergeBtn" aria-label="Merge a node into the chain"><svg viewBox="0 0 48 40" aria-hidden="true">${ACTION_ICONS['merge-node']}</svg></button>
         <span id="multiArrowDivider" class="button-divider" role="separator" aria-orientation="vertical"></span>
+        -->
         <button type="button" id="multiCopyIdsBtn">copy IDs</button>
       </div>
     </div>

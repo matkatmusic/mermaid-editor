@@ -47,10 +47,11 @@ async function measureShiftWhileHeldAndAfterRelease(selector: string) {
 const MOVES_AND_RETURNS = { held: { x: 2, y: 2 }, released: { x: 0, y: 0 } };
 const STAYS = { held: { x: 0, y: 0 }, released: { x: 0, y: 0 } };
 
-test("test_a_held_picture_button_moves_2px_right_and_down", async () => {
-    await selectBlock("B_B");
-    assert.deepEqual(await measureShiftWhileHeldAndAfterRelease('#nodeInspectorActions button[data-action="remove"]'), MOVES_AND_RETURNS);
-});
+// Disabled: the inspector has no action buttons (task 188).
+// test("test_a_held_picture_button_moves_2px_right_and_down", async () => {
+//     await selectBlock("B_B");
+//     assert.deepEqual(await measureShiftWhileHeldAndAfterRelease('#nodeInspectorActions button[data-action="remove"]'), MOVES_AND_RETURNS);
+// });
 
 test("test_a_held_walk_back_button_moves_2px_right_and_down", async () => {
     await selectBlock("B_B");

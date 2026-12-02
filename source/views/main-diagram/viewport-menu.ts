@@ -138,7 +138,7 @@ function selectBlockUnderCursor(event: MouseEvent) {
   const id = getNodeId(nodeEl);
   if (getSelectedNodeIds().includes(id))
     return true;
-  selectClickedNode(event);
+  selectClickedNode(event, true);
   return getSelectedNodeIds().includes(id);
 }
 

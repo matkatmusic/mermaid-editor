@@ -30,7 +30,9 @@ async function measureInspector(): Promise<{
       kindRow: byId('nodeKindRow'), nameInput: byId('nodeNameInput'), nameCheck: byId('nodeNameCheck'),
       textInput: byId('nodeTextInput'), notesInput: byId('nodeNotesInput'), textHint: byId('nodeTextHint'), notesHint: byId('nodeNotesHint'),
       classPicker: byId('classPickerBtn'), destination: byId('destinationInput'),
-      firstAction: box(document.querySelector('#nodeInspectorActions button')),
+      // The action buttons moved to the right-click menu, so the Walk back button is the first button of the row.
+      // firstAction: box(document.querySelector('#nodeInspectorActions button')),
+      firstAction: box(document.querySelector('#nodeInspectorButtonsRow button')),
     };
   })())`).then(JSON.parse);
 }
@@ -77,6 +79,7 @@ for (const drawerState of ["open", "closed"]) {
   });
 }
 
+/* Disabled: the inspector has no Remove button to sit on the line of (task 188).
 test("test_walk_back_button_sits_on_the_remove_button_line_and_has_a_tooltip", async () => {
   // Step: select a block that has a parent.
   const measured = await selectChoiceAndMeasure();
@@ -100,6 +103,7 @@ test("test_walk_back_button_sits_on_the_remove_button_line_and_has_a_tooltip", a
   assert.ok(Math.abs(walkBack.walkBackTop - walkBack.removeTop) <= 2, `walk back top ${walkBack.walkBackTop}px, remove top ${walkBack.removeTop}px`);
   assert.ok(walkBack.title.length > 20, `title: "${walkBack.title}"`);
 });
+*/
 
 for (const nodeId of ["Q_CHOICE_ASK_YES", "B_" + "LONG_".repeat(30) + "END"]) {
   test(`test_node_name_input_and_result_text_share_one_line_for_${nodeId.length}_character_id`, async () => {

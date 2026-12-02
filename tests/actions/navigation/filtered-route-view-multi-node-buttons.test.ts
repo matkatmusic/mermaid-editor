@@ -6,6 +6,7 @@ import { openEditorDrawer } from "../../editor-helpers.ts";
 import { EDITOR_FIXTURE_NAME } from "../../fixtures.ts";
 import { FilteredRouteViewChoice, chooseFilteredRouteView, dispatchClickWithMouse, readErrorLog, readShownNodeIds } from "../../filtered-route-view-helpers.ts";
 import { clickNodeWithMouse, Modifier } from "../../real-input.ts";
+import { clickInspectorAction } from "../../inspector-helpers.ts";
 
 registerBrowserHooks(import.meta.url, openEditorDrawer);
 
@@ -39,7 +40,8 @@ const CHAIN = ["flowchart TD", '  B_A["A"]', '  B_B["B"]', '  B_C["C"]', "  B_A 
 // B_P is the only start block, so a merge into the loop leaves no start block.
 const ONE_START_LOOP = SOURCE.filter((line) => !line.includes("B_S"));
 
-async function clickButtonInView(view: string, selectedIds: string[], buttonId: string, source: string[] = SOURCE) {
+// async function clickButtonInView(view: string, selectedIds: string[], buttonId: string, source: string[] = SOURCE) {
+async function clickMenuItemInView(view: string, selectedIds: string[], menuAction: string, source: string[] = SOURCE) {
     await send("Emulation.setDeviceMetricsOverride", { width: 1500, height: 1000, deviceScaleFactor: 1, mobile: false });
     await fetch(`http://localhost:${SERVER_PORT}/api/diagrams/${EDITOR_FIXTURE_NAME}`, { method: "PUT", body: source.join("\n") });
     await executeExpression(`loadDiagram(${JSON.stringify(EDITOR_FIXTURE_NAME)})`);
@@ -49,8 +51,9 @@ async function clickButtonInView(view: string, selectedIds: string[], buttonId: 
     await executeAndWaitForRender(() => clickNodeWithMouse(firstId!));
     for (const id of moreIds)
         await clickNodeWithMouse(id, Modifier.Meta);
-    await dispatchClickWithMouse(`#${buttonId}`);
-    await executeExpression("editorActionPromise");
+    // await dispatchClickWithMouse(`#${buttonId}`);
+    // await executeExpression("editorActionPromise");
+    await clickInspectorAction(menuAction);
 }
 
 function readBodyLines() {
@@ -68,7 +71,7 @@ for (const view of [FilteredRouteViewChoice.OnePath, FilteredRouteViewChoice.Dow
     test(`test_the_link_button_adds_the_arrow_in_the_${view}_view`, async () => {
         // A block has one outgoing arrow, so the link replaces B_R --> B_C.
         const selectedIds = ["B_R", "Q_ASK"];
-        await clickButtonInView(view, selectedIds, "multiLinkBtn");
+        await clickMenuItemInView(view, selectedIds, "link-nodes");
         const lines = await readBodyLines();
         assert.ok(lines.includes("  B_R --> Q_ASK"), lines.join("\n"));
         await assertViewStaysOnWithSelectionDrawn(view, selectedIds);
@@ -76,7 +79,7 @@ for (const view of [FilteredRouteViewChoice.OnePath, FilteredRouteViewChoice.Dow
 
     test(`test_the_swap_button_swaps_the_two_blocks_in_the_${view}_view`, async () => {
         const selectedIds = ["B_P", "B_R"];
-        await clickButtonInView(view, selectedIds, "multiSwapBtn");
+        await clickMenuItemInView(view, selectedIds, "swap-nodes");
         assert.deepEqual(await readBodyLines(), replaceLines({
             "  B_P --> B_C": "  B_R --> B_C",
             "  Q_CHOICE_ASK_AGAIN --> B_R": "  Q_CHOICE_ASK_AGAIN --> B_P",
@@ -87,25 +90,25 @@ for (const view of [FilteredRouteViewChoice.OnePath, FilteredRouteViewChoice.Dow
 
     test(`test_the_merge_button_puts_the_block_into_the_chain_in_the_${view}_view`, async () => {
         const selectedIds = ["B_P", "B_R", "B_C"];
-        await clickButtonInView(view, selectedIds, "multiMergeBtn");
+        await clickMenuItemInView(view, selectedIds, "merge-node");
         assert.deepEqual(await readBodyLines(), replaceLines({ "  B_R --> B_C": "  B_R --> B_P" }));
         await assertViewStaysOnWithSelectionDrawn(view, selectedIds);
     });
 
     test(`test_the_detach_button_takes_the_middle_block_out_in_the_${view}_view`, async () => {
-        await clickButtonInView(view, ["B_P", "B_C", "Q_ASK"], "multiDetachBtn");
+        await clickMenuItemInView(view, ["B_P", "B_C", "Q_ASK"], "detach-node");
         assert.deepEqual(await readBodyLines(), replaceLines({ "  B_P --> B_C": "  B_P --> Q_ASK" }));
         assert.equal(await readErrorLog(), "");
     });
 
     test(`test_the_panel_drops_the_selected_block_that_leaves_the_${view}_view`, async () => {
-        await clickButtonInView(view, ["B_A", "B_B", "B_C"], "multiDetachBtn", CHAIN);
+        await clickMenuItemInView(view, ["B_A", "B_B", "B_C"], "detach-node", CHAIN);
         assert.equal(await executeExpression("state.filteredRouteView.kind"), view);
         assert.equal(await executeExpression("document.getElementById('multiNodeIdList').value"), "B_A\nB_C");
     });
 
     test(`test_the_${view}_view_turns_off_when_a_merge_leaves_no_start_block`, async () => {
-        await clickButtonInView(view, ["B_P", "B_R", "B_C"], "multiMergeBtn", ONE_START_LOOP);
+        await clickMenuItemInView(view, ["B_P", "B_R", "B_C"], "merge-node", ONE_START_LOOP);
         await assertViewIsOffWithSelectionKept(["B_P", "B_R", "B_C"]);
     });
 }
@@ -123,7 +126,7 @@ const TWO_ROUTES = ["flowchart TD", '  B_S["S"]', '  Q_ASK{{"Ask?"}}', '  Q_CHOI
     "  B_S --> Q_ASK", "  Q_ASK --> Q_CHOICE_ASK_ONE", "  Q_ASK --> Q_CHOICE_ASK_TWO", "  Q_CHOICE_ASK_ONE --> B_X", "  B_X --> B_Y", "  Q_CHOICE_ASK_TWO --> B_Y"];
 
 test("test_the_one_block_inspector_shows_when_one_selected_block_stays_in_the_view", async () => {
-    await clickButtonInView(FilteredRouteViewChoice.Downstream, ["B_X", "B_Y"], "multiSwapBtn", TWO_ROUTES);
+    await clickMenuItemInView(FilteredRouteViewChoice.Downstream, ["B_X", "B_Y"], "swap-nodes", TWO_ROUTES);
     assert.equal(await executeExpression("state.filteredRouteView.kind"), FilteredRouteViewChoice.Downstream);
     assert.equal((await readShownNodeIds()).includes("B_Y"), false);
     assert.equal(await executeExpression("multiNodeInspector.hidden"), true);
@@ -141,7 +144,8 @@ test("test_the_downstream_view_turns_off_when_a_swap_leaves_no_route_between_the
     await executeAndWaitForRender(() => clickNodeWithMouse("B_A"));
     await executeAndWaitForRender(() => clickNodeWithMouse("B_C"));
     await clickNodeWithMouse("B_A", Modifier.Meta);
-    await dispatchClickWithMouse("#multiSwapBtn");
-    await executeExpression("editorActionPromise");
+    // await dispatchClickWithMouse("#multiSwapBtn");
+    // await executeExpression("editorActionPromise");
+    await clickInspectorAction("swap-nodes");
     await assertViewIsOffWithSelectionKept(["B_C", "B_A"]);
 });

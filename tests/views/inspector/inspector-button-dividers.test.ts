@@ -37,6 +37,7 @@ async function listMultiRowParts(...nodeIds: string[]) {
     return listShownRowParts("multiNodeButtons");
 }
 
+/* Disabled: the inspector rows have no action buttons and no dividers between them (task 188).
 test("test_a_static_block_row_has_a_divider_between_each_two_button_groups", async () => {
     assert.deepEqual(await listSingleRowParts("B_A"), [
         "remove", "remove-disconnect-child", "|",
@@ -78,3 +79,4 @@ test("test_the_multiple_block_row_has_one_divider_when_no_middle_button_is_shown
         "multiCopyIdsBtn",
     ]);
 });
+*/

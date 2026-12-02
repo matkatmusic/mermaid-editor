@@ -5,7 +5,8 @@ import { join } from "node:path";
 import { registerBrowserHooks } from "../../browser-harness.ts";
 import { executeExpression, waitMilliseconds } from "../../cdp.ts";
 import { dispatchNodeClick, openEditorDrawer, resetEditorFixture, setEditorSource } from "../../editor-helpers.ts";
-import { clickInspectorAction, inspectorFocus } from "../../inspector-helpers.ts";
+// import { clickInspectorAction, inspectorFocus } from "../../inspector-helpers.ts";
+import { chooseDestination, clickInspectorAction, inspectorFocus } from "../../inspector-helpers.ts";
 
 registerBrowserHooks(import.meta.url, openEditorDrawer);
 
@@ -28,7 +29,8 @@ test('test_each_added_choice_is_centered_in_the_viewport', async () => {
   await resetEditorFixture();
   await setEditorSource(PUZZLE_SOLVER_RULES);
   await dispatchNodeClick('B_HISTORY_COMPLETE_IN_GIT');
-  await clickInspectorAction('add-decision-after');
+  // await clickInspectorAction('add-decision-after');
+  await chooseDestination('new-decision');
   // await waitMilliseconds(500);
   const decisionId = (await inspectorFocus()).selectedId;
   const offsets: { id: string; x: number; y: number }[] = [];

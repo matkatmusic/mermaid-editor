@@ -47,7 +47,8 @@ function selectSubgraph(id: string) {
     saveEditorViewState();
 }
 
-export const selectClickedNode = (event: MouseEvent) => {
+// export const selectClickedNode = (event: MouseEvent) => {
+export const selectClickedNode = (event: MouseEvent, isRightClick = false) => {
   if (refuseMoveWhileNodeNameIsInvalid())
     return;
   const nodeEl = (event.target as HTMLElement).closest('g.node');
@@ -87,8 +88,11 @@ export const selectClickedNode = (event: MouseEvent) => {
     // copyNodeIdsOnSelect(event, [id]);
     // In the downstream view a plain click filters; shift-click and command-click returned above.
     if (state.filteredRouteView?.kind === 'downstream') {
-      filterDownstreamView(id);
-      return;
+      // A right-click selects the block for the menu and does not filter.
+      if (!isRightClick) {
+        filterDownstreamView(id);
+        return;
+      }
     }
     // selectPhonePathToNode(id, parseEdges(codeBox.value), getEditorGraph());
     // A view sets the phone path itself in render().

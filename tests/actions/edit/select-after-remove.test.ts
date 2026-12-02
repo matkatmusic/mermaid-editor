@@ -4,6 +4,7 @@ import { registerBrowserHooks } from '../../browser-harness.ts';
 import { executeExpression, waitForEditorAction } from '../../cdp.ts';
 import { openEditorDrawer, resetEditorFixture, selectEditorNode, setEditorSource } from '../../editor-helpers.ts';
 import { clickNodeWithMouse, KeyName, Modifier, pressKey } from '../../real-input.ts';
+import { clickInspectorAction } from '../../inspector-helpers.ts';
 
 registerBrowserHooks(import.meta.url, openEditorDrawer);
 
@@ -102,8 +103,9 @@ test('test_remove_choice_selects_the_question', async () => {
     await startRemoveTest(ONE_QUESTION);
     await clickNodeWithMouse('Q_CHOICE_ASK_NO');
     // await pressButton('removeChoiceBtn');
-    await executeExpression(`document.querySelector('[data-action="remove-choice"]').click()`);
-    await waitForEditorAction();
+    // await executeExpression(`document.querySelector('[data-action="remove-choice"]').click()`);
+    // await waitForEditorAction();
+    await clickInspectorAction('remove-choice');
     assert.equal(await readSelectedId(), 'Q_ASK');
 });
 
@@ -111,8 +113,9 @@ test('test_remove_choices_selects_and_centers_the_question', async () => {
     await startRemoveTest(TALL_QUESTION);
     await clickNodeWithMouse('Q_ASK');
     await scrollMainViewTo(0);
-    await executeExpression(`document.querySelector('[data-action="remove-choices"]').click()`);
-    await waitForEditorAction();
+    // await executeExpression(`document.querySelector('[data-action="remove-choices"]').click()`);
+    // await waitForEditorAction();
+    await clickInspectorAction('remove-choices');
     assert.equal(await readSelectedId(), 'Q_ASK');
     assert.ok(await measureVerticalOffsetFromPaneCenter('Q_ASK') < 5);
 });

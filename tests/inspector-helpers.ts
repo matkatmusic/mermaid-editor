@@ -1,4 +1,5 @@
 import { executeExpression } from "./cdp.ts";
+import { clickActionMenuItemByAction, openActionMenuOnSelection } from "./action-menu-helpers.ts";
 
 export async function inspectorState() {
   // Scenario: read the inspector's visibility, title, and Text value in one round trip.
@@ -48,9 +49,12 @@ export async function chooseDestination(value: string) {
   await executeExpression('window.editorActionPromise');
 }
 
+// The graph actions moved from the inspector buttons to the right-click menu: a real right-click on the selected block, then a real click on the item.
 export async function clickInspectorAction(action: string) {
-  await executeExpression(`document.querySelector('[data-action="${action}"]').click()`);
-  await executeExpression('window.editorActionPromise');
+  // await executeExpression(`document.querySelector('[data-action="${action}"]').click()`);
+  // await executeExpression('window.editorActionPromise');
+  await openActionMenuOnSelection();
+  await clickActionMenuItemByAction(action);
 }
 
 export async function inspectorActions() {

@@ -5,6 +5,7 @@ import { registerBrowserHooks, SERVER_PORT } from "../../browser-harness.ts";
 import { executeExpression, send, waitForExpression, waitForRender } from "../../cdp.ts";
 import { openEditorDrawer, resetEditorFixture, setEditorSource } from "../../editor-helpers.ts";
 import { clickNodeWithMouse, KeyName, pressKey } from "../../real-input.ts";
+import { clickInspectorAction } from "../../inspector-helpers.ts";
 
 registerBrowserHooks(import.meta.url, openEditorDrawer);
 
@@ -84,8 +85,9 @@ test("test_rename_keeps_each_decision_in_its_own_shape", async () => {
 test("test_a_new_decision_after_a_block_is_written_as_a_hexagon", async () => {
     await loadFixture();
     await clickNodeWithMouse("B_END");
-    await executeExpression("document.querySelector('#nodeInspectorActions [data-action=\"insert-decision-after\"]').click()");
-    await executeExpression("window.editorActionPromise");
+    // await executeExpression("document.querySelector('#nodeInspectorActions [data-action=\"insert-decision-after\"]').click()");
+    // await executeExpression("window.editorActionPromise");
+    await clickInspectorAction("insert-decision-after");
     // await waitMilliseconds(500);
     const newDecisionLines = (await readSourceLines()).filter((line) => line.includes('"New Decision"'));
     assert.equal(newDecisionLines.length, 1, newDecisionLines.join("|"));

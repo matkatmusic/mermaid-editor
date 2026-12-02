@@ -38,6 +38,7 @@ test("test_the_walk_back_picture_has_blue_footprints_in_both_modes", async () =>
     await assertEveryValueIs("#walkBackBtn svg .feet", "fill", BLUE);
 });
 
+/* Disabled: the inspector has no action buttons, so their pictures are not checked (task 188).
 test("test_new_parts_are_green_in_both_modes", async () => {
     await assertEveryValueIs("#nodeInspectorActions [data-action=\"add-choice\"] svg .new", "stroke", GREEN);
 });
@@ -53,6 +54,7 @@ test("test_the_cross_and_the_removed_arrows_are_red_in_both_modes", async () => 
 test("test_removed_blocks_and_arrows_are_red_in_both_modes", async () => {
     await assertEveryValueIs("#nodeInspectorActions svg .removed", "stroke", RED);
 });
+*/
 
 test("test_kept_blocks_and_arrows_are_black_in_both_modes", async () => {
     await assertEveryValueIs("#nodeInspectorButtonsRow svg > :not([class])", "stroke", BLACK);

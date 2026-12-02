@@ -272,63 +272,44 @@ export function renderNodeInspector() {
   //   createInspectorActionButton('remove-disconnect-child', 'Disconnect Child and Delete Node'),
   // ];
   // const actions: HTMLButtonElement[] = node.kind === 'choice'
-  const actions: HTMLElement[] = node.kind === 'choice'
-    ? [createInspectorActionButton('remove-choice', 'Remove choice')]
-    : [
-      createInspectorActionButton('remove', 'Connect Parent to Child and Delete Node'),
-      createInspectorActionButton('remove-disconnect-child', 'Disconnect Child and Delete Node'),
-    ];
-  actions.push(createButtonDivider());
-  if (node.kind === 'question')
-    actions.push(
-      // createInspectorActionButton('add-choice', 'Add choice'),
-      // createInspectorActionButton('remove-choices', 'Remove choices'),
-      // createInspectorActionButton('insert-static-before', 'insert static block before'),
-      // createInspectorActionButton('insert-decision-before', 'insert Decision & leading choice before'),
-      createInspectorActionButton('insert-static-before', 'insert static block before'),
-      createButtonDivider(),
-      createInspectorActionButton('remove-choices', 'Remove choices'),
-      createInspectorActionButton('insert-decision-before', 'insert Decision & leading choice before'),
-      createInspectorActionButton('add-choice', 'Add choice'),
-    );
-  else if (node.kind === 'block')
-    actions.push(
-      // createInspectorActionButton('add-decision-after', 'add Decision block after'),
-      // createInspectorActionButton('insert-decision-after', 'Insert decision block after'),
-      // createInspectorActionButton('insert-static-after', 'Insert static block after'),
-      // createInspectorActionButton('insert-static-before', 'insert static block before'),
-      // createInspectorActionButton('insert-decision-before', 'insert Decision & leading choice before'),
-      createInspectorActionButton('insert-static-after', 'Insert static block after'),
-      createInspectorActionButton('insert-static-before', 'insert static block before'),
-      createButtonDivider(),
-      createInspectorActionButton('insert-decision-after', 'Insert decision block after'),
-      createInspectorActionButton('insert-decision-before', 'insert Decision & leading choice before'),
-      createInspectorActionButton('add-decision-after', 'add Decision block after'),
-    );
-  else if (node.kind === 'choice')
-    actions.push(
-      // createInspectorActionButton('add-decision-after', 'add Decision block after'),
-      // createInspectorActionButton('add-static-after', 'add static block after'),
-      // createInspectorActionButton('insert-decision-after', 'Insert decision block after'),
-      // createInspectorActionButton('insert-static-after', 'Insert static block after'),
-      createInspectorActionButton('insert-static-after', 'Insert static block after'),
-      createInspectorActionButton('add-static-after', 'add static block after'),
-      createButtonDivider(),
-      createInspectorActionButton('insert-decision-after', 'Insert decision block after'),
-      createInspectorActionButton('add-decision-after', 'add Decision block after'),
-    );
-  // The line before Walk back.
-  actions.push(createButtonDivider());
-  // disableRefusedButtons(actions, graph, node.id);
-  disableRefusedButtons(actions.filter((part) => part instanceof HTMLButtonElement), graph, node.id);
-  // if (node.kind === 'choice') {
-  //   // The first two buttons remove the node.
-  //   for (const button of actions.slice(0, 2)) {
-  //     button.disabled = true;
-  //     button.title = CHOICE_REMOVAL_REFUSAL;
-  //   }
-  // }
-  nodeInspectorActions.replaceChildren(...actions);
+  // Task 188: the graph actions are in the right-click menu (viewport-menu.ts), so the inspector row has no action buttons.
+  // const actions: HTMLElement[] = node.kind === 'choice'
+  //   ? [createInspectorActionButton('remove-choice', 'Remove choice')]
+  //   : [
+  //     createInspectorActionButton('remove', 'Connect Parent to Child and Delete Node'),
+  //     createInspectorActionButton('remove-disconnect-child', 'Disconnect Child and Delete Node'),
+  //   ];
+  // actions.push(createButtonDivider());
+  // if (node.kind === 'question')
+  //   actions.push(
+  //     createInspectorActionButton('insert-static-before', 'insert static block before'),
+  //     createButtonDivider(),
+  //     createInspectorActionButton('remove-choices', 'Remove choices'),
+  //     createInspectorActionButton('insert-decision-before', 'insert Decision & leading choice before'),
+  //     createInspectorActionButton('add-choice', 'Add choice'),
+  //   );
+  // else if (node.kind === 'block')
+  //   actions.push(
+  //     createInspectorActionButton('insert-static-after', 'Insert static block after'),
+  //     createInspectorActionButton('insert-static-before', 'insert static block before'),
+  //     createButtonDivider(),
+  //     createInspectorActionButton('insert-decision-after', 'Insert decision block after'),
+  //     createInspectorActionButton('insert-decision-before', 'insert Decision & leading choice before'),
+  //     createInspectorActionButton('add-decision-after', 'add Decision block after'),
+  //   );
+  // else if (node.kind === 'choice')
+  //   actions.push(
+  //     createInspectorActionButton('insert-static-after', 'Insert static block after'),
+  //     createInspectorActionButton('add-static-after', 'add static block after'),
+  //     createButtonDivider(),
+  //     createInspectorActionButton('insert-decision-after', 'Insert decision block after'),
+  //     createInspectorActionButton('add-decision-after', 'add Decision block after'),
+  //   );
+  // // The line before Walk back.
+  // actions.push(createButtonDivider());
+  // disableRefusedButtons(actions.filter((part) => part instanceof HTMLButtonElement), graph, node.id);
+  // nodeInspectorActions.replaceChildren(...actions);
+  nodeInspectorActions.replaceChildren();
   const hasDestination = node.kind !== 'question';
   destinationRow.hidden = !hasDestination;
   // A filtered route view does not allow a new destination.

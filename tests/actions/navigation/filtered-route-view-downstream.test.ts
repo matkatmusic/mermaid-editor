@@ -4,7 +4,8 @@ import { registerBrowserHooks, SERVER_PORT } from '../../browser-harness.ts';
 // import { executeExpression, send, waitMilliseconds } from '../../cdp.ts';
 import { executeExpression, send, waitForEditorAction, waitForExpression } from '../../cdp.ts';
 import { openEditorDrawer, resetEditorFixture, setEditorSource } from '../../editor-helpers.ts';
-import { clickInspectorAction } from '../../inspector-helpers.ts';
+import { chooseDestination, clickInspectorAction } from '../../inspector-helpers.ts';
+import { isActionMenuItemDisabled } from '../../action-menu-helpers.ts';
 import { KeyName, Modifier, clickNodeWithMouse, pressKey } from '../../real-input.ts';
 // import { PATH_VIEW_SOURCE, clickButtonWithMouse, readErrorLog, readShownNodeIds } from '../../path-view-helpers.ts';
 import { FILTERED_ROUTE_VIEW_SOURCE, FilteredRouteViewChoice, chooseFilteredRouteView, clickButtonWithMouse, readErrorLog, readShownNodeIds } from '../../filtered-route-view-helpers.ts';
@@ -280,19 +281,24 @@ test('test_downstream_view_turns_off_when_an_edit_removes_an_earlier_clicked_blo
 test('test_downstream_view_refuses_to_remove_a_selected_block_that_another_rule_blocks', async () => {
     await turnToggleOn();
     await clickFilter('B_END');
-    assert.equal(await isDisabled('[data-action="remove"]'), true);
+    // assert.equal(await isDisabled('[data-action="remove"]'), true);
+    assert.equal(await isActionMenuItemDisabled('remove'), true);
 });
 
 test('test_inspector_buttons_are_enabled_with_no_filter', async () => {
     await turnToggleOn();
     await selectBlock('Q_ASK');
-    assert.equal(await isDisabled('[data-action="remove"]'), false);
+    // assert.equal(await isDisabled('[data-action="remove"]'), false);
+    assert.equal(await isActionMenuItemDisabled('remove'), false);
 });
 
 test('test_first_filter_click_disables_the_refused_buttons', async () => {
     await turnToggleOn();
     await clickFilter('Q_ASK');
-    assert.equal(await isDisabled('[data-action="remove"]'), true);
+    // The first filter click leaves no block selected, so the menu has no remove item until a block is selected.
+    await selectBlock('Q_ASK');
+    // assert.equal(await isDisabled('[data-action="remove"]'), true);
+    assert.equal(await isActionMenuItemDisabled('remove'), true);
 });
 
 test('test_source_editor_accepts_typing_with_no_filter', async () => {
@@ -349,7 +355,8 @@ test('test_insert_decision_after_with_no_filter_keeps_two_choices', async () => 
 test('test_add_decision_after_with_no_filter_replaces_the_destination', async () => {
     await turnToggleOn();
     await selectBlock('B_YES');
-    await runInspectorAction('add-decision-after');
+    // await runInspectorAction('add-decision-after');
+    await chooseDestination('new-decision');
     assert.ok((await readSource()).includes('Q_NEW_1 --> Q_CHOICE_NEW_1_N'));
 });
 
@@ -367,7 +374,8 @@ test('test_the_link_button_adds_an_arrow_with_no_filter', async () => {
     await selectBlock('B_END');
     // await dispatchShiftClick('B_NO');
     await executeExpression(`document.querySelector('#diagram [id*="flowchart-B_NO-"]').dispatchEvent(new MouseEvent('click', { bubbles: true, metaKey: true }))`);
-    await executeExpression("document.getElementById('multiLinkBtn').click(); editorActionPromise");
+    // await executeExpression("document.getElementById('multiLinkBtn').click(); editorActionPromise");
+    await clickInspectorAction('link-nodes');
     assert.ok((await readSource()).includes('B_END --> B_NO'));
 });
 

@@ -1,4 +1,5 @@
-import { codeBox, multiClassPickerList, multiDecisionShapeSwitch, multiLinkBtn, multiNodeAlignRow, multiNodeButtons, multiNodeLevelSelect, multiSwapBtn } from '../../app/dom.ts';
+// import { codeBox, multiClassPickerList, multiDecisionShapeSwitch, multiLinkBtn, multiNodeAlignRow, multiNodeButtons, multiNodeLevelSelect, multiSwapBtn } from '../../app/dom.ts';
+import { codeBox, multiClassPickerList, multiDecisionShapeSwitch, multiNodeAlignRow, multiNodeLevelSelect } from '../../app/dom.ts';
 import { state } from '../../app/state.ts';
 import { getEditorGraph } from '../../model/editor-graph.ts';
 import type { Alignment, Justification } from '../../model/node-align.ts';
@@ -14,7 +15,7 @@ import { buildSourceWithNodesLinked, isAlreadyLinked } from './editor-connect.ts
 // import { buildSourceWithArrowMoved, findDetachMove, type ArrowMove } from './editor-connect.ts';
 // import { multiDetachBtn } from '../../app/dom.ts';
 import { buildSourceWithArrowMoved, findDetachMove, findMergeMove, type ArrowMove } from './editor-connect.ts';
-import { multiDetachBtn, multiMergeBtn } from '../../app/dom.ts';
+// import { multiDetachBtn, multiMergeBtn } from '../../app/dom.ts';
 import type { EditorGraph } from '../../model/editor-types.ts';
 import { appendEditorAction, applyEditorSource, selectEditorNode } from './editor-actions.ts';
 import { updateDecisionShape, updateNodeLevel } from './editor-commit.ts';
@@ -163,12 +164,12 @@ function mergeSelectedNodes(event: MouseEvent) {
     moveArrowOfSelectedNodes(findMergeMove);
 }
 
-multiDetachBtn.addEventListener('click', detachSelectedNode);
-multiMergeBtn.addEventListener('click', mergeSelectedNodes);
-multiLinkBtn.addEventListener('click', linkSelectedNodes);
+// multiDetachBtn.addEventListener('click', detachSelectedNode);
+// multiMergeBtn.addEventListener('click', mergeSelectedNodes);
+// multiLinkBtn.addEventListener('click', linkSelectedNodes);
 multiNodeLevelSelect.addEventListener('change', writeLevelOfSelectedNodes);
 multiNodeAlignRow.addEventListener('click', writeAlignOfSelectedNodes);
 multiDecisionShapeSwitch.addEventListener('change', writeShapeOfSelectedNodes);
 multiClassPickerList.addEventListener('click', writeClassOfSelectedNodes);
-multiNodeButtons.addEventListener('click', removeSelectedNodes);
-multiSwapBtn.addEventListener('click', swapSelectedNodes);
+// multiNodeButtons.addEventListener('click', removeSelectedNodes);
+// multiSwapBtn.addEventListener('click', swapSelectedNodes);

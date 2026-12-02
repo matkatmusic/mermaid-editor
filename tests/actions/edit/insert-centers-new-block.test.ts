@@ -4,8 +4,8 @@ import { registerBrowserHooks } from "../../browser-harness.ts";
 // import { executeExpression, waitMilliseconds } from "../../cdp.ts";
 import { executeExpression } from "../../cdp.ts";
 import { dispatchNodeClick, openEditorDrawer, resetEditorFixture, setEditorSource } from "../../editor-helpers.ts";
-import { clickInspectorAction } from "../../inspector-helpers.ts";
-
+// import { clickInspectorAction } from "../../inspector-helpers.ts";
+import { chooseDestination, clickInspectorAction } from "../../inspector-helpers.ts";
 registerBrowserHooks(import.meta.url, openEditorDrawer);
 
 const TALL_CHAIN = 'flowchart TD\n' + Array.from({ length: 14 }, (_, index) => `  B_${index + 1}["Block ${index + 1}"]`).join('\n') + '\n' + Array.from({ length: 13 }, (_, index) => `  B_${index + 1} --> B_${index + 2}`).join('\n');
@@ -35,7 +35,8 @@ test('test_insert_static_block_after_centers_the_new_block_in_the_viewport', asy
 
 test('test_add_decision_block_after_centers_the_new_decision_in_the_viewport', async () => {
   await selectMiddleBlockAndScrollToTop();
-  await clickInspectorAction('add-decision-after');
+  // await clickInspectorAction('add-decision-after');
+  await chooseDestination('new-decision');
   // await waitMilliseconds(500);
   assert.ok(await measureVerticalOffsetFromPaneCenter('Q_NEW_1') < 5);
 });
