@@ -172,6 +172,134 @@ export function appendInlineDeclaration(newLines: string[], restoredIds: Set<str
   }
 }
 
+// The new block goes between the selected block and every block above it.
+export function buildStaticInsertedBeforeSource(graph: EditorGraph, nodeId: string) {
+  const selectedNode = graph.nodes.get(nodeId)!;
+  const removedLineIndexes = new Set<number>();
+  const predecessors: EditorEdge[] = [];
+  for (const edge of graph.allEdges) {
+    if (edge.to !== nodeId)
+      continue;
+    predecessors.push(edge);
+    removedLineIndexes.add(edge.lineIndex);
+  }
+  const staticId = getNextEditorId('B_NEW', graph);
+  const newLines: string[] = [`  ${staticId}["New static block"]`];
+  const restoredIds = new Set<string>();
+  const isSelectedOnRemovedLine = removedLineIndexes.has(selectedNode.lineIndex);
+  if (isSelectedOnRemovedLine)
+    newLines.push(`  ${nodeId}${getDeclarationSuffix(selectedNode)}`);
+  restoredIds.add(nodeId);
+  for (const edge of predecessors)
+    appendInlineDeclaration(newLines, restoredIds, graph, edge, edge.from);
+  for (const edge of predecessors)
+    newLines.push(edge.label ? `  ${edge.from} -- "${edge.label}" --> ${staticId}` : `  ${edge.from} --> ${staticId}`);
+  newLines.push(`  ${staticId} --> ${nodeId}`);
+  // Removing one segment drops the whole chained line, so recreate its other segments and their inline declarations.
+  for (const edge of graph.allEdges) {
+    const isOnRemovedLine = removedLineIndexes.has(edge.lineIndex);
+    const isIntoSelected = edge.to === nodeId;
+    const shouldKeep = isOnRemovedLine && !isIntoSelected;
+    if (!shouldKeep)
+      continue;
+    appendInlineDeclaration(newLines, restoredIds, graph, edge, edge.from);
+    appendInlineDeclaration(newLines, restoredIds, graph, edge, edge.to);
+    newLines.push(edge.label ? `  ${edge.from} -- "${edge.label}" --> ${edge.to}` : `  ${edge.from} --> ${edge.to}`);
+  }
+  return buildSourceWithLinesReplaced(graph, removedLineIndexes, newLines);
+}
+
+export function buildDecisionInsertedBeforeSource(graph: EditorGraph, nodeId: string) {
+  const selectedNode = graph.nodes.get(nodeId)!;
+  const removedLineIndexes = new Set<number>();
+  const predecessors: EditorEdge[] = [];
+  for (const edge of graph.allEdges) {
+    if (edge.to !== nodeId)
+      continue;
+    predecessors.push(edge);
+    removedLineIndexes.add(edge.lineIndex);
+  }
+  const decisionId = getNextEditorId('Q_NEW', graph);
+  const newChoiceId = buildChoiceId(decisionId, 'NEW');
+  const newLines: string[] = [
+    `  ${decisionId}{{"New Decision"}}`,
+    `  ${newChoiceId}["New choice"]`,
+    `  ${decisionId} --> ${newChoiceId}`,
+  ];
+  const isSelectedOnRemovedLine = removedLineIndexes.has(selectedNode.lineIndex);
+  if (isSelectedOnRemovedLine)
+    newLines.push(`  ${nodeId}${getDeclarationSuffix(selectedNode)}`);
+  for (const edge of predecessors)
+    appendInlineDecl(edge, edge.from, graph, newLines);
+  for (const edge of predecessors)
+    newLines.push(edge.label ? `  ${edge.from} -- "${edge.label}" --> ${decisionId}` : `  ${edge.from} --> ${decisionId}`);
+  newLines.push(`  ${newChoiceId} --> ${nodeId}`);
+  return buildSourceWithLinesReplaced(graph, removedLineIndexes, newLines);
+}
+
+export function buildStaticInsertedAfterSource(graph: EditorGraph, nodeId: string) {
+  const staticId = getNextEditorId('B_NEW', graph);
+  const oldDestination = findOutgoingDestination(nodeId, graph);
+  const newLines = [`  ${staticId}["New static block"]`];
+  if (oldDestination)
+    newLines.push(`  ${staticId} --> ${oldDestination}`);
+  return `${replaceOutgoing(nodeId, staticId, graph)}\n${newLines.join('\n')}`;
+}
+
+// isViewOn: a filtered route view keeps the old end point, so the new decision gets one choice there.
+export function buildDecisionInsertedAfterSource(graph: EditorGraph, nodeId: string, isViewOn: boolean) {
+  const removedLineIndexes = new Set<number>();
+  const successors: EditorEdge[] = [];
+  for (const edge of graph.allEdges) {
+    if (edge.from !== nodeId)
+      continue;
+    successors.push(edge);
+    removedLineIndexes.add(edge.lineIndex);
+  }
+  const decisionId = getNextEditorId('Q_NEW', graph);
+  const yesId = buildChoiceId(decisionId, 'Y');
+  const noId = buildChoiceId(decisionId, 'N');
+  const newLines = [`  ${decisionId}{{"New Decision"}}`, `  ${yesId}["Yes"]`];
+  if (!isViewOn)
+    newLines.push(`  ${noId}["No"]`);
+  newLines.push(`  ${nodeId} --> ${decisionId}`, `  ${decisionId} --> ${yesId}`);
+  if (!isViewOn)
+    newLines.push(`  ${decisionId} --> ${noId}`);
+  const restoredIds = new Set<string>();
+  for (const edge of successors) {
+    appendInlineDeclaration(newLines, restoredIds, graph, edge, edge.to);
+    newLines.push(`  ${yesId} --> ${edge.to}`);
+  }
+  // Replacing one edge segment removes the whole line; restore every other segment so only nodeId's tail changes.
+  for (const edge of graph.allEdges) {
+    const isOnRemovedLine = removedLineIndexes.has(edge.lineIndex);
+    const isFromSource = edge.from === nodeId;
+    const shouldKeep = isOnRemovedLine && !isFromSource;
+    if (!shouldKeep)
+      continue;
+    appendInlineDeclaration(newLines, restoredIds, graph, edge, edge.from);
+    appendInlineDeclaration(newLines, restoredIds, graph, edge, edge.to);
+    newLines.push(edge.label ? `  ${edge.from} -- "${edge.label}" --> ${edge.to}` : `  ${edge.from} --> ${edge.to}`);
+  }
+  return buildSourceWithLinesReplaced(graph, removedLineIndexes, newLines);
+}
+
+export function buildStaticAddedAfterSource(graph: EditorGraph, nodeId: string) {
+  const staticId = getNextEditorId('B_NEW', graph);
+  return `${replaceOutgoing(nodeId, staticId, graph)}\n  ${staticId}["New static block"]`;
+}
+
+export function buildChoiceAddedSource(graph: EditorGraph, nodeId: string) {
+  const removedLineIndexes = new Set<number>();
+  let suffix = 'NEW';
+  let n = 1;
+  while (graph.nodes.has(buildChoiceId(nodeId, suffix)))
+    suffix = 'NEW' + (++n);
+  const choiceId = buildChoiceId(nodeId, suffix);
+  const newLines = [`  ${choiceId}["New choice"]`, `  ${nodeId} --> ${choiceId}`];
+  return buildSourceWithLinesReplaced(graph, removedLineIndexes, newLines);
+}
+
 // // A choice cannot be removed alone.
 // Removes one choice and its arrows; the blocks after it stay.
 export function buildChoiceRemovedSource(graph: EditorGraph, id: string) {
