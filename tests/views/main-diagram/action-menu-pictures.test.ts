@@ -71,6 +71,20 @@ test("test_a_picture_fills_a_good_part_of_the_view_box", async () => {
     }
 });
 
+test("test_the_drawing_of_each_picture_is_in_the_center_of_its_view_box", async () => {
+    const shownPictures = await readShownPictures();
+    const offCenterPictures: string[] = [];
+    for (const picture of shownPictures) {
+        const centerX = (picture.left + picture.right) / 2;
+        const centerY = (picture.top + picture.bottom) / 2;
+        if (Math.abs(centerX - 200) > 3)
+            offCenterPictures.push(`${picture.key} has its center at x ${centerX}`);
+        if (Math.abs(centerY - 110) > 3)
+            offCenterPictures.push(`${picture.key} has its center at y ${centerY}`);
+    }
+    assert.deepEqual(offCenterPictures, []);
+});
+
 interface Marks {
     pinkBlocks: number;
     crosses: number;
@@ -95,7 +109,7 @@ const MARKS_OF_EACH_PICTURE: Record<string, Marks> = {
     "merge-node": { pinkBlocks: 0, crosses: 0, dashedArrows: 0, diamonds: 0 },
     "link-nodes": { pinkBlocks: 0, crosses: 0, dashedArrows: 1, diamonds: 0 },
     "add-static-after": { pinkBlocks: 1, crosses: 0, dashedArrows: 1, diamonds: 0 },
-    "add-standalone-decision": { pinkBlocks: 0, crosses: 0, dashedArrows: 0, diamonds: 1 },
+    "add-standalone-decision": { pinkBlocks: 2, crosses: 0, dashedArrows: 2, diamonds: 1 },
     "add-standalone-static": { pinkBlocks: 1, crosses: 0, dashedArrows: 0, diamonds: 0 },
 };
 
@@ -117,6 +131,44 @@ test("test_each_picture_shows_the_marks_of_its_action", async () => {
         return JSON.stringify(marks);
     })()`);
     assert.deepEqual(JSON.parse(json), MARKS_OF_EACH_PICTURE);
+});
+
+test("test_add_static_after_picture_ends_with_the_green_block_that_has_no_arrow", async () => {
+    await resetEditorFixture();
+    const counts = await executeExpression<Record<string, number>>(`(() => {
+        const host = document.createElement('div');
+        document.body.append(host);
+        host.innerHTML = ${JSON.stringify(ACTION_MENU_PICTURES["add-static-after"])};
+        const counts = {
+            blueBlocks: host.querySelectorAll('.pic-block.pic-blue').length,
+            greenBlocks: host.querySelectorAll('.pic-block.pic-green').length,
+            pinkBlocks: host.querySelectorAll('.pic-block.pic-pink').length,
+            arrows: host.querySelectorAll('.pic-arrow').length,
+            dashedArrows: host.querySelectorAll('.pic-arrow.pic-dashed').length,
+        };
+        host.remove();
+        return counts;
+    })()`);
+    assert.deepEqual(counts, { blueBlocks: 2, greenBlocks: 2, pinkBlocks: 1, arrows: 2, dashedArrows: 1 });
+});
+
+test("test_add_standalone_decision_picture_shows_a_pink_decision_with_two_pink_choices_joined_to_nothing", async () => {
+    await resetEditorFixture();
+    const counts = await executeExpression<Record<string, number>>(`(() => {
+        const host = document.createElement('div');
+        document.body.append(host);
+        host.innerHTML = ${JSON.stringify(ACTION_MENU_PICTURES["add-standalone-decision"])};
+        const counts = {
+            pinkDiamonds: host.querySelectorAll('.pic-diamond.pic-pink').length,
+            pinkBlocks: host.querySelectorAll('.pic-block.pic-pink').length,
+            greenBlocks: host.querySelectorAll('.pic-block.pic-green').length,
+            arrows: host.querySelectorAll('.pic-arrow').length,
+            dashedArrows: host.querySelectorAll('.pic-arrow.pic-dashed').length,
+        };
+        host.remove();
+        return counts;
+    })()`);
+    assert.deepEqual(counts, { pinkDiamonds: 1, pinkBlocks: 2, greenBlocks: 2, arrows: 2, dashedArrows: 2 });
 });
 
 test("test_the_page_can_change_the_color_of_a_picture_with_a_css_variable", async () => {

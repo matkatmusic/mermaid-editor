@@ -101,7 +101,8 @@ function createDecisionInsertionPicture(insertion: DecisionInsertion): string {
         parts.push(createBlock(962, y + 151, PictureColor.Green));
         parts.push(createArrow(`M983,${y + 108}H989Q999,${y + 108} 999,${y + 118}V${y + 148}`, 999, y + 148));
     }
-    return createPicture({ left: 680, top: y + 40, right: 1040, bottom: y + 225 }, parts);
+    const right = hasTwoChoices ? 1040 : 984;
+    return createPicture({ left: 680, top: y + 40, right, bottom: y + 225 }, parts);
 }
 
 // Before: one green block and the selected decision with its choices. The green choices leave; dashed arrows go on from them.
@@ -120,7 +121,7 @@ function createRemoveChoicesPicture(): string {
 }
 
 function createRemoveChoicePicture(): string {
-    return createPicture({ left: 748, top: 900, right: 1068, bottom: 1072 }, [
+    return createPicture({ left: 748, top: 903, right: 1068, bottom: 1058 }, [
         createDiamond(819, 933, PictureColor.Green),
         createBlock(751, 1027, PictureColor.Green), createBlock(835, 1027, PictureColor.Blue),
         createArrow("M789,934H768Q757,934 757,945V985Q757,997 769,997H776Q788,997 788,1009V1021", 788, 1021),
@@ -148,7 +149,7 @@ function createAddChoicePicture(): string {
 }
 
 function createSwapPicture(): string {
-    return createPicture({ left: 1392, top: 60, right: 1682, bottom: 162 }, [
+    return createPicture({ left: 1496, top: 63, right: 1679, bottom: 157 }, [
         createBlock(1496, 63, PictureColor.Pink), createBlock(1496, 134, PictureColor.Green), createDownArrow(1534, 89, 131),
         createBigArrow(1560, 1611, 112),
         createBlock(1603, 63, PictureColor.Green), createBlock(1603, 134, PictureColor.Pink), createDownArrow(1641, 89, 131),
@@ -219,24 +220,35 @@ function createLinkPicture(): string {
     ]);
 }
 
-// A choice without a following block gets a new block behind it.
+// Before: the blue block leads to the green block. After: the blue block leads by a new arrow to a new block; the green block has no arrow.
 function createAddStaticAfterPicture(): string {
-    return createPicture({ left: 1503, top: 738, right: 1710, bottom: 825 }, [
-        createBlock(1505, 742, PictureColor.Blue),
+    return createPicture({ left: 1505, top: 742, right: 1798, bottom: 821 }, [
+        createBlock(1505, 742, PictureColor.Blue), createBlock(1505, 798, PictureColor.Green), createDownArrow(1542, 768, 794),
         createBigArrow(1564, 1615, 782),
-        createBlock(1630, 742, PictureColor.Blue), createBlock(1630, 798, PictureColor.Pink),
-        createDownArrow(1668, 768, 794, true),
+        createBlock(1630, 742, PictureColor.Blue), createBlock(1630, 798, PictureColor.Pink), createDownArrow(1668, 768, 794, true),
+        createBlock(1722, 798, PictureColor.Green),
     ]);
 }
 
-// A new block that is not linked to any block: it stands beside the blocks that stay.
-function createAddStandalonePicture(newBlockIsDecision: boolean): string {
-    const newShape = newBlockIsDecision ? createDiamond(1668, 830, PictureColor.Pink) : createBlock(1630, 805, PictureColor.Pink);
-    const bottom = newBlockIsDecision ? 862 : 830;
-    return createPicture({ left: 1503, top: 743, right: 1710, bottom }, [
+// A new block that is not linked to any block: it stands beside the block that stays.
+function createAddStandaloneStaticPicture(): string {
+    return createPicture({ left: 1503, top: 743, right: 1710, bottom: 830 }, [
         createBlock(1505, 745, PictureColor.Green),
         createBigArrow(1564, 1615, 790),
-        createBlock(1630, 745, PictureColor.Green), newShape,
+        createBlock(1630, 745, PictureColor.Green), createBlock(1630, 805, PictureColor.Pink),
+    ]);
+}
+
+// A new decision with two new choices, joined to nothing: it stands beside the block that stays.
+function createAddStandaloneDecisionPicture(): string {
+    return createPicture({ left: 1505, top: 745, right: 1875, bottom: 857 }, [
+        createBlock(1505, 745, PictureColor.Green),
+        createBigArrow(1564, 1615, 801),
+        createBlock(1630, 745, PictureColor.Green),
+        createDiamond(1790, 790, PictureColor.Pink),
+        createBlock(1708, 834, PictureColor.Pink), createBlock(1799, 834, PictureColor.Pink),
+        createArrow("M1762,791H1756Q1746,791 1746,801V831", 1746, 831, true),
+        createArrow("M1820,791H1826Q1836,791 1836,801V831", 1836, 831, true),
     ]);
 }
 
@@ -256,6 +268,6 @@ export const ACTION_MENU_PICTURES: Record<string, string> = {
     "merge-node": createMergePicture(),
     "link-nodes": createLinkPicture(),
     "add-static-after": createAddStaticAfterPicture(),
-    "add-standalone-decision": createAddStandalonePicture(true),
-    "add-standalone-static": createAddStandalonePicture(false),
+    "add-standalone-decision": createAddStandaloneDecisionPicture(),
+    "add-standalone-static": createAddStandaloneStaticPicture(),
 };
