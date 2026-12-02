@@ -101,7 +101,7 @@ function removeSelectedNodes(event: MouseEvent) {
         removeNodesAndDisconnectChild([...state.multiSelectedNodeIds]);
 }
 
-function swapSelectedNodes() {
+export function swapSelectedNodes() {
     // A filtered route view allows this change.
     // if (refuseEditInPathView('changeDestination', null))
     //     return;
@@ -113,7 +113,7 @@ function swapSelectedNodes() {
 }
 
 // One arrow from the node that was selected first to the node that was selected second.
-function linkSelectedNodes() {
+export function linkSelectedNodes() {
     // if (refuseEditInPathView('connectNodes', null))
     //     return;
     const ids = [...state.multiSelectedNodeIds];
@@ -129,7 +129,7 @@ function linkSelectedNodes() {
     appendEditorAction(applyLink);
 }
 
-function moveArrowOfSelectedNodes(findMove: (graph: EditorGraph, ids: string[]) => ArrowMove | string) {
+export function moveArrowOfSelectedNodes(findMove: (graph: EditorGraph, ids: string[]) => ArrowMove | string) {
     // if (refuseEditInPathView('changeDestination', null))
     //     return;
     const ids = [...state.multiSelectedNodeIds];

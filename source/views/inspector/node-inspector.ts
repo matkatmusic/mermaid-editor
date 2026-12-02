@@ -128,7 +128,7 @@ function forceNodeNameFormat() {
 nodeNameInput.addEventListener('input', forceNodeNameFormat);
 
 // The inspector buttons that a view can refuse; a button that is not listed is always allowed.
-const VIEW_EDIT_BY_ACTION: Record<string, ViewEdit> = {
+export const VIEW_EDIT_BY_ACTION: Record<string, ViewEdit> = {
   'remove': 'removeNode',
   'remove-disconnect-child': 'removeNode',
   'remove-choice': 'removeNode',

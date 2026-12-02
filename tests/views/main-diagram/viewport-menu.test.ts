@@ -47,7 +47,8 @@ test("test_add_static_block_from_the_menu_adds_a_node_with_no_edges_and_selects_
   await startViewportMenuTest();
   await rightClickViewport();
   // Step: choose Add Static Block.
-  await executeExpression("document.getElementById('addStaticBlockMenuBtn').click()");
+  // await executeExpression("document.getElementById('addStaticBlockMenuBtn').click()");
+  await executeExpression("document.querySelector('[data-menu-action=\"addStandaloneStaticBlock\"]').click()");
   // await waitMilliseconds(800);
     await waitForEditorAction();
   // Step: the source has the new node and no edge touches it.
@@ -67,7 +68,8 @@ test("test_add_decision_block_from_the_menu_adds_a_question_with_yes_and_no_choi
   await startViewportMenuTest();
   await rightClickViewport();
   // Step: choose Add Decision Block.
-  await executeExpression("document.getElementById('addDecisionBlockMenuBtn').click()");
+  // await executeExpression("document.getElementById('addDecisionBlockMenuBtn').click()");
+  await executeExpression("document.querySelector('[data-menu-action=\"addStandaloneDecisionBlock\"]').click()");
   // await waitMilliseconds(800);
     await waitForEditorAction();
   // Step: the source has the question, its two choices, and only the two edges out of the question.

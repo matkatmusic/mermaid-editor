@@ -6,6 +6,7 @@ import { executeAndWaitForRender, executeExpression, send, waitForEditorAction, 
 import { dispatchNodeClick, openEditorDrawer, resetEditorFixture, setEditorSource } from '../../editor-helpers.ts';
 import { clickInspectorAction } from '../../inspector-helpers.ts';
 import { KeyName, Modifier, clickNodeWithMouse, pressKey } from '../../real-input.ts';
+import { clickActionMenuItem, rightClickEmptySpaceWithMouse } from '../../action-menu-helpers.ts';
 // import { PATH_VIEW_SOURCE, clickButtonWithMouse, readErrorLog } from '../../path-view-helpers.ts';
 import { FILTERED_ROUTE_VIEW_SOURCE, FilteredRouteViewChoice, chooseFilteredRouteView, readErrorLog } from '../../filtered-route-view-helpers.ts';
 
@@ -58,18 +59,18 @@ function isSourceReadOnly(): Promise<boolean> {
 //     await waitForEditorAction();
 // }
 
-async function rightClickViewport() {
-    // const point = JSON.parse(await executeExpression(`JSON.stringify((() => {
-    const point: { x: number; y: number } = JSON.parse(await executeExpression(`JSON.stringify((() => {
-        const rect = document.getElementById('output').getBoundingClientRect();
-        return { x: rect.left + 30, y: rect.top + 30 };
-    })())`));
-    await executeExpression("document.getElementById('inspectorNotice').hidden = true");
-    await send('Input.dispatchMouseEvent', { type: 'mousePressed', x: point.x, y: point.y, button: 'right', clickCount: 1 });
-    await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: point.x, y: point.y, button: 'right', clickCount: 1 });
-    // await waitMilliseconds(200);
-    await waitForExpression(`!document.getElementById('inspectorNotice').hidden`);
-}
+// async function rightClickViewport() {
+//     // const point = JSON.parse(await executeExpression(`JSON.stringify((() => {
+//     const point: { x: number; y: number } = JSON.parse(await executeExpression(`JSON.stringify((() => {
+//         const rect = document.getElementById('output').getBoundingClientRect();
+//         return { x: rect.left + 30, y: rect.top + 30 };
+//     })())`));
+//     await executeExpression("document.getElementById('inspectorNotice').hidden = true");
+//     await send('Input.dispatchMouseEvent', { type: 'mousePressed', x: point.x, y: point.y, button: 'right', clickCount: 1 });
+//     await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: point.x, y: point.y, button: 'right', clickCount: 1 });
+//     // await waitMilliseconds(200);
+//     await waitForExpression(`!document.getElementById('inspectorNotice').hidden`);
+// }
 
 async function assertDecisionSplicedWithOneChoice(action: string) {
     await turnViewOn();
@@ -243,15 +244,20 @@ test('test_refused_edit_shows_a_notice_that_says_why', async () => {
     // await selectBlock('B_START');
     // // await dispatchShiftClick('B_END');
     // await linkSelectedBlockTo('B_END');
-    await rightClickViewport();
+    // await rightClickViewport();
+    // The menu opens in a view; the Add Static Block item refuses.
+    await executeExpression("document.getElementById('inspectorNotice').hidden = true");
+    await rightClickEmptySpaceWithMouse();
+    await clickActionMenuItem('Add Static Block');
     assert.equal(await readNotice(), 'Show the full diagram to make this change.');
 });
 
-test('test_right_click_opens_no_add_block_menu_in_a_view', async () => {
-    await turnViewOn();
-    await rightClickViewport();
-    assert.equal(await executeExpression("document.getElementById('viewportMenu').hidden"), true);
-});
+// Disabled: the menu opens in a view now; each item refuses (task 188).
+// test('test_right_click_opens_no_add_block_menu_in_a_view', async () => {
+//     await turnViewOn();
+//     await rightClickViewport();
+//     assert.equal(await executeExpression("document.getElementById('viewportMenu').hidden"), true);
+// });
 
 // Disabled: Shift-click linking is off.
 // test('test_first_shift_click_selects_nothing_in_a_view', async () => {

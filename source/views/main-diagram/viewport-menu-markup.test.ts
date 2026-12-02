@@ -2,7 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { viewportMenuStyle, insertViewportMenu } from "./viewport-menu-markup.ts";
 
-const VIEWPORT_MENU_IDS = "viewportMenu addDecisionBlockMenuBtn addStaticBlockMenuBtn".split(" ");
+// const VIEWPORT_MENU_IDS = "viewportMenu addDecisionBlockMenuBtn addStaticBlockMenuBtn".split(" ");
+const VIEWPORT_MENU_IDS = ["viewportMenu"];
 
 test("test_insertViewportMenu_adds_its_style_and_its_elements", () => {
     // Scenario: insertViewportMenu puts its own style and its own markup on the page.

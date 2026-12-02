@@ -75,7 +75,10 @@ document.getElementById('nodeInspectorDismissBtn')!.addEventListener('click', cl
 destinationSelect.addEventListener('change', applyDestinationSelection);
 function dispatchInspectorAction(event: MouseEvent) {
   const button = (event.target as HTMLElement).closest<HTMLButtonElement>('button[data-action]');
-  const action = button?.dataset.action;
+  runInspectorAction(button?.dataset.action);
+}
+// The right-click menu runs the same actions on the selected block.
+export function runInspectorAction(action: string | undefined) {
   if (action === 'add-static-after')
     applyDestination(NEW_STATIC_DESTINATION);
   else if (action === 'insert-static-after') {

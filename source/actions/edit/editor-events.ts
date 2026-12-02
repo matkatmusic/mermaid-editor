@@ -47,7 +47,7 @@ function selectSubgraph(id: string) {
     saveEditorViewState();
 }
 
-const selectClickedNode = (event: MouseEvent) => {
+export const selectClickedNode = (event: MouseEvent) => {
   if (refuseMoveWhileNodeNameIsInvalid())
     return;
   const nodeEl = (event.target as HTMLElement).closest('g.node');
