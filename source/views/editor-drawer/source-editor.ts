@@ -1,5 +1,6 @@
 import { basicSetup, EditorView } from 'codemirror';
 import { indentWithTab } from '@codemirror/commands';
+import { getSearchQuery } from '@codemirror/search';
 import { Annotation, Compartment, EditorState, Prec, StateEffect, StateField, Transaction } from '@codemirror/state';
 // import { Decoration, keymap, type DecorationSet, type ViewUpdate } from '@codemirror/view';
 import { Decoration, keymap, lineNumbers, type BlockInfo, type DecorationSet, type ViewUpdate } from '@codemirror/view';
@@ -59,6 +60,7 @@ export class SourceEditor extends EventTarget {
             selectedLineField,
             this.readOnlyCompartment.of(EditorState.readOnly.of(false)),
             EditorView.updateListener.of((update) => this.dispatchInputForUserEdit(update)),
+            EditorView.updateListener.of((update) => this.scrollToFirstFindMatch(update)),
             lineNumbers({ domEventHandlers: { click: (_view, line) => this.dispatchLineNumberClick(line) } }),
             EditorView.domEventHandlers({ click: (event, view) => this.dispatchWordClick(event, view) }),
         ];
@@ -175,5 +177,24 @@ export class SourceEditor extends EventTarget {
         if (update.transactions.some((transaction) => transaction.annotation(programWrite)))
             return;
         this.dispatchEvent(new Event('input'));
+    }
+
+    // The find box only marks its matches, so a changed find text selects the first match and scrolls to it.
+    private scrollToFirstFindMatch(update: ViewUpdate) {
+        // A find text that the editor sets itself, for example on Cmd-F, must not move the cursor.
+        if (!this.view.dom.querySelector('.cm-search')?.contains(document.activeElement))
+            return;
+        const query = getSearchQuery(update.state);
+        const oldQuery = getSearchQuery(update.startState);
+        const queryKey = String([query.search, query.caseSensitive, query.regexp, query.wholeWord]);
+        if (queryKey === String([oldQuery.search, oldQuery.caseSensitive, oldQuery.regexp, oldQuery.wholeWord]))
+            return;
+        if (!query.valid)
+            return;
+        const match = query.getCursor(update.state).next();
+        if (match.done)
+            return;
+        const { from, to } = match.value;
+        this.view.dispatch({ selection: { anchor: from, head: to }, effects: EditorView.scrollIntoView(from, { y: 'start', yMargin: 0 }) });
     }
 }
