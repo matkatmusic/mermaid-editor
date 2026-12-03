@@ -230,9 +230,20 @@ const togglePhoneOpenPart = async (event: MouseEvent) => {
   // renderPhone scrolls to the bottom; the tapped place must stay in view.
   const historyTop = phoneDiagramBox.querySelector('#phoneHistory')!.scrollTop;
   const footerTop = phoneDiagramBox.querySelector('#phoneFooter')!.scrollTop;
+  // A node can be drawn twice, so the place of the tapped button tells which note was opened.
+  const toggleSelector = `[data-open-toggle="${CSS.escape(key)}"]`;
+  const toggleIndex = [...phoneDiagramBox.querySelectorAll(toggleSelector)].indexOf(button);
+  const noteNodeId = button.dataset.noteOf;
   await render();
   phoneDiagramBox.querySelector('#phoneHistory')!.scrollTop = historyTop;
   phoneDiagramBox.querySelector('#phoneFooter')!.scrollTop = footerTop;
+  if (!noteNodeId)
+    return;
+  if (!state.phoneOpenKeys.has(key))
+    return;
+  const openedArea = phoneDiagramBox.querySelectorAll(toggleSelector)[toggleIndex].closest('.phone-note-area')!;
+  // 'nearest' leaves a fully visible note where it is.
+  openedArea.querySelector('.phone-note')!.scrollIntoView({ block: 'nearest' });
 };
 // phoneDiagramBox.addEventListener('click', togglePhoneSidePath);
 phoneDiagramBox.addEventListener('click', togglePhoneOpenPart);

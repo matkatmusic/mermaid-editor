@@ -128,6 +128,72 @@ test("test_a_tap_on_the_mark_of_a_choice_shows_its_note_and_picks_no_choice", as
     assert.equal(await executeExpression("document.querySelectorAll('#phoneDiagram .phone-choice-chosen').length"), 0);
 });
 
+const LONG_NOTE = Array.from({ length: 8 }, (_, line) => `note line ${line}`).join("<br/>");
+const BLOCK_NAMES = Array.from({ length: 20 }, (_, index) => `B_${index}`);
+
+// Only blocks, so each row is in the top scroll area.
+const LONG_ROUTE_DIAGRAM = [
+    "flowchart TD",
+    `  %% ==props==: {"blockId":"B_0","note":"short"}`,
+    '  B_0["B_0"]',
+    ...BLOCK_NAMES.slice(1, -1).map((name) => `  ${name}["${name}"]`),
+    `  %% ==props==: {"blockId":"B_19","note":"${LONG_NOTE}"}`,
+    '  B_19["B_19"]',
+    `  ${BLOCK_NAMES.join(" --> ")}`,
+    "",
+].join("\n");
+
+// A tall open decision, so the bottom scroll area is full.
+const TALL_DECISION_DIAGRAM = [
+    "flowchart TD",
+    `  Q_TALL{"${LONG_NOTE}<br/>${LONG_NOTE}"}`,
+    `  %% ==props==: {"blockId":"Q_CHOICE_TALL_YES","note":"${LONG_NOTE}"}`,
+    '  Q_CHOICE_TALL_YES["Yes"]',
+    '  Q_CHOICE_TALL_NO["No"]',
+    "  Q_TALL --> Q_CHOICE_TALL_YES",
+    "  Q_TALL --> Q_CHOICE_TALL_NO",
+    "",
+].join("\n");
+
+async function openDiagramAtNode(diagram: string, nodeId: string) {
+    await resetEditorFixture();
+    await executeExpression("phoneOpenKeys.clear()");
+    await executeExpression(`showOpenedFile('/tmp/phone-notes-scroll.mmd', ${JSON.stringify(diagram)})`);
+    await waitForExpression(`document.querySelector('#phoneDiagram [data-node-id="${nodeId}"]') !== null`);
+}
+
+function isScrollAreaFull(areaId: string) {
+    return executeExpression<boolean>(`document.querySelector('#${areaId}').scrollHeight > document.querySelector('#${areaId}').clientHeight`);
+}
+
+function isNoteFullyVisible(nodeId: string) {
+    return executeExpression<boolean>(`(() => {
+        const note = document.querySelector('#phoneDiagram .phone-note[data-note-of="${nodeId}"]');
+        const area = note.closest('#phoneHistory, #phoneFooter').getBoundingClientRect();
+        const box = note.getBoundingClientRect();
+        return box.top >= area.top - 1 && box.bottom <= area.bottom + 1;
+    })()`);
+}
+
+for (const [areaId, diagram, nodeId] of [
+    ["phoneHistory", LONG_ROUTE_DIAGRAM, "B_19"],
+    ["phoneFooter", TALL_DECISION_DIAGRAM, "Q_CHOICE_TALL_YES"],
+]) {
+    test(`test_a_note_opened_at_the_bottom_edge_of_${areaId}_scrolls_into_view`, async () => {
+        await openDiagramAtNode(diagram, nodeId);
+        assert.equal(await isScrollAreaFull(areaId), true);
+        await tapNoteMark(nodeId, 1);
+        assert.equal(await isNoteFullyVisible(nodeId), true);
+    });
+}
+
+test("test_a_note_that_opens_fully_visible_causes_no_scroll", async () => {
+    await openDiagramAtNode(LONG_ROUTE_DIAGRAM, "B_0");
+    await executeExpression("document.querySelector('#phoneHistory').scrollTop = 0");
+    await tapNoteMark("B_0", 1);
+    assert.equal(await executeExpression("document.querySelector('#phoneHistory').scrollTop"), 0);
+});
+
 for (const [settingName, isDark] of [["dark", true], ["light", false]] as const) {
     test(`test_the_note_text_is_easy_to_read_in_the_${settingName}_setting`, async () => {
         await openNotesDiagram();
