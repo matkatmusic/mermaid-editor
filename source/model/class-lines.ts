@@ -61,8 +61,13 @@ export function parseStyleProps(styleText: string) {
     if (!trimmed)
       continue;
     const colonIndex = trimmed.indexOf(':');
-    if (colonIndex === -1)
+    // if (colonIndex === -1)
+    //   continue;
+    // A part with no colon is the tail of a value with a comma ("5\,5"): it stays in the line as its whole text.
+    if (colonIndex === -1) {
+      order.push(trimmed);
       continue;
+    }
     const key = trimmed.slice(0, colonIndex).trim();
     const value = trimmed.slice(colonIndex + 1).trim();
     // if (!(key in props))

@@ -83,6 +83,11 @@ test("test_the_drawing_text_has_no_level_color_that_the_class_line_has_two_times
     assert.equal(buildSourceWithoutClassLevelKeys(`${CLASS_LINE},level1:#000000,level1:#ffffff`), CLASS_LINE);
 });
 
+test("test_a_color_edit_keeps_a_style_part_with_no_colon", () => {
+    const line = '  classDef dash stroke-dasharray:5\\,5,fill:#000000,stroke:#000000';
+    assert.equal(buildSourceWithClassColors(line, 'dash', '#111111', '#222222'), '  classDef dash stroke-dasharray:5\\,5,fill:#111111,stroke:#222222');
+});
+
 test("test_a_class_mark_on_an_arrow_end_becomes_a_class_line", () => {
     assert.equal(buildSourceWithClassLinesForClassMarks('  B_A:::red --> B_B'), '  B_A --> B_B\nclass B_A red');
 });
