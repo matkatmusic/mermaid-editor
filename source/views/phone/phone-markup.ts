@@ -79,9 +79,14 @@ export const phoneStyle = `  #phoneWorkspace { flex: none; min-width: 0; min-hei
   .phone-note-area > .phone-note:last-child { margin-bottom: 2px; }
   .phone-choice-cell > .phone-choice { width: 100%; }
   .phone-choice-cell .phone-side-badges { padding: 4px 0; }
-  .phone-choice-cell:has(> .phone-choice-chosen) { order: -1; }`;
+  .phone-choice-cell:has(> .phone-choice-chosen) { order: -1; }
+  /* The dragged left edge sets the width; these limits hold with and without a drag. */
+  #phoneWorkspace { position: relative; min-width: 25vw; max-width: 40vw; }
+  #phoneOutput { flex: 1 1 auto; min-width: 0; }
+  #phoneResizeHandle { position: absolute; top: 0; bottom: 0; left: -3px; width: 6px; z-index: 5; cursor: col-resize; }`;
 
 export const phoneMarkup = `  <div id="phoneWorkspace">
+    <div id="phoneResizeHandle"></div>
     <div id="phoneOutput">
     <div id="phoneDiagramWrap">
       <div id="phoneDiagram"></div>

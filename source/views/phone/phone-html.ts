@@ -1,4 +1,5 @@
 import { codeBox, phoneDiagramBox } from '../../app/dom.ts';
+import './phone-resize.ts';
 // import type { Edge } from '../../app/dom.ts';
 import type { Edge } from '../../model/editor-types.ts';
 import type { EditorGraph, EditorNode } from '../../model/editor-types.ts';
