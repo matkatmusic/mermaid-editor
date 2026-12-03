@@ -297,10 +297,15 @@ export function renderPhone(edges: Edge[], graph: EditorGraph) {
   const historyParts: string[] = [];
   const footerParts: string[] = [];
   const shownIds = listShownIds(rows);
+  // Before the first answer, the footer starts at the open question, so every node above it is history.
+  let firstFixedIndex = lastPastIndex + 1;
+  if (lastPastIndex < 0)
+    firstFixedIndex = rows.findIndex((row) => row.status === 'active');
   for (let i = 0; i < rows.length; i++) {
     const isMasked = i <= lastPastIndex;
     const html = buildRowHtml(rows[i], graph, edges, isMasked);
-    const isAfterLastAnswer = i > lastPastIndex;
+    // const isAfterLastAnswer = i > lastPastIndex;
+    const isAfterLastAnswer = i >= firstFixedIndex;
     const isFixedInPlace = isAfterLastAnswer ? hasOpenQuestion : false;
     const target = isFixedInPlace ? footerParts : historyParts;
     // target.push(html);
