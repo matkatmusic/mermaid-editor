@@ -2,7 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 // import { buildSourceWithClassLevelColor, buildSourceWithoutClassLevelColors } from "./class-source.ts";
 // import { buildSourceWithClassLevelColor, buildSourceWithClassLevelsToggle, buildSourceWithoutClassLevelKeys } from "./class-source.ts";
-import { buildSourceWithClassLevelColor, buildSourceWithClassLevelsToggle, buildSourceWithOneClassPerClassDef, buildSourceWithoutClassLevelKeys } from "./class-source.ts";
+// import { buildSourceWithClassLevelColor, buildSourceWithClassLevelsToggle, buildSourceWithOneClassPerClassDef, buildSourceWithoutClassLevelKeys } from "./class-source.ts";
+import { buildSourceWithClassColors, buildSourceWithClassLevelColor, buildSourceWithClassLevelsToggle, buildSourceWithOneClassPerClassDef, buildSourceWithoutClassLevelKeys } from "./class-source.ts";
 import { LevelColorKey, parseClassDefs } from "./class-lines.ts";
 
 const CLASS_LINE = '  classDef pink fill:#f8c8c8,stroke:#c62828';
@@ -61,6 +62,24 @@ test("test_parse_class_defs_reads_the_level_colors", () => {
 test("test_the_drawing_text_has_no_level_colors", () => {
     // assert.equal(buildSourceWithoutClassLevelColors(`flowchart TD\n${CLASS_LINE},level1:#000000,level5:#ffffff`), `flowchart TD\n${CLASS_LINE}`);
     assert.equal(buildSourceWithoutClassLevelKeys(`flowchart TD\n${CLASS_LINE},level1:#000000,level5:#ffffff`), `flowchart TD\n${CLASS_LINE}`);
+});
+
+const TWO_FILLS_LINE = '  classDef plain fill:#d9ff1a,stroke:#000000,fill:#3370ff';
+
+test("test_a_level_color_edit_keeps_both_fill_values_of_a_class_line", () => {
+    assert.equal(buildSourceWithClassLevelColor(TWO_FILLS_LINE, 'plain', LevelColorKey.Lowest, '#abcdef'), `${TWO_FILLS_LINE},level1:#abcdef`);
+});
+
+test("test_a_color_edit_changes_only_the_last_fill_value_of_a_class_line", () => {
+    assert.equal(buildSourceWithClassColors(TWO_FILLS_LINE, 'plain', '#111111', '#222222'), '  classDef plain fill:#d9ff1a,stroke:#222222,fill:#111111');
+});
+
+test("test_levels_toggle_off_keeps_both_fill_values_of_a_class_line", () => {
+    assert.equal(buildSourceWithClassLevelsToggle(TWO_FILLS_LINE, 'plain', false), `${TWO_FILLS_LINE},levels:off`);
+});
+
+test("test_the_drawing_text_has_no_level_color_that_the_class_line_has_two_times", () => {
+    assert.equal(buildSourceWithoutClassLevelKeys(`${CLASS_LINE},level1:#000000,level1:#ffffff`), CLASS_LINE);
 });
 
 // Disabled for task #127: tests that only check source text are not wanted.

@@ -65,8 +65,12 @@ export function parseStyleProps(styleText: string) {
       continue;
     const key = trimmed.slice(0, colonIndex).trim();
     const value = trimmed.slice(colonIndex + 1).trim();
-    if (!(key in props))
-      order.push(key);
+    // if (!(key in props))
+    //   order.push(key);
+    // An earlier value of a repeated key has no effect, but it stays in the line as its whole text.
+    if (key in props)
+      order[order.indexOf(key)] = `${key}:${props[key]}`;
+    order.push(key);
     props[key] = value;
   }
   return { order, props };
@@ -75,7 +79,8 @@ export function parseStyleProps(styleText: string) {
 export function buildStyleText(order: string[], props: Record<string, string>) {
   const parts: string[] = [];
   for (const key of order)
-    parts.push(`${key}:${props[key]}`);
+    // parts.push(`${key}:${props[key]}`);
+    parts.push(key in props ? `${key}:${props[key]}` : key);
   return parts.join(',');
 }
 

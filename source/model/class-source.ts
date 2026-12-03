@@ -151,7 +151,8 @@ export function buildSourceWithClassLevelsToggle(source: string, name: string, i
       continue;
     }
     const { order, props } = parseStyleProps(match[3]);
-    const keys = order.filter((key) => key !== LEVELS_TOGGLE_KEY);
+    // const keys = order.filter((key) => key !== LEVELS_TOGGLE_KEY);
+    const keys = order.filter((key) => key.split(':')[0] !== LEVELS_TOGGLE_KEY);
     if (!isOn) {
       keys.push(LEVELS_TOGGLE_KEY);
       props[LEVELS_TOGGLE_KEY] = LEVELS_OFF_VALUE;
@@ -174,7 +175,8 @@ export function buildSourceWithoutClassLevelKeys(source: string) {
       continue;
     }
     const { order, props } = parseStyleProps(match[3]);
-    const keptKeys = order.filter((key) => !levelKeys.includes(key));
+    // const keptKeys = order.filter((key) => !levelKeys.includes(key));
+    const keptKeys = order.filter((key) => !levelKeys.includes(key.split(':')[0]));
     if (keptKeys.length === order.length) {
       result.push(line);
       continue;
