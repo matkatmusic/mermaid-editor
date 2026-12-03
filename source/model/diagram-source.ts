@@ -109,7 +109,9 @@ export function parseEdges(text: string) {
     if (skipLine)
       continue;
     const ids = [];
-    for (const s of line.split('-->')) {
+    // for (const s of line.split('-->')) {
+    // A label arrow `A -- yes --> B` is one arrow, so its label is not part of an id.
+    for (const s of line.split(/\s--\s(?:"[^"]*"|.+?)\s-->|-->/)) {
       ids.push(s.trim());
     }
     // for (let i = 0; i + 1 < ids.length; i++)
