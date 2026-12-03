@@ -46,7 +46,9 @@ export const phoneStyle = `  #phoneWorkspace { flex: none; min-width: 0; min-hei
   .phone-separator { display: block; height: 20px; border: none; background: #000; margin: 0; }
   .phone-side-area { display: flex; color: var(--text); }
   /* The long line from the node above, at the left of the side paths. */
-  .phone-main-arrow { flex: 0 0 32px; position: relative; min-height: 36px; }
+  /* .phone-main-arrow { flex: 0 0 32px; position: relative; min-height: 36px; } */
+  /* The arrow is as tall as the button row, and never makes the row taller. */
+  .phone-main-arrow { flex: 0 0 32px; position: relative; }
   .phone-main-arrow::before { content: ""; position: absolute; left: 24px; top: 0; bottom: 2px; border-left: 1px solid currentColor; }
   .phone-main-arrow::after { content: ""; position: absolute; left: 21px; bottom: 2px; width: 6px; height: 6px; border-right: 1px solid currentColor; border-bottom: 1px solid currentColor; transform: rotate(45deg); }
   .phone-side-column { flex: 1; min-width: 0; margin-left: auto; }
@@ -56,7 +58,8 @@ export const phoneStyle = `  #phoneWorkspace { flex: none; min-width: 0; min-hei
   .phone-side-path .phone-block { margin: 0 8px; width: calc(100% - 16px); padding: 14px 8px 10px; }
   .phone-side-path .phone-choice { cursor: pointer; }
   .phone-side-arrow { text-align: center; font: 18px/1.2 system-ui, sans-serif; }
-  .phone-side-badges { display: flex; justify-content: flex-end; gap: 8px; padding: 4px 16px; }
+  /* .phone-side-badges { display: flex; justify-content: flex-end; gap: 8px; padding: 4px 16px; } */
+  .phone-side-badges { display: flex; justify-content: flex-end; gap: 8px; padding: 2px 16px; }
   /* .phone-side-badge { min-width: 64px; } */
   .phone-side-badge { min-width: 64px; padding-block: 0; }
   .phone-decision:not(.phone-decision-past) .phone-question { font-size: 20px; margin-top: 20px; margin-bottom: 20px; }
@@ -67,6 +70,13 @@ export const phoneStyle = `  #phoneWorkspace { flex: none; min-width: 0; min-hei
   /* A note sits directly under its block, in the width of the block. */
   .phone-block:has(+ .phone-note-area), .phone-decision .phone-question:has(+ .phone-note-area) { margin-bottom: 0; }
   .phone-block + .phone-note-area .phone-note { margin: 0 8px; }
+  /* A button row gets its space only from its own padding, so the nodes next to it add none. */
+  .phone-block:has(+ .phone-side-area) { margin-bottom: 0; }
+  .phone-decision:has(+ .phone-side-area) > .phone-choice-row:last-child { padding-bottom: 0; }
+  :is(.phone-side-area, .phone-note-area) + .phone-block { margin-top: 0; }
+  :is(.phone-side-area, .phone-note-area) + .phone-decision .phone-question:first-child { margin-top: 0; }
+  .phone-note-area + .phone-side-area .phone-side-column > .phone-side-badges:first-child { padding-top: 0; }
+  .phone-note-area > .phone-note:last-child { margin-bottom: 2px; }
   .phone-choice-cell > .phone-choice { width: 100%; }
   .phone-choice-cell .phone-side-badges { padding: 4px 0; }
   .phone-choice-cell:has(> .phone-choice-chosen) { order: -1; }`;
