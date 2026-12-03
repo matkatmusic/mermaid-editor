@@ -47,6 +47,10 @@ export function buildSourceWithLinesReplaced(graph: EditorGraph, removedLineInde
     const isPropsOfRemovedNode = !!props && deletedNodeIds.has(props.blockId);
     if (isPropsOfRemovedNode)
       continue;
+    // A line that holds only the name of a removed block would draw the block again.
+    const isBareNameOfRemovedNode = deletedNodeIds.has(graph.lines[lineIndex].trim().replace(/;$/, ''));
+    if (isBareNameOfRemovedNode)
+      continue;
     const classMatch = graph.lines[lineIndex].match(CLASS_LINE_RE);
     if (!classMatch) {
       kept.push(graph.lines[lineIndex]);

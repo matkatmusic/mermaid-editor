@@ -19,6 +19,12 @@ test("test_deleted_node_is_taken_out_of_the_middle_of_a_class_line", () => {
   assert.equal(result, `flowchart TD\n  B_A["A"]\n  B_C["C"]\n${CLASSDEF}\n  class B_A,B_C Action`);
 });
 
+test("test_a_line_that_holds_only_the_name_of_a_deleted_node_is_removed", () => {
+  // A line with only a block name draws the block again.
+  const result = buildSourceWithNodesDeleted(`${THREE_BLOCKS}\n  B_B\n  B_C;`, ["B_B"]);
+  assert.equal(result, 'flowchart TD\n  B_A["A"]\n  B_C["C"]\n  B_C;');
+});
+
 test("test_deleted_node_is_taken_out_of_the_start_of_a_class_line", () => {
   const result = buildSourceWithNodesDeleted(`${THREE_BLOCKS}\n${CLASSDEF}\n  class B_A,B_B,B_C Action`, ["B_A"]);
   assert.ok(result.endsWith("\n  class B_B,B_C Action"), result);
