@@ -36,7 +36,9 @@ test("test_phone_block_row_draws_a_literal_backslash_n_as_a_line_break", async (
     // const phone = JSON.parse(await executeExpression(`JSON.stringify((() => {
     const phone: { breaks: number; lines: string[]; text: string } = JSON.parse(await executeExpression(`JSON.stringify((() => {
         const block = document.querySelector('#phoneDiagram [data-node-id="B_A"]');
-        return { breaks: block.querySelectorAll('br').length, lines: block.innerText.split('\\n'), text: block.textContent };
+        // return { breaks: block.querySelectorAll('br').length, lines: block.innerText.split('\\n'), text: block.textContent };
+        const text = block.querySelector('span');
+        return { breaks: block.querySelectorAll('br').length, lines: text.innerText.split('\\n'), text: text.textContent };
     })())`));
     assert.equal(phone.breaks, 1);
     assert.deepEqual(phone.lines, [FIRST_LINE, SECOND_LINE]);
@@ -51,7 +53,8 @@ test("test_phone_question_row_and_choice_buttons_draw_a_literal_backslash_n_as_a
     const phone: { questionBreaks: number; questionLines: string[]; buttonBreaks: number[]; buttonLines: string[][] } = JSON.parse(await executeExpression(`JSON.stringify((() => {
         const question = document.querySelector('#phoneDiagram .phone-question');
         const buttons = [...document.querySelectorAll('#phoneDiagram .phone-choice')];
-        return { questionBreaks: question.querySelectorAll('br').length, questionLines: question.innerText.split('\\n'), buttonBreaks: buttons.map((button) => button.querySelectorAll('br').length), buttonLines: buttons.map((button) => button.innerText.split('\\n')) };
+        // return { questionBreaks: question.querySelectorAll('br').length, questionLines: question.innerText.split('\\n'), buttonBreaks: buttons.map((button) => button.querySelectorAll('br').length), buttonLines: buttons.map((button) => button.innerText.split('\\n')) };
+        return { questionBreaks: question.querySelectorAll('br').length, questionLines: question.querySelector('span').innerText.split('\\n'), buttonBreaks: buttons.map((button) => button.querySelectorAll('br').length), buttonLines: buttons.map((button) => button.innerText.split('\\n')) };
     })())`));
     assert.equal(phone.questionBreaks, 1);
     assert.deepEqual(phone.questionLines, [FIRST_LINE, SECOND_LINE]);

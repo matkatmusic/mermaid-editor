@@ -8,6 +8,13 @@ export const phoneStyle = `  #phoneWorkspace { flex: none; min-width: 0; min-hei
   .phone-block, .phone-question { width: 100%; box-sizing: border-box; padding: 16px 12px; color: #000; text-align: center; font: 14px/1.4 system-ui, sans-serif; }
   .phone-block { border-bottom: 1px solid var(--border-mid); width: calc(100% - 16px); overflow-x: auto; margin: 8px; }
   .phone-question { font-weight: 600; }
+  /* The node name sits in the top padding of its block, above the grey mask of a passed block. */
+  .phone-block, .phone-question { position: relative; }
+  .phone-node-name { position: absolute; z-index: 1; top: 0; left: 4px; right: 4px; display: flex; gap: 4px; align-items: center; color: #000; font: 11px/14px system-ui, sans-serif; text-align: left; }
+  .phone-node-id { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .phone-copy-name { flex: none; border: none; background: none; padding: 0; font: 11px/14px system-ui, sans-serif; cursor: pointer; }
+  /* The mask of the light setting is dark, so the name of a passed block is white there. */
+  body:not(.dark) .phone-block-past .phone-node-name, body:not(.dark) .phone-decision-past .phone-node-name { color: #fff; }
   /* The block text keeps each space, as typed. */
   .phone-block span, .phone-question span, .phone-choice { white-space: pre-wrap; }
   .phone-choice-row { display: flex; width: 100%; gap: 8px; padding: 8px; box-sizing: border-box; overflow-x: auto; }
@@ -38,7 +45,9 @@ export const phoneStyle = `  #phoneWorkspace { flex: none; min-width: 0; min-hei
   .phone-main-arrow::after { content: ""; position: absolute; left: 21px; bottom: 2px; width: 6px; height: 6px; border-right: 1px solid currentColor; border-bottom: 1px solid currentColor; transform: rotate(45deg); }
   .phone-side-column { flex: 1; min-width: 0; margin-left: auto; }
   .phone-side-path { margin: 4px 0 0 20px; }
-  .phone-side-path .phone-block { margin: 0 8px; width: calc(100% - 16px); padding: 10px 8px; }
+  /* .phone-side-path .phone-block { margin: 0 8px; width: calc(100% - 16px); padding: 10px 8px; } */
+  /* 14px at the top makes room for the node name. */
+  .phone-side-path .phone-block { margin: 0 8px; width: calc(100% - 16px); padding: 14px 8px 10px; }
   .phone-side-path .phone-choice { cursor: pointer; }
   .phone-side-arrow { text-align: center; font: 18px/1.2 system-ui, sans-serif; }
   .phone-side-badges { display: flex; justify-content: flex-end; gap: 8px; padding: 4px 16px; }

@@ -68,7 +68,8 @@ test("test_phone_view_shows_text_in_backticks_as_a_code_span_without_the_backtic
         const block = document.querySelector('#phoneDiagram [data-node-id="B_A"]');
         const codes = [...block.querySelectorAll('code')];
         const style = getComputedStyle(codes[0]);
-        return { codeTexts: codes.map((code) => code.textContent), blockText: block.textContent, fontFamily: style.fontFamily, backgroundColor: style.backgroundColor };
+        // return { codeTexts: codes.map((code) => code.textContent), blockText: block.textContent, fontFamily: style.fontFamily, backgroundColor: style.backgroundColor };
+        return { codeTexts: codes.map((code) => code.textContent), blockText: block.querySelector('span').textContent, fontFamily: style.fontFamily, backgroundColor: style.backgroundColor };
     })())`));
     assert.deepEqual(measured.codeTexts, ["bytes", "count"]);
     assert.equal(measured.blockText, "Use bytes and count here");

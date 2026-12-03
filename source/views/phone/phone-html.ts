@@ -81,6 +81,22 @@ function getTextHtml(storedText: string) {
   return htmlPieces.join('');
 }
 
+// The node name and its copy button, at the top left of a block.
+function buildNodeNameHtml(nodeId: string) {
+  const name = encodeHtml(nodeId);
+  return `<div class="phone-node-name"><div class="phone-node-id">${name}</div><button type="button" class="phone-copy-name" data-copy-name="${name}" aria-label="Copy the node name">📋</button></div>`;
+}
+
+// Capture phase and stopPropagation: the click on the copy button only copies.
+async function copyPhoneNodeName(event: Event) {
+  const button = (event.target as HTMLElement).closest<HTMLButtonElement>('button[data-copy-name]');
+  if (!button)
+    return;
+  event.stopPropagation();
+  await navigator.clipboard.writeText(button.dataset.copyName!);
+}
+phoneDiagramBox.addEventListener('click', copyPhoneNodeName, true);
+
 // A node with a note has a mark under it; a tap on the mark opens the note there.
 function buildNoteAreaHtml(nodeId: string, graph: EditorGraph) {
   const note = graph.nodes.get(nodeId)?.note;
@@ -143,12 +159,14 @@ function buildRowHtml(row: Row, graph: EditorGraph, edges: Edge[], isMasked: boo
     const blockClass = isMasked ? 'phone-block phone-block-past' : 'phone-block';
     const { boxStyle, labelStyle } = getPhoneNodeAppearance(node, graph);
     // return `<div class="${blockClass}" data-node-id="${row.id}" style="${boxStyle}"><span style="${labelStyle}">${getLabelHtml(row.id, graph)}</span></div>`;
-    return `<div class="${blockClass}" data-node-id="${row.id}" style="${boxStyle}"><span style="${labelStyle}">${getLabelHtml(row.id, graph)}</span></div>${buildNoteAreaHtml(row.id, graph)}`;
+    // return `<div class="${blockClass}" data-node-id="${row.id}" style="${boxStyle}"><span style="${labelStyle}">${getLabelHtml(row.id, graph)}</span></div>${buildNoteAreaHtml(row.id, graph)}`;
+    return `<div class="${blockClass}" data-node-id="${row.id}" style="${boxStyle}">${buildNodeNameHtml(row.id)}<span style="${labelStyle}">${getLabelHtml(row.id, graph)}</span></div>${buildNoteAreaHtml(row.id, graph)}`;
   }
   const choices = choicesOf(row.id, edges);
   const activeAttr = row.status === 'active' ? ' data-active-question' : '';
   const { boxStyle: questionBoxStyle, labelStyle: questionLabelStyle } = getPhoneNodeAppearance(node, graph);
-  const question = `<div class="phone-question" data-node-id="${row.id}"${activeAttr} style="${questionBoxStyle}"><span style="${questionLabelStyle}">${getLabelHtml(row.id, graph)}</span></div>`;
+  // const question = `<div class="phone-question" data-node-id="${row.id}"${activeAttr} style="${questionBoxStyle}"><span style="${questionLabelStyle}">${getLabelHtml(row.id, graph)}</span></div>`;
+  const question = `<div class="phone-question" data-node-id="${row.id}"${activeAttr} style="${questionBoxStyle}">${buildNodeNameHtml(row.id)}<span style="${questionLabelStyle}">${getLabelHtml(row.id, graph)}</span></div>`;
   const wrapClass = isMasked ? 'phone-decision phone-decision-past' : 'phone-decision';
   const isAutoPicked = row.status === 'past' && choices.length === 1;
   const buttonsHtml = isAutoPicked ? '' : buildChoiceButtonsHtml(choices, row, graph);
@@ -164,7 +182,8 @@ function buildSideNodeHtml(nodeId: string, graph: EditorGraph) {
   const boxClass = node.kind === 'question' ? 'phone-question' : 'phone-block';
   const { boxStyle, labelStyle } = getPhoneNodeAppearance(node, graph);
   // return `<div class="${boxClass}" data-node-id="${nodeId}" style="${boxStyle}"><span style="${labelStyle}">${getLabelHtml(nodeId, graph)}</span></div>`;
-  return `<div class="${boxClass}" data-node-id="${nodeId}" style="${boxStyle}"><span style="${labelStyle}">${getLabelHtml(nodeId, graph)}</span></div>${buildNoteAreaHtml(nodeId, graph)}`;
+  // return `<div class="${boxClass}" data-node-id="${nodeId}" style="${boxStyle}"><span style="${labelStyle}">${getLabelHtml(nodeId, graph)}</span></div>${buildNoteAreaHtml(nodeId, graph)}`;
+  return `<div class="${boxClass}" data-node-id="${nodeId}" style="${boxStyle}">${buildNodeNameHtml(nodeId)}<span style="${labelStyle}">${getLabelHtml(nodeId, graph)}</span></div>${buildNoteAreaHtml(nodeId, graph)}`;
 }
 
 const SIDE_ARROW_HTML = '<div class="phone-side-arrow">&#8595;</div>';
