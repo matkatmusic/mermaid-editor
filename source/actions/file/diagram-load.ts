@@ -1,7 +1,7 @@
 // import { codeBox, statusBox } from '../../app/dom.ts';
 // import { codeBox, selectBox, statusBox } from '../../app/dom.ts';
 // import { codeBox, currentFileName, selectBox, statusBox } from '../../app/dom.ts';
-import { codeBox, currentFileName, statusBox } from '../../app/dom.ts';
+import { codeBox, copyFilePathBtn, currentFileName, statusBox } from '../../app/dom.ts';
 import { phonePath, state } from '../../app/state.ts';
 import { selectEditorNode } from '../edit/editor-actions.ts';
 import type { EditorGraph } from '../../model/editor-types.ts';
@@ -114,6 +114,7 @@ async function copyLoadedFilePath() {
     await navigator.clipboard.writeText(currentFileName.title);
 }
 currentFileName.addEventListener('dblclick', copyLoadedFilePath);
+copyFilePathBtn.addEventListener('click', copyLoadedFilePath);
 
 function closeFileMenu() {
   (document.getElementById('fileMenu') as HTMLDetailsElement).open = false;

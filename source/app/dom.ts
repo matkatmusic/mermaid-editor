@@ -17,6 +17,7 @@ export const errorLog = document.getElementById('errorLog')!;
 export const statusBox = document.getElementById('status')!;
 // export const selectBox = document.getElementById('diagramSelect') as HTMLSelectElement;
 export const currentFileName = document.getElementById('currentFileName')!;
+export const copyFilePathBtn = document.getElementById('copyFilePathBtn') as HTMLButtonElement;
 export const drawer = document.getElementById('drawer')!;
 export const drawerToggle = document.getElementById('drawerToggle')!;
 export const openFileBtn = document.getElementById('openFileBtn')!;

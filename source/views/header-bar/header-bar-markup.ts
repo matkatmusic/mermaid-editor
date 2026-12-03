@@ -10,6 +10,8 @@ export const headerBarStyle = `  /* #header { display: flex; gap: 8px; align-ite
   /* #header button, #header select { padding: 6px 10px; } */
   #header button, #header select, #header input { font-size: 11px; }
   #header button, #header select { padding: 3px 8px; }
+  /* The emoji is taller than the header text; without this the header grows by 1 px. */
+  #header #copyFilePathBtn { line-height: 1; }
   #header input[type="checkbox"] { margin: 0 4px 0 0; vertical-align: middle; }
   /* #copyIdOnSelectBtn[aria-pressed="true"] { background: var(--select-stroke); border-color: var(--select-stroke); color: var(--bg); } */
   #fileMenu { position: relative; }
@@ -197,6 +199,7 @@ export const headerBarMarkup = `<div id="header">
     <div id="keysPopup"><table>${buildKeyTableRows()}</table></div>
   </details>
   <span id="currentFileName"></span>
+  <button type="button" id="copyFilePathBtn" title="Copy the full file path" aria-label="Copy the full file path" hidden>📋</button>
   <button id="lightDarkModeBtn" type="button" title="Dark/Light">dark</button>
   <div id="status"></div>
 </div>

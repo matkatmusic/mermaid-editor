@@ -1,5 +1,5 @@
 // import { currentFileName, decisionCounter, selectBox, statusBox } from '../../app/dom.ts';
-import { currentFileName, decisionCounter, statusBox } from '../../app/dom.ts';
+import { copyFilePathBtn, currentFileName, decisionCounter, statusBox } from '../../app/dom.ts';
 import { state } from '../../app/state.ts';
 
 export function showDecisionCounter(current: number, total: number) {
@@ -25,6 +25,7 @@ export async function loadList() {
   // currentFileName.textContent = state.currentName ?? '';
   currentFileName.textContent = state.currentName ?? state.loadedPath?.split('/').pop() ?? '';
   currentFileName.title = state.loadedPath ?? '';
+  copyFilePathBtn.hidden = !state.loadedPath;
   // const listResponse = await fetch('/api/diagrams');
   // // const names = await listResponse.json();
   // const names: string[] = await listResponse.json();
