@@ -3,7 +3,8 @@ import type { EditorMetadata } from './editor-types.ts';
 // import { state } from '../app/state.ts';
 // import { outputBox } from '../app/dom.ts';
 import { buildSourceWithPropsLines, FILE_FORMAT_VERSION } from './file-format.ts';
-import { buildSourceWithOneClassPerClassDef } from './class-source.ts';
+// import { buildSourceWithOneClassPerClassDef } from './class-source.ts';
+import { buildSourceWithClassLinesForClassMarks, buildSourceWithOneClassPerClassDef } from './class-source.ts';
 
 export function splitEditorMetadata(source: string) {
   const headerPattern = /(?:^|\r?\n)%%%%====\r?\n%% DO NOT MODIFY - AUTOMATICALLY GENERATED DURING EVERY SAVE\r?\n%% (\{[^\r\n]*\})\r?\n%%%%====/g;
@@ -69,7 +70,8 @@ export function buildSourceWithMetadata(source: string, viewState: Required<Pick
 export function buildSourceInCurrentFileFormat(text: string) {
   const { metadata } = splitEditorMetadata(text);
   // A classDef with several names is split in a file of each version.
-  const splitText = buildSourceWithOneClassPerClassDef(text);
+  // const splitText = buildSourceWithOneClassPerClassDef(text);
+  const splitText = buildSourceWithClassLinesForClassMarks(buildSourceWithOneClassPerClassDef(text));
   // if (metadata?.fileFormatVersion !== undefined)
   //   return text;
   // return buildSourceWithPropsLines(text);

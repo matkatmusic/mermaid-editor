@@ -1,7 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { buildSourceWithMetadata, splitEditorMetadata } from "./editor-metadata.ts";
+// import { buildSourceWithMetadata, splitEditorMetadata } from "./editor-metadata.ts";
+import { buildSourceInCurrentFileFormat, buildSourceWithMetadata, splitEditorMetadata } from "./editor-metadata.ts";
 
 test("test_build_source_with_metadata_writes_the_given_view_values", () => {
   // Build a source with view values that come only from the parameter.
@@ -16,6 +17,11 @@ test("test_build_source_with_metadata_writes_the_given_view_values", () => {
   assert.equal(metadata?.phoneViewShown, false);
   assert.equal(metadata?.drawerFontSizePx, 15);
   assert.equal(metadata?.inspectorFontSizePx, 16);
+});
+
+test("test_a_loaded_diagram_has_a_class_line_in_place_of_a_class_mark", () => {
+  const result = buildSourceInCurrentFileFormat('flowchart TD\n  B_A:::red --> B_B');
+  assert.equal(result, 'flowchart TD\n  B_A --> B_B\nclass B_A red');
 });
 
 // Disabled for task #127: tests that only check source text are not wanted.

@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 // import { buildSourceWithClassLevelColor, buildSourceWithoutClassLevelColors } from "./class-source.ts";
 // import { buildSourceWithClassLevelColor, buildSourceWithClassLevelsToggle, buildSourceWithoutClassLevelKeys } from "./class-source.ts";
 // import { buildSourceWithClassLevelColor, buildSourceWithClassLevelsToggle, buildSourceWithOneClassPerClassDef, buildSourceWithoutClassLevelKeys } from "./class-source.ts";
-import { buildSourceWithClassColors, buildSourceWithClassLevelColor, buildSourceWithClassLevelsToggle, buildSourceWithOneClassPerClassDef, buildSourceWithoutClassLevelKeys } from "./class-source.ts";
+import { buildSourceWithClassLinesForClassMarks } from "./class-source.ts";
+import { buildSourceWithClassColors, buildSourceWithClassLevelColor,buildSourceWithClassLevelsToggle, buildSourceWithOneClassPerClassDef, buildSourceWithoutClassLevelKeys } from "./class-source.ts";
 import { LevelColorKey, parseClassDefs } from "./class-lines.ts";
 
 const CLASS_LINE = '  classDef pink fill:#f8c8c8,stroke:#c62828';
@@ -80,6 +81,28 @@ test("test_levels_toggle_off_keeps_both_fill_values_of_a_class_line", () => {
 
 test("test_the_drawing_text_has_no_level_color_that_the_class_line_has_two_times", () => {
     assert.equal(buildSourceWithoutClassLevelKeys(`${CLASS_LINE},level1:#000000,level1:#ffffff`), CLASS_LINE);
+});
+
+test("test_a_class_mark_on_an_arrow_end_becomes_a_class_line", () => {
+    assert.equal(buildSourceWithClassLinesForClassMarks('  B_A:::red --> B_B'), '  B_A --> B_B\nclass B_A red');
+});
+
+test("test_two_class_marks_with_one_name_become_one_class_line", () => {
+    assert.equal(buildSourceWithClassLinesForClassMarks('  B_A:::my.class-.->B_B:::my.class'), '  B_A-.->B_B\nclass B_A,B_B my.class');
+});
+
+test("test_a_class_mark_on_its_own_line_and_after_a_block_text_becomes_a_class_line", () => {
+    const source = '  B_A["a"]:::red\n  Q_B{{"b"}}\n  Q_B:::blue';
+    assert.equal(buildSourceWithClassLinesForClassMarks(source), '  B_A["a"]\n  Q_B{{"b"}}\n  Q_B\nclass B_A red\nclass Q_B blue');
+});
+
+test("test_three_colons_in_a_text_or_a_comment_are_not_a_class_mark", () => {
+    const source = '  B_A["x:::red"]\n  B_B[y:::red]\n  B_A -->|z:::red| B_B\n  %% B_A:::red';
+    assert.equal(buildSourceWithClassLinesForClassMarks(source), source);
+});
+
+test("test_a_class_line_wins_over_a_class_mark_of_the_same_block", () => {
+    assert.equal(buildSourceWithClassLinesForClassMarks('  B_A:::red\n  class B_A blue'), '  B_A\n  class B_A blue');
 });
 
 // Disabled for task #127: tests that only check source text are not wanted.

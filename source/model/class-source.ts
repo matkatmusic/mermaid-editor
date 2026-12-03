@@ -1,6 +1,41 @@
 import { CLASSDEF_LINE_RE, CLASS_LINE_RE, buildStyleText, isCommented, parseStyleProps } from './class-lines.ts';
 // import { LevelColorKey } from './class-lines.ts';
 import { LEVELS_OFF_VALUE, LEVELS_TOGGLE_KEY, LevelColorKey } from './class-lines.ts';
+import { findClassOfNode } from './class-lines.ts';
+import { ID_PATTERN } from './editor-parse.ts';
+
+// A quote, a link text and a block text are matched as whole pieces, so a ":::" inside them is not a class mark.
+const CLASS_MARK_PIECE_RE = new RegExp([
+  '"[^"]*"',
+  '\\|[^|]*\\|',
+  `(?<nodeId>${ID_PATTERN})(?<blockText>[\\[({](?:"[^"]*"|[^"\\])}])*[\\])}]+)?:::(?<className>(?:(?!--|-\\.)[\\p{L}0-9_.-])+)(?=$|[\\s;&<=~]|--|-\\.)`,
+  '[\\[({](?:"[^"]*"|[^"\\])}])*[\\])}]+',
+].join('|'), 'gu');
+
+// The class tools read only `class` lines, so each ":::name" of a loaded file becomes one.
+export function buildSourceWithClassLinesForClassMarks(source: string) {
+  const marks: { nodeId: string; className: string }[] = [];
+  const lines: string[] = [];
+  for (const line of source.split('\n')) {
+    if (isCommented(line)) {
+      lines.push(line);
+      continue;
+    }
+    lines.push(line.replace(CLASS_MARK_PIECE_RE, (piece, nodeId, blockText, className) => {
+      if (!className)
+        return piece;
+      marks.push({ nodeId, className });
+      return nodeId + (blockText ?? '');
+    }));
+  }
+  let result = lines.join('\n');
+  for (const { nodeId, className } of marks) {
+    // A `class` line that already names the block wins: it is the class that the picker shows.
+    if (findClassOfNode(result, nodeId) === null)
+      result = buildSourceWithAssignedClass(result, nodeId, className);
+  }
+  return result;
+}
 
 // The editor reads "red,blue" as one class name, so each name gets its own classDef line.
 export function buildSourceWithOneClassPerClassDef(source: string) {
