@@ -134,6 +134,14 @@ test("test_the_phone_button_has_the_text_Phone_and_the_style_of_the_dark_button"
     assert.equal(await readStyle("#phoneViewBtn"), await readStyle("#lightDarkModeBtn"));
 });
 
+test("test_the_phone_button_is_directly_to_the_left_of_the_dark_button", async () => {
+    await startAtDefaults();
+    assert.equal(await executeExpression("document.getElementById('lightDarkModeBtn').previousElementSibling.id"), "phoneViewBtn");
+    const gap = await executeExpression<number>("document.getElementById('lightDarkModeBtn').getBoundingClientRect().left - document.getElementById('phoneViewBtn').getBoundingClientRect().right");
+    assert.ok(gap >= 0, String(gap));
+    assert.ok(gap <= 8, String(gap));
+});
+
 for (const view of ["all", "onePath"]) {
     test(`test_the_dark_button_is_the_last_part_at_the_right_edge_of_the_header_in_the_${view}_view`, async () => {
         await startAtDefaults();

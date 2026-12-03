@@ -41,7 +41,8 @@ export const headerBarStyle = `  /* #header { display: flex; gap: 8px; align-ite
   #editorHistoryControls, #decisionArrowControls { display: inline-flex; padding: 0 4px; border-radius: 10px; background: var(--bg-light); }
   #header #editorHistoryControls button, #header #decisionArrowControls button { display: inline-flex; border: none; background: none; color: var(--text); cursor: pointer; }
   #header #editorHistoryControls button:disabled, #header #decisionArrowControls button:disabled { opacity: 0.35; cursor: default; }
-  #header #lightDarkModeBtn { margin-left: auto; }
+  /* #header #lightDarkModeBtn { margin-left: auto; } */
+  #header #phoneViewBtn { margin-left: auto; }
   #header #editorHistoryControls svg { width: 14px; height: 14px; }
   /* The closed view menu cuts its longest name short, so the header stays on one line; the open list shows it all. */
   /* #header #pathViewSelect { max-width: 165px; } */
@@ -123,7 +124,7 @@ export const headerBarMarkup = `<div id="header">
   </div>
   <!-- <label><input type="checkbox" id="darkModeToggle" checked> Dark mode</label> -->
   <!-- <button id="lightDarkModeBtn" type="button" title="Dark/Light">dark</button> -->
-  <button id="phoneViewBtn" type="button" title="Show/hide phone view" aria-pressed="true">Phone</button>
+  <!-- <button id="phoneViewBtn" type="button" title="Show/hide phone view" aria-pressed="true">Phone</button> -->
   <!-- <button id="editorUndoBtn" aria-label="Undo edit">&#8630;</button> -->
   <!-- <button id="editorRedoBtn" aria-label="Redo edit">&#8631;</button> -->
   <div id="editorHistoryControls">
@@ -200,6 +201,7 @@ export const headerBarMarkup = `<div id="header">
   </details>
   <span id="currentFileName"></span>
   <button type="button" id="copyFilePathBtn" title="Copy the full file path" aria-label="Copy the full file path" hidden>📋</button>
+  <button id="phoneViewBtn" type="button" title="Show/hide phone view" aria-pressed="true">Phone</button>
   <button id="lightDarkModeBtn" type="button" title="Dark/Light">dark</button>
   <div id="status"></div>
 </div>
