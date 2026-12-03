@@ -174,6 +174,24 @@ function writeNodeTextOnCommitKey(event: KeyboardEvent) {
   updateNodeText();
 }
 nodeTextInput.addEventListener('keydown', writeNodeTextOnCommitKey);
+// Each opening character that surrounds selected text, with its closing character.
+const CLOSING_CHARACTERS = new Map([['`', '`'], ["'", "'"], ['"', '"'], ['[', ']'], ['{', '}'], ['(', ')'], ['|', '|']]);
+function wrapNodeTextSelection(event: InputEvent) {
+  if (event.inputType !== 'insertText')
+    return;
+  const closingCharacter = CLOSING_CHARACTERS.get(event.data!);
+  if (!closingCharacter)
+    return;
+  const start = nodeTextInput.selectionStart;
+  const end = nodeTextInput.selectionEnd;
+  if (start === end)
+    return;
+  event.preventDefault();
+  // execCommand, unlike a write of the value, keeps the undo of the text box.
+  document.execCommand('insertText', false, event.data + nodeTextInput.value.slice(start, end) + closingCharacter);
+  nodeTextInput.setSelectionRange(start + 1, end + 1);
+}
+nodeTextInput.addEventListener('beforeinput', wrapNodeTextSelection);
 let isPointerPressed = false;
 function markPointerPressed() {
   isPointerPressed = true;
