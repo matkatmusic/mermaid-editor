@@ -4,7 +4,8 @@ import { registerBrowserHooks, SERVER_PORT } from "../../browser-harness.ts";
 import { executeExpression, send } from "../../cdp.ts";
 import { EDITOR_FIXTURE_NAME } from "../../fixtures.ts";
 import { clickNodeWithMouse, Modifier } from "../../real-input.ts";
-import { clickActionMenuItem, readActionMenuTexts, rightClickEmptySpaceWithMouse, rightClickNodeWithMouse } from "../../action-menu-helpers.ts";
+// import { clickActionMenuItem, readActionMenuTexts, rightClickEmptySpaceWithMouse, rightClickNodeWithMouse } from "../../action-menu-helpers.ts";
+import { clickActionMenuItem, readActionMenuItemState, readActionMenuTexts, rightClickEmptySpaceWithMouse, rightClickNodeWithMouse } from "../../action-menu-helpers.ts";
 import { FILTERED_ROUTE_VIEW_SOURCE, FilteredRouteViewChoice, chooseFilteredRouteView, loadFilteredRouteViewSource } from "../../filtered-route-view-helpers.ts";
 
 registerBrowserHooks(import.meta.url);
@@ -43,7 +44,8 @@ test("test_the_menu_of_a_static_block_lists_the_insert_and_remove_items", async 
     await startWithSource(SOURCE);
     await rightClickNodeWithMouse("B_TWO");
     assert.deepEqual(await readActionMenuTexts(), [
-        "Insert Decision Before", "Insert Decision & Leading Choice Before", "Insert Decision After", "Insert Block Before", "Insert Block After",
+        // "Insert Decision Before", "Insert Decision & Leading Choice Before", "Insert Decision After", "Insert Block Before", "Insert Block After",
+        "Insert Decision Before", "Insert Decision & Leading Choice Before", "Insert Decision After", "Insert Block Before", "Add Leading Block", "Insert Block After",
         "Remove and disconnect", "Remove & delink", ...ADD_BLOCKS,
     ]);
 });
@@ -52,7 +54,8 @@ test("test_the_menu_of_a_decision_lists_the_choice_items_and_has_no_insert_after
     await startWithSource(SOURCE);
     await rightClickNodeWithMouse("Q_ASK");
     assert.deepEqual(await readActionMenuTexts(), [
-        "Insert Decision Before", "Insert Decision & Leading Choice Before", "Insert Block Before", "Add Choice", "Remove Choices",
+        // "Insert Decision Before", "Insert Decision & Leading Choice Before", "Insert Block Before", "Add Choice", "Remove Choices",
+        "Insert Decision Before", "Insert Decision & Leading Choice Before", "Insert Block Before", "Add Leading Block", "Add Choice", "Remove Choices",
         "Remove and disconnect", "Remove & delink", ...ADD_BLOCKS,
     ]);
 });
@@ -135,6 +138,23 @@ test("test_the_insert_block_after_item_adds_a_block_after_the_selected_block", a
     const source = await executeExpression<string>("codeBox.value");
     assert.ok(source.includes("B_TWO --> B_NEW"), source);
     assert.equal(source.includes("B_TWO --> B_THREE"), false);
+});
+
+test("test_the_add_leading_block_item_adds_one_block_with_an_arrow_to_the_selected_block_and_selects_it", async () => {
+    await startWithSource(SOURCE);
+    await rightClickNodeWithMouse("B_TWO");
+    await clickActionMenuItem("Add Leading Block");
+    const lines = (await executeExpression<string>("codeBox.value")).split("\n");
+    assert.ok(lines.includes('  B_NEW_1["New static block"]'), lines.join("|"));
+    assert.deepEqual(lines.filter((line) => line.includes("-->") && line.includes("B_TWO")), ["  B_ONE --> B_TWO", "  B_TWO --> B_THREE", "  B_NEW_1 --> B_TWO"]);
+    assert.deepEqual(await readSelectedIds(), ["B_NEW_1"]);
+});
+
+test("test_the_add_leading_block_item_is_grey_with_a_reason_in_the_one_path_view", async () => {
+    await startWithSource(FILTERED_ROUTE_VIEW_SOURCE);
+    await chooseFilteredRouteView(FilteredRouteViewChoice.OnePath);
+    await rightClickNodeWithMouse("B_END");
+    assert.deepEqual(await readActionMenuItemState("add-leading-static"), { isDisabled: true, title: "Show the full diagram to make this change." });
 });
 
 test("test_the_insert_decision_before_item_adds_a_decision_with_two_choices_before_the_selected_block", async () => {

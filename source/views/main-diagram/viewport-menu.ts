@@ -8,7 +8,8 @@ import { appendEditorAction } from '../../actions/edit/editor-actions.ts';
 import { addStandaloneDecisionBlock, addStandaloneStaticBlock } from '../../actions/edit/editor-add-standalone.ts';
 import { selectClickedNode } from '../../actions/edit/editor-events.ts';
 import { runInspectorAction } from '../../actions/edit/editor-inspector-events.ts';
-import { insertDecisionWithTwoChoicesBefore } from '../../actions/edit/editor-insert-before.ts';
+// import { insertDecisionWithTwoChoicesBefore } from '../../actions/edit/editor-insert-before.ts';
+import { addLeadingStaticBlock, insertDecisionWithTwoChoicesBefore } from '../../actions/edit/editor-insert-before.ts';
 // import { findDetachMove, findMergeMove, isAlreadyLinked } from '../../actions/edit/editor-connect.ts';
 import { buildSourceWithArrowMoved, buildSourceWithNodesLinked, findDetachMove, findMergeMove, isAlreadyLinked } from '../../actions/edit/editor-connect.ts';
 import type { ArrowMove } from '../../actions/edit/editor-connect.ts';
@@ -23,7 +24,7 @@ import { findChangedBlockIds } from '../../model/changed-blocks.ts';
 // import { findViewEditRefusal } from '../../model/filtered-route-view-model.ts';
 import { findViewEditRefusal, isViewLimitingEdits } from '../../model/filtered-route-view-model.ts';
 // import { buildSourceWithNodesSwapped } from '../../model/source-edit.ts';
-import { buildBlockRemovedSource, buildChoiceAddedSource, buildChoiceRemovedSource, buildChoicesRemovedSource, buildDecisionInsertedAfterSource, buildDecisionInsertedBeforeSource, buildDecisionWithTwoChoicesInsertedBeforeSource, buildQuestionRemovedSource, buildSourceWithNodesDisconnected, buildSourceWithNodesRemoved, buildSourceWithNodesSwapped, buildStaticAddedAfterSource, buildStaticInsertedAfterSource, buildStaticInsertedBeforeSource } from '../../model/source-edit.ts';
+import { buildBlockRemovedSource, buildChoiceAddedSource, buildChoiceRemovedSource, buildChoicesRemovedSource, buildDecisionInsertedAfterSource, buildDecisionInsertedBeforeSource, buildDecisionWithTwoChoicesInsertedBeforeSource, buildLeadingStaticAddedSource, buildQuestionRemovedSource,buildSourceWithNodesDisconnected, buildSourceWithNodesRemoved, buildSourceWithNodesSwapped, buildStaticAddedAfterSource, buildStaticInsertedAfterSource, buildStaticInsertedBeforeSource } from '../../model/source-edit.ts';
 import { VIEW_EDIT_BY_ACTION } from '../inspector/node-inspector.ts';
 import { ACTION_MENU_PICTURES } from './action-menu-pictures.ts';
 import { getNodeId } from './render-helpers.ts';
@@ -132,6 +133,7 @@ const MENU_ITEMS: MenuItem[] = [
   { text: 'Insert Decision & Leading Choice Before', action: 'insert-decision-before', isShown: isOneNodeOfKind('question', 'block'), run: () => runInspectorAction('insert-decision-before'), buildSourceAfter: buildSourceAfterOneBlock(buildDecisionInsertedBeforeSource) },
   { text: 'Insert Decision After', action: 'insert-decision-after', isShown: isOneNodeOfKind('block', 'choice'), run: () => runInspectorAction('insert-decision-after'), buildSourceAfter: (context) => buildDecisionInsertedAfterSource(context.graph, context.selectedIds[0], isViewLimitingEdits(state.filteredRouteView)) },
   { text: 'Insert Block Before', action: 'insert-static-before', isShown: isOneNodeOfKind('question', 'block'), run: () => runInspectorAction('insert-static-before'), buildSourceAfter: buildSourceAfterOneBlock(buildStaticInsertedBeforeSource) },
+  { text: 'Add Leading Block', action: 'add-leading-static', isShown: isOneNodeOfKind('question', 'block'), run: addLeadingStaticBlock, buildSourceAfter: buildSourceAfterOneBlock(buildLeadingStaticAddedSource) },
   { text: 'Insert Block After', action: 'insert-static-after', isShown: isOneNodeOfKind('block', 'choice'), run: () => runInspectorAction('insert-static-after'), buildSourceAfter: buildSourceAfterOneBlock(buildStaticInsertedAfterSource) },
   { text: 'Add Choice', action: 'add-choice', isShown: isOneNodeOfKind('question'), run: () => runInspectorAction('add-choice'), buildSourceAfter: buildSourceAfterOneBlock(buildChoiceAddedSource) },
   { text: 'Remove Choice', action: 'remove-choice', isShown: isOneNodeOfKind('choice'), run: () => runInspectorAction('remove-choice'), buildSourceAfter: buildSourceAfterOneBlock(buildChoiceRemovedSource) },

@@ -209,6 +209,12 @@ export function buildStaticInsertedBeforeSource(graph: EditorGraph, nodeId: stri
   return buildSourceWithLinesReplaced(graph, removedLineIndexes, newLines);
 }
 
+// A new block above the selected block; every old arrow stays.
+export function buildLeadingStaticAddedSource(graph: EditorGraph, nodeId: string) {
+  const staticId = getNextEditorId('B_NEW', graph);
+  return buildSourceWithLinesReplaced(graph, new Set(), [`  ${staticId}["New static block"]`, `  ${staticId} --> ${nodeId}`]);
+}
+
 export function buildDecisionInsertedBeforeSource(graph: EditorGraph, nodeId: string) {
   const selectedNode = graph.nodes.get(nodeId)!;
   const removedLineIndexes = new Set<number>();

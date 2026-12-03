@@ -136,6 +136,8 @@ export const VIEW_EDIT_BY_ACTION: Record<string, ViewEdit> = {
   'add-choice': 'addChoice',
   'add-static-after': 'addStaticAfter',
   'insert-static-after': 'insertStaticAfter',
+  // A view hides a new block that nothing leads to.
+  'add-leading-static': 'addStandaloneBlock',
 };
 
 function disableRefusedButtons(buttons: HTMLButtonElement[], graph: EditorGraph, nodeId: string) {

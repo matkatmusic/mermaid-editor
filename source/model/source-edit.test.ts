@@ -6,7 +6,8 @@ import assert from "node:assert/strict";
 import { parseEditorGraph } from "./editor-graph-parse.ts";
 import { buildSourceWithNodesRemoved } from "./source-edit.ts";
 // import { buildChoicesRemovedSource, buildSourceWithLinesReplaced, removeOutgoing } from "./source-edit.ts";
-import { buildChoicesRemovedSource, buildSourceWithLinesReplaced, removeOutgoing, replaceOutgoing } from "./source-edit.ts";
+// import { buildChoicesRemovedSource, buildSourceWithLinesReplaced, removeOutgoing, replaceOutgoing } from "./source-edit.ts";
+import { buildChoicesRemovedSource, buildLeadingStaticAddedSource, buildSourceWithLinesReplaced, removeOutgoing, replaceOutgoing } from "./source-edit.ts";
 
 // const source = readFileSync(join(import.meta.dirname, "source-edit.ts"), "utf8");
 
@@ -88,6 +89,13 @@ test("test_removing_a_middle_block_connects_the_block_before_it_to_the_subgraph"
 test("test_changing_the_destination_of_a_block_replaces_its_arrow_to_a_subgraph", () => {
   const { graph } = parseEditorGraph(`${blocksAndSubgraph}\n  B_A --> group`);
   assert.equal(replaceOutgoing("B_A", "B_B", graph), `${blocksAndSubgraph}\n  B_A --> B_B`);
+});
+
+test("test_adding_a_leading_block_adds_a_new_block_and_its_arrow_and_keeps_every_old_line", () => {
+  const oldLines = ['flowchart TD', '  B_NEW_1["Old"]', '  B_A["A"] -- "yes" --> B_B["B"] --> B_C["C"]'];
+  const classLines = ['  classDef red fill:#ff0000', '  class B_B red'];
+  const { graph } = parseEditorGraph([...oldLines, ...classLines].join("\n"));
+  assert.equal(buildLeadingStaticAddedSource(graph, "B_B"), [...oldLines, '  B_NEW_2["New static block"]', '  B_NEW_2 --> B_B', ...classLines].join("\n"));
 });
 
 // Disabled for task #127: tests that only check source text are not wanted.

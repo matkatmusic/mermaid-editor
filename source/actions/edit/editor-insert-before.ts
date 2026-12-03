@@ -4,9 +4,11 @@ import { getEditorGraph } from '../../model/editor-graph.ts';
 // import { setEditorActionPromise } from '../../model/editor-metadata.ts';
 // import { appendInlineDecl, buildChoiceId, buildSourceWithLinesReplaced, getNextEditorId } from '../../model/source-edit.ts';
 // import { appendInlineDecl, appendInlineDeclaration, buildChoiceId, buildSourceWithLinesReplaced, getNextEditorId } from '../../model/source-edit.ts';
-import { buildDecisionInsertedBeforeSource, buildDecisionWithTwoChoicesInsertedBeforeSource, buildStaticInsertedBeforeSource, getNextEditorId } from '../../model/source-edit.ts';
+// import { buildDecisionInsertedBeforeSource, buildDecisionWithTwoChoicesInsertedBeforeSource, buildStaticInsertedBeforeSource, getNextEditorId } from '../../model/source-edit.ts';
+import { buildDecisionInsertedBeforeSource, buildDecisionWithTwoChoicesInsertedBeforeSource, buildLeadingStaticAddedSource, buildStaticInsertedBeforeSource, getNextEditorId } from '../../model/source-edit.ts';
 // import { applyEditorSource } from './editor-actions.ts';
-import { applyEditorSource, setEditorActionPromise } from './editor-actions.ts';
+// import { applyEditorSource, setEditorActionPromise } from './editor-actions.ts';
+import { applyEditorSource, selectEditorNode, setEditorActionPromise } from './editor-actions.ts';
 // import { appendInlineDeclaration } from './editor-insert-after.ts';
 // import type { EditorEdge } from '../../model/editor-types.ts';
 import { diagramBox, outputBox } from '../../app/dom.ts';
@@ -101,6 +103,15 @@ export function insertDecisionBefore() {
   const decisionId = getNextEditorId('Q_NEW', graph);
   const appliedSource = applyEditorSource(buildDecisionInsertedBeforeSource(graph, state.selectedEditorNodeId));
   setEditorActionPromise(appliedSource.then(() => moveNodeToViewportCenter(outputBox, diagramBox, decisionId)));
+}
+
+export function addLeadingStaticBlock() {
+  if (!state.selectedEditorNodeId)
+    return;
+  const graph = getEditorGraph();
+  const staticId = getNextEditorId('B_NEW', graph);
+  const appliedSource = applyEditorSource(buildLeadingStaticAddedSource(graph, state.selectedEditorNodeId));
+  setEditorActionPromise(appliedSource.then(() => selectEditorNode(staticId)));
 }
 
 export function insertDecisionWithTwoChoicesBefore() {

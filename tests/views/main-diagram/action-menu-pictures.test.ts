@@ -10,7 +10,7 @@ registerBrowserHooks(import.meta.url, openEditorDrawer);
 const MENU_ACTION_KEYS = [
     "insert-decision-before-two-choices", "insert-decision-before", "insert-decision-after", "insert-static-before", "insert-static-after",
     "add-choice", "remove-choice", "remove-choices", "remove-disconnect-child", "remove", "swap-nodes", "detach-node", "merge-node",
-    "link-nodes", "add-static-after", "add-standalone-decision", "add-standalone-static",
+    "link-nodes", "add-static-after", "add-standalone-decision", "add-standalone-static", "add-leading-static",
 ];
 
 interface ShownPicture {
@@ -44,7 +44,8 @@ async function readShownPictures(): Promise<ShownPicture[]> {
     return JSON.parse(json) as ShownPicture[];
 }
 
-test("test_each_of_the_17_menu_actions_has_a_picture_that_the_browser_draws_with_shapes", async () => {
+// test("test_each_of_the_17_menu_actions_has_a_picture_that_the_browser_draws_with_shapes", async () => {
+test("test_each_of_the_18_menu_actions_has_a_picture_that_the_browser_draws_with_shapes", async () => {
     const shownPictures = await readShownPictures();
     for (const picture of shownPictures)
         assert.ok(picture.shapeCount >= 4, `${picture.key} has ${picture.shapeCount} shapes`);
@@ -111,7 +112,25 @@ const MARKS_OF_EACH_PICTURE: Record<string, Marks> = {
     "add-static-after": { pinkBlocks: 1, crosses: 0, dashedArrows: 1, diamonds: 0 },
     "add-standalone-decision": { pinkBlocks: 2, crosses: 0, dashedArrows: 2, diamonds: 1 },
     "add-standalone-static": { pinkBlocks: 1, crosses: 0, dashedArrows: 0, diamonds: 0 },
+    "add-leading-static": { pinkBlocks: 0, crosses: 0, dashedArrows: 0, diamonds: 0 },
 };
+
+test("test_add_leading_static_picture_ends_with_a_new_blue_block_whose_arrow_joins_the_old_block", async () => {
+    await resetEditorFixture();
+    const counts = await executeExpression<Record<string, number>>(`(() => {
+        const host = document.createElement('div');
+        document.body.append(host);
+        host.innerHTML = ${JSON.stringify(ACTION_MENU_PICTURES["add-leading-static"] ?? "")};
+        const counts = {
+            blueBlocks: host.querySelectorAll('.pic-block.pic-blue').length,
+            greenBlocks: host.querySelectorAll('.pic-block.pic-green').length,
+            arrows: host.querySelectorAll('.pic-arrow').length,
+        };
+        host.remove();
+        return counts;
+    })()`);
+    assert.deepEqual(counts, { blueBlocks: 2, greenBlocks: 3, arrows: 3 });
+});
 
 test("test_each_picture_shows_the_marks_of_its_action", async () => {
     await resetEditorFixture();

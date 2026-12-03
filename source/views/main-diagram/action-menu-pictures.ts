@@ -188,6 +188,17 @@ function createBlockInsertionPicture(topColor: PictureColor, bottomColor: Pictur
     ]);
 }
 
+// After: the old block keeps its arrow, and a new selected block at the right joins it. Coordinates of the task 198 mockup.
+function createAddLeadingStaticPicture(): string {
+    return createPicture({ left: 297, top: 7, right: 560, bottom: 144 }, [
+        createBlock(297, 7, PictureColor.Green), createBlock(297, 121, PictureColor.Blue), createDownArrow(335, 33, 118),
+        createBigArrow(373, 424, 72),
+        createBlock(414, 7, PictureColor.Green), createBlock(414, 121, PictureColor.Green), createDownArrow(451, 33, 118),
+        createBlock(484, 53, PictureColor.Blue),
+        createArrow("M522,79V87Q522,99 510,99H488Q476,99 476,111V118", 476, 118),
+    ]);
+}
+
 function createDetachPicture(): string {
     return createPicture({ left: 1503, top: 920, right: 1770, bottom: 1062 }, [
         createBlock(1505, 922, PictureColor.Green), createBlock(1505, 978, PictureColor.Blue), createBlock(1505, 1036, PictureColor.Green),
@@ -270,4 +281,5 @@ export const ACTION_MENU_PICTURES: Record<string, string> = {
     "add-static-after": createAddStaticAfterPicture(),
     "add-standalone-decision": createAddStandaloneDecisionPicture(),
     "add-standalone-static": createAddStandaloneStaticPicture(),
+    "add-leading-static": createAddLeadingStaticPicture(),
 };
