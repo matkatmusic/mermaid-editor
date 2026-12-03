@@ -8,6 +8,7 @@ import { ACTION_ICONS } from "../../../source/views/inspector/action-icons.ts";
 
 registerBrowserHooks(import.meta.url, openEditorDrawer);
 
+/* Disabled: task 193 moved Walk back to the header, so the inspector shows no picture to draw into.
 test("test_the_disconnect_picture_leaves_a_clear_gap_between_the_cut_arrow_and_the_child_block", async () => {
     await resetEditorFixture();
     await executeExpression(`document.querySelector('#walkBackBtn svg').innerHTML = ${JSON.stringify(ACTION_ICONS["remove-disconnect-child"])}`);
@@ -22,6 +23,7 @@ test("test_the_disconnect_picture_leaves_a_clear_gap_between_the_cut_arrow_and_t
     assert.ok(picture.gap >= 5, `gap: ${picture.gap}`);
     assert.deepEqual([picture.stubs, picture.cuts], [1, 1]);
 });
+*/
 
 interface ShownButton {
     title: string;
@@ -70,6 +72,7 @@ test("test_each_inspector_action_button_names_its_action_in_a_tooltip", async ()
 });
 */
 
+/* Disabled: task 193 made Walk back a text button in the header (tests/views/header-bar/header-walk-back.test.ts).
 test("test_the_walk_back_button_shows_a_picture_and_names_its_action", async () => {
     await resetEditorFixture();
     await dispatchNodeClick("Q_Q1");
@@ -79,6 +82,7 @@ test("test_the_walk_back_button_shows_a_picture_and_names_its_action", async () 
     })()`);
     assert.deepEqual(JSON.parse(json), { hasPicture: true, text: "", name: "Walk back", titleStart: "Walk back:" });
 });
+*/
 
 test("test_the_removal_preview_buttons_keep_their_words", async () => {
     await resetEditorFixture();

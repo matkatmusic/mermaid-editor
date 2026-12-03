@@ -2,7 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { inspectorStyle, insertInspector, insertInspectorRetiredTemplate } from "./inspector-markup.ts";
 
-const INSPECTOR_IDS = "nodeInspector nodeInspectorResizeHandle nodeInspectorTitle nodeIdentityBox nodeKindRow nodeKindStatic nodeKindQuestion decisionShapeRow decisionShapeSwitch nodeKindChoice nodeParentLabel nodeAlignRow nodeNameInput nodeNameCheck nodeTextNotesRow nodeTextColumn nodeTextInput nodeTextHint nodeNotesRow nodeNotesInput nodeNotesHint inspectorBottomRow nodeClassRow classPicker classPickerBtn classPickerSwatch classPickerLabel classPickerList nodeLevelRow nodeLevelSelect nodeInspectorControls nodeInspectorDismissBtn destinationRow destinationInput destinationSelect destinationList nodeInspectorButtonsRow walkBackBtn nodeInspectorActions nodeInspectorRemovalPreview nextRemovalPathBtn confirmRemoveQuestionBtn cancelRemoveQuestionBtn".split(" ");
+// Task 193 moved walkBackBtn to the header bar.
+const INSPECTOR_IDS = "nodeInspector nodeInspectorResizeHandle nodeInspectorTitle nodeIdentityBox nodeKindRow nodeKindStatic nodeKindQuestion decisionShapeRow decisionShapeSwitch nodeKindChoice nodeParentLabel nodeAlignRow nodeNameInput nodeNameCheck nodeTextNotesRow nodeTextColumn nodeTextInput nodeTextHint nodeNotesRow nodeNotesInput nodeNotesHint inspectorBottomRow nodeClassRow classPicker classPickerBtn classPickerSwatch classPickerLabel classPickerList nodeLevelRow nodeLevelSelect nodeInspectorControls nodeInspectorDismissBtn destinationRow destinationInput destinationSelect destinationList nodeInspectorButtonsRow nodeInspectorActions nodeInspectorRemovalPreview nextRemovalPathBtn confirmRemoveQuestionBtn cancelRemoveQuestionBtn".split(" ");
 
 // Stand-ins record what an insert function adds to document.head and to the parent.
 function recordInsert(insert: (parent: Element) => void) {

@@ -15,7 +15,7 @@ async function measureInspector(): Promise<{
   kindRow: ItemBox & { height: number }; nameInput: ItemBox & { height: number }; nameCheck: ItemBox & { height: number };
   textInput: ItemBox & { height: number }; notesInput: ItemBox & { height: number }; textHint: ItemBox & { height: number }; notesHint: ItemBox & { height: number };
   classPicker: ItemBox & { height: number }; destination: ItemBox & { height: number };
-  firstAction: ItemBox & { height: number };
+  // firstAction: ItemBox & { height: number };
 }> {
   // return executeExpression(`JSON.stringify((() => {
   return executeExpression<string>(`JSON.stringify((() => {
@@ -32,7 +32,7 @@ async function measureInspector(): Promise<{
       classPicker: byId('classPickerBtn'), destination: byId('destinationInput'),
       // The action buttons moved to the right-click menu, so the Walk back button is the first button of the row.
       // firstAction: box(document.querySelector('#nodeInspectorActions button')),
-      firstAction: box(document.querySelector('#nodeInspectorButtonsRow button')),
+      // Task 193: no button row. firstAction: box(document.querySelector('#nodeInspectorButtonsRow button')),
     };
   })())`).then(JSON.parse);
 }
@@ -73,9 +73,9 @@ for (const drawerState of ["open", "closed"]) {
     assert.ok(row2Bottom <= measured.classPicker.top + 1, `row 2 bottom ${row2Bottom}px, row 3 top ${measured.classPicker.top}px`);
     assert.ok(measured.classPicker.right <= measured.destination.left);
     assert.ok(Math.abs(measured.classPicker.top - measured.destination.top) <= 12);
-    // Row 4: the buttons are below row 3.
-    const row3Bottom = Math.max(measured.classPicker.bottom, measured.destination.bottom);
-    assert.ok(row3Bottom <= measured.firstAction.top + 1, `row 3 bottom ${row3Bottom}px, row 4 top ${measured.firstAction.top}px`);
+    // Task 193: row 4 (the buttons) is gone.
+    // const row3Bottom = Math.max(measured.classPicker.bottom, measured.destination.bottom);
+    // assert.ok(row3Bottom <= measured.firstAction.top + 1, `row 3 bottom ${row3Bottom}px, row 4 top ${measured.firstAction.top}px`);
   });
 }
 

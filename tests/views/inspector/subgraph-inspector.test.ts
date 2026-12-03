@@ -88,7 +88,8 @@ async function getSavedDiagram() {
 }
 
 function getShownInspectorParts() {
-    return executeExpression(`['nodeKindRow', 'nodeNotesRow', 'nodeClassRow', 'nodeLevelRow', 'destinationRow', 'walkBackBtn', 'nodeInspectorActions'].filter((id) => document.getElementById(id).getClientRects().length > 0 || id === 'nodeInspectorActions' && !document.getElementById(id).hidden)`);
+    // Task 193: 'walkBackBtn' is in the header now, not an inspector part.
+    return executeExpression(`['nodeKindRow', 'nodeNotesRow', 'nodeClassRow', 'nodeLevelRow', 'destinationRow', 'nodeInspectorActions'].filter((id) => document.getElementById(id).getClientRects().length > 0 || id === 'nodeInspectorActions' && !document.getElementById(id).hidden)`);
 }
 
 for (const place of ["background", "title"] as const) {
@@ -136,7 +137,8 @@ test("test_a_click_on_a_block_in_a_subgraph_selects_the_block_and_shows_all_insp
     await clickSubgraphWithMouse("group", "background");
     await clickNodeWithMouse("B_Two");
     assert.deepEqual(await getInspectorFields(), { isShown: true, name: "Two", text: "Two" });
-    assert.deepEqual(await getShownInspectorParts(), ["nodeKindRow", "nodeNotesRow", "nodeClassRow", "nodeLevelRow", "destinationRow", "walkBackBtn", "nodeInspectorActions"]);
+    // assert.deepEqual(await getShownInspectorParts(), ["nodeKindRow", "nodeNotesRow", "nodeClassRow", "nodeLevelRow", "destinationRow", "walkBackBtn", "nodeInspectorActions"]);
+    assert.deepEqual(await getShownInspectorParts(), ["nodeKindRow", "nodeNotesRow", "nodeClassRow", "nodeLevelRow", "destinationRow", "nodeInspectorActions"]);
     assert.equal(await executeExpression("document.querySelectorAll('#diagram g.cluster.editor-selected').length"), 0);
 });
 

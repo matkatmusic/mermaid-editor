@@ -136,6 +136,7 @@ export const headerBarMarkup = `<div id="header">
     <button id="nextDecisionBtn" type="button" aria-label="Next decision" title="Next decision">&rarr;</button>
   </div>
   <span id="decisionCounter" aria-live="polite">0 / 0</span>
+  <button id="walkBackBtn" type="button" title="Walk back: select the node that comes before this node. If more than one node comes before it, a list asks which one." disabled>Walk back</button>
   <!-- <div id="mainZoomControls" role="group" aria-label="Main diagram zoom"> -->
     <!-- <span>Zoom:</span> -->
     <!-- <button id="zoomInBtn" type="button" aria-label="Zoom main diagram in">+</button> -->

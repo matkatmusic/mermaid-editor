@@ -162,7 +162,7 @@ function renderSubgraphInspector(subgraph: Subgraph, graph: EditorGraph) {
     renderClassPicker(subgraph);
     nodeLevelRow.hidden = true;
     destinationRow.hidden = true;
-    walkBackBtn.hidden = true;
+    // walkBackBtn.hidden = true;
     nodeInspectorActions.hidden = true;
     nodeInspectorRemovalPreview.hidden = true;
     nodeInspectorControls.hidden = false;
@@ -180,6 +180,8 @@ function renderSubgraphInspector(subgraph: Subgraph, graph: EditorGraph) {
 }
 
 export function renderNodeInspector() {
+  // The header button never hides; only a single selected block with a block before it enables it.
+  walkBackBtn.disabled = true;
   let graph: EditorGraph;
   try {
     graph = getEditorGraph();
@@ -257,7 +259,7 @@ export function renderNodeInspector() {
     renderClassPicker(node);
   nodeInspectorRemovalPreview.hidden = !previewing;
   nodeInspectorActions.hidden = previewing;
-  walkBackBtn.hidden = previewing;
+  // walkBackBtn.hidden = previewing;
   nodeInspectorControls.hidden = previewing;
   if (previewing) {
     applyInspectorExtraHeight();

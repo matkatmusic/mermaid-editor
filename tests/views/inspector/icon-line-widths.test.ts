@@ -38,6 +38,7 @@ function readBlurredBlocksOf(svgSelector: string) {
 
 // The multiple-node Swap button is gone (task 188), so the pictures are drawn into the Walk back button only.
 // for (const [container, svgSelector] of [["single_node", "#walkBackBtn svg"], ["multiple_node", "#multiSwapBtn svg"]] as const) {
+/* Disabled: task 193 moved Walk back to the header, so the inspector shows no picture button (17 line width tests, 1 size test, 3 wide window tests).
 for (const [container, svgSelector] of [["single_node", "#walkBackBtn svg"]] as const) {
     for (const [name, workedOnCount] of Object.entries(WORKED_ON_NODE_COUNTS)) {
         test(`test_the_${name}_picture_has_2_px_node_lines_and_1_px_other_lines_in_the_${container}_inspector`, async () => {
@@ -79,6 +80,7 @@ for (const nodeId of ["B_LetGo", "Q_CHOICE_Q1_NEW2", "Q_Q1"]) {
         assert.equal(outside, 0);
     });
 }
+*/
 
 for (const rowId of ["nodeAlignRow", "multiNodeAlignRow"]) {
     test(`test_every_line_of_the_text_align_pictures_in_${rowId}_is_1_px`, async () => {

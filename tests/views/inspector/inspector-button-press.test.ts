@@ -53,10 +53,11 @@ const STAYS = { held: { x: 0, y: 0 }, released: { x: 0, y: 0 } };
 //     assert.deepEqual(await measureShiftWhileHeldAndAfterRelease('#nodeInspectorActions button[data-action="remove"]'), MOVES_AND_RETURNS);
 // });
 
-test("test_a_held_walk_back_button_moves_2px_right_and_down", async () => {
-    await selectBlock("B_B");
-    assert.deepEqual(await measureShiftWhileHeldAndAfterRelease("#walkBackBtn"), MOVES_AND_RETURNS);
-});
+// Disabled: the press move belongs to the inspector button rows, and Walk back is in the header (task 193).
+// test("test_a_held_walk_back_button_moves_2px_right_and_down", async () => {
+//     await selectBlock("B_B");
+//     assert.deepEqual(await measureShiftWhileHeldAndAfterRelease("#walkBackBtn"), MOVES_AND_RETURNS);
+// });
 
 test("test_a_held_align_button_moves_2px_right_and_down", async () => {
     await selectBlock("B_B");
