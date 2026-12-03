@@ -53,6 +53,25 @@ test("test_with_no_selected_block_the_header_walk_back_button_is_disabled_and_do
     assert.deepEqual(await measureBox("walkBackBtn"), withSelection);
 });
 
+// The last row of the inspector has nothing under it now, so each of its lists must still be fully reachable.
+for (const [openList, listId] of [["classPickerBtn.click()", "classPickerList"], ["destinationInput.focus(), destinationInput.click()", "destinationList"]] as const) {
+    test(`test_the_open_${listId}_is_on_screen_and_not_covered`, async () => {
+        await send("Emulation.setDeviceMetricsOverride", { width: 1500, height: 1000, deviceScaleFactor: 1, mobile: false });
+        await resetEditorFixture();
+        await setEditorSource('flowchart TD\n  Q_ASK{"Ask?"}\n  Q_CHOICE_ASK_YES["yes"]\n  B_END["end"]\n  Q_ASK --> Q_CHOICE_ASK_YES');
+        await selectEditorNode("Q_CHOICE_ASK_YES");
+        await executeExpression(`(${openList}, true)`);
+        const measured = await executeExpression<{ height: number; isOnScreen: boolean; isTopmost: boolean }>(`(() => {
+            const list = document.getElementById('${listId}');
+            const box = list.getBoundingClientRect();
+            const isTopmost = [box.top + 3, box.bottom - 3].every((y) => list.contains(document.elementFromPoint(box.left + box.width / 2, y)));
+            return { height: box.height, isOnScreen: box.top >= 0 && box.bottom <= window.innerHeight, isTopmost };
+        })()`);
+        assert.ok(measured.height > 0, "the list is not open");
+        assert.deepEqual([measured.isOnScreen, measured.isTopmost], [true, true], JSON.stringify(measured));
+    });
+}
+
 test("test_the_node_inspector_holds_no_walk_back_button_and_no_empty_row", async () => {
     await selectBlockInWideWindow("B_B");
     const inspector = await measureBox("nodeInspector");

@@ -89,6 +89,7 @@ async function getSavedDiagram() {
 
 function getShownInspectorParts() {
     // Task 193: 'walkBackBtn' is in the header now, not an inspector part.
+    // return executeExpression(`['nodeKindRow', 'nodeNotesRow', 'nodeClassRow', 'nodeLevelRow', 'destinationRow', 'walkBackBtn', 'nodeInspectorActions'].filter((id) => document.getElementById(id).getClientRects().length > 0 || id === 'nodeInspectorActions' && !document.getElementById(id).hidden)`);
     return executeExpression(`['nodeKindRow', 'nodeNotesRow', 'nodeClassRow', 'nodeLevelRow', 'destinationRow', 'nodeInspectorActions'].filter((id) => document.getElementById(id).getClientRects().length > 0 || id === 'nodeInspectorActions' && !document.getElementById(id).hidden)`);
 }
 
