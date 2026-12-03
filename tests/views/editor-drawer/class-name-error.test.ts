@@ -30,6 +30,14 @@ test("test_a_class_def_with_two_names_and_a_comma_shows_an_error", async () => {
     assert.match(await readError(), /Line 3: Class name "red,blue": A class name can not have ","\./);
 });
 
+test("test_a_loaded_file_with_two_color_names_for_one_block_keeps_both_and_shows_an_error", async () => {
+    const source = [...BLOCKS, "  B_ONE:::red", "  class B_ONE blue"].join("\n");
+    await fetch(`http://localhost:${SERVER_PORT}/api/diagrams/${EDITOR_FIXTURE_NAME}`, { method: "PUT", body: source });
+    await executeExpression(`loadDiagram(${JSON.stringify(EDITOR_FIXTURE_NAME)})`);
+    assert.match(await executeExpression<string>("codeBox.value"), /B_ONE:::red\n  class B_ONE blue/);
+    assert.match(await readError(), /Line 4: block "B_ONE" has two color names: "red" and "blue"\. A block can have only one\./);
+});
+
 test("test_the_error_goes_away_when_the_class_def_line_is_correct", async () => {
     await showSource("  classDef a:b fill:#ff0000");
     await setEditorSource([...BLOCKS, "  classDef a-b fill:#ff0000"].join("\n"));

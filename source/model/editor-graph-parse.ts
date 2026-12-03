@@ -7,6 +7,7 @@ import type { EditorEdge, EditorGraph, EditorNode, EditorNodeKind } from './edit
 import { getDeclarationRequirement, ID_PATTERN, listSubgraphIds, parseEditorEdgeLine, parseEditorToken, parseSubgraphLine, validateDeclaration } from './editor-parse.ts';
 
 import { findClassDefLineProblem } from './class-name-rules.ts';
+import { findTwoColorNameProblems } from './class-source.ts';
 
 const LEADING_ID_RE = new RegExp(`^${ID_PATTERN}`);
 
@@ -178,6 +179,7 @@ export function parseEditorGraph(source: string): { graph: EditorGraph; problems
     }
     propsById.set(props.blockId, props);
   }
+  problems.push(...findTwoColorNameProblems(source));
   const uniqueProblems = [...new Set(problems)];
   const nodes = new Map<string, EditorNode>();
   for (const [id, decl] of declLines) {

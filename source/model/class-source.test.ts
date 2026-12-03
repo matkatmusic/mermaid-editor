@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 // import { buildSourceWithClassLevelColor, buildSourceWithoutClassLevelColors } from "./class-source.ts";
 // import { buildSourceWithClassLevelColor, buildSourceWithClassLevelsToggle, buildSourceWithoutClassLevelKeys } from "./class-source.ts";
 // import { buildSourceWithClassLevelColor, buildSourceWithClassLevelsToggle, buildSourceWithOneClassPerClassDef, buildSourceWithoutClassLevelKeys } from "./class-source.ts";
-import { buildSourceWithClassLinesForClassMarks } from "./class-source.ts";
+// import { buildSourceWithClassLinesForClassMarks } from "./class-source.ts";
+import { buildSourceWithAssignedClass, buildSourceWithClassLinesForClassMarks } from "./class-source.ts";
 import { buildSourceWithClassColors, buildSourceWithClassLevelColor,buildSourceWithClassLevelsToggle, buildSourceWithOneClassPerClassDef, buildSourceWithoutClassLevelKeys } from "./class-source.ts";
 import { LevelColorKey, parseClassDefs } from "./class-lines.ts";
 
@@ -106,8 +107,22 @@ test("test_three_colons_in_a_text_or_a_comment_are_not_a_class_mark", () => {
     assert.equal(buildSourceWithClassLinesForClassMarks(source), source);
 });
 
-test("test_a_class_line_wins_over_a_class_mark_of_the_same_block", () => {
-    assert.equal(buildSourceWithClassLinesForClassMarks('  B_A:::red\n  class B_A blue'), '  B_A\n  class B_A blue');
+// The user ruled that a block with two color names gives an error, so no name wins.
+// test("test_a_class_line_wins_over_a_class_mark_of_the_same_block", () => {
+//     assert.equal(buildSourceWithClassLinesForClassMarks('  B_A:::red\n  class B_A blue'), '  B_A\n  class B_A blue');
+// });
+
+test("test_a_block_with_two_color_names_keeps_its_class_marks", () => {
+    for (const source of ['  B_A:::red\n  class B_A blue', '  B_A:::red --> B_B\n  B_A:::blue'])
+        assert.equal(buildSourceWithClassLinesForClassMarks(source), source);
+});
+
+test("test_a_class_mark_with_the_name_of_the_class_line_is_removed", () => {
+    assert.equal(buildSourceWithClassLinesForClassMarks('  B_A:::red\n  class B_A red'), '  B_A\n  class B_A red');
+});
+
+test("test_giving_a_block_a_class_removes_its_class_mark", () => {
+    assert.equal(buildSourceWithAssignedClass('  B_A:::red --> B_B:::red', 'B_A', 'blue'), '  B_A --> B_B:::red\nclass B_A blue');
 });
 
 // Disabled for task #127: tests that only check source text are not wanted.

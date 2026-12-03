@@ -19,6 +19,20 @@ test("test_parse_editor_graph_reports_no_problems_for_a_compliant_source", () =>
   assert.equal(graph.nodes.get("Q_CHOICE_1")!.kind, "choice");
 });
 
+test("test_parse_editor_graph_reports_a_block_with_a_class_mark_and_a_class_line_of_another_name", () => {
+  const { problems } = parseEditorGraph('flowchart TD\n  B_A["A"]\n  B_A:::red\n  class B_A blue');
+  assert.deepEqual(problems, ['Line 4: block "B_A" has two color names: "red" and "blue". A block can have only one.']);
+});
+
+test("test_parse_editor_graph_reports_a_block_with_two_class_lines_of_two_names", () => {
+  const { problems } = parseEditorGraph('flowchart TD\n  B_A["A"]\n  class B_A red\n  %% class B_A green\n  class B_A blue');
+  assert.deepEqual(problems, ['Line 5: block "B_A" has two color names: "red" and "blue". A block can have only one.']);
+});
+
+test("test_parse_editor_graph_accepts_one_color_name_stated_two_times", () => {
+  assert.deepEqual(parseEditorGraph('flowchart TD\n  B_A["A"]\n  B_A:::red\n  class B_A red\n  class B_A red').problems, []);
+});
+
 test("test_parse_editor_graph_reports_a_wrong_prefix", () => {
   const { problems } = parseEditorGraph('flowchart TD\n  X_Bad["Bad"]');
   assert.deepEqual(problems, ['Line 2: id "X_Bad" has a non-compliant prefix; it must use "Q_" with diamond shape {} or hexagon shape {{}} for a decision, "Q_CHOICE" with bracket shape [] for a choice, or "B_" with bracket shape [] for a static block.']);

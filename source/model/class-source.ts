@@ -12,25 +12,69 @@ const CLASS_MARK_PIECE_RE = new RegExp([
   '[\\[({](?:"[^"]*"|[^"\\])}])*[\\])}]+',
 ].join('|'), 'gu');
 
+// The ":::name" marks of one line. A comment line has none.
+function listClassMarks(line: string) {
+  if (isCommented(line))
+    return [];
+  const marks: { nodeId: string; className: string }[] = [];
+  for (const match of line.matchAll(CLASS_MARK_PIECE_RE)) {
+    const { nodeId, className } = match.groups!;
+    if (className)
+      marks.push({ nodeId, className });
+  }
+  return marks;
+}
+
+function buildLineWithoutClassMarks(line: string, isRemovedMarkOf: (nodeId: string) => boolean) {
+  if (isCommented(line))
+    return line;
+  return line.replace(CLASS_MARK_PIECE_RE, (piece, nodeId, blockText, className) => {
+    if (!className)
+      return piece;
+    if (!isRemovedMarkOf(nodeId))
+      return piece;
+    return nodeId + (blockText ?? '');
+  });
+}
+
+// Each block with its color names from `class` lines and ":::" marks, and the first line of each name.
+function listColorNamesOfBlocks(source: string) {
+  const namesByNodeId = new Map<string, Map<string, number>>();
+  for (const [lineIndex, line] of source.split('\n').entries()) {
+    if (isCommented(line))
+      continue;
+    const classMatch = line.match(CLASS_LINE_RE);
+    const uses = classMatch ? classMatch[2].split(',').map((nodeId) => ({ nodeId, className: classMatch[3] })) : listClassMarks(line);
+    for (const { nodeId, className } of uses) {
+      const names = namesByNodeId.get(nodeId) ?? new Map<string, number>();
+      if (!names.has(className))
+        names.set(className, lineIndex);
+      namesByNodeId.set(nodeId, names);
+    }
+  }
+  return namesByNodeId;
+}
+
+export function findTwoColorNameProblems(source: string) {
+  const problems: string[] = [];
+  for (const [nodeId, names] of listColorNamesOfBlocks(source)) {
+    if (names.size < 2)
+      continue;
+    const [[firstName], [secondName, lineIndex]] = names;
+    problems.push(`Line ${lineIndex + 1}: block "${nodeId}" has two color names: "${firstName}" and "${secondName}". A block can have only one.`);
+  }
+  return problems;
+}
+
 // The class tools read only `class` lines, so each ":::name" of a loaded file becomes one.
 export function buildSourceWithClassLinesForClassMarks(source: string) {
-  const marks: { nodeId: string; className: string }[] = [];
-  const lines: string[] = [];
-  for (const line of source.split('\n')) {
-    if (isCommented(line)) {
-      lines.push(line);
-      continue;
-    }
-    lines.push(line.replace(CLASS_MARK_PIECE_RE, (piece, nodeId, blockText, className) => {
-      if (!className)
-        return piece;
-      marks.push({ nodeId, className });
-      return nodeId + (blockText ?? '');
-    }));
-  }
-  let result = lines.join('\n');
+  const colorNames = listColorNamesOfBlocks(source);
+  // A block with two color names keeps its marks, so that the error can name them.
+  const hasOneColorName = (nodeId: string) => colorNames.get(nodeId)!.size === 1;
+  const sourceLines = source.split('\n');
+  const marks = sourceLines.flatMap(listClassMarks).filter((mark) => hasOneColorName(mark.nodeId));
+  let result = sourceLines.map((line) => buildLineWithoutClassMarks(line, hasOneColorName)).join('\n');
   for (const { nodeId, className } of marks) {
-    // A `class` line that already names the block wins: it is the class that the picker shows.
     if (findClassOfNode(result, nodeId) === null)
       result = buildSourceWithAssignedClass(result, nodeId, className);
   }
@@ -88,7 +132,10 @@ function buildLinesWithoutNodeClass(lines: string[], nodeId: string) {
 }
 
 export function buildSourceWithAssignedClass(source: string, nodeId: string, className: string | null) {
-  const lines = buildLinesWithoutNodeClass(source.split('\n'), nodeId);
+  // const lines = buildLinesWithoutNodeClass(source.split('\n'), nodeId);
+  // A mark that stays would give the block a second color name.
+  const unmarkedLines = source.split('\n').map((line) => buildLineWithoutClassMarks(line, (id) => id === nodeId));
+  const lines = buildLinesWithoutNodeClass(unmarkedLines, nodeId);
   if (className === null)
     return lines.join('\n');
   let assigned = false;
