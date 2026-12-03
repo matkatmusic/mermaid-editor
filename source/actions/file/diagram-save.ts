@@ -121,16 +121,22 @@ export async function saveDiagram() {
   if (savesToLoadedPath) {
     pendingSaveCount++;
     saveVersion++;
+    let devicePrefix = '';
     try {
       const openFileResponse = await fetch('/api/open-file?path=' + encodeURIComponent(state.loadedPath!), { method: 'PUT', body: codeBox.value });
       if (!openFileResponse.ok)
         throw new Error(await openFileResponse.text());
+      // The server sends this name only for a file on a network volume.
+      const deviceName = openFileResponse.headers.get('X-Device-Name');
+      if (deviceName)
+        devicePrefix = decodeURIComponent(deviceName) + ':';
     }
     finally {
       pendingSaveCount--;
     }
     lastSavedDiagramText = codeBox.value;
-    setStatus('Saved ' + state.loadedPath);
+    // setStatus('Saved ' + state.loadedPath);
+    setStatus('Saved ' + devicePrefix + state.loadedPath);
     return;
   }
   const name = state.currentName!;

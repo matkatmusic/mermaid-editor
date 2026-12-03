@@ -6,6 +6,7 @@ import { accessSync, chmodSync, constants, lstatSync, readlinkSync, realpathSync
 // import { resolve } from "node:path";
 import { dirname, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
+import { getDeviceHeaders, readMountTable } from "./network-device.ts";
 
 // export function isValidName(name) {
 export function isValidName(name: string) {
@@ -305,7 +306,8 @@ const server = import.meta.main && Bun.serve({
       if (openedFilePath === null) return new Response("No file opened", { status: 400 });
       // await Bun.write(openedFilePath, await req.text());
       await writeFileByRename(openedFilePath, await req.text());
-      return new Response("OK");
+      // return new Response("OK");
+      return new Response("OK", { headers: await getDeviceHeaders(openedFilePath, readMountTable()) });
     }
 
     return new Response("Not found", { status: 404 });
