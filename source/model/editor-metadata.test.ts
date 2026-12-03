@@ -24,6 +24,13 @@ test("test_a_loaded_diagram_has_a_class_line_in_place_of_a_class_mark", () => {
   assert.equal(result, 'flowchart TD\n  B_A --> B_B\nclass B_A red');
 });
 
+test("test_a_loaded_saved_file_with_a_class_mark_keeps_its_view_values", () => {
+  const saved = buildSourceWithMetadata('flowchart TD\n  B_A:::red --> B_B', { lastSelectedNodeId: "B_A", outputScrollLeft: 12, outputScrollTop: 34, mainZoomPercent: 150, phoneViewShown: false, drawerFontSizePx: 15, inspectorFontSizePx: 16 });
+  const { source, metadata } = splitEditorMetadata(buildSourceInCurrentFileFormat(saved));
+  assert.equal(metadata?.lastSelectedNodeId, "B_A");
+  assert.equal(source, 'flowchart TD\n  B_A --> B_B\nclass B_A red');
+});
+
 // Disabled for task #127: tests that only check source text are not wanted.
 // import { test } from "node:test";
 // import assert from "node:assert/strict";
