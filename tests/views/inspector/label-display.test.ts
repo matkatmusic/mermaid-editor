@@ -57,7 +57,8 @@ test("test_phone_view_shows_quot_entity_as_a_quote_and_every_br_form_as_a_line_b
     const phone: { breaks: number; blockText: string; startText: string } = JSON.parse(await executeExpression(`JSON.stringify((() => {
         const block = document.querySelector('#phoneDiagram [data-node-id="B_MID"]');
         const start = document.querySelector('#phoneDiagram [data-node-id="B_START"]');
-        return { breaks: block.querySelectorAll('br').length, blockText: block.innerText, startText: start.textContent };
+        // return { breaks: block.querySelectorAll('br').length, blockText: block.innerText, startText: start.textContent };
+        return { breaks: block.querySelectorAll('br').length, blockText: block.querySelector('span').innerText, startText: start.querySelector('span').textContent };
     })())`));
     assert.equal(phone.breaks, 3);
     assert.equal(phone.blockText.split("\n").length, 4);

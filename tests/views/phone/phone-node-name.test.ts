@@ -114,6 +114,14 @@ test("test_a_block_with_enough_space_above_its_text_keeps_its_height", async () 
         assert.ok(Math.abs(height - OLD_BLOCK_HEIGHTS[id]) <= 1, `${id} is ${height} high`);
 });
 
+test("test_a_side_path_block_grows_by_4_to_make_room_for_the_name", async () => {
+    // A side path block was 40.59 high; its 10 px top padding was too small for the 14 px name row.
+    await openNodeNamesDiagram();
+    await openSidePath();
+    const height = await executeExpression<number>(`document.querySelector('#phoneDiagram [data-node-id="B_SIDE"]').getBoundingClientRect().height`);
+    assert.ok(Math.abs(height - 44.59) <= 1, `B_SIDE is ${height} high`);
+});
+
 test("test_a_long_node_name_stays_inside_its_block_and_ends_with_an_ellipsis", async () => {
     await openNodeNamesDiagram();
     const name = await executeExpression<{ isCut: boolean; overflow: string; isInside: boolean }>(`(() => {
