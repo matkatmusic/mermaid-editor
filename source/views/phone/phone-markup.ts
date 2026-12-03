@@ -16,7 +16,8 @@ export const phoneStyle = `  #phoneWorkspace { flex: none; min-width: 0; min-hei
   .phone-choice-chosen { background: #9ed7a4; cursor: default; order: -1; }
   .phone-choice-declined { background: repeating-linear-gradient(45deg, #d8d8d8, #d8d8d8 6px, #c8c8c8 6px, #c8c8c8 12px); }
   .phone-choice-declined:not(:disabled) { cursor: pointer; }
-  #phoneTopBar { flex: 0 0 10%; display: flex; gap: 8px; align-items: center; justify-content: center; border-bottom: 1px solid var(--border-mid); }
+  /* #phoneTopBar { flex: 0 0 10%; display: flex; gap: 8px; align-items: center; justify-content: center; border-bottom: 1px solid var(--border-mid); } */
+  #phoneTopBar { flex: 0 0 5%; display: flex; gap: 8px; align-items: center; justify-content: center; border-bottom: 1px solid var(--border-mid); }
   .phone-undo { border: none; border-radius: 8px; background: #eee; color: #000; padding: 8px 14px; font: 13px/1.3 system-ui, sans-serif; cursor: pointer; }
   .phone-undo:disabled { opacity: 0.45; cursor: default; }
   #phoneDiagram.writing-all-paths [data-write-path] { pointer-events: none; opacity: 0.5; }
@@ -41,7 +42,8 @@ export const phoneStyle = `  #phoneWorkspace { flex: none; min-width: 0; min-hei
   .phone-side-path .phone-choice { cursor: pointer; }
   .phone-side-arrow { text-align: center; font: 18px/1.2 system-ui, sans-serif; }
   .phone-side-badges { display: flex; justify-content: flex-end; gap: 8px; padding: 4px 16px; }
-  .phone-side-badge { min-width: 64px; }
+  /* .phone-side-badge { min-width: 64px; } */
+  .phone-side-badge { min-width: 64px; padding-block: 0; }
   .phone-decision:not(.phone-decision-past) .phone-question { font-size: 20px; margin-top: 20px; margin-bottom: 20px; }
   .phone-decision:not(.phone-decision-past) .phone-choice { font-size: 17px; }
   /* Code text in the Phone view is as small as the text of a picked choice button (.phone-choice, 13px), in every row. */

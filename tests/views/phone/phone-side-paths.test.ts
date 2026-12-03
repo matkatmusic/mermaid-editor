@@ -41,7 +41,8 @@ const LOOPING_SIDE_PATH = [
 // Reads what a view change must not touch.
 const READ_DIAGRAM_STATE = "JSON.stringify([codeBox.value, editorHistory.length])";
 const LONG_WALK = [
-    "B_A --> B_1 --> B_2 --> B_3 --> B_4 --> B_5 --> B_6 --> B_7 --> B_8 --> B_9 --> B_10 --> B_11 --> B_12",
+    // "B_A --> B_1 --> B_2 --> B_3 --> B_4 --> B_5 --> B_6 --> B_7 --> B_8 --> B_9 --> B_10 --> B_11 --> B_12",
+    "B_A --> B_1 --> B_2 --> B_3 --> B_4 --> B_5 --> B_6 --> B_7 --> B_8 --> B_9 --> B_10 --> B_11 --> B_12 --> B_13 --> B_14 --> B_15 --> B_16",
     "B_SIDE --> B_1",
 ];
 // The lowest contrast that is easy to read, for normal text.
