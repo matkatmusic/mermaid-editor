@@ -105,7 +105,8 @@ function buildNoteAreaHtml(nodeId: string, graph: EditorGraph) {
   const key = `${state.loadedPath}|note:${nodeId}`;
   const isOpen = state.phoneOpenKeys.has(key);
   const text = isOpen ? 'hide' : 'note';
-  const mark = `<button type="button" class="phone-undo phone-side-badge phone-note-mark" data-open-toggle="${encodeHtml(key)}" data-note-of="${nodeId}">${text}</button>`;
+  // const mark = `<button type="button" class="phone-undo phone-side-badge phone-note-mark" data-open-toggle="${encodeHtml(key)}" data-note-of="${nodeId}">${text}</button>`;
+  const mark = `<button type="button" class="phone-undo phone-side-badge phone-note-mark" data-open-toggle="${encodeHtml(key)}" data-note-of="${nodeId}"><span>${text}</span></button>`;
   const noteBox = isOpen ? `<div class="phone-note" data-note-of="${nodeId}">${getTextHtml(note)}</div>` : '';
   return `<div class="phone-note-area"><div class="phone-side-badges">${mark}</div>${noteBox}</div>`;
 }
@@ -136,17 +137,21 @@ function buildChoiceButtonsHtml(choices: string[], row: Row, graph: EditorGraph)
     const isChosen = choiceId === row.chosenChoiceId;
     if (isChosen) {
       // buttons.push(`<button type="button" class="phone-choice phone-choice-chosen" style="flex:0 1 70%" data-node-id="${choiceId}">${label}</button>`);
-      buttons.push(addChoiceNote(`<button type="button" class="phone-choice phone-choice-chosen" style="flex:0 1 70%" data-node-id="${choiceId}">${label}</button>`, choiceId, '0 1 70%', graph));
+      // buttons.push(addChoiceNote(`<button type="button" class="phone-choice phone-choice-chosen" style="flex:0 1 70%" data-node-id="${choiceId}">${label}</button>`, choiceId, '0 1 70%', graph));
+      // The span lifts the text of a passed choice above the mask.
+      buttons.push(addChoiceNote(`<button type="button" class="phone-choice phone-choice-chosen" style="flex:0 1 70%" data-node-id="${choiceId}"><span>${label}</span></button>`, choiceId, '0 1 70%', graph));
       continue;
     }
     const style = `style="flex:0 1 ${declinedPct}%"`;
     const canRevert = row.revertIndex !== undefined;
     if (canRevert)
       // buttons.push(`<button type="button" class="phone-choice phone-choice-declined" ${style} data-node-id="${choiceId}" data-revert="${row.revertIndex}:${choiceId}">&#8634; ${label}</button>`);
-      buttons.push(addChoiceNote(`<button type="button" class="phone-choice phone-choice-declined" ${style} data-node-id="${choiceId}" data-revert="${row.revertIndex}:${choiceId}">&#8634; ${label}</button>`, choiceId, `0 1 ${declinedPct}%`, graph));
+      // buttons.push(addChoiceNote(`<button type="button" class="phone-choice phone-choice-declined" ${style} data-node-id="${choiceId}" data-revert="${row.revertIndex}:${choiceId}">&#8634; ${label}</button>`, choiceId, `0 1 ${declinedPct}%`, graph));
+      buttons.push(addChoiceNote(`<button type="button" class="phone-choice phone-choice-declined" ${style} data-node-id="${choiceId}" data-revert="${row.revertIndex}:${choiceId}"><span>&#8634; ${label}</span></button>`, choiceId, `0 1 ${declinedPct}%`, graph));
     else
       // buttons.push(`<button type="button" class="phone-choice phone-choice-declined" ${style} data-node-id="${choiceId}" disabled>${label}</button>`);
-      buttons.push(addChoiceNote(`<button type="button" class="phone-choice phone-choice-declined" ${style} data-node-id="${choiceId}" disabled>${label}</button>`, choiceId, `0 1 ${declinedPct}%`, graph));
+      // buttons.push(addChoiceNote(`<button type="button" class="phone-choice phone-choice-declined" ${style} data-node-id="${choiceId}" disabled>${label}</button>`, choiceId, `0 1 ${declinedPct}%`, graph));
+      buttons.push(addChoiceNote(`<button type="button" class="phone-choice phone-choice-declined" ${style} data-node-id="${choiceId}" disabled><span>${label}</span></button>`, choiceId, `0 1 ${declinedPct}%`, graph));
   }
   return `<div class="phone-choice-row">${buttons.join('')}</div>`;
 }

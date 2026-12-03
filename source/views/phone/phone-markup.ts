@@ -15,6 +15,12 @@ export const phoneStyle = `  #phoneWorkspace { flex: none; min-width: 0; min-hei
   .phone-copy-name { flex: none; border: none; background: none; padding: 0; font: 11px/14px system-ui, sans-serif; cursor: pointer; }
   /* The mask of the light setting is dark, so the name of a passed block is white there. */
   body:not(.dark) .phone-block-past .phone-node-name, body:not(.dark) .phone-decision-past .phone-node-name { color: #fff; }
+  /* The text of a passed block lies above the mask too, so the mask dims only the colors. */
+  .phone-block-past > span, .phone-decision-past :is(.phone-question > span, .phone-choice > span, .phone-note-mark > span, .phone-choice-count, .phone-note) { position: relative; z-index: 1; }
+  body:not(.dark) .phone-block-past > span, body:not(.dark) .phone-decision-past :is(.phone-question > span, .phone-choice > span, .phone-note-mark > span, .phone-choice-count, .phone-note) { color: #fff; }
+  body.dark .phone-decision-past :is(.phone-choice-count, .phone-note) { color: #000; }
+  /* The count of an open decision lies on the phone background, which is white in the light setting. */
+  body:not(.dark) .phone-decision:not(.phone-decision-past) .phone-choice-count { color: #000; }
   /* The block text keeps each space, as typed. */
   .phone-block span, .phone-question span, .phone-choice { white-space: pre-wrap; }
   .phone-choice-row { display: flex; width: 100%; gap: 8px; padding: 8px; box-sizing: border-box; overflow-x: auto; }
