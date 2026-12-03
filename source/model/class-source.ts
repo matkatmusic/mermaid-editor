@@ -2,6 +2,24 @@ import { CLASSDEF_LINE_RE, CLASS_LINE_RE, buildStyleText, isCommented, parseStyl
 // import { LevelColorKey } from './class-lines.ts';
 import { LEVELS_OFF_VALUE, LEVELS_TOGGLE_KEY, LevelColorKey } from './class-lines.ts';
 
+// The editor reads "red,blue" as one class name, so each name gets its own classDef line.
+export function buildSourceWithOneClassPerClassDef(source: string) {
+  const result: string[] = [];
+  for (const line of source.split('\n')) {
+    const match = line.match(CLASSDEF_LINE_RE);
+    const names = match?.[2].split(',') ?? [];
+    // An empty name ("a, b") is not a list: the line stays and the drawer shows its error.
+    const isNameList = names.length > 1 && names.every(Boolean);
+    if (!isNameList) {
+      result.push(line);
+      continue;
+    }
+    for (const name of names)
+      result.push(`${match![1]}classDef ${name} ${match![3]}`);
+  }
+  return result.join('\n');
+}
+
 function buildLinesWithoutNodeClass(lines: string[], nodeId: string) {
   const result: string[] = [];
   for (const line of lines) {

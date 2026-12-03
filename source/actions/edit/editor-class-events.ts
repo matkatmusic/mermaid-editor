@@ -3,6 +3,7 @@ import { classEditorCreateBtn, classEditorDialog, classEditorError, classEditorF
 import { setEditorActionPromise } from './editor-actions.ts';
 import { createClass, setNodeClass } from './class-defs.ts';
 import { findClassDef } from '../../model/class-lines.ts';
+import { findClassNameProblem } from '../../model/class-name-rules.ts';
 import { renderClassesDialog } from '../../views/classes-window/editor-classes-render.ts';
 import '../../views/classes-window/class-editor-dialog.ts';
 
@@ -40,6 +41,11 @@ function createClassFromEditor() {
     classEditorError.textContent = 'Name is required.';
     return;
   }
+  const nameProblem = findClassNameProblem(name);
+  if (nameProblem) {
+    classEditorError.textContent = nameProblem;
+    return;
+  }
   const existingClassDef = findClassDef(codeBox.value, name);
   if (existingClassDef) {
     classEditorError.textContent = `Class "${name}" already exists.`;
@@ -62,4 +68,10 @@ function createClassFromEditor() {
   classEditorDialog.close();
 }
 
+function showTypedNameProblem() {
+  const name = classEditorName.value.trim();
+  classEditorError.textContent = name ? findClassNameProblem(name) : null;
+}
+
+classEditorName.addEventListener('input', showTypedNameProblem);
 classEditorCreateBtn.addEventListener('click', createClassFromEditor);

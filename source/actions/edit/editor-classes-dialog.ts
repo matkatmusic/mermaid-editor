@@ -4,6 +4,7 @@ import { setEditorActionPromise } from './editor-actions.ts';
 // import { removeClass, renameClass, setClassColors, setClassLevelColor } from './class-defs.ts';
 import { removeClass, renameClass, setClassColors, setClassLevelColor, setClassLevelsToggle } from './class-defs.ts';
 import { parseClassDefs } from '../../model/class-lines.ts';
+import { findClassNameProblem } from '../../model/class-name-rules.ts';
 import type { LevelColorKey } from '../../model/class-lines.ts';
 import { openClassEditor } from './editor-class-events.ts';
 import { renderClassesDialog } from '../../views/classes-window/editor-classes-render.ts';
@@ -56,6 +57,12 @@ function updateClassFromRow(event: Event) {
       target.value = name;
       return;
     }
+    const nameProblem = findClassNameProblem(newName);
+    if (nameProblem) {
+      row.nextElementSibling!.textContent = nameProblem;
+      target.value = name;
+      return;
+    }
     let isNameTaken = false;
     for (const def of parseClassDefs(codeBox.value)) {
       const isSameName = def.name === newName;
@@ -71,6 +78,15 @@ function updateClassFromRow(event: Event) {
   }
 }
 
+// The reason shows under the row while the user types a new name.
+function showRenameProblem(event: Event) {
+  const input = event.target as HTMLInputElement;
+  if (!input.classList.contains('classes-name'))
+    return;
+  const name = input.value.trim();
+  input.closest('.classes-row')!.nextElementSibling!.textContent = name ? findClassNameProblem(name) : null;
+}
+
 function removeClassFromRow(event: MouseEvent) {
   const button = (event.target as HTMLElement).closest<HTMLButtonElement>('.classes-delete');
   if (!button)
@@ -83,4 +99,5 @@ classesMenuBtn.addEventListener('click', openClassesDialog);
 classesCloseBtn.addEventListener('click', closeClassesDialog);
 classesNewBtn.addEventListener('click', openNewClassEditor);
 classesList.addEventListener('change', updateClassFromRow);
+classesList.addEventListener('input', showRenameProblem);
 classesList.addEventListener('click', removeClassFromRow);

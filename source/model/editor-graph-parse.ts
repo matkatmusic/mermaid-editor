@@ -6,6 +6,8 @@ import type { EditorEdge, EditorGraph, EditorNode, EditorNodeKind } from './edit
 // import { getDeclarationRequirement, ID_PATTERN, listSubgraphIds, parseEditorEdgeLine, parseEditorToken, validateDeclaration } from './editor-parse.ts';
 import { getDeclarationRequirement, ID_PATTERN, listSubgraphIds, parseEditorEdgeLine, parseEditorToken, parseSubgraphLine, validateDeclaration } from './editor-parse.ts';
 
+import { findClassDefLineProblem } from './class-name-rules.ts';
+
 const LEADING_ID_RE = new RegExp(`^${ID_PATTERN}`);
 
 // parseEditorToken ends an id at a hyphen, so a subgraph id with a hyphen is read here.
@@ -53,6 +55,9 @@ export function parseEditorGraph(source: string): { graph: EditorGraph; problems
   const subgraphLineIndexes = new Map<string, number>();
   for (let lineIndex = 0; lineIndex < lines.length; lineIndex++) {
     const line = lines[lineIndex].trim();
+    const classDefProblem = findClassDefLineProblem(line);
+    if (classDefProblem)
+      problems.push(`Line ${lineIndex + 1}: ${classDefProblem}`);
     const isSkippable = !line || line.startsWith('flowchart') || line.startsWith('classDef') || line.startsWith('class ') || line.startsWith('%%');
     if (isSkippable)
       continue;

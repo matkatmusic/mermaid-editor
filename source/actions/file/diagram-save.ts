@@ -40,7 +40,9 @@ export function createDiagramWatcher(name: string, watchUrl = '/api/watch/' + en
     // A deleted file: the editor keeps its text.
     if (diagramResponse.status === 404)
       return;
-    const text = buildSourceInCurrentFileFormat(await diagramResponse.text());
+    // const text = buildSourceInCurrentFileFormat(await diagramResponse.text());
+    const diskText = await diagramResponse.text();
+    const text = buildSourceInCurrentFileFormat(diskText);
     const isStaleWatcher = state.watcher !== source;
     if (isStaleWatcher)
       return;
@@ -51,6 +53,9 @@ export function createDiagramWatcher(name: string, watchUrl = '/api/watch/' + en
     if (pendingSaveCount > 0)
       return;
     if (saveVersion !== versionAtFetchStart)
+      return;
+    // The editor's own save: the conversion must not change typed lines under the user.
+    if (diskText === lastSavedDiagramText)
       return;
     if (text === lastSavedDiagramText)
       return;

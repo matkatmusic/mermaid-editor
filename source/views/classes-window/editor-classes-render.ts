@@ -33,7 +33,8 @@ export function renderClassesDialog() {
       <input type="color" class="classes-level5" style="${levelPickerStyle}" aria-label="Level 5" data-level-key="${LevelColorKey.Highest}" value="${levelFiveColor}">
       <input type="text" class="classes-name" value="${def.name}">
       <button type="button" class="classes-delete">Delete</button>
-    </div>`);
+    </div>
+    <div class="dialog-error classes-name-error"></div>`);
   }
   // classesList.innerHTML = rowHtmlParts.join('');
   // const headerHtml = '<div class="classes-header"><span></span><span></span><span>Level 1</span><span>Level 5</span></div>';

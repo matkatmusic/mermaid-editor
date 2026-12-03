@@ -1,10 +1,21 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 // import { buildSourceWithClassLevelColor, buildSourceWithoutClassLevelColors } from "./class-source.ts";
-import { buildSourceWithClassLevelColor, buildSourceWithClassLevelsToggle, buildSourceWithoutClassLevelKeys } from "./class-source.ts";
+// import { buildSourceWithClassLevelColor, buildSourceWithClassLevelsToggle, buildSourceWithoutClassLevelKeys } from "./class-source.ts";
+import { buildSourceWithClassLevelColor, buildSourceWithClassLevelsToggle, buildSourceWithOneClassPerClassDef, buildSourceWithoutClassLevelKeys } from "./class-source.ts";
 import { LevelColorKey, parseClassDefs } from "./class-lines.ts";
 
 const CLASS_LINE = '  classDef pink fill:#f8c8c8,stroke:#c62828';
+
+test("test_a_class_def_with_several_names_becomes_one_class_def_for_each_name", () => {
+    const source = ['flowchart TD', '  classDef red,blue fill:#ff0000,stroke:#000000', '  %% classDef a,b fill:#000000', '  classDef one  fill:#ffffff ;'].join('\n');
+    assert.equal(buildSourceWithOneClassPerClassDef(source), ['flowchart TD', '  classDef red fill:#ff0000,stroke:#000000', '  classDef blue fill:#ff0000,stroke:#000000', '  %% classDef a,b fill:#000000', '  classDef one  fill:#ffffff ;'].join('\n'));
+});
+
+test("test_a_class_def_with_a_comma_and_an_empty_name_is_not_changed", () => {
+    const source = '  classDef a, b fill:#ff0000';
+    assert.equal(buildSourceWithOneClassPerClassDef(source), source);
+});
 
 test("test_levels_toggle_off_writes_the_key_on_the_class_line", () => {
     assert.equal(buildSourceWithClassLevelsToggle(CLASS_LINE, 'pink', false), `${CLASS_LINE},levels:off`);

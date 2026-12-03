@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { parseEditorGraph } from '../model/editor-graph-parse.ts';
 import { buildSourceWithPropsLines } from '../model/file-format.ts';
+import { buildSourceWithOneClassPerClassDef } from '../model/class-source.ts';
 import { buildPathDiagram, findPrintedRoute, listRouteAndDownstreamEdges, parsePathNumber } from '../model/filtered-route-view-model.ts';
 import { buildPathSource, buildSubsetSource } from '../model/subset-source.ts';
 
@@ -25,7 +26,8 @@ if (values.fromLevel !== undefined) {
         throw new Error(USAGE);
 }
 // The conversion turns the lines of an old file format into the lines that the parser reads today.
-const { graph, problems } = parseEditorGraph(buildSourceWithPropsLines(readFileSync(positionals[0], 'utf8')));
+// const { graph, problems } = parseEditorGraph(buildSourceWithPropsLines(readFileSync(positionals[0], 'utf8')));
+const { graph, problems } = parseEditorGraph(buildSourceWithPropsLines(buildSourceWithOneClassPerClassDef(readFileSync(positionals[0], 'utf8'))));
 if (problems.length)
     throw new Error(problems.join('\n'));
 const diagram = buildPathDiagram(graph);
