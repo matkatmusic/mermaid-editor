@@ -81,6 +81,40 @@ test("test_click_on_a_line_number_scrolls_the_block_of_that_line_into_view", asy
     assert.equal(await isBlockInDiagramView("B_30"), true);
 });
 
+// The mouse starts away from the line numbers, because it keeps its place between tests.
+async function hoverLineNumberAndReadItsLook(lineNumber: number) {
+    const point = await findLineNumberPoint(lineNumber);
+    await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: 0, y: 0 });
+    await send("Input.dispatchMouseEvent", { type: "mouseMoved", ...point });
+    await waitForTwoFrames();
+    return JSON.parse(await executeExpression<string>(`JSON.stringify((() => {
+        const number = document.elementFromPoint(${point.x}, ${point.y}).closest('.cm-gutterElement');
+        const style = getComputedStyle(number);
+        return { underline: style.textDecorationLine, cursor: style.cursor, tooltip: number.title };
+    })())`)) as { underline: string; cursor: string; tooltip: string };
+}
+
+test("test_mouse_over_a_line_number_of_a_block_line_shows_underline_tooltip_and_pointer", async () => {
+    await loadChainScrolledToTop();
+    assert.deepEqual(await hoverLineNumberAndReadItsLook(2), { underline: "underline", cursor: "pointer", tooltip: "center the main view on this node" });
+});
+
+test("test_mouse_over_a_line_number_of_a_line_with_no_block_shows_no_underline_or_tooltip", async () => {
+    // Step: line 1 is "flowchart TD".
+    await loadChainScrolledToTop();
+    const look = await hoverLineNumberAndReadItsLook(1);
+    assert.equal(look.underline, "none");
+    assert.equal(look.tooltip, "");
+});
+
+test("test_mouse_over_a_line_number_with_two_block_names_shows_no_underline_or_tooltip", async () => {
+    // Step: line 31 is "B_29 --> B_30".
+    await loadChainScrolledToTop();
+    const look = await hoverLineNumberAndReadItsLook(31);
+    assert.equal(look.underline, "none");
+    assert.equal(look.tooltip, "");
+});
+
 test("test_click_on_a_block_name_does_not_select_the_block", async () => {
     await loadChainScrolledToTop();
     await clickPointWithMouse(await findTextPoint(2, "B_30"));

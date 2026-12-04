@@ -24,6 +24,18 @@ function scrollClickedLineBlockIntoView(event: Event) {
         scrollBlockIntoView(names[0]);
 }
 
+// The title marks a line number whose click scrolls. The editor uses these elements again, so each hover sets it new.
+function setHoveredLineNumberTooltip(event: Event) {
+    const { lineStart, numberElement } = (event as CustomEvent<{ lineStart: number; numberElement: HTMLElement }>).detail;
+    const source = codeBox.value;
+    const { graph } = parseEditorGraph(source);
+    const line = source.slice(lineStart).split('\n')[0];
+    const names = (line.match(/\w+/g) ?? []).filter((word) => graph.nodes.has(word));
+    numberElement.removeAttribute('title');
+    if (names.length === 1)
+        numberElement.title = 'center the main view on this node';
+}
+
 function scrollClickedWordBlockIntoView(event: Event) {
     const word = (event as CustomEvent<string>).detail;
     if (parseEditorGraph(codeBox.value).graph.nodes.has(word))
@@ -32,3 +44,4 @@ function scrollClickedWordBlockIntoView(event: Event) {
 
 codeBox.addEventListener('linenumberclick', scrollClickedLineBlockIntoView);
 codeBox.addEventListener('wordclick', scrollClickedWordBlockIntoView);
+codeBox.addEventListener('linenumberhover', setHoveredLineNumberTooltip);

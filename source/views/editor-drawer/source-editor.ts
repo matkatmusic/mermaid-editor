@@ -61,7 +61,8 @@ export class SourceEditor extends EventTarget {
             this.readOnlyCompartment.of(EditorState.readOnly.of(false)),
             EditorView.updateListener.of((update) => this.dispatchInputForUserEdit(update)),
             EditorView.updateListener.of((update) => this.scrollToFirstFindMatch(update)),
-            lineNumbers({ domEventHandlers: { click: (_view, line) => this.dispatchLineNumberClick(line) } }),
+            // lineNumbers({ domEventHandlers: { click: (_view, line) => this.dispatchLineNumberClick(line) } }),
+            lineNumbers({ domEventHandlers: { click: (_view, line) => this.dispatchLineNumberClick(line), mouseover: (_view, line, event) => this.dispatchLineNumberHover(line, event) } }),
             EditorView.domEventHandlers({ click: (event, view) => this.dispatchWordClick(event, view) }),
         ];
         this.view = new EditorView({ doc: initialText, extensions, parent: host });
@@ -152,6 +153,14 @@ export class SourceEditor extends EventTarget {
 
     private dispatchLineNumberClick(line: BlockInfo) {
         this.dispatchEvent(new CustomEvent('linenumberclick', { detail: line.from }));
+        return false;
+    }
+
+    private dispatchLineNumberHover(line: BlockInfo, event: Event) {
+        const numberElement = (event.target as HTMLElement).closest('.cm-gutterElement');
+        // The mouse can be over the column below the last line number.
+        if (numberElement)
+            this.dispatchEvent(new CustomEvent('linenumberhover', { detail: { lineStart: line.from, numberElement } }));
         return false;
     }
 

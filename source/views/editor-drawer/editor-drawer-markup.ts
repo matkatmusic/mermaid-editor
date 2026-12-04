@@ -13,6 +13,7 @@ export const editorDrawerStyle = `  #drawer { display: flex; height: 100%; borde
   #code .cm-scroller { overflow: auto; font-family: monospace; }
   #code .cm-gutters { background: var(--bg-light); color: var(--text-quiet); border-right: 1px solid var(--line); }
   #code .cm-activeLineGutter { background: var(--line-soft); }
+  #code .cm-lineNumbers .cm-gutterElement[title]:hover { text-decoration: underline; cursor: pointer; }
   #code .cm-activeLine { background: transparent; }
   #code .cm-cursor { border-left-color: var(--text); }
   #code .cm-selectionBackground, #code .cm-focused .cm-selectionBackground { background: var(--line-soft); }
