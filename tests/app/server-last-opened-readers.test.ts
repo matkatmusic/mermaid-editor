@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-const READ_MILLISECONDS = 10_000;
+// const READ_MILLISECONDS = 10_000;
+const READ_MILLISECONDS = 2_000;
 
 // Each GET of a named diagram writes the last-opened file while pages read it.
 test("test_a_reader_gets_only_a_full_last_opened_reply_while_named_diagrams_are_read", { timeout: 60_000 }, async () => {

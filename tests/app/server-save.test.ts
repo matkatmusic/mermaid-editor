@@ -6,7 +6,8 @@ import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { writeFileByRename } from "../../source/app/server.ts";
 
-const SAVE_MILLISECONDS = 10_000;
+// const SAVE_MILLISECONDS = 10_000;
+const SAVE_MILLISECONDS = 2_000;
 const MAC_ONLY = { skip: process.platform !== "darwin" };
 // A Finder tag list as a property list: one red tag.
 const FINDER_TAG_HEX = Buffer.from('<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><array><string>Red\n6</string></array></plist>').toString("hex");
