@@ -1,4 +1,6 @@
 // "bun run test" starts here. Each group is its own "bun test" run, with its own server and Chrome.
+import { killWhenParentExits } from "./kill-when-parent-exits.ts";
+
 const TEST_GROUP_COUNT = 3;
 
 // ponytail: files go to the groups in turn; balance by recorded times if one group is much slower.
@@ -23,6 +25,7 @@ function findTestFiles(): string[] {
 // The output of a group prints in one block when the group ends, so the groups do not mix their lines.
 async function runTestGroup(testFiles: string[], groupNumber: number): Promise<number> {
     const testRun = Bun.spawn(["bun", "test", "--timeout=120000", ...testFiles], { stdout: "pipe", stderr: "pipe" });
+    killWhenParentExits(testRun.pid);
     const [standardOutput, errorOutput, exitCode] = await Promise.all([new Response(testRun.stdout).text(), new Response(testRun.stderr).text(), testRun.exited]);
     console.log(`===== test group ${groupNumber}: exit code ${exitCode} =====\n${standardOutput}${errorOutput}`);
     return exitCode;
