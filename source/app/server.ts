@@ -2,11 +2,13 @@
 // import { watch, type FSWatcher } from "node:fs";
 // import { renameSync, watch, type FSWatcher } from "node:fs";
 // import { renameSync, statSync } from "node:fs";
-import { accessSync, chmodSync, constants, lstatSync, readlinkSync, realpathSync, renameSync, statSync } from "node:fs";
+// import { accessSync, chmodSync, constants, lstatSync, readlinkSync, realpathSync, renameSync, statSync } from "node:fs";
+import { accessSync, chmodSync, constants, lstatSync, readFileSync, readlinkSync, realpathSync, renameSync, statSync } from "node:fs";
 // import { resolve } from "node:path";
 import { dirname, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { getDeviceHeaders, readMountTable } from "./network-device.ts";
+import { patchMermaidScript } from "./mermaid-script.ts";
 
 // export function isValidName(name) {
 export function isValidName(name: string) {
@@ -140,6 +142,10 @@ export function buildViewerBundle(bundlePath: string = VIEWER_BUNDLE_PATH) {
 if (import.meta.main)
     buildViewerBundle();
 
+// The library file stays as installed; the change is made here, so a version that no longer matches stops the start.
+const MERMAID_LIBRARY_PATH = resolve(EDITOR_DIR, "..", "..", "node_modules/mermaid/dist/mermaid.min.js");
+const mermaidScript = import.meta.main ? patchMermaidScript(readFileSync(MERMAID_LIBRARY_PATH, "utf8")) : "";
+
 const server = import.meta.main && Bun.serve({
   port: PORT,
   hostname: HOSTNAME,
@@ -159,7 +165,8 @@ const server = import.meta.main && Bun.serve({
     }
 
     if (url.pathname === "/mermaid.min.js") {
-      return new Response(Bun.file(resolve(EDITOR_DIR, "..", "..", "node_modules/mermaid/dist/mermaid.min.js")), { headers: { "Content-Type": "text/javascript" } });
+      // return new Response(Bun.file(resolve(EDITOR_DIR, "..", "..", "node_modules/mermaid/dist/mermaid.min.js")), { headers: { "Content-Type": "text/javascript" } });
+      return new Response(mermaidScript, { headers: { "Content-Type": "text/javascript", "Cache-Control": "no-cache" } });
     }
 
     if (url.pathname === "/api/diagrams" && req.method === "GET") {
