@@ -111,7 +111,11 @@ export function addLeadingStaticBlock() {
   const graph = getEditorGraph();
   const staticId = getNextEditorId('B_NEW', graph);
   const appliedSource = applyEditorSource(buildLeadingStaticAddedSource(graph, state.selectedEditorNodeId));
-  setEditorActionPromise(appliedSource.then(() => selectEditorNode(staticId)));
+  // setEditorActionPromise(appliedSource.then(() => selectEditorNode(staticId)));
+  setEditorActionPromise(appliedSource.then(() => {
+    selectEditorNode(staticId);
+    moveNodeToViewportCenter(outputBox, diagramBox, staticId);
+  }));
 }
 
 export function insertDecisionWithTwoChoicesBefore() {
