@@ -80,6 +80,14 @@ export const phoneStyle = `  #phoneWorkspace { flex: none; min-width: 0; min-hei
   .phone-choice-cell > .phone-choice { width: 100%; }
   .phone-choice-cell .phone-side-badges { padding: 4px 0; }
   .phone-choice-cell:has(> .phone-choice-chosen) { order: -1; }
+  /* The arrow below an open side path lies in the button row, under the centre of the path, which has a 20px left margin. */
+  .phone-side-path:has(+ .phone-side-badges) > .phone-side-arrow:last-child { display: none; }
+  .phone-side-path + .phone-side-badges { position: relative; }
+  .phone-side-path + .phone-side-badges::before { content: ""; position: absolute; left: calc(50% + 10px); top: 0; bottom: 2px; border-left: 1px solid currentColor; }
+  .phone-side-path + .phone-side-badges::after { content: ""; position: absolute; left: calc(50% + 7px); bottom: 2px; width: 6px; height: 6px; border-right: 1px solid currentColor; border-bottom: 1px solid currentColor; transform: rotate(45deg); }
+  /* The piece above that row adds no space of its own. */
+  .phone-side-path:has(+ .phone-side-badges) > .phone-choice-row:nth-last-child(2) { padding-bottom: 0; }
+  .phone-side-path:has(+ .phone-side-badges) > :nth-last-child(2) .phone-note { margin-bottom: 0; }
   /* The dragged left edge sets the width; these limits hold with and without a drag. */
   #phoneWorkspace { position: relative; min-width: 25vw; max-width: 40vw; }
   #phoneOutput { flex: 1 1 auto; min-width: 0; }
