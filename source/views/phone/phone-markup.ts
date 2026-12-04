@@ -81,13 +81,31 @@ export const phoneStyle = `  #phoneWorkspace { flex: none; min-width: 0; min-hei
   .phone-choice-cell .phone-side-badges { padding: 4px 0; }
   .phone-choice-cell:has(> .phone-choice-chosen) { order: -1; }
   /* The arrow below an open side path lies in the button row, under the centre of the path, which has a 20px left margin. */
-  .phone-side-path:has(+ .phone-side-badges) > .phone-side-arrow:last-child { display: none; }
-  .phone-side-path + .phone-side-badges { position: relative; }
-  .phone-side-path + .phone-side-badges::before { content: ""; position: absolute; left: calc(50% + 10px); top: 0; bottom: 2px; border-left: 1px solid currentColor; }
-  .phone-side-path + .phone-side-badges::after { content: ""; position: absolute; left: calc(50% + 7px); bottom: 2px; width: 6px; height: 6px; border-right: 1px solid currentColor; border-bottom: 1px solid currentColor; transform: rotate(45deg); }
+  /* .phone-side-path:has(+ .phone-side-badges) > .phone-side-arrow:last-child { display: none; } */
+  /* .phone-side-path + .phone-side-badges { position: relative; } */
+  /* .phone-side-path + .phone-side-badges::before { content: ""; position: absolute; left: calc(50% + 10px); top: 0; bottom: 2px; border-left: 1px solid currentColor; } */
+  /* .phone-side-path + .phone-side-badges::after { content: ""; position: absolute; left: calc(50% + 7px); bottom: 2px; width: 6px; height: 6px; border-right: 1px solid currentColor; border-bottom: 1px solid currentColor; transform: rotate(45deg); } */
   /* The piece above that row adds no space of its own. */
-  .phone-side-path:has(+ .phone-side-badges) > .phone-choice-row:nth-last-child(2) { padding-bottom: 0; }
-  .phone-side-path:has(+ .phone-side-badges) > :nth-last-child(2) .phone-note { margin-bottom: 0; }
+  /* .phone-side-path:has(+ .phone-side-badges) > .phone-choice-row:nth-last-child(2) { padding-bottom: 0; } */
+  /* .phone-side-path:has(+ .phone-side-badges) > :nth-last-child(2) .phone-note { margin-bottom: 0; } */
+  /* An opened side block has no arrow of its own: the arrow of the button points at the node. */
+  .phone-side-path:has(+ .phone-side-badges, + .phone-note, + .phone-decision-past) > .phone-side-arrow:last-child { display: none; }
+  .phone-side-path:has(+ .phone-side-badges, + .phone-note, + .phone-decision-past) > .phone-choice-row:nth-last-child(2) { padding-bottom: 0; }
+  .phone-side-column > .phone-note { margin: 0 8px; }
+  /* A decision has no side margin, so its note has none. */
+  .phone-side-area:has(+ .phone-decision) > .phone-side-column > .phone-note { margin: 0; }
+  .phone-side-badges { column-gap: 16px; }
+  .phone-side-badges > .phone-decision-past { display: flex; }
+  .phone-choice-cell .phone-side-badges { padding: 2px 0; }
+  .phone-choice-row:has(> .phone-choice-cell) { align-items: flex-end; }
+  /* The arrow goes left from the middle of its button, then down to the node. It adds no height to the row. */
+  .phone-side-badge { position: relative; }
+  .phone-button-arrow { position: absolute; right: 100%; top: 50%; bottom: -2px; width: 10px; margin-right: 2px; box-sizing: border-box; border-top: 1px solid currentColor; border-left: 1px solid currentColor; color: var(--text); }
+  .phone-button-arrow::after { content: ""; position: absolute; left: -4px; bottom: 0; width: 6px; height: 6px; border-right: 1px solid currentColor; border-bottom: 1px solid currentColor; transform: rotate(45deg); }
+  /* The arrow of a choice in a passed decision lies on the mask, so it has the colors of the note text. */
+  .phone-decision-past .phone-choice-cell .phone-button-arrow { z-index: 1; }
+  body:not(.dark) .phone-decision-past .phone-choice-cell .phone-button-arrow { color: #fff; }
+  body.dark .phone-decision-past .phone-choice-cell .phone-button-arrow { color: #000; }
   /* The dragged left edge sets the width; these limits hold with and without a drag. */
   #phoneWorkspace { position: relative; min-width: 25vw; max-width: 40vw; }
   #phoneOutput { flex: 1 1 auto; min-width: 0; }

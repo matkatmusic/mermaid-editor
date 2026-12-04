@@ -36,21 +36,25 @@ async function measureHideRow(aboveSelector: string): Promise<Measured> {
         const row = path.nextElementSibling;
         const rowRect = row.getBoundingClientRect();
         const button = row.querySelector('button').getBoundingClientRect();
+        const arrow = row.querySelector('.phone-button-arrow');
         const above = path.querySelector('${aboveSelector}').getBoundingClientRect();
         const below = path.closest('.phone-side-area').nextElementSibling;
         const node = (below.matches('.phone-decision') ? below.querySelector('.phone-question') : below).getBoundingClientRect();
-        const line = getComputedStyle(row, '::before');
-        const head = getComputedStyle(row, '::after');
+        // const line = getComputedStyle(row, '::before');
+        // const head = getComputedStyle(row, '::after');
         const textArrow = path.lastElementChild;
         return {
             areaId: path.closest('#phoneHistory, #phoneFooter').id,
-            arrowToNode: head.content === 'none' ? 999 : node.top - (rowRect.bottom - parseFloat(head.bottom)),
+            // arrowToNode: head.content === 'none' ? 999 : node.top - (rowRect.bottom - parseFloat(head.bottom)),
+            arrowToNode: node.top - arrow.getBoundingClientRect().bottom,
             gapAbove: button.top - above.bottom,
             gapBelow: node.top - button.bottom,
             rowHeight: rowRect.height,
             buttonHeight: button.height,
-            arrowCount: (textArrow.checkVisibility() ? 1 : 0) + (line.content === 'none' ? 0 : 1),
-            arrowOffCentre: rowRect.left + parseFloat(line.left) - (above.left + above.width / 2),
+            // arrowCount: (textArrow.checkVisibility() ? 1 : 0) + (line.content === 'none' ? 0 : 1),
+            // arrowOffCentre: rowRect.left + parseFloat(line.left) - (above.left + above.width / 2),
+            // The arrow of the button is the one arrow between the side path and the node.
+            arrowCount: (textArrow.checkVisibility() ? 1 : 0) + (arrow.checkVisibility() ? 1 : 0),
         };
     })())`)) as Measured;
 }
@@ -60,9 +64,10 @@ const withoutNote = (diagram: string) => diagram.replace(`${SIDE_NOTE}\n`, "");
 
 const CASES = [
     ["block_in_the_top_part", withoutNote(TOP_PART_DIAGRAM), false, ".phone-block", "phoneHistory"],
-    ["note_in_the_top_part", TOP_PART_DIAGRAM, true, ".phone-note", "phoneHistory"],
+    // A note now opens above its own block, so it is not the last piece of a side path.
+    // ["note_in_the_top_part", TOP_PART_DIAGRAM, true, ".phone-note", "phoneHistory"],
     ["block_in_the_bottom_part", withoutNote(BOTTOM_PART_DIAGRAM), false, ".phone-block", "phoneFooter"],
-    ["note_in_the_bottom_part", BOTTOM_PART_DIAGRAM, true, ".phone-note", "phoneFooter"],
+    // ["note_in_the_bottom_part", BOTTOM_PART_DIAGRAM, true, ".phone-note", "phoneFooter"],
     ["choice_in_the_top_part", CHOICE_PARENT_DIAGRAM, false, ".phone-choice", "phoneHistory"],
 ] as const;
 
@@ -74,7 +79,7 @@ for (const [caseName, diagram, isNoteOpened, aboveSelector, areaId] of CASES) {
         assert.equal(row.areaId, areaId, message);
         assert.equal(row.arrowCount, 1, message);
         assert.ok(Math.abs(row.arrowToNode) <= 2, message);
-        assert.ok(Math.abs(row.arrowOffCentre) <= 2, message);
+        // assert.ok(Math.abs(row.arrowOffCentre) <= 2, message);
         for (const gap of [row.gapAbove, row.gapBelow])
             assert.ok(gap >= 1.9 && gap <= 3.1, message);
         assert.ok(row.rowHeight <= row.buttonHeight + 6, message);

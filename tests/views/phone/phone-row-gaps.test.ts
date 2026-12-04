@@ -10,6 +10,8 @@ registerBrowserHooks(import.meta.url, openEditorDrawer);
 // B_ONE and B_FOUR have a note, B_THREE has a second parent, and B_FIVE has a note above it and a second parent.
 const DIAGRAM = [
     "flowchart TD",
+    // A note button stands above its block, so a block above B_ONE gives its button a neighbour above.
+    '  B_ZERO["Zero"]',
     '  %% ==props==: {"blockId":"B_ONE","note":"about one"}',
     '  B_ONE["One"]',
     '  B_TWO["Two"]',
@@ -19,7 +21,7 @@ const DIAGRAM = [
     '  B_FIVE["Five"]',
     '  B_SIDE["Side"]',
     '  B_OTHER["Other"]',
-    "  B_ONE --> B_TWO --> B_THREE --> B_FOUR --> B_FIVE",
+    "  B_ZERO --> B_ONE --> B_TWO --> B_THREE --> B_FOUR --> B_FIVE",
     "  B_SIDE --> B_THREE",
     "  B_OTHER --> B_FIVE",
 ].join("\n");
@@ -39,8 +41,8 @@ async function openRowDiagram() {
     await resetEditorFixture();
     await executeExpression("phoneOpenKeys.clear()");
     await executeExpression(`showOpenedFile('/tmp/phone-row-gaps.mmd', ${JSON.stringify(DIAGRAM)})`);
-    await waitForExpression("document.querySelector('#diagram [id*=\"flowchart-B_ONE-\"]') !== null");
-    await clickNodeWithMouse("B_ONE");
+    await waitForExpression("document.querySelector('#diagram [id*=\"flowchart-B_ZERO-\"]') !== null");
+    await clickNodeWithMouse("B_ZERO");
     await waitForExpression(`document.querySelectorAll('#phoneDiagram .phone-side-badge').length === ${BUTTON_COUNT}`);
     await waitForTwoFrames();
 }
@@ -129,7 +131,8 @@ test("test_a_block_next_to_a_button_row_keeps_its_own_height", async () => {
 
 test("test_the_row_with_a_down_arrow_is_only_as_tall_as_its_button_and_the_space_around_it", async () => {
     await openRowDiagram();
-    const rows = await executeExpression<{ row: number; button: number }[]>(`[...document.querySelectorAll('#phoneDiagram .phone-side-area')].map((area) => ({
+    // Only the rows of side paths have the long arrow at the left.
+    const rows = await executeExpression<{ row: number; button: number }[]>(`[...document.querySelectorAll('#phoneDiagram .phone-merge-area')].map((area) => ({
         row: area.getBoundingClientRect().height, button: area.querySelector('.phone-side-badge').getBoundingClientRect().height }))`);
     assert.equal(rows.length, 2);
     for (const { row, button } of rows)

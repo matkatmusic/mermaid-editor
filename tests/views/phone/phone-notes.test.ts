@@ -64,16 +64,18 @@ test("test_a_block_without_a_note_shows_no_note_mark", async () => {
 });
 
 for (const [kindName, nodeId] of [["block", "B_A"], ["decision", "Q_ASK"]]) {
-    test(`test_a_tap_on_the_mark_shows_the_note_directly_under_the_${kindName}_in_its_width`, async () => {
+    // The note opens above its button row, and the row stands directly above the node.
+    test(`test_a_tap_on_the_mark_shows_the_note_above_the_button_of_the_${kindName}_in_its_width`, async () => {
         await openNotesDiagram();
         await tapNoteMark(nodeId, 1);
         const edges = await executeExpression<string>(`JSON.stringify((() => {
             const block = document.querySelector('#phoneDiagram [data-node-id="${nodeId}"]').getBoundingClientRect();
-            const area = document.querySelector('#phoneDiagram .phone-note[data-note-of="${nodeId}"]').closest('.phone-note-area').getBoundingClientRect();
+            const row = document.querySelector('#phoneDiagram .phone-note-mark[data-note-of="${nodeId}"]').parentElement.getBoundingClientRect();
             const note = document.querySelector('#phoneDiagram .phone-note[data-note-of="${nodeId}"]').getBoundingClientRect();
-            return { gap: area.top - block.bottom, left: note.left - block.left, right: note.right - block.right };
-        })())`).then((json) => JSON.parse(json) as { gap: number; left: number; right: number });
-        assert.ok(edges.gap >= 0 && edges.gap <= 10, JSON.stringify(edges));
+            return { gap: row.top - note.bottom, rowGap: block.top - row.bottom, left: note.left - block.left, right: note.right - block.right };
+        })())`).then((json) => JSON.parse(json) as { gap: number; rowGap: number; left: number; right: number });
+        assert.ok(edges.gap >= 0 && edges.gap <= 1, JSON.stringify(edges));
+        assert.ok(edges.rowGap >= 0 && edges.rowGap <= 1, JSON.stringify(edges));
         assert.ok(Math.abs(edges.left) <= 1 && Math.abs(edges.right) <= 1, JSON.stringify(edges));
     });
 }

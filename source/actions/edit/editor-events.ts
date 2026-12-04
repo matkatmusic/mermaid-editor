@@ -241,9 +241,12 @@ const togglePhoneOpenPart = async (event: MouseEvent) => {
     return;
   if (!state.phoneOpenKeys.has(key))
     return;
-  const openedArea = phoneDiagramBox.querySelectorAll(toggleSelector)[toggleIndex].closest('.phone-note-area')!;
+  // const openedArea = phoneDiagramBox.querySelectorAll(toggleSelector)[toggleIndex].closest('.phone-note-area')!;
+  // The note box stands right above the row of its button.
+  const noteBox = phoneDiagramBox.querySelectorAll(toggleSelector)[toggleIndex].closest('.phone-side-badges')!.previousElementSibling!;
   // 'nearest' leaves a fully visible note where it is.
-  openedArea.querySelector('.phone-note')!.scrollIntoView({ block: 'nearest' });
+  // openedArea.querySelector('.phone-note')!.scrollIntoView({ block: 'nearest' });
+  noteBox.scrollIntoView({ block: 'nearest' });
 };
 // phoneDiagramBox.addEventListener('click', togglePhoneSidePath);
 phoneDiagramBox.addEventListener('click', togglePhoneOpenPart);
