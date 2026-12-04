@@ -187,6 +187,18 @@ for (const [areaId, diagram, nodeId] of [
         await tapNoteMark(nodeId, 1);
         assert.equal(await isNoteFullyVisible(nodeId), true);
     });
+
+    // The note opens above its button, so it moves the node down.
+    test(`test_a_note_opened_at_the_bottom_edge_of_${areaId}_keeps_its_node_in_view`, async () => {
+        await openDiagramAtNode(diagram, nodeId);
+        await tapNoteMark(nodeId, 1);
+        assert.equal(await executeExpression(`(() => {
+            const node = document.querySelector('#phoneDiagram [data-node-id="${nodeId}"]');
+            const area = node.closest('#phoneHistory, #phoneFooter').getBoundingClientRect();
+            const box = node.getBoundingClientRect();
+            return box.top >= area.top - 1 && box.bottom <= area.bottom + 1;
+        })()`), true);
+    });
 }
 
 test("test_a_note_that_opens_fully_visible_causes_no_scroll", async () => {

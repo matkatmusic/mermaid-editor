@@ -117,6 +117,15 @@ test("test_the_note_button_of_a_choice_stands_above_the_choice_with_an_arrow", a
     assert.ok(Math.abs(bottoms[0]! - bottoms[1]!) <= 1, JSON.stringify(bottoms));
 });
 
+// A side path of two blocks; the second one has a note.
+const LONG_SIDE_PATH_DIAGRAM = ["flowchart TD", '  B_A["A"]', '  B_JOIN["Join"]', '  B_FIRST["First"]', '  %% ==props==: {"blockId":"B_SECOND","note":"about second"}', '  B_SECOND["Second"]', "  B_A --> B_JOIN", "  B_FIRST --> B_SECOND --> B_JOIN", ""].join("\n");
+
+test("test_the_note_button_inside_a_side_path_stands_directly_above_its_block", async () => {
+    await openDiagram(LONG_SIDE_PATH_DIAGRAM, "B_JOIN");
+    await clickButton(SIDE_BUTTON, "hide");
+    await assertArrowPointsAtNode("#phoneDiagram .phone-note-mark[data-note-of=\"B_SECOND\"]", "B_SECOND", "note");
+});
+
 // A passed decision with a note.
 const PASSED_DIAGRAM = ["flowchart TD", '  %% ==props==: {"blockId":"Q_ASK","note":"wait"}', '  Q_ASK{"Ask?"}', '  Q_CHOICE_ASK_YES["Yes"]', '  Q_CHOICE_ASK_NO["No"]', '  B_END["End"]', "  Q_ASK --> Q_CHOICE_ASK_YES --> B_END", "  Q_ASK --> Q_CHOICE_ASK_NO --> B_END", ""].join("\n");
 

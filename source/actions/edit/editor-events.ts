@@ -243,7 +243,10 @@ const togglePhoneOpenPart = async (event: MouseEvent) => {
     return;
   // const openedArea = phoneDiagramBox.querySelectorAll(toggleSelector)[toggleIndex].closest('.phone-note-area')!;
   // The note box stands right above the row of its button.
-  const noteBox = phoneDiagramBox.querySelectorAll(toggleSelector)[toggleIndex].closest('.phone-side-badges')!.previousElementSibling!;
+  const openedButton = phoneDiagramBox.querySelectorAll(toggleSelector)[toggleIndex];
+  const noteBox = openedButton.closest('.phone-side-badges')!.previousElementSibling!;
+  // The node under the button comes into view first; the note wins if both do not fit.
+  openedButton.closest('.phone-side-area, .phone-note-area')!.nextElementSibling!.scrollIntoView({ block: 'nearest' });
   // 'nearest' leaves a fully visible note where it is.
   // openedArea.querySelector('.phone-note')!.scrollIntoView({ block: 'nearest' });
   noteBox.scrollIntoView({ block: 'nearest' });

@@ -218,7 +218,8 @@ function buildSidePathHtml(sidePath: string[], shownIds: Set<string>, edges: Edg
   for (const [index, nodeId] of sidePath.entries()) {
     const previousId = sidePath[index - 1];
     const sideAreaHtml = buildSideAreaHtml(nodeId, previousId, shownIds, edges, graph);
-    parts.push(sideAreaHtml);
+    // parts.push(sideAreaHtml);
+    // The side area goes after the arrow, so its button row stands directly above its node.
     // A side area draws its own arrow; a choice sits right under its decision.
     // if (sideAreaHtml === '') {
     if (!sideAreaHtml.includes('phone-merge-area')) {
@@ -228,6 +229,7 @@ function buildSidePathHtml(sidePath: string[], shownIds: Set<string>, edges: Edg
           parts.push(SIDE_ARROW_HTML);
       }
     }
+    parts.push(sideAreaHtml);
     parts.push(buildSideNodeHtml(nodeId, graph));
   }
   return `<div class="phone-side-path">${parts.join('')}${SIDE_ARROW_HTML}</div>`;
