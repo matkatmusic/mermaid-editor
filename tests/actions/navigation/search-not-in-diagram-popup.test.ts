@@ -1,7 +1,9 @@
-import { test } from "node:test";
+// import { test } from "node:test";
+import { afterEach, test } from "node:test";
 import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../../browser-harness.ts";
-import { executeExpression, waitMilliseconds } from "../../cdp.ts";
+// import { executeExpression, waitMilliseconds } from "../../cdp.ts";
+import { executeExpression, waitForExpression, waitMilliseconds } from "../../cdp.ts";
 import { openEditorDrawer, selectEditorNode, setEditorSource, resetEditorFixture } from "../../editor-helpers.ts";
 // import { PATH_VIEW_SOURCE, clickButtonWithMouse, dispatchClickWithMouse } from "../../path-view-helpers.ts";
 import { FILTERED_ROUTE_VIEW_SOURCE, FilteredRouteViewChoice, chooseFilteredRouteView, dispatchClickWithMouse } from "../../filtered-route-view-helpers.ts";
@@ -119,12 +121,37 @@ test('test_search_class_line_match_shows_the_class_line_reason', async () => {
     assert.equal(await readPopupText(), 'not in diagram: class line');
 });
 
+// A test clock: the page records each 3 second timer, and ends it after 0.5 seconds.
+async function shortenPopupTimer() {
+    await executeExpression(`(() => {
+        window.realSetTimeout = window.setTimeout;
+        window.popupDelays = [];
+        window.setTimeout = (callback, delay, ...callbackArguments) => {
+            if (delay !== 3000)
+                return window.realSetTimeout(callback, delay, ...callbackArguments);
+            window.popupDelays.push(delay);
+            return window.realSetTimeout(callback, 500, ...callbackArguments);
+        };
+    })()`);
+}
+
+afterEach(async () => {
+    await executeExpression("if (window.realSetTimeout) { window.setTimeout = window.realSetTimeout; window.realSetTimeout = null; }");
+});
+
+async function waitForHiddenPopup() {
+    await waitForExpression(`document.getElementById('notInDiagramPopup').hidden`);
+}
+
 test('test_search_popup_is_hidden_after_3_seconds', async () => {
     // Action: show the popup.
+    await shortenPopupTimer();
     await startPopupSearch('hidden one');
     assert.equal(await popupIsVisible(), true);
-    // Check: the popup is gone after its 3 seconds.
-    await waitMilliseconds(3500);
+    // Check: the popup has a 3 second timer, and is gone when the timer ends.
+    assert.deepEqual(await executeExpression("window.popupDelays"), [3000]);
+    // await waitMilliseconds(3500);
+    await waitForHiddenPopup();
     assert.equal(await popupIsVisible(), false);
 });
 
@@ -204,8 +231,10 @@ test('test_search_match_hidden_by_the_filtered_route_view_shows_the_view_type_re
 
 test('test_search_next_button_with_every_match_hidden_shows_the_popup_again', async () => {
     // Action: search a block name that the filtered route view hides, then let the popup go.
+    await shortenPopupTimer();
     await startFilteredRouteViewSearch('B_NO');
-    await waitMilliseconds(3500);
+    // await waitMilliseconds(3500);
+    await waitForHiddenPopup();
     assert.equal(await popupIsVisible(), false);
     // Action: click >.
     await dispatchClickWithMouse('#searchNextBtn');

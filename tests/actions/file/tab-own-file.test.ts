@@ -8,7 +8,8 @@ import { join } from "node:path";
 // import { computeHashPort, registerBrowserHooks, SERVER_PORT } from "./browser-harness.ts";
 import { registerBrowserHooks, SERVER_PORT } from "../../browser-harness.ts";
 // import { executeExpression, send, waitForFunction, waitMilliseconds } from "../../cdp.ts";
-import { executeAndWaitForRender, executeExpression, send, waitForExpression, waitForFunction, waitMilliseconds } from "../../cdp.ts";
+// import { executeAndWaitForRender, executeExpression, send, waitForExpression, waitForFunction, waitMilliseconds } from "../../cdp.ts";
+import { executeAndWaitForRender, executeExpression, send, waitForExpression, waitMilliseconds } from "../../cdp.ts";
 import { EDITOR_FIXTURE_NAME } from "../../fixtures.ts";
 
 registerBrowserHooks(import.meta.url);
@@ -103,10 +104,13 @@ afterEach(async () => {
 });
 
 async function reloadFirstPage() {
+    // The mark is gone on the new page, so the wait cannot pass on the old page.
+    await executeExpression("window.isBeforeReload = true");
     await send("Page.reload");
-    await waitMilliseconds(300);
-    await waitForFunction("loadDiagram");
-    await waitMilliseconds(1000);
+    // await waitMilliseconds(300);
+    // await waitForFunction("loadDiagram");
+    // await waitMilliseconds(1000);
+    await waitForExpression("!window.isBeforeReload && typeof loadDiagram === 'function' && state.watcher?.readyState === 1");
 }
 
 // The server only reads and writes a path it got from the Open dialog or the last-opened file; this seeds it the second way.
@@ -363,7 +367,8 @@ test("test_task_92_a_reload_started_before_file_new_does_not_replace_the_new_doc
     const file = makeDiagramFile(directory, "old.mmd", "B_OLD_FILE");
     await allowServerToUsePath(file);
     await executeExpression(`showOpenedFile(${JSON.stringify(file)}, ${JSON.stringify(readFileSync(file, "utf8"))})`);
-    await waitMilliseconds(800);
+    // await waitMilliseconds(800);
+    await waitForExpression('state.watcher.readyState === 1');
     // Step: the file changes on disk; the reload starts and is held.
     await holdOpenedFileReloads();
     writeFileSync(file, 'flowchart TD\n  B_OLD_FILE_CHANGED["changed"]\n');
@@ -391,7 +396,8 @@ test("test_task_92_a_reload_started_before_open_file_does_not_replace_the_next_f
     await allowServerToUsePath(file1);
     await allowServerToUsePath(file2);
     await executeExpression(`showOpenedFile(${JSON.stringify(file1)}, ${JSON.stringify(readFileSync(file1, "utf8"))})`);
-    await waitMilliseconds(800);
+    // await waitMilliseconds(800);
+    await waitForExpression('state.watcher.readyState === 1');
     // Step: file1 changes on disk; the reload starts and is held.
     await holdOpenedFileReloads();
     writeFileSync(file1, 'flowchart TD\n  B_FIRST_FILE_CHANGED["changed"]\n');

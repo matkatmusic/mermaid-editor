@@ -1,7 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../../browser-harness.ts";
-import { waitMilliseconds } from "../../cdp.ts";
+// import { waitMilliseconds } from "../../cdp.ts";
+import { executeAndWaitForRender, waitForTwoFrames } from "../../cdp.ts";
 import { openEditorDrawer, selectEditorNode, setEditorSource, resetEditorFixture } from "../../editor-helpers.ts";
 import { dispatchClickWithMouse } from "../../filtered-route-view-helpers.ts";
 import { nodeIsInMainView, searchState, typeSearch } from "../../search-helpers.ts";
@@ -32,9 +33,11 @@ async function startTallSearch() {
 }
 
 async function clickSearchButtonAndSettle(selector: string) {
-    await dispatchClickWithMouse(selector);
-    // A later drawing can undo the scroll, so look only after the page is quiet.
-    await waitMilliseconds(1500);
+    // await dispatchClickWithMouse(selector);
+    // A later drawing can undo the scroll, so look only after the newest drawing is on the page.
+    // await waitMilliseconds(1500);
+    await executeAndWaitForRender(() => dispatchClickWithMouse(selector));
+    await waitForTwoFrames();
 }
 
 test('test_search_next_button_scrolls_the_view_to_the_current_match', async () => {
