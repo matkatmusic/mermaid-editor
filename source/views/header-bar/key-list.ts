@@ -1,6 +1,10 @@
-// Every key here was pressed in the page and did what its row says. The Keys popup shows this list.
-export const KEY_GROUPS: { title: string; keys: [string, string][] }[] = [
-    {
+interface KeyGroup {
+    title: string;
+    keys: [string, string][];
+}
+
+function getAnywhereKeyGroup(): KeyGroup {
+    return {
         title: "Anywhere",
         keys: [
             ["Cmd + S", "Save the diagram"],
@@ -9,8 +13,11 @@ export const KEY_GROUPS: { title: string; keys: [string, string][] }[] = [
             ["Cmd + -", "Zoom out"],
             ["Esc", "Remove the block selection"],
         ],
-    },
-    {
+    };
+}
+
+function getOutsideTextBoxesKeyGroup(): KeyGroup {
+    return {
         title: "Outside text boxes",
         keys: [
             ["Cmd + Z", "Undo"],
@@ -18,8 +25,11 @@ export const KEY_GROUPS: { title: string; keys: [string, string][] }[] = [
             [">", "Go to the next decision"],
             ["<", "Go to the previous decision"],
         ],
-    },
-    {
+    };
+}
+
+function getDiagramKeyGroup(): KeyGroup {
+    return {
         title: "Diagram",
         keys: [
             ["Delete or Backspace", "Remove the selected blocks"],
@@ -29,22 +39,34 @@ export const KEY_GROUPS: { title: string; keys: [string, string][] }[] = [
             ["Cmd + click a block", "Add the block to the selection, or take it out"],
             ["Cmd + click an arrow", "Scroll to the start block of the arrow"],
         ],
-    },
-    {
+    };
+}
+
+function getEditorDrawerTypingKeys(): [string, string][] {
+    return [
+        ["Cmd + F", "Find and replace"],
+        ["Cmd + Z", "Undo typing"],
+        ["Cmd + Shift + Z", "Redo typing"],
+        ["Tab", "Indent more"],
+        ["Shift + Tab", "Indent less"],
+    ];
+}
+
+function getEditorDrawerKeyGroup(): KeyGroup {
+    return {
         title: "Editor Drawer",
         keys: [
-            ["Cmd + F", "Find and replace"],
-            ["Cmd + Z", "Undo typing"],
-            ["Cmd + Shift + Z", "Redo typing"],
-            ["Tab", "Indent more"],
-            ["Shift + Tab", "Indent less"],
+            ...getEditorDrawerTypingKeys(),
             ["Cmd + D", "Select the next same word"],
             ["Option + Up or Down arrow", "Move the line"],
             ["Shift + Option + Up or Down arrow", "Copy the line"],
             ["Esc", "Remove the text selection and close find; press again to clear the block"],
         ],
-    },
-    {
+    };
+}
+
+function getNodeInspectorKeyGroup(): KeyGroup {
+    return {
         title: "Node inspector",
         keys: [
             ["Enter or Tab in Node Name", "Save the name"],
@@ -55,11 +77,26 @@ export const KEY_GROUPS: { title: string; keys: [string, string][] }[] = [
             ["Enter in Destination", "Pick the destination"],
             ["Esc in Destination", "Close the list"],
         ],
-    },
-    {
+    };
+}
+
+function getRightClickMenuKeyGroup(): KeyGroup {
+    return {
         title: "Right-click menu",
         keys: [
             ["Esc", "Close the menu"],
         ],
-    },
-];
+    };
+}
+
+// Each key was tested in the page. The Keys popup shows this list.
+export function getKeyGroups(): KeyGroup[] {
+    return [
+        getAnywhereKeyGroup(),
+        getOutsideTextBoxesKeyGroup(),
+        getDiagramKeyGroup(),
+        getEditorDrawerKeyGroup(),
+        getNodeInspectorKeyGroup(),
+        getRightClickMenuKeyGroup(),
+    ];
+}

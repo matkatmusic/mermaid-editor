@@ -1,15 +1,18 @@
-const keysMenu = document.getElementById('keysMenu') as HTMLDetailsElement;
+function getKeysMenu(): HTMLDetailsElement {
+    return document.getElementById('keysMenu') as HTMLDetailsElement;
+}
 
 function closeKeysPopupOnOutsideClick(event: MouseEvent) {
     const insideKeysMenu = (event.target as HTMLElement).closest('#keysMenu');
     if (!insideKeysMenu)
-        keysMenu.open = false;
+        getKeysMenu().open = false;
 }
 
 // Runs before every other key handler, so the Escape that closes the popup does nothing else.
 function closeKeysPopupOnEscape(event: KeyboardEvent) {
     if (event.key !== 'Escape')
         return;
+    const keysMenu = getKeysMenu();
     if (!keysMenu.open)
         return;
     event.preventDefault();
@@ -17,5 +20,7 @@ function closeKeysPopupOnEscape(event: KeyboardEvent) {
     keysMenu.open = false;
 }
 
-document.addEventListener('click', closeKeysPopupOnOutsideClick, true);
-window.addEventListener('keydown', closeKeysPopupOnEscape, true);
+export function initKeysPopup() {
+    document.addEventListener('click', closeKeysPopupOnOutsideClick, true);
+    window.addEventListener('keydown', closeKeysPopupOnEscape, true);
+}

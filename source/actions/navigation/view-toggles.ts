@@ -1,4 +1,4 @@
-declare const mermaid: import('mermaid').Mermaid;
+// declare const mermaid: import('mermaid').Mermaid;
 // import { darkModeToggle, functionsOnlyToggle } from '../../app/dom.ts';
 // import { darkModeToggle, drawer, drawerToggle, functionsOnlyToggle } from '../../app/dom.ts';
 // import { copyIdOnSelectBtn, darkModeToggle, drawer, drawerToggle, functionsOnlyToggle } from '../../app/dom.ts';
@@ -7,13 +7,14 @@ declare const mermaid: import('mermaid').Mermaid;
 import { drawer, drawerToggle, functionsOnlyToggle, lightDarkModeBtn } from '../../app/dom.ts';
 import { setDrawerOpen } from '../../views/editor-drawer/drawer-open.ts';
 import { state } from '../../app/state.ts';
-import { getMermaidOptions, render } from '../../views/main-diagram/render.ts';
-import { showViewChoices } from '../../views/header-bar/view-choices.ts';
+import { render } from '../../views/main-diagram/render.ts';
+import { getMermaidOptions } from '../../views/main-diagram/mermaid-options.ts';
+import { renderViewChoices } from '../../views/header-bar/view-choices.ts';
 import { saveEditorViewState } from '../file/editor-view-state.ts';
 
 function applyFunctionsOnlyToggle() {
-  state.functionsOnly = functionsOnlyToggle.checked;
-  render();
+    state.functionsOnly = functionsOnlyToggle.checked;
+    render();
 }
 
 // function applyDarkModeToggle() {
@@ -22,37 +23,37 @@ function applyFunctionsOnlyToggle() {
 //   render();
 // }
 
-functionsOnlyToggle.addEventListener('change', applyFunctionsOnlyToggle);
 // darkModeToggle.addEventListener('change', applyDarkModeToggle);
 
 type ThemeName = 'dark' | 'light';
 
-const THEME_STORAGE_KEY = 'theme';
+function getThemeStorageKey() {
+    return 'theme';
+}
 
-function showTheme(theme: ThemeName) {
-  document.body.classList.toggle('dark', theme === 'dark');
-  lightDarkModeBtn.textContent = theme;
-  mermaid.initialize(getMermaidOptions());
+function getMermaid() {
+    return (globalThis as unknown as { mermaid: import('mermaid').Mermaid }).mermaid;
+}
+
+function applyTheme(theme: ThemeName) {
+    document.body.classList.toggle('dark', theme === 'dark');
+    lightDarkModeBtn.textContent = theme;
+    getMermaid().initialize(getMermaidOptions());
 }
 
 function toggleTheme() {
-  let theme: ThemeName = 'dark';
-  if (document.body.classList.contains('dark'))
-    theme = 'light';
-  localStorage.setItem(THEME_STORAGE_KEY, theme);
-  showTheme(theme);
-  render();
+    let theme: ThemeName = 'dark';
+    const isDarkNow = document.body.classList.contains('dark');
+    if (isDarkNow)
+        theme = 'light';
+    localStorage.setItem(getThemeStorageKey(), theme);
+    applyTheme(theme);
+    render();
 }
-
-// A missing key means dark, which the page shows before this line runs.
-if (localStorage.getItem(THEME_STORAGE_KEY) === 'light')
-  showTheme('light');
-lightDarkModeBtn.addEventListener('click', toggleTheme);
 
 function toggleDrawer() {
-  setDrawerOpen(drawer.classList.contains('closed'));
+    setDrawerOpen(drawer.classList.contains('closed'));
 }
-drawerToggle.addEventListener('click', toggleDrawer);
 
 // const COPY_ID_STORAGE_KEY = 'copyIdOnSelect';
 // A missing key means on.
@@ -71,25 +72,35 @@ drawerToggle.addEventListener('click', toggleDrawer);
 // copyIdOnSelectToggle.addEventListener('change', storeCopyIdOnSelectToggle);
 
 function togglePhoneView() {
-  state.phoneViewShown = !state.phoneViewShown;
-  showViewChoices();
-  saveEditorViewState();
+    state.phoneViewShown = !state.phoneViewShown;
+    renderViewChoices();
+    saveEditorViewState();
 }
-document.getElementById('phoneViewBtn')!.addEventListener('click', togglePhoneView);
-
-const drawerFontSizeSelect = document.getElementById('drawerFontSizeSelect') as HTMLSelectElement;
-const inspectorFontSizeSelect = document.getElementById('inspectorFontSizeSelect') as HTMLSelectElement;
 
 function applyDrawerFontSize() {
-  state.drawerFontSizePx = Number(drawerFontSizeSelect.value);
-  showViewChoices();
-  saveEditorViewState();
+    const drawerFontSizeSelect = document.getElementById('drawerFontSizeSelect') as HTMLSelectElement;
+    state.drawerFontSizePx = Number(drawerFontSizeSelect.value);
+    renderViewChoices();
+    saveEditorViewState();
 }
-drawerFontSizeSelect.addEventListener('change', applyDrawerFontSize);
 
 function applyInspectorFontSize() {
-  state.inspectorFontSizePx = Number(inspectorFontSizeSelect.value);
-  showViewChoices();
-  saveEditorViewState();
+    const inspectorFontSizeSelect = document.getElementById('inspectorFontSizeSelect') as HTMLSelectElement;
+    state.inspectorFontSizePx = Number(inspectorFontSizeSelect.value);
+    renderViewChoices();
+    saveEditorViewState();
 }
-inspectorFontSizeSelect.addEventListener('change', applyInspectorFontSize);
+
+export function initViewToggleListeners() {
+    functionsOnlyToggle.addEventListener('change', applyFunctionsOnlyToggle);
+    // A missing key means dark, which the page shows before this line runs.
+    const storedTheme = localStorage.getItem(getThemeStorageKey());
+    if (storedTheme === 'light')
+        applyTheme('light');
+    lightDarkModeBtn.addEventListener('click', toggleTheme);
+    drawerToggle.addEventListener('click', toggleDrawer);
+    document.getElementById('phoneViewBtn')!.addEventListener('click', togglePhoneView);
+    document.getElementById('drawerFontSizeSelect')!.addEventListener('change', applyDrawerFontSize);
+    document.getElementById('inspectorFontSizeSelect')!.addEventListener('change', applyInspectorFontSize);
+}
+initViewToggleListeners();

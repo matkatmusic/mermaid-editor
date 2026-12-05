@@ -1,4 +1,4 @@
-// The text a person sees in one block of the main diagram. The level badge is our addition, not block text.
+// The text a person sees in one block. The level badge is ours, not block text.
 export function readMainDrawnText(nodeEl: Element) {
     const labelText = nodeEl.querySelector<HTMLElement>('.nodeLabel')!.innerText;
     const badge = nodeEl.querySelector<HTMLElement>('.level-badge');

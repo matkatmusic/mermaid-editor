@@ -1,0 +1,44 @@
+import { buildSourceWithArrowMoved, findDetachMove } from '../../actions/edit/editor-connect.ts';
+import type { ArrowMove } from '../../actions/edit/editor-connect.ts';
+import type { EditorGraph } from '../../model/editor-types.ts';
+import { buildBlockRemovedSource } from '../../model/source-edit-remove-block.ts';
+import { buildQuestionRemovedSource } from '../../model/source-edit-remove-question.ts';
+import { buildSourceWithNodesRemoved } from '../../model/source-edit-nodes-removed.ts';
+import type { MenuContext } from './viewport-menu-conditions.ts';
+
+// The text functions of the actions on one selected block take the graph and the id.
+export function buildSourceAfterOneBlock(buildSource: (graph: EditorGraph, nodeId: string) => string) {
+    return (context: MenuContext) => buildSource(context.graph, context.selectedIds[0]);
+}
+
+export function buildSourceAfterNoChange(context: MenuContext) {
+    return context.graph.lines.join('\n');
+}
+
+function getChoiceIdsOfNode(graph: EditorGraph, nodeId: string) {
+    const choiceIds: string[] = [];
+    for (const edge of graph.edges) {
+        const isChoiceOfNode = edge.from === nodeId;
+        if (isChoiceOfNode)
+            choiceIds.push(edge.to);
+    }
+    return choiceIds;
+}
+
+export function buildSourceAfterRemoveAndDelink(context: MenuContext) {
+    if (context.selectedIds.length >= 2)
+        return buildSourceWithNodesRemoved(context.graph.lines.join('\n'), context.selectedIds);
+    const nodeId = context.selectedIds[0];
+    const kind = context.graph.nodes.get(nodeId)!.kind;
+    if (kind === 'block')
+        return buildBlockRemovedSource(context.graph, nodeId);
+    const choiceIds = getChoiceIdsOfNode(context.graph, nodeId);
+    // A decision with no choice has no path to keep.
+    if (choiceIds.length === 0)
+        return buildSourceWithNodesRemoved(context.graph.lines.join('\n'), [nodeId]);
+    return buildQuestionRemovedSource(context.graph, nodeId, choiceIds, 0);
+}
+
+export function buildSourceAfterArrowMove(findMove: typeof findDetachMove) {
+    return (context: MenuContext) => buildSourceWithArrowMoved(context.graph, findMove(context.graph, context.selectedIds) as ArrowMove);
+}

@@ -1,4 +1,5 @@
-export const classEditorDialogMarkup = `<dialog id="classEditorDialog">
+export function insertClassEditorDialog(parent: Element) {
+    const classEditorDialogMarkup = `<dialog id="classEditorDialog">
   <h3>New class</h3>
   <label class="inspector-text-row"><span>Name:</span><input id="classEditorName" type="text"></label>
   <div class="inspector-text-row"><span>Fill:</span><input id="classEditorFill" type="color" value="#ffffff"></div>
@@ -9,7 +10,5 @@ export const classEditorDialogMarkup = `<dialog id="classEditorDialog">
     <button id="classEditorCreateBtn" type="button">Create</button>
   </menu>
 </dialog>`;
-
-export function insertClassEditorDialog(parent: Element) {
     parent.insertAdjacentHTML("beforeend", classEditorDialogMarkup);
 }

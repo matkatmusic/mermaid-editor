@@ -1,9 +1,7 @@
-import { test } from "node:test";
+import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../../browser-harness.ts";
 import { executeExpression, send, waitForExpression } from "../../cdp.ts";
-
-registerBrowserHooks(import.meta.url);
 
 interface Box { left: number; right: number; top: number; bottom: number; width: number }
 
@@ -17,17 +15,21 @@ async function measureBox(elementId: string): Promise<Box> {
     return JSON.parse(await executeExpression<string>(`JSON.stringify(document.getElementById('${elementId}').getBoundingClientRect())`)) as Box;
 }
 
-test("test_a_clipboard_button_shows_directly_to_the_right_of_the_loaded_file_name", async () => {
+async function assertClipboardButtonShowsDirectlyToTheRightOfTheLoadedFileName() {
     await loadDiagramFileInWideWindow();
     const name = await measureBox("currentFileName");
     const button = await measureBox("copyFilePathBtn");
     assert.equal(await executeExpression("document.getElementById('copyFilePathBtn').textContent.trim()"), "📋");
     assert.ok(button.width > 0);
-    assert.ok(button.left >= name.right && button.left - name.right <= 16, `gap: ${button.left - name.right}px`);
-    assert.ok(button.top < name.bottom && button.bottom > name.top);
-});
+    const buttonStartsAfterNameEnds = button.left >= name.right;
+    const buttonIsWithinSixteenPixelsOfName = button.left - name.right <= 16;
+    assert.ok(buttonStartsAfterNameEnds && buttonIsWithinSixteenPixelsOfName, `gap: ${button.left - name.right}px`);
+    const buttonTopIsAboveNameBottom = button.top < name.bottom;
+    const buttonBottomIsBelowNameTop = button.bottom > name.top;
+    assert.ok(buttonTopIsAboveNameBottom && buttonBottomIsBelowNameTop);
+}
 
-test("test_a_mouse_click_on_the_clipboard_button_copies_the_full_file_path_only", async () => {
+async function assertMouseClickOnClipboardButtonCopiesTheFullFilePathOnly() {
     await loadDiagramFileInWideWindow();
     const fullPath = await executeExpression<string>("document.getElementById('currentFileName').title");
     assert.ok(fullPath.startsWith("/"));
@@ -37,11 +39,20 @@ test("test_a_mouse_click_on_the_clipboard_button_copies_the_full_file_path_only"
     await send("Input.dispatchMouseEvent", { type: "mousePressed", ...point });
     await send("Input.dispatchMouseEvent", { type: "mouseReleased", ...point });
     assert.deepEqual(await executeExpression("window.copied"), [fullPath]);
-});
+}
 
-test("test_a_new_document_with_no_file_shows_no_clipboard_button", async () => {
+async function assertNewDocumentWithNoFileShowsNoClipboardButton() {
     await loadDiagramFileInWideWindow();
     await executeExpression("document.getElementById('newBtn').click()");
     await waitForExpression("document.getElementById('currentFileName').title === ''");
     assert.equal((await measureBox("copyFilePathBtn")).width, 0);
-});
+}
+
+function registerFilePathCopyButtonTests() {
+    registerBrowserHooks(import.meta.url);
+    test("test_a_clipboard_button_shows_directly_to_the_right_of_the_loaded_file_name", assertClipboardButtonShowsDirectlyToTheRightOfTheLoadedFileName);
+    test("test_a_mouse_click_on_the_clipboard_button_copies_the_full_file_path_only", assertMouseClickOnClipboardButtonCopiesTheFullFilePathOnly);
+    test("test_a_new_document_with_no_file_shows_no_clipboard_button", assertNewDocumentWithNoFileShowsNoClipboardButton);
+}
+
+describe("file path copy button", registerFilePathCopyButtonTests);

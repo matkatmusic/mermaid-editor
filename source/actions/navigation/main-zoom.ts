@@ -13,22 +13,18 @@ export function setMainZoomPercent(percent: number) {
 function applyZoomIn() {
     setMainZoomPercent(state.mainZoomPercent + MAIN_ZOOM_STEP);
 }
-zoomInBtn.addEventListener('click', applyZoomIn);
 
 function applyZoomOut() {
     setMainZoomPercent(state.mainZoomPercent - MAIN_ZOOM_STEP);
 }
-zoomOutBtn.addEventListener('click', applyZoomOut);
 
 function resetZoom() {
     setMainZoomPercent(100);
 }
-zoomResetBtn.addEventListener('click', resetZoom);
-
-const FIT_MARGIN_BOTH_SIDES_PX = 24;
 
 // Fit skips the MIN_MAIN_ZOOM clamp: the whole diagram must fit, however large it is.
-function zoomToFit() {
+function applyZoomToFit() {
+    const FIT_MARGIN_BOTH_SIDES_PX = 24;
     const svg = diagramBox.querySelector('svg')!;
     const widthShare = (outputBox.clientWidth - FIT_MARGIN_BOTH_SIDES_PX) / (svg.viewBox.baseVal.width * state.diagramScale!);
     const heightShare = (outputBox.clientHeight - FIT_MARGIN_BOTH_SIDES_PX) / (svg.viewBox.baseVal.height * state.diagramScale!);
@@ -40,16 +36,15 @@ function zoomToFit() {
     outputBox.scrollLeft += svgRect.left + svgRect.width / 2 - paneRect.left - outputBox.clientWidth / 2;
     outputBox.scrollTop += svgRect.top + svgRect.height / 2 - paneRect.top - outputBox.clientHeight / 2;
 }
-document.getElementById('zoomToFitBtn')!.addEventListener('click', zoomToFit);
 
 function closeZoomMenu() {
     (document.getElementById('mainZoomControls') as HTMLDetailsElement).open = false;
 }
-document.getElementById('zoomMenuItems')!.addEventListener('click', closeZoomMenu);
 
-function zoomOnCmdPlusMinus(event: KeyboardEvent) {
+function applyZoomOnCmdPlusMinus(event: KeyboardEvent) {
     // if (!event.metaKey)
-    if (!isCommandKeyHeld(event))
+    const isCommandHeld = isCommandKeyHeld(event);
+    if (!isCommandHeld)
         return;
     const isZoomIn = event.key === '+' || event.key === '=';
     const isZoomOut = event.key === '-';
@@ -62,4 +57,13 @@ function zoomOnCmdPlusMinus(event: KeyboardEvent) {
         zoomOutBtn.click();
     }
 }
-document.addEventListener('keydown', zoomOnCmdPlusMinus);
+
+export function initMainZoomListeners() {
+    zoomInBtn.addEventListener('click', applyZoomIn);
+    zoomOutBtn.addEventListener('click', applyZoomOut);
+    zoomResetBtn.addEventListener('click', resetZoom);
+    document.getElementById('zoomToFitBtn')!.addEventListener('click', applyZoomToFit);
+    document.getElementById('zoomMenuItems')!.addEventListener('click', closeZoomMenu);
+    document.addEventListener('keydown', applyZoomOnCmdPlusMinus);
+}
+initMainZoomListeners();

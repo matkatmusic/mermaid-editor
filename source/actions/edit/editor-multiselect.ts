@@ -5,22 +5,34 @@ import { renderEditorSelection } from '../../views/main-diagram/render-helpers.t
 import { renderNodeInspector } from '../../views/inspector/node-inspector.ts';
 
 export function getSelectedNodeIds(): string[] {
-  if (state.multiSelectedNodeIds.length)
-    return state.multiSelectedNodeIds;
-  if (state.selectedEditorNodeId)
-    return [state.selectedEditorNodeId];
-  return [];
+    if (state.multiSelectedNodeIds.length)
+        return state.multiSelectedNodeIds;
+    if (state.selectedEditorNodeId)
+        return [state.selectedEditorNodeId];
+    return [];
+}
+
+function computeToggledIds(currentIds: string[], id: string): string[] {
+    const nextIds: string[] = [];
+    const idIsSelected = currentIds.includes(id);
+    for (const currentId of currentIds) {
+        const isToggledId = currentId === id;
+        if (!isToggledId)
+            nextIds.push(currentId);
+    }
+    if (!idIsSelected)
+        nextIds.push(id);
+    return nextIds;
 }
 
 export function toggleNodeInSelection(id: string) {
-  const currentIds = getSelectedNodeIds();
-  const nextIds = currentIds.includes(id) ? currentIds.filter((currentId) => currentId !== id) : [...currentIds, id];
-  if (nextIds.length <= 1) {
-    selectEditorNode(nextIds[0] ?? null);
-    return;
-  }
-  selectEditorNode(null);
-  state.multiSelectedNodeIds = nextIds;
-  renderEditorSelection();
-  renderNodeInspector();
+    const nextIds = computeToggledIds(getSelectedNodeIds(), id);
+    if (nextIds.length <= 1) {
+        selectEditorNode(nextIds[0] ?? null);
+        return;
+    }
+    selectEditorNode(null);
+    state.multiSelectedNodeIds = nextIds;
+    renderEditorSelection();
+    renderNodeInspector();
 }

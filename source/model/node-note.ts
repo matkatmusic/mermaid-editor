@@ -1,9 +1,8 @@
-export type NodeNote = { id: string; text: string };
-
-const NOTE_LINE_PATTERN = /^%% ==note:\[([A-Za-z0-9_]+)\]==:(.*)$/;
+export interface NodeNote { id: string; text: string }
 
 export function parseNoteLine(line: string): NodeNote | null {
-    const match = line.trim().match(NOTE_LINE_PATTERN);
+    const noteLinePattern = /^%% ==note:\[([A-Za-z0-9_]+)\]==:(.*)$/;
+    const match = line.trim().match(noteLinePattern);
     if (!match)
         return null;
     return { id: match[1], text: match[2].trim() };

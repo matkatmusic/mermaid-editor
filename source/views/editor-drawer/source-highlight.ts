@@ -1,13 +1,6 @@
 import { HighlightStyle, StreamLanguage, syntaxHighlighting, type StringStream } from '@codemirror/language';
 import { tags } from '@lezer/highlight';
 
-const KEY_WORDS = new Set(['flowchart', 'graph', 'TD', 'TB', 'BT', 'LR', 'RL', 'subgraph', 'end', 'direction', 'classDef', 'class', 'style', 'linkStyle']);
-const SHAPE_CLOSER_BY_OPENER: Record<string, string> = { '[': ']', '(': ')', '{': '}' };
-const ARROW_MARK = /^(<-->|-\.->|-\.-|-->|---|==>|--o|--x|~~~)/;
-const QUOTED_TEXT = /^"[^"]*"/;
-const TEXT_BEFORE_CLOSER_OR_QUOTE = /^[^"\])}]+/;
-const BLOCK_NAME_LIST = /^\w+(\s*,\s*\w+)*/;
-
 interface HighlightState {
     shapeCloser: string;
     isInComment: boolean;
@@ -20,22 +13,40 @@ function createHighlightState(): HighlightState {
     return { shapeCloser: '', isInComment: false, isInChoiceLabel: false, isBlockNameListNext: false, isRestOfLinePlain: false };
 }
 
+function getKeyWords(): Set<string> {
+    return new Set(['flowchart', 'graph', 'TD', 'TB', 'BT', 'LR', 'RL', 'subgraph', 'end', 'direction', 'classDef', 'class', 'style', 'linkStyle']);
+}
+
+function getShapeCloserByOpener(): Record<string, string> {
+    return { '[': ']', '(': ')', '{': '}' };
+}
+
+function getQuotedTextPattern(): RegExp {
+    return /^"[^"]*"/;
+}
+
 function readCommentToken(stream: StringStream) {
-    if (stream.match('==props=='))
+    const isPropsMarker = stream.match('==props==');
+    if (isPropsMarker)
         return 'keyword';
-    if (!stream.skipTo('==props=='))
+    const foundPropsMarker = stream.skipTo('==props==');
+    if (!foundPropsMarker)
         stream.skipToEnd();
     return 'comment';
 }
 
 function readBlockTextToken(stream: StringStream, state: HighlightState) {
-    if (stream.match(state.shapeCloser)) {
+    const textBeforeCloserOrQuotePattern = /^[^"\])}]+/;
+    const hasCloser = stream.match(state.shapeCloser);
+    if (hasCloser) {
         state.shapeCloser = '';
         return null;
     }
-    if (stream.match(QUOTED_TEXT))
+    const hasQuotedText = stream.match(getQuotedTextPattern());
+    if (hasQuotedText)
         return 'string';
-    if (!stream.match(TEXT_BEFORE_CLOSER_OR_QUOTE))
+    const hasPlainText = stream.match(textBeforeCloserOrQuotePattern);
+    if (!hasPlainText)
         stream.next();
     return 'string';
 }
@@ -44,12 +55,18 @@ function readShapeOpener(stream: StringStream, state: HighlightState) {
     const openers = stream.match(/^[\[({]+/) as RegExpMatchArray | null;
     if (!openers)
         return false;
-    state.shapeCloser = [...openers[0]].reverse().map((opener) => SHAPE_CLOSER_BY_OPENER[opener]).join('');
+    const shapeCloserByOpener = getShapeCloserByOpener();
+    const reversedOpeners = [...openers[0]].reverse();
+    let shapeCloser = '';
+    for (const opener of reversedOpeners)
+        shapeCloser += shapeCloserByOpener[opener];
+    state.shapeCloser = shapeCloser;
     return true;
 }
 
 function readWordToken(word: string, state: HighlightState) {
-    if (!KEY_WORDS.has(word))
+    const isKeyWord = getKeyWords().has(word);
+    if (!isKeyWord)
         return 'variableName';
     if (word === 'class')
         state.isBlockNameListNext = true;
@@ -62,48 +79,44 @@ function readWordToken(word: string, state: HighlightState) {
     return 'keyword';
 }
 
-function readSourceToken(stream: StringStream, state: HighlightState) {
-    if (stream.sol()) {
+function resetStateAtLineStart(stream: StringStream, state: HighlightState): void {
+    const isLineStart = stream.sol();
+    if (isLineStart) {
         Object.assign(state, createHighlightState());
         state.isInComment = stream.string.trimStart().startsWith('%%');
     }
-    if (state.shapeCloser)
-        return readBlockTextToken(stream, state);
-    if (stream.eatSpace())
-        return null;
-    if (state.isInComment)
-        return readCommentToken(stream);
-    if (state.isRestOfLinePlain) {
-        stream.skipToEnd();
-        return null;
-    }
-    if (state.isBlockNameListNext) {
-        state.isBlockNameListNext = false;
-        state.isRestOfLinePlain = true;
-        stream.match(BLOCK_NAME_LIST);
-        return 'variableName';
-    }
-    if (stream.match(QUOTED_TEXT))
-        return 'string';
-    if (stream.eat('|')) {
-        state.isInChoiceLabel = !state.isInChoiceLabel;
-        return 'keyword';
-    }
-    if (state.isInChoiceLabel) {
-        if (!stream.match(/^[^|"]+/))
-            stream.next();
-        return 'string';
-    }
-    if (stream.match(ARROW_MARK))
-        return 'keyword';
-    if (stream.match(':::'))
-        return 'keyword';
-    if (stream.string.slice(0, stream.pos).endsWith(':::')) {
-        if (!stream.match(/^[\w-]+/))
-            stream.next();
-        return null;
-    }
-    if (readShapeOpener(stream, state))
+}
+
+function readRestOfLinePlainToken(stream: StringStream) {
+    stream.skipToEnd();
+    return null;
+}
+
+function readBlockNameListToken(stream: StringStream, state: HighlightState) {
+    const blockNameListPattern = /^\w+(\s*,\s*\w+)*/;
+    state.isBlockNameListNext = false;
+    state.isRestOfLinePlain = true;
+    stream.match(blockNameListPattern);
+    return 'variableName';
+}
+
+function readChoiceLabelToken(stream: StringStream) {
+    const hasLabelText = stream.match(/^[^|"]+/);
+    if (!hasLabelText)
+        stream.next();
+    return 'string';
+}
+
+function readClassNameToken(stream: StringStream) {
+    const hasClassName = stream.match(/^[\w-]+/);
+    if (!hasClassName)
+        stream.next();
+    return null;
+}
+
+function readShapeOrWordToken(stream: StringStream, state: HighlightState) {
+    const hasShapeOpener = readShapeOpener(stream, state);
+    if (hasShapeOpener)
         return null;
     const word = stream.match(/^\w+/) as RegExpMatchArray | null;
     if (word)
@@ -112,13 +125,62 @@ function readSourceToken(stream: StringStream, state: HighlightState) {
     return null;
 }
 
-export const sourceHighlightStyle = HighlightStyle.define([
-    { tag: tags.comment, color: 'var(--tok-comment)' },
-    { tag: tags.keyword, color: 'var(--tok-keyword)' },
-    { tag: tags.variableName, color: 'var(--tok-block-name)' },
-    { tag: tags.string, color: 'var(--tok-block-text)' },
-]);
+function readArrowOrWordToken(stream: StringStream, state: HighlightState) {
+    const arrowMarkPattern = /^(<-->|-\.->|-\.-|-->|---|==>|--o|--x|~~~)/;
+    const hasArrow = stream.match(arrowMarkPattern);
+    if (hasArrow)
+        return 'keyword';
+    const hasClassMarker = stream.match(':::');
+    if (hasClassMarker)
+        return 'keyword';
+    const textBeforeCursor = stream.string.slice(0, stream.pos);
+    const isClassNameNext = textBeforeCursor.endsWith(':::');
+    if (isClassNameNext)
+        return readClassNameToken(stream);
+    return readShapeOrWordToken(stream, state);
+}
 
-export const sourceLanguage = StreamLanguage.define({ name: 'mermaidSource', startState: createHighlightState, token: readSourceToken });
+function readOperatorOrWordToken(stream: StringStream, state: HighlightState) {
+    const hasQuotedText = stream.match(getQuotedTextPattern());
+    if (hasQuotedText)
+        return 'string';
+    const hasChoiceBar = stream.eat('|');
+    if (hasChoiceBar) {
+        state.isInChoiceLabel = !state.isInChoiceLabel;
+        return 'keyword';
+    }
+    if (state.isInChoiceLabel)
+        return readChoiceLabelToken(stream);
+    return readArrowOrWordToken(stream, state);
+}
 
-export const sourceHighlighting = [sourceLanguage, syntaxHighlighting(sourceHighlightStyle)];
+function readSourceToken(stream: StringStream, state: HighlightState) {
+    resetStateAtLineStart(stream, state);
+    if (state.shapeCloser)
+        return readBlockTextToken(stream, state);
+    const hasSpace = stream.eatSpace();
+    if (hasSpace)
+        return null;
+    if (state.isInComment)
+        return readCommentToken(stream);
+    if (state.isRestOfLinePlain)
+        return readRestOfLinePlainToken(stream);
+    if (state.isBlockNameListNext)
+        return readBlockNameListToken(stream, state);
+    return readOperatorOrWordToken(stream, state);
+}
+
+function createSourceHighlightStyle(): HighlightStyle {
+    return HighlightStyle.define([
+        { tag: tags.comment, color: 'var(--tok-comment)' },
+        { tag: tags.keyword, color: 'var(--tok-keyword)' },
+        { tag: tags.variableName, color: 'var(--tok-block-name)' },
+        { tag: tags.string, color: 'var(--tok-block-text)' },
+    ]);
+}
+
+function createSourceLanguage(): StreamLanguage<HighlightState> {
+    return StreamLanguage.define({ name: 'mermaidSource', startState: createHighlightState, token: readSourceToken });
+}
+
+export const sourceHighlighting = [createSourceLanguage(), syntaxHighlighting(createSourceHighlightStyle())];

@@ -6,7 +6,8 @@ function isWindowsOrLinux() {
 export function isCommandKeyHeld(event: KeyboardEvent | MouseEvent) {
     if (event.metaKey)
         return true;
-    if (!isWindowsOrLinux())
+    const onWindowsOrLinux = isWindowsOrLinux();
+    if (!onWindowsOrLinux)
         return false;
     return event.ctrlKey;
 }
@@ -15,7 +16,8 @@ export function isCommandKeyHeld(event: KeyboardEvent | MouseEvent) {
 export function getPlatformKeyText(macKeyText: string) {
     // const isWindowsOrLinux = /Windows|Linux/.test(navigator.userAgent);
     // if (!isWindowsOrLinux)
-    if (!isWindowsOrLinux())
+    const onWindowsOrLinux = isWindowsOrLinux();
+    if (!onWindowsOrLinux)
         return macKeyText;
     return macKeyText.replaceAll('Cmd', 'Ctrl').replaceAll('Option', 'Alt');
 }

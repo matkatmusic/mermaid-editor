@@ -1,30 +1,30 @@
 import { executeExpression, send, waitForExpression } from "./cdp.ts";
 
-async function rightClickAt(x: number, y: number) {
+async function dispatchRightClickAt(x: number, y: number) {
     await executeExpression("document.getElementById('viewportMenu').hidden = true");
     await send("Input.dispatchMouseEvent", { type: "mousePressed", x, y, button: "right", clickCount: 1 });
     await send("Input.dispatchMouseEvent", { type: "mouseReleased", x, y, button: "right", clickCount: 1 });
 }
 
 // Presses and releases the right mouse button at the center of the block; the menu opens.
-export async function rightClickNodeWithMouse(id: string) {
+export async function triggerRightClickOnNodeWithMouse(id: string) {
     const center: { x: number; y: number } = JSON.parse(await executeExpression<string>(`JSON.stringify((() => {
         const node = document.querySelector('#diagram [id*="flowchart-${id}-"]');
         node.scrollIntoView({ block: 'nearest', inline: 'nearest' });
         const rect = node.getBoundingClientRect();
         return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
     })())`));
-    await rightClickAt(center.x, center.y);
+    await dispatchRightClickAt(center.x, center.y);
     await waitForExpression("!document.getElementById('viewportMenu').hidden");
 }
 
 // Presses and releases the right mouse button near the top left corner of the diagram viewport.
-export async function rightClickEmptySpaceWithMouse() {
+export async function triggerRightClickOnEmptySpaceWithMouse() {
     const point: { x: number; y: number } = JSON.parse(await executeExpression<string>(`JSON.stringify((() => {
         const rect = document.getElementById('output').getBoundingClientRect();
         return { x: rect.left + 30, y: rect.top + 30 };
     })())`));
-    await rightClickAt(point.x, point.y);
+    await dispatchRightClickAt(point.x, point.y);
     await waitForExpression("!document.getElementById('viewportMenu').hidden");
 }
 
@@ -37,7 +37,7 @@ export function readFirstSelectedNodeId() {
     return executeExpression<string>("(state.multiSelectedNodeIds.length ? state.multiSelectedNodeIds : [state.selectedEditorNodeId])[0]");
 }
 
-async function clickMenuButton(findButtonExpression: string) {
+async function dispatchMenuButtonClick(findButtonExpression: string) {
     const center: { x: number; y: number } = JSON.parse(await executeExpression<string>(`JSON.stringify((() => {
         const button = ${findButtonExpression};
         const rect = button.getBoundingClientRect();
@@ -49,20 +49,20 @@ async function clickMenuButton(findButtonExpression: string) {
 }
 
 // Presses and releases the left mouse button at the center of the menu item, then waits for the edit.
-export async function clickActionMenuItem(text: string) {
-    await clickMenuButton(`[...document.querySelectorAll('#viewportMenu button')].find((candidate) => candidate.textContent === ${JSON.stringify(text)})`);
+export async function dispatchClickOnActionMenuItemByText(text: string) {
+    await dispatchMenuButtonClick(`[...document.querySelectorAll('#viewportMenu button')].find((candidate) => candidate.textContent === ${JSON.stringify(text)})`);
 }
 
 // The same click, for an item that has the action key of the table in viewport-menu.ts.
-export async function clickActionMenuItemByAction(action: string) {
-    await clickMenuButton(`document.querySelector('#viewportMenu button[data-menu-action="${action}"]')`);
+export async function dispatchClickOnActionMenuItemByAction(action: string) {
+    await dispatchMenuButtonClick(`document.querySelector('#viewportMenu button[data-menu-action="${action}"]')`);
 }
 
 // Opens the menu with a right-click on the selected block, so the selection stays.
 export async function openActionMenuOnSelection() {
     // A click in the downstream view selects the block again after its render.
     await waitForExpression("state.selectedEditorNodeId || state.multiSelectedNodeIds.length");
-    await rightClickNodeWithMouse(await readFirstSelectedNodeId());
+    await triggerRightClickOnNodeWithMouse(await readFirstSelectedNodeId());
 }
 
 // An open menu covers the blocks under it, so a test that only reads the menu closes it.
@@ -71,7 +71,7 @@ export async function closeActionMenu() {
 }
 
 // Moves the real mouse onto the center of the menu item with the action key.
-export async function hoverActionMenuItemWithMouse(action: string) {
+export async function moveMouseOntoActionMenuItem(action: string) {
     const center: { x: number; y: number } = JSON.parse(await executeExpression<string>(`JSON.stringify((() => {
         const rect = document.querySelector('#viewportMenu button[data-menu-action="${action}"]').getBoundingClientRect();
         return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
@@ -92,7 +92,7 @@ export async function isActionMenuItemShown(action: string) {
     return isShown;
 }
 
-// Opens the menu on the selection and tells whether the item with the action key is grey (a filtered route view refuses it).
+// Opens the menu on the selection and tells whether the item is grey, as a filtered route view refuses it.
 export async function isActionMenuItemDisabled(action: string) {
     await openActionMenuOnSelection();
     const isDisabled = (await readActionMenuItemState(action))!.isDisabled;

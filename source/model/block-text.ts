@@ -1,7 +1,4 @@
-import { decodeLabelLineBreaks, decodeLabelQuotes } from './editor-parse.ts';
-
-// The split keeps the code text, so the pieces are text, code, text, code, ...
-const FIELD_CODE_BLOCK_PATTERN = /^```\n([\s\S]*?)\n```$/m;
+import { decodeLabelLineBreaks, decodeLabelQuotes } from './editor-label-text.ts';
 
 export function getNodeTextFieldText(label: string) {
     // return decodeLabelLineBreaks(decodeLabelQuotes(label));
@@ -10,7 +7,9 @@ export function getNodeTextFieldText(label: string) {
 
 // The fence lines of a code block and the two backticks of a code span are not drawn.
 export function computeExpectedDrawnText(label: string) {
-    const pieces = getNodeTextFieldText(label).split(FIELD_CODE_BLOCK_PATTERN);
+    // The split keeps the code text, so the pieces are text, code, text, code, ...
+    const fieldCodeBlockPattern = /^```\n([\s\S]*?)\n```$/m;
+    const pieces = getNodeTextFieldText(label).split(fieldCodeBlockPattern);
     const drawnPieces: string[] = [];
     for (const [index, piece] of pieces.entries()) {
         const isCodeBlock = index % 2 === 1;

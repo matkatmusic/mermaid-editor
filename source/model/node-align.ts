@@ -1,15 +1,14 @@
 import { buildSourceWithNodeProps, getNodeProps } from './node-props.ts';
-import { decodeLabelQuotes } from './editor-parse.ts';
+import { decodeLabelQuotes } from './editor-label-text.ts';
 import { FENCED_CODE_BLOCK_PATTERN } from './label-code.ts';
 
 export type Justification = 'left' | 'center' | 'right';
 export type Alignment = 'top' | 'center' | 'bottom';
-export type NodeAlign = { id: string; justification: Justification; alignment: Alignment };
-
-const ALIGN_LINE_PATTERN = /^%% ==align==: ([A-Za-z0-9_]+) (left|center|right) (top|center|bottom)$/;
+export interface NodeAlign { id: string; justification: Justification; alignment: Alignment }
 
 export function parseAlignLine(line: string): NodeAlign | null {
-    const match = line.trim().match(ALIGN_LINE_PATTERN);
+    const alignLinePattern = /^%% ==align==: ([A-Za-z0-9_]+) (left|center|right) (top|center|bottom)$/;
+    const match = line.trim().match(alignLinePattern);
     if (!match)
         return null;
     return { id: match[1], justification: match[2] as Justification, alignment: match[3] as Alignment };
@@ -30,7 +29,8 @@ export function getNodeAlign(lines: string[], id: string): NodeAlign {
 export function getDefaultJustification(lines: string[], id: string): Justification {
     const labelPattern = new RegExp(`(?<![A-Za-z0-9_])${id}(?:\\[|\\{\\{)"([^"]*)"`);
     for (const line of lines) {
-        if (line.trim().startsWith('%%'))
+        const isCommentLine = line.trim().startsWith('%%');
+        if (isCommentLine)
             continue;
         const declaration = line.match(labelPattern);
         if (!declaration)
@@ -57,7 +57,7 @@ export function buildSourceWithoutNodeAlign(source: string, id: string) {
     return buildSourceWithNodeProps(source, id, { alignment: undefined, justification: undefined });
 }
 
-// The one function that sets a node's text alignment; centre and centre is the default, so it has no fields.
+// Sets a node's text alignment; centre and centre is the default, so it has no fields.
 export function buildSourceWithNodeAlign(source: string, id: string, justification: Justification, alignment: Alignment) {
     // const sourceWithoutOldLine = buildSourceWithoutNodeAlign(source, id);
     // const isDefault = justification === 'center' && alignment === 'center';

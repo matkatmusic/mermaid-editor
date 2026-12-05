@@ -3,7 +3,7 @@ import { appendEditorAction, applyEditorSource } from './editor-actions.ts';
 import { buildSourceWithNodeAlign, getNodeAlign } from '../../model/node-align.ts';
 import type { Alignment, Justification } from '../../model/node-align.ts';
 
-// The stored value of the other row is read when the queued action runs, so a text edit queued before it cannot be overwritten.
+// The other row's stored value is read when the queued action runs, so earlier edits stay.
 export function setNodeJustification(id: string, justification: Justification) {
     async function applyNodeJustification() {
         const stored = getNodeAlign(codeBox.value.split('\n'), id);

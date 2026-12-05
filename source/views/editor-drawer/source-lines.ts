@@ -52,62 +52,72 @@ import { findSubgraph } from '../../model/subgraph.ts';
 // }
 
 export function renderSourceLines() {
-  // const { tops, end } = measureSourceLines();
-  // renderGutter(tops, end);
-  // renderSelectedLineBand(tops, end);
-  const id = state.selectedEditorNodeId;
-  // const lineIndex = id ? findNodeLineIndex(codeBox.value.split('\n'), id) : -1;
-  let lineIndex = id ? findNodeLineIndex(codeBox.value.split('\n'), id) : -1;
-  if (state.selectedSubgraphId)
-    lineIndex = findSubgraph(codeBox.value.split('\n'), state.selectedSubgraphId)?.lineIndex ?? -1;
-  codeBox.markSelectedLine(lineIndex);
+    // const { tops, end } = measureSourceLines();
+    // renderGutter(tops, end);
+    // renderSelectedLineBand(tops, end);
+    const id = state.selectedEditorNodeId;
+    // const lineIndex = id ? findNodeLineIndex(codeBox.value.split('\n'), id) : -1;
+    let lineIndex = id ? findNodeLineIndex(codeBox.value.split('\n'), id) : -1;
+    if (state.selectedSubgraphId)
+        lineIndex = findSubgraph(codeBox.value.split('\n'), state.selectedSubgraphId)?.lineIndex ?? -1;
+    codeBox.markSelectedLine(lineIndex);
 }
 
-export function showMatchInSourceEditor(match: SearchMatch) {
-  const isDrawerClosed = drawer.classList.contains('closed');
-  if (isDrawerClosed)
-    drawerToggle.click();
-  // setSelectionRange on an unfocused textarea keeps the cursor in the Search box.
-  codeBox.setSelectionRange(match.start, match.end);
-  const lineIndex = codeBox.value.slice(0, match.start).split('\n').length - 1;
-  // const { tops } = measureSourceLines();
-  // codeBox.scrollTop = tops[lineIndex] - parseFloat(getComputedStyle(codeBox).paddingTop);
-  codeBox.setScrollToLine(lineIndex);
+export function selectMatchInSourceEditor(match: SearchMatch) {
+    const isDrawerClosed = drawer.classList.contains('closed');
+    if (isDrawerClosed)
+        drawerToggle.click();
+    // setSelectionRange on an unfocused textarea keeps the cursor in the Search box.
+    codeBox.setSelectionRange(match.start, match.end);
+    const lineIndex = codeBox.value.slice(0, match.start).split('\n').length - 1;
+    // const { tops } = measureSourceLines();
+    // codeBox.scrollTop = tops[lineIndex] - parseFloat(getComputedStyle(codeBox).paddingTop);
+    codeBox.setScrollToLine(lineIndex);
 }
 
 function setCodeBoxScrollToLine(lineNum: number) {
-  // const { tops } = measureSourceLines();
-  // codeBox.scrollTop = tops[lineNum] - parseFloat(getComputedStyle(codeBox).paddingTop);
-  codeBox.setScrollToLine(lineNum);
+    // const { tops } = measureSourceLines();
+    // codeBox.scrollTop = tops[lineNum] - parseFloat(getComputedStyle(codeBox).paddingTop);
+    codeBox.setScrollToLine(lineNum);
+}
+
+function isDefinitionLineOfId(lines: string[], lineIndex: number, id: string): boolean {
+    const trimmed = lines[lineIndex].trim();
+    const startsWithId = trimmed.startsWith(id);
+    const isNodeDefinition = startsWithId && ['[', '{', '('].includes(trimmed.charAt(id.length));
+    const isSubgraphDefinition = findSubgraph(lines, id)?.lineIndex === lineIndex;
+    const isDefinitionLine = isNodeDefinition || isSubgraphDefinition;
+    return isDefinitionLine;
+}
+
+function selectLineInCodeBox(lineIndex: number, start: number, lineLength: number) {
+    // if (!drawer.classList.contains('closed')) {
+    //   const fullText = codeBox.value;
+    //   codeBox.value = fullText.slice(0, start + lineLength);
+    //   codeBox.scrollTop = codeBox.scrollHeight;
+    //   codeBox.value = fullText;
+    // }
+    const isDrawerOpen = !drawer.classList.contains('closed');
+    if (isDrawerOpen)
+        setCodeBoxScrollToLine(lineIndex);
+    // codeBox.focus({ preventScroll: true });
+    codeBox.focus();
+    codeBox.setSelectionRange(start, start + lineLength);
+    codeBox.blur();
 }
 
 export function selectNodeSourceLine(id: string) {
-  const lines = codeBox.value.split('\n');
-  let start = 0;
-  for (let i = 0; i < lines.length; i++) {
-    const trimmed = lines[i].trim();
-    const startsWithId = trimmed.startsWith(id);
-    const isNodeDefinition = startsWithId && ['[', '{', '('].includes(trimmed.charAt(id.length));
-    const isSubgraphDefinition = findSubgraph(lines, id)?.lineIndex === i;
-    // if (isNodeDefinition) {
-    if (isNodeDefinition || isSubgraphDefinition) {
-      // if (!drawer.classList.contains('closed')) {
-      //   const fullText = codeBox.value;
-      //   codeBox.value = fullText.slice(0, start + lines[i].length);
-      //   codeBox.scrollTop = codeBox.scrollHeight;
-      //   codeBox.value = fullText;
-      // }
-      const isDrawerOpen = !drawer.classList.contains('closed');
-      if (isDrawerOpen)
-        setCodeBoxScrollToLine(i);
-      // codeBox.focus({ preventScroll: true });
-      codeBox.focus();
-      codeBox.setSelectionRange(start, start + lines[i].length);
-      codeBox.blur();
-      return;
+    const lines = codeBox.value.split('\n');
+    let start = 0;
+    for (let i = 0; i < lines.length; i++) {
+        const isDefinitionLine = isDefinitionLineOfId(lines, i, id);
+        // if (isNodeDefinition) {
+        if (isDefinitionLine) {
+            selectLineInCodeBox(i, start, lines[i].length);
+            return;
+        }
+        start += lines[i].length + 1;
     }
-    start += lines[i].length + 1;
-  }
 }
 
 // function syncGutterScroll() {

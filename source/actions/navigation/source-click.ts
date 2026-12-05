@@ -2,46 +2,57 @@ import { codeBox, diagramBox, outputBox } from '../../app/dom.ts';
 import { parseEditorGraph } from '../../model/editor-graph-parse.ts';
 import { NotInDiagramReason } from '../../model/source-search.ts';
 import { moveNodeToViewportCenter } from '../../views/main-diagram/zoom.ts';
-import { showNotInDiagramPopup } from '../../views/main-diagram/not-in-diagram-popup.ts';
-import { isNodeDrawn } from './filtered-route-view.ts';
+import { openNotInDiagramPopup } from '../../views/main-diagram/not-in-diagram-popup.ts';
+import { isNodeDrawn } from './filtered-route-view-state.ts';
 
-function scrollBlockIntoView(id: string) {
-    if (!isNodeDrawn(id)) {
-        showNotInDiagramPopup(NotInDiagramReason.HiddenByViewType);
+function moveBlockIntoView(id: string) {
+    const isBlockDrawn = isNodeDrawn(id);
+    if (!isBlockDrawn) {
+        openNotInDiagramPopup(NotInDiagramReason.HiddenByViewType);
         return;
     }
     moveNodeToViewportCenter(outputBox, diagramBox, id);
 }
 
-// A line number scrolls only when its line has exactly one block name.
-function scrollClickedLineBlockIntoView(event: Event) {
-    const lineStart = (event as CustomEvent<number>).detail;
+function listBlockNamesOnLine(lineStart: number) {
     const source = codeBox.value;
     const { graph } = parseEditorGraph(source);
     const line = source.slice(lineStart).split('\n')[0];
-    const names = (line.match(/\w+/g) ?? []).filter((word) => graph.nodes.has(word));
-    if (names.length === 1)
-        scrollBlockIntoView(names[0]);
+    const wordPattern = /\w+/g;
+    const names: string[] = [];
+    for (const wordMatch of line.matchAll(wordPattern)) {
+        const isBlockName = graph.nodes.has(wordMatch[0]);
+        if (isBlockName)
+            names.push(wordMatch[0]);
+    }
+    return names;
 }
 
-// The title marks a line number whose click scrolls. The editor uses these elements again, so each hover sets it new.
+// A line number scrolls only when its line has exactly one block name.
+function moveClickedLineBlockIntoView(event: Event) {
+    const lineStart = (event as CustomEvent<number>).detail;
+    const names = listBlockNamesOnLine(lineStart);
+    if (names.length === 1)
+        moveBlockIntoView(names[0]);
+}
+
+// The title marks a line number whose click scrolls. Each hover sets it new, because the editor reuses these elements.
 function setHoveredLineNumberTooltip(event: Event) {
     const { lineStart, numberElement } = (event as CustomEvent<{ lineStart: number; numberElement: HTMLElement }>).detail;
-    const source = codeBox.value;
-    const { graph } = parseEditorGraph(source);
-    const line = source.slice(lineStart).split('\n')[0];
-    const names = (line.match(/\w+/g) ?? []).filter((word) => graph.nodes.has(word));
+    const names = listBlockNamesOnLine(lineStart);
     numberElement.removeAttribute('title');
     if (names.length === 1)
         numberElement.title = 'center the main view on this node';
 }
 
-function scrollClickedWordBlockIntoView(event: Event) {
+function moveClickedWordBlockIntoView(event: Event) {
     const word = (event as CustomEvent<string>).detail;
-    if (parseEditorGraph(codeBox.value).graph.nodes.has(word))
-        scrollBlockIntoView(word);
+    const { graph } = parseEditorGraph(codeBox.value);
+    const isBlockName = graph.nodes.has(word);
+    if (isBlockName)
+        moveBlockIntoView(word);
 }
 
-codeBox.addEventListener('linenumberclick', scrollClickedLineBlockIntoView);
-codeBox.addEventListener('wordclick', scrollClickedWordBlockIntoView);
+codeBox.addEventListener('linenumberclick', moveClickedLineBlockIntoView);
+codeBox.addEventListener('wordclick', moveClickedWordBlockIntoView);
 codeBox.addEventListener('linenumberhover', setHoveredLineNumberTooltip);

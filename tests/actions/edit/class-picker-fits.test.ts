@@ -1,17 +1,20 @@
-import { test } from "node:test";
+import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../../browser-harness.ts";
 import { executeExpression, send, waitMilliseconds } from "../../cdp.ts";
 import { openEditorDrawer, resetEditorFixture, selectEditorNode, setEditorSource } from "../../editor-helpers.ts";
 import { SEARCH_FIXTURE } from "../../fixtures.ts";
 
-registerBrowserHooks(import.meta.url, openEditorDrawer);
-
-const CLASS_COUNT = 14;
+function getClassCount(): number {
+    return 14;
+}
 
 async function openClassPickerWithManyClasses() {
     await resetEditorFixture();
-    const classLines = Array.from({ length: CLASS_COUNT }, (_, index) => `  classDef cls${index} fill:#cfc,stroke:#393`);
+    const classLines: string[] = [];
+    for (let index = 0; index < getClassCount(); index++) {
+        classLines.push(`  classDef cls${index} fill:#cfc,stroke:#393`);
+    }
     await setEditorSource(`${SEARCH_FIXTURE}\n${classLines.join("\n")}`);
     await selectEditorNode("B_MIDDLE");
     await executeExpression("document.getElementById('classPickerBtn').click()");
@@ -29,21 +32,25 @@ async function measureClassPickerList(): Promise<{ listTop: number; listBottom: 
     })())`));
 }
 
-test("test_class_picker_popup_shows_every_option_without_a_scroll", async () => {
+async function assertPickerShowsEveryOptionWithoutScroll() {
     // Step: select a block in a diagram with 14 classes and open the class picker.
     await openClassPickerWithManyClasses();
     const measured = await measureClassPickerList();
     // Step: the list has at least the 14 classes plus "(none)" and "new...".
-    assert.ok(measured.rows.length >= CLASS_COUNT + 2, `rows: ${measured.rows.length}`);
+    assert.ok(measured.rows.length >= getClassCount() + 2, `rows: ${measured.rows.length}`);
     // Step: the list has nothing to scroll, and every row is inside the list and inside the window.
     assert.ok(measured.scrollHeight <= measured.clientHeight + 1, `scroll height ${measured.scrollHeight}px, visible height ${measured.clientHeight}px`);
     for (const row of measured.rows) {
-        assert.ok(row.top >= measured.listTop - 1 && row.bottom <= measured.listBottom + 1, `row "${row.text}" ${row.top}-${row.bottom}px, list ${measured.listTop}-${measured.listBottom}px`);
-        assert.ok(row.top >= 0 && row.bottom <= measured.windowHeight, `row "${row.text}" is outside the window of ${measured.windowHeight}px`);
+        const rowStartsInsideList = row.top >= measured.listTop - 1;
+        const rowEndsInsideList = row.bottom <= measured.listBottom + 1;
+        assert.ok(rowStartsInsideList && rowEndsInsideList, `row "${row.text}" ${row.top}-${row.bottom}px, list ${measured.listTop}-${measured.listBottom}px`);
+        const rowStartsInsideWindow = row.top >= 0;
+        const rowEndsInsideWindow = row.bottom <= measured.windowHeight;
+        assert.ok(rowStartsInsideWindow && rowEndsInsideWindow, `row "${row.text}" is outside the window of ${measured.windowHeight}px`);
     }
-});
+}
 
-test("test_class_picker_popup_stays_inside_a_window_that_is_shorter_than_the_list", async () => {
+async function assertPickerStaysInsideShortWindow() {
     // Step: shrink the window so that the 14 classes cannot all show.
     await send("Emulation.setDeviceMetricsOverride", { width: 1200, height: 400, deviceScaleFactor: 1, mobile: false });
     try {
@@ -56,4 +63,12 @@ test("test_class_picker_popup_stays_inside_a_window_that_is_shorter_than_the_lis
     finally {
         await send("Emulation.clearDeviceMetricsOverride", {});
     }
-});
+}
+
+function registerClassPickerFitsTests() {
+    registerBrowserHooks(import.meta.url, openEditorDrawer);
+    test("test_class_picker_popup_shows_every_option_without_a_scroll", assertPickerShowsEveryOptionWithoutScroll);
+    test("test_class_picker_popup_stays_inside_a_window_that_is_shorter_than_the_list", assertPickerStaysInsideShortWindow);
+}
+
+describe("class picker fits", registerClassPickerFitsTests);

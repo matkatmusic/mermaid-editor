@@ -1,18 +1,11 @@
-import { test } from "node:test";
+import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../../browser-harness.ts";
-import { executeExpression, send } from "../../cdp.ts";
-import { dispatchNodeClick, openEditorDrawer, resetEditorFixture } from "../../editor-helpers.ts";
-import { ACTION_ICONS } from "../../../source/views/inspector/action-icons.ts";
-
-registerBrowserHooks(import.meta.url, openEditorDrawer);
-
-// The number of selected node outlines in each picture: the blue blocks, and the crossed-out choice of "remove-choice".
-const WORKED_ON_NODE_COUNTS: Record<string, number> = {
-    "remove": 1, "remove-disconnect-child": 1, "swap-nodes": 4, "link-nodes": 2, "link-nodes-replace": 2, "detach-node": 1, "merge-node": 1, "walk-back": 1,
-    "add-choice": 1, "remove-choices": 1, "remove-choice": 1, "add-static-after": 1, "insert-static-after": 1, "insert-static-before": 1,
-    "add-decision-after": 1, "insert-decision-after": 1, "insert-decision-before": 1,
-};
+import { executeExpression } from "../../cdp.ts";
+import { openEditorDrawer, resetEditorFixture } from "../../editor-helpers.ts";
+// import { send } from "../../cdp.ts";
+// import { dispatchNodeClick } from "../../editor-helpers.ts";
+// import { ACTION_ICONS } from "../../../source/views/inspector/action-icons.ts";
 
 // One entry for each line that shows: its screen width in px, and whether the picture scales that width.
 function readLinesOf(svgSelector: string) {
@@ -21,10 +14,11 @@ function readLinesOf(svgSelector: string) {
         .map((shape) => { const style = getComputedStyle(shape); return [style.strokeWidth, style.vectorEffect, style.strokeLinecap, style.strokeLinejoin].join(' '); })`);
 }
 
-const THIN_LINE = "1px non-scaling-stroke round round";
-const THICK_LINE = "2px non-scaling-stroke round round";
+function getThinLine() {
+    return "1px non-scaling-stroke round round";
+}
 
-// A line is sharp when a 1 px outline lies on half pixels and a 2 px outline on whole pixels.
+// A 1 px outline is sharp on half pixels; a 2 px outline is sharp on whole pixels.
 function readBlurredBlocksOf(svgSelector: string) {
     return executeExpression<string[]>(`[...document.querySelectorAll('${svgSelector} rect')].filter((rect) => {
         const offset = getComputedStyle(rect).strokeWidth === '1px' ? 0.5 : 0;
@@ -39,6 +33,13 @@ function readBlurredBlocksOf(svgSelector: string) {
 // The multiple-node Swap button is gone (task 188), so the pictures are drawn into the Walk back button only.
 // for (const [container, svgSelector] of [["single_node", "#walkBackBtn svg"], ["multiple_node", "#multiSwapBtn svg"]] as const) {
 /* Disabled: task 193 moved Walk back to the header, so the inspector shows no picture button (17 line width tests, 1 size test, 3 wide window tests).
+const THICK_LINE = "2px non-scaling-stroke round round";
+// The number of selected node outlines in each picture: the blue blocks, and the crossed-out choice of "remove-choice".
+const WORKED_ON_NODE_COUNTS: Record<string, number> = {
+    "remove": 1, "remove-disconnect-child": 1, "swap-nodes": 4, "link-nodes": 2, "link-nodes-replace": 2, "detach-node": 1, "merge-node": 1, "walk-back": 1,
+    "add-choice": 1, "remove-choices": 1, "remove-choice": 1, "add-static-after": 1, "insert-static-after": 1, "insert-static-before": 1,
+    "add-decision-after": 1, "insert-decision-after": 1, "insert-decision-before": 1,
+};
 for (const [container, svgSelector] of [["single_node", "#walkBackBtn svg"]] as const) {
     for (const [name, workedOnCount] of Object.entries(WORKED_ON_NODE_COUNTS)) {
         test(`test_the_${name}_picture_has_2_px_node_lines_and_1_px_other_lines_in_the_${container}_inspector`, async () => {
@@ -82,11 +83,25 @@ for (const nodeId of ["B_LetGo", "Q_CHOICE_Q1_NEW2", "Q_Q1"]) {
 }
 */
 
-for (const rowId of ["nodeAlignRow", "multiNodeAlignRow"]) {
-    test(`test_every_line_of_the_text_align_pictures_in_${rowId}_is_1_px`, async () => {
-        await resetEditorFixture();
-        const lines = await readLinesOf(`#${rowId} svg`);
-        assert.deepEqual([...new Set(lines)], [THIN_LINE]);
-        assert.deepEqual(await readBlurredBlocksOf(`#${rowId}`), []);
-    });
+async function assertEveryLineOfTextAlignPicturesIsThin(rowId: string) {
+    await resetEditorFixture();
+    const lines = await readLinesOf(`#${rowId} svg`);
+    assert.deepEqual([...new Set(lines)], [getThinLine()]);
+    assert.deepEqual(await readBlurredBlocksOf(`#${rowId}`), []);
 }
+
+async function assertEveryLineOfNodeAlignPicturesIsThin() {
+    await assertEveryLineOfTextAlignPicturesIsThin("nodeAlignRow");
+}
+
+async function assertEveryLineOfMultiNodeAlignPicturesIsThin() {
+    await assertEveryLineOfTextAlignPicturesIsThin("multiNodeAlignRow");
+}
+
+function registerIconLineWidthTests() {
+    registerBrowserHooks(import.meta.url, openEditorDrawer);
+    test("test_every_line_of_the_text_align_pictures_in_nodeAlignRow_is_1_px", assertEveryLineOfNodeAlignPicturesIsThin);
+    test("test_every_line_of_the_text_align_pictures_in_multiNodeAlignRow_is_1_px", assertEveryLineOfMultiNodeAlignPicturesIsThin);
+}
+
+describe("icon line widths", registerIconLineWidthTests);

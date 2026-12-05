@@ -8,7 +8,7 @@ export function setNodeSize(id: string, width: number, height: number) {
     }
     appendEditorAction(applyNodeSize);
 }
-// Takes the size line away, so the block is drawn at its automatic size. A block without a size line adds no history step.
+// Removes the size line so the block is automatic again. No size line means no history step.
 export function resetNodeSize(id: string) {
     async function applyAutomaticSize() {
         // const hasSizeLine = codeBox.value.split('\n').some((line) => parseSizeLine(line)?.id === id);

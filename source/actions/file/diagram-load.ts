@@ -15,94 +15,126 @@ import { loadList } from '../../views/header-bar/diagram-io.ts';
 import { resetEditorHistory } from '../edit/editor-history.ts';
 import { setDrawerOpen } from '../../views/editor-drawer/drawer-open.ts';
 import { DEFAULT_CLASS_LINES } from '../../model/class-lines.ts';
-import { createDiagramWatcher, setLastSavedDiagramText } from './diagram-save.ts';
+import { setLastSavedDiagramText } from './diagram-save-state.ts';
+import { createDiagramWatcher } from './diagram-watcher.ts';
 import { setViewChoicesFromMetadata } from '../../views/header-bar/view-choices.ts';
-import { showPhonePathToSelectedBlock } from '../navigation/decision-nav.ts';
+import { selectPhonePathToSelectedBlock } from '../navigation/phone-path-selection.ts';
+
+type LoadedMetadata = ReturnType<typeof splitEditorMetadata>['metadata'];
+
+function closeDiagramWatcher() {
+    if (state.watcher) {
+        state.watcher.close();
+        state.watcher = null;
+    }
+}
+
+function resetPhoneViewState() {
+    phonePath.length = 0;
+    state.filteredRouteView = null;
+    state.phoneFocusNodeId = null;
+    state.phoneFocusUsesDecisionContext = false;
+    state.phonePreviewChoiceId = null;
+    state.phoneStartNodeId = null;
+}
+
+function resetLoadedDiagramState(name: string, metadata: LoadedMetadata) {
+    state.currentName = name;
+    // sessionStorage.setItem('loadedDiagram', name);
+    sessionStorage.setItem('tabOpenedFile', JSON.stringify({ name }));
+    state.openedFileHandle = null;
+    // statusBox.textContent = state.loadedPath ?? '';
+    statusBox.textContent = '';
+    resetPhoneViewState();
+    codeBox.readOnly = false;
+    state.diagramScale = null;
+    state.currentDecisionId = metadata?.lastSelectedNodeId ?? null;
+    state.mainZoomPercent = metadata?.mainZoomPercent ?? 100;
+    // Before the drawing, because a hidden phone view changes the width of the main view.
+    setViewChoicesFromMetadata(metadata);
+}
+
+function applyLoadedDiagramText(name: string, text: string, loadedPath: string | null): LoadedMetadata {
+    closeDiagramWatcher();
+    state.loadedPath = loadedPath;
+    setLastSavedDiagramText(text);
+    const { metadata } = splitEditorMetadata(text);
+    applyTypeMetadata(metadata);
+    resetLoadedDiagramState(name, metadata);
+    return metadata;
+}
+
+async function renderLoadedText(text: string) {
+    codeBox.value = text;
+    resetEditorHistory(text);
+    await render();
+    applyMainZoom(false);
+}
+
+function getEditorGraphOrNull(): EditorGraph | null {
+    try {
+        return getEditorGraph();
+    }
+    catch {
+    // render() has already surfaced the validation failure.
+        return null;
+    }
+}
+
+function selectSavedNodeAndApplyViewport(metadata: LoadedMetadata, graph: EditorGraph | null) {
+    if (metadata) {
+        const hasSavedSelection = graph?.nodes.has(metadata.lastSelectedNodeId ?? '');
+        if (hasSavedSelection)
+            selectEditorNode(metadata.lastSelectedNodeId);
+    }
+    if (graph)
+        applyMainViewport(metadata, graph);
+}
 
 export async function loadDiagram(name: string) {
-  const diagramResponse = await fetch('/api/diagrams/' + encodeURIComponent(name));
-  // First, so a file that cannot be read throws before the save target changes.
-  const text = buildSourceInCurrentFileFormat(await diagramResponse.text());
-  if (state.watcher) {
-    state.watcher.close();
-    state.watcher = null;
-  }
-  state.loadedPath = diagramResponse.headers.get('X-Diagram-Path');
-  setLastSavedDiagramText(text);
-  const { metadata } = splitEditorMetadata(text);
-  applyTypeMetadata(metadata);
-  state.currentName = name;
-  // sessionStorage.setItem('loadedDiagram', name);
-  sessionStorage.setItem('tabOpenedFile', JSON.stringify({ name }));
-  state.openedFileHandle = null;
-  // statusBox.textContent = state.loadedPath ?? '';
-  statusBox.textContent = '';
-  phonePath.length = 0;
-  state.filteredRouteView = null;
-  codeBox.readOnly = false;
-  state.phoneFocusNodeId = null;
-  state.phoneFocusUsesDecisionContext = false;
-  state.phonePreviewChoiceId = null;
-  state.phoneStartNodeId = null;
-  state.diagramScale = null;
-  state.currentDecisionId = metadata?.lastSelectedNodeId ?? null;
-  state.mainZoomPercent = metadata?.mainZoomPercent ?? 100;
-  // Before the drawing, because a hidden phone view changes the width of the main view.
-  setViewChoicesFromMetadata(metadata);
-  codeBox.value = text;
-  resetEditorHistory(text);
-  await render();
-  applyMainZoom(false);
-  let graph: EditorGraph | null = null;
-  try {
-    graph = getEditorGraph();
-  }
-  catch {
-    // render() has already surfaced the validation failure.
-  }
-  if (metadata) {
-    const hasSavedSelection = graph?.nodes.has(metadata.lastSelectedNodeId ?? '');
-    if (hasSavedSelection)
-      selectEditorNode(metadata.lastSelectedNodeId);
-  }
-  if (graph)
-    applyMainViewport(metadata, graph);
-  loadList();
-  createDiagramWatcher(name);
-  // Last, so a block that no phone path reaches cannot stop the steps above.
-  if (graph)
-    await showPhonePathToSelectedBlock(graph);
-  // await rewriteDecisionsAsHexagons();
+    const diagramResponse = await fetch('/api/diagrams/' + encodeURIComponent(name));
+    // First, so a file that cannot be read throws before the save target changes.
+    const text = buildSourceInCurrentFileFormat(await diagramResponse.text());
+    const metadata = applyLoadedDiagramText(name, text, diagramResponse.headers.get('X-Diagram-Path'));
+    await renderLoadedText(text);
+    const graph = getEditorGraphOrNull();
+    selectSavedNodeAndApplyViewport(metadata, graph);
+    loadList();
+    createDiagramWatcher(name);
+    // Last, so a block that no phone path reaches cannot stop the steps above.
+    if (graph)
+        await selectPhonePathToSelectedBlock(graph);
+    // await rewriteDecisionsAsHexagons();
+}
+
+function resetNewDiagramState() {
+    state.currentName = null;
+    state.openedFileHandle = null;
+    state.loadedPath = null;
+    sessionStorage.removeItem('tabOpenedFile');
+    statusBox.textContent = '';
+    state.phoneFocusNodeId = null;
+    state.phoneFocusUsesDecisionContext = false;
+    state.phonePreviewChoiceId = null;
+    state.diagramScale = null;
+    state.filteredRouteView = null;
+    codeBox.readOnly = false;
+    state.currentDecisionId = null;
 }
 
 async function resetEditorToNewDiagram() {
-  if (state.watcher) {
-    state.watcher.close();
-    state.watcher = null;
-  }
-  state.currentName = null;
-  state.openedFileHandle = null;
-  state.loadedPath = null;
-  sessionStorage.removeItem('tabOpenedFile');
-  statusBox.textContent = '';
-  state.phoneFocusNodeId = null;
-  state.phoneFocusUsesDecisionContext = false;
-  state.phonePreviewChoiceId = null;
-  state.diagramScale = null;
-  state.filteredRouteView = null;
-  codeBox.readOnly = false;
-  state.currentDecisionId = null;
-  applyTypeMetadata(null);
-  setViewChoicesFromMetadata(null);
-  // codeBox.value = 'flowchart TD\n  B_NEW[New idea]';
-  codeBox.value = ['flowchart TD', '  B_NEW[New idea]', ...DEFAULT_CLASS_LINES].join('\n');
-  resetEditorHistory(codeBox.value);
-  await render();
-  applyMainViewport(null, getEditorGraph());
-  loadList();
-  setDrawerOpen(true);
+    closeDiagramWatcher();
+    resetNewDiagramState();
+    applyTypeMetadata(null);
+    setViewChoicesFromMetadata(null);
+    // codeBox.value = 'flowchart TD\n  B_NEW[New idea]';
+    codeBox.value = ['flowchart TD', '  B_NEW[New idea]', ...DEFAULT_CLASS_LINES].join('\n');
+    resetEditorHistory(codeBox.value);
+    await render();
+    applyMainViewport(null, getEditorGraph());
+    loadList();
+    setDrawerOpen(true);
 }
-document.getElementById('newBtn')!.addEventListener('click', resetEditorToNewDiagram);
 
 // function loadSelectedDiagram() {
 //   loadDiagram(selectBox.value);
@@ -113,10 +145,14 @@ document.getElementById('newBtn')!.addEventListener('click', resetEditorToNewDia
 async function copyLoadedFilePath() {
     await navigator.clipboard.writeText(currentFileName.title);
 }
-currentFileName.addEventListener('dblclick', copyLoadedFilePath);
-copyFilePathBtn.addEventListener('click', copyLoadedFilePath);
 
 function closeFileMenu() {
-  (document.getElementById('fileMenu') as HTMLDetailsElement).open = false;
+    (document.getElementById('fileMenu') as HTMLDetailsElement).open = false;
 }
-document.getElementById('fileMenuItems')!.addEventListener('click', closeFileMenu);
+
+export function registerDiagramLoadListeners() {
+    document.getElementById('newBtn')!.addEventListener('click', resetEditorToNewDiagram);
+    currentFileName.addEventListener('dblclick', copyLoadedFilePath);
+    copyFilePathBtn.addEventListener('click', copyLoadedFilePath);
+    document.getElementById('fileMenuItems')!.addEventListener('click', closeFileMenu);
+}

@@ -14,7 +14,8 @@ export interface NodeProps {
 
 export function parsePropsLine(line: string): NodeProps | null {
     const trimmed = line.trim();
-    if (!trimmed.startsWith(PROPS_PREFIX))
+    const isPropsLine = trimmed.startsWith(PROPS_PREFIX);
+    if (!isPropsLine)
         return null;
     // return JSON.parse(trimmed.slice(PROPS_PREFIX.length));
     return JSON.parse(trimmed.slice(PROPS_PREFIX.length)) as NodeProps;
@@ -36,21 +37,35 @@ export function getNodeProps(lines: string[], id: string): NodeProps {
     return { blockId: id };
 }
 
-// The one function that writes a props line. An undefined value in `changes` takes that field away.
-export function buildSourceWithNodeProps(source: string, id: string, changes: Partial<NodeProps>) {
-    const lines = source.split('\n');
-    const props: NodeProps = { ...getNodeProps(lines, id), ...changes };
+function removeOldPropsLinesOfNode(lines: string[], id: string): string[] {
     const keptLines: string[] = [];
     for (const line of lines) {
         const isOldLineOfNode = parsePropsLine(line)?.blockId === id;
         if (!isOldLineOfNode)
             keptLines.push(line);
     }
+    return keptLines;
+}
+
+function findDeclarationIndex(lines: string[], id: string): number {
+    const declarationPattern = new RegExp(`^\\s*${id}[\\[{(]`);
+    for (const [index, line] of lines.entries()) {
+        const isDeclaration = declarationPattern.test(line);
+        if (isDeclaration)
+            return index;
+    }
+    return -1;
+}
+
+// The one function that writes a props line. An undefined value in `changes` takes that field away.
+export function buildSourceWithNodeProps(source: string, id: string, changes: Partial<NodeProps>) {
+    const lines = source.split('\n');
+    const props: NodeProps = { ...getNodeProps(lines, id), ...changes };
+    const keptLines = removeOldPropsLinesOfNode(lines, id);
     const hasNoFields = buildPropsLine(props) === buildPropsLine({ blockId: id });
     if (hasNoFields)
         return keptLines.join('\n');
-    const declarationPattern = new RegExp(`^\\s*${id}[\\[{(]`);
-    const declarationIndex = keptLines.findIndex((line) => declarationPattern.test(line));
+    const declarationIndex = findDeclarationIndex(keptLines, id);
     // A block that is not declared keeps its values at the end, where the parser reports the line.
     if (declarationIndex === -1)
         return [...keptLines, buildPropsLine(props)].join('\n');

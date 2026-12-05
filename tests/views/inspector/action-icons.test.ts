@@ -1,12 +1,10 @@
-import { test } from "node:test";
+import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../../browser-harness.ts";
 import { executeExpression } from "../../cdp.ts";
 import { dispatchNodeClick, openEditorDrawer, resetEditorFixture } from "../../editor-helpers.ts";
 import { CHOICE_REMOVAL_REFUSAL } from "../../../source/model/editor-types.ts";
 import { ACTION_ICONS } from "../../../source/views/inspector/action-icons.ts";
-
-registerBrowserHooks(import.meta.url, openEditorDrawer);
 
 /* Disabled: task 193 moved Walk back to the header, so the inspector shows no picture to draw into.
 test("test_the_disconnect_picture_leaves_a_clear_gap_between_the_cut_arrow_and_the_child_block", async () => {
@@ -84,11 +82,18 @@ test("test_the_walk_back_button_shows_a_picture_and_names_its_action", async () 
 });
 */
 
-test("test_the_removal_preview_buttons_keep_their_words", async () => {
+async function assertTheRemovalPreviewButtonsKeepTheirWords(): Promise<void> {
     await resetEditorFixture();
     const json = await executeExpression<string>("JSON.stringify([...document.querySelectorAll('#nodeInspectorRemovalPreview button')].slice(0, 3).map((button) => button.textContent))");
     assert.deepEqual(JSON.parse(json), ["Next replacement path", "Confirm removal", "Cancel removal"]);
-});
+}
+
+function registerActionIconsTests() {
+    registerBrowserHooks(import.meta.url, openEditorDrawer);
+    test("test_the_removal_preview_buttons_keep_their_words", assertTheRemovalPreviewButtonsKeepTheirWords);
+}
+
+describe("action icons", registerActionIconsTests);
 
 /* Disabled: the inspector has no action buttons, so there are no button pictures to compare (task 188).
 test("test_two_different_actions_never_show_the_same_picture", async () => {

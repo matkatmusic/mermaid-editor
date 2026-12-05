@@ -3,7 +3,7 @@ import { state } from '../../app/state.ts';
 import { DEFAULT_DRAWER_FONT_SIZE_PX, DEFAULT_INSPECTOR_FONT_SIZE_PX } from '../../model/editor-types.ts';
 import type { EditorMetadata } from '../../model/editor-types.ts';
 
-export function showViewChoices() {
+export function renderViewChoices() {
     document.getElementById('phoneWorkspace')!.hidden = !state.phoneViewShown;
     document.getElementById('phoneViewBtn')!.setAttribute('aria-pressed', String(state.phoneViewShown));
     document.documentElement.style.setProperty('--drawer-font-size', state.drawerFontSizePx + 'px');
@@ -17,5 +17,5 @@ export function setViewChoicesFromMetadata(metadata: EditorMetadata | null) {
     state.phoneViewShown = metadata?.phoneViewShown ?? true;
     state.drawerFontSizePx = metadata?.drawerFontSizePx ?? DEFAULT_DRAWER_FONT_SIZE_PX;
     state.inspectorFontSizePx = metadata?.inspectorFontSizePx ?? DEFAULT_INSPECTOR_FONT_SIZE_PX;
-    showViewChoices();
+    renderViewChoices();
 }

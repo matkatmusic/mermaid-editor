@@ -1,9 +1,7 @@
-// Mermaid deep-copies all its settings on each read, thousands of times for one drawing.
-const SETTINGS_READER = '()=>Kh({},Lne),"getConfig"';
-
 // Each reader gets its own objects, as deep as Mermaid's own copy, so its writes stay its own.
 function copySettings(value: unknown, depth: number): unknown {
-    if (Array.isArray(value))
+    const valueIsArray = Array.isArray(value);
+    if (valueIsArray)
         return value.slice();
     if (value === null)
         return value;
@@ -17,8 +15,9 @@ function copySettings(value: unknown, depth: number): unknown {
     return copy;
 }
 
-// Mermaid never changes the live settings object (Lne) in place; each change makes a new one, which drops the kept copy.
-export function patchMermaidScript(librarySource: string) {
+// Mermaid deep-copies all its settings on each read, thousands of times for one drawing.  A change to the live settings (Lne) makes a new object, which drops the kept copy.
+export function replaceMermaidSettingsReader(librarySource: string) {
+    const SETTINGS_READER = '()=>Kh({},Lne),"getConfig"';
     const parts = librarySource.split(SETTINGS_READER);
     if (parts.length !== 2)
         throw new Error(`mermaid.min.js: expected the settings reader ${SETTINGS_READER} 1 time, found ${parts.length - 1} times. The Mermaid version changed: update source/app/mermaid-script.ts.`);

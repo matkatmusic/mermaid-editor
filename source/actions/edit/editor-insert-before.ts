@@ -5,7 +5,8 @@ import { getEditorGraph } from '../../model/editor-graph.ts';
 // import { appendInlineDecl, buildChoiceId, buildSourceWithLinesReplaced, getNextEditorId } from '../../model/source-edit.ts';
 // import { appendInlineDecl, appendInlineDeclaration, buildChoiceId, buildSourceWithLinesReplaced, getNextEditorId } from '../../model/source-edit.ts';
 // import { buildDecisionInsertedBeforeSource, buildDecisionWithTwoChoicesInsertedBeforeSource, buildStaticInsertedBeforeSource, getNextEditorId } from '../../model/source-edit.ts';
-import { buildDecisionInsertedBeforeSource, buildDecisionWithTwoChoicesInsertedBeforeSource, buildLeadingStaticAddedSource, buildStaticInsertedBeforeSource, getNextEditorId } from '../../model/source-edit.ts';
+import { buildDecisionInsertedBeforeSource, buildDecisionWithTwoChoicesInsertedBeforeSource, buildLeadingStaticAddedSource, buildStaticInsertedBeforeSource } from '../../model/source-edit-insert-before.ts';
+import { getNextEditorId } from '../../model/source-edit-ids.ts';
 // import { applyEditorSource } from './editor-actions.ts';
 // import { applyEditorSource, setEditorActionPromise } from './editor-actions.ts';
 import { applyEditorSource, selectEditorNode, setEditorActionPromise } from './editor-actions.ts';
@@ -57,10 +58,10 @@ import { moveNodeToViewportCenter } from '../../views/main-diagram/zoom.ts';
 //   setEditorActionPromise(applyEditorSource(buildSourceWithLinesReplaced(graph, removedLineIndexes, newLines)));
 // }
 export function insertStaticBefore() {
-  if (!state.selectedEditorNodeId)
-    return;
-  const graph = getEditorGraph();
-  setEditorActionPromise(applyEditorSource(buildStaticInsertedBeforeSource(graph, state.selectedEditorNodeId)));
+    if (!state.selectedEditorNodeId)
+        return;
+    const graph = getEditorGraph();
+    setEditorActionPromise(applyEditorSource(buildStaticInsertedBeforeSource(graph, state.selectedEditorNodeId)));
 }
 
 // export function insertDecisionBefore() {
@@ -97,32 +98,45 @@ export function insertStaticBefore() {
 //   setEditorActionPromise(appliedSource.then(() => moveNodeToViewportCenter(outputBox, diagramBox, decisionId)));
 // }
 export function insertDecisionBefore() {
-  if (!state.selectedEditorNodeId)
-    return;
-  const graph = getEditorGraph();
-  const decisionId = getNextEditorId('Q_NEW', graph);
-  const appliedSource = applyEditorSource(buildDecisionInsertedBeforeSource(graph, state.selectedEditorNodeId));
-  setEditorActionPromise(appliedSource.then(() => moveNodeToViewportCenter(outputBox, diagramBox, decisionId)));
+    if (!state.selectedEditorNodeId)
+        return;
+    const graph = getEditorGraph();
+    const decisionId = getNextEditorId('Q_NEW', graph);
+    const appliedSource = applyEditorSource(buildDecisionInsertedBeforeSource(graph, state.selectedEditorNodeId));
+    function moveDecisionToViewportCenter() {
+        moveNodeToViewportCenter(outputBox, diagramBox, decisionId);
+    }
+    // setEditorActionPromise(appliedSource.then(() => moveNodeToViewportCenter(outputBox, diagramBox, decisionId)));
+    setEditorActionPromise(appliedSource.then(moveDecisionToViewportCenter));
 }
 
 export function addLeadingStaticBlock() {
-  if (!state.selectedEditorNodeId)
-    return;
-  const graph = getEditorGraph();
-  const staticId = getNextEditorId('B_NEW', graph);
-  const appliedSource = applyEditorSource(buildLeadingStaticAddedSource(graph, state.selectedEditorNodeId));
-  // setEditorActionPromise(appliedSource.then(() => selectEditorNode(staticId)));
-  setEditorActionPromise(appliedSource.then(() => {
-    selectEditorNode(staticId);
-    moveNodeToViewportCenter(outputBox, diagramBox, staticId);
-  }));
+    if (!state.selectedEditorNodeId)
+        return;
+    const graph = getEditorGraph();
+    const staticId = getNextEditorId('B_NEW', graph);
+    const appliedSource = applyEditorSource(buildLeadingStaticAddedSource(graph, state.selectedEditorNodeId));
+    // setEditorActionPromise(appliedSource.then(() => selectEditorNode(staticId)));
+    function selectStaticAndMoveToViewportCenter() {
+        selectEditorNode(staticId);
+        moveNodeToViewportCenter(outputBox, diagramBox, staticId);
+    }
+    // setEditorActionPromise(appliedSource.then(() => {
+    //     selectEditorNode(staticId);
+    //     moveNodeToViewportCenter(outputBox, diagramBox, staticId);
+    // }));
+    setEditorActionPromise(appliedSource.then(selectStaticAndMoveToViewportCenter));
 }
 
 export function insertDecisionWithTwoChoicesBefore() {
-  if (!state.selectedEditorNodeId)
-    return;
-  const graph = getEditorGraph();
-  const decisionId = getNextEditorId('Q_NEW', graph);
-  const appliedSource = applyEditorSource(buildDecisionWithTwoChoicesInsertedBeforeSource(graph, state.selectedEditorNodeId));
-  setEditorActionPromise(appliedSource.then(() => moveNodeToViewportCenter(outputBox, diagramBox, decisionId)));
+    if (!state.selectedEditorNodeId)
+        return;
+    const graph = getEditorGraph();
+    const decisionId = getNextEditorId('Q_NEW', graph);
+    const appliedSource = applyEditorSource(buildDecisionWithTwoChoicesInsertedBeforeSource(graph, state.selectedEditorNodeId));
+    function moveDecisionToViewportCenter() {
+        moveNodeToViewportCenter(outputBox, diagramBox, decisionId);
+    }
+    // setEditorActionPromise(appliedSource.then(() => moveNodeToViewportCenter(outputBox, diagramBox, decisionId)));
+    setEditorActionPromise(appliedSource.then(moveDecisionToViewportCenter));
 }

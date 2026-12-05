@@ -8,8 +8,11 @@ export const FilteredRouteViewChoice = { All: 'all', Downstream: 'downstream', O
 type FilteredRouteViewChoiceValue = (typeof FilteredRouteViewChoice)[keyof typeof FilteredRouteViewChoice];
 
 // A user's choice in the view menu: the menu has the focus and fires one change event.
-export async function chooseFilteredRouteView(choice: FilteredRouteViewChoiceValue) {
-    await executeAndWaitForRender(() => executeExpression(`(() => { const menu = document.getElementById('filteredRouteViewSelect'); menu.focus(); menu.value = '${choice}'; menu.dispatchEvent(new Event('change', { bubbles: true })); })()`));
+export async function selectFilteredRouteView(choice: FilteredRouteViewChoiceValue) {
+    function executeChoiceChange() {
+        return executeExpression(`(() => { const menu = document.getElementById('filteredRouteViewSelect'); menu.focus(); menu.value = '${choice}'; menu.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+    }
+    await executeAndWaitForRender(executeChoiceChange);
 }
 
 // Two paths and one decision.
@@ -33,7 +36,7 @@ export const FILTERED_ROUTE_VIEW_SOURCE = [
 
 export async function loadFilteredRouteViewSource(source: string = FILTERED_ROUTE_VIEW_SOURCE) {
     await resetEditorFixture();
-    await executeExpression(`showOpenedFile('/tmp/path-view.mmd', ${JSON.stringify(source)})`);
+    await executeExpression(`renderOpenedFile('/tmp/path-view.mmd', ${JSON.stringify(source)})`);
     // await waitMilliseconds(1000);
 }
 
@@ -52,7 +55,7 @@ export async function readErrorLog(): Promise<string> {
 }
 
 // Presses and releases the left mouse button at the center of the element.
-export async function clickButtonWithMouse(selector: string) {
+export async function dispatchMouseClickAndWaitForRender(selector: string) {
     // const center = JSON.parse(await executeExpression(`JSON.stringify((() => {
     const center: { x: number; y: number } = JSON.parse(await executeExpression<string>(`JSON.stringify((() => {
         const element = document.querySelector(${JSON.stringify(selector)});
@@ -62,10 +65,11 @@ export async function clickButtonWithMouse(selector: string) {
     })())`));
     // await send('Input.dispatchMouseEvent', { type: 'mousePressed', x: center.x, y: center.y, button: 'left', clickCount: 1 });
     // await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: center.x, y: center.y, button: 'left', clickCount: 1 });
-    await executeAndWaitForRender(async () => {
+    async function dispatchMousePressAndRelease() {
         await send('Input.dispatchMouseEvent', { type: 'mousePressed', x: center.x, y: center.y, button: 'left', clickCount: 1 });
         await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: center.x, y: center.y, button: 'left', clickCount: 1 });
-    });
+    }
+    await executeAndWaitForRender(dispatchMousePressAndRelease);
     // await waitMilliseconds(800);
 }
 

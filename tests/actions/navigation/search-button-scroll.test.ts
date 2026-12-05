@@ -5,11 +5,9 @@ import { registerBrowserHooks } from "../../browser-harness.ts";
 import { executeAndWaitForRender, waitForTwoFrames } from "../../cdp.ts";
 import { openEditorDrawer, selectEditorNode, setEditorSource, resetEditorFixture } from "../../editor-helpers.ts";
 import { dispatchClickWithMouse } from "../../filtered-route-view-helpers.ts";
-import { nodeIsInMainView, searchState, typeSearch } from "../../search-helpers.ts";
+import { isNodeInMainView, searchState, setSearchQuery } from "../../search-helpers.ts";
 
-registerBrowserHooks(import.meta.url, openEditorDrawer);
-
-// A chain of 60 blocks is much taller than the main view, so the first and the last block are never on screen together.
+// A chain of 60 blocks is taller than the main view.
 function buildTallSearchSource() {
     const lines = ["flowchart TD", '  B_N0["needle first"]'];
     for (let index = 1; index < 59; index++)
@@ -20,48 +18,59 @@ function buildTallSearchSource() {
     return lines.join("\n");
 }
 
-async function startTallSearch() {
+async function setUpTallSearch() {
     await resetEditorFixture();
     await setEditorSource(buildTallSearchSource());
     await selectEditorNode(null);
-    await typeSearch('');
-    await typeSearch('needle');
+    await setSearchQuery('');
+    await setSearchQuery('needle');
     // Check: the search shows the first match, and the second match is off screen.
     assert.equal((await searchState()).counter, '1 / 2');
-    assert.equal(await nodeIsInMainView('B_N0'), true);
-    assert.equal(await nodeIsInMainView('B_N59'), false);
+    assert.equal(await isNodeInMainView('B_N0'), true);
+    assert.equal(await isNodeInMainView('B_N59'), false);
 }
 
-async function clickSearchButtonAndSettle(selector: string) {
+async function dispatchSearchButtonClickAndSettle(selector: string) {
     // await dispatchClickWithMouse(selector);
     // A later drawing can undo the scroll, so look only after the newest drawing is on the page.
     // await waitMilliseconds(1500);
-    await executeAndWaitForRender(() => dispatchClickWithMouse(selector));
+    const dispatchClick = () => dispatchClickWithMouse(selector);
+    await executeAndWaitForRender(dispatchClick);
     await waitForTwoFrames();
 }
 
-test('test_search_next_button_scrolls_the_view_to_the_current_match', async () => {
-    await startTallSearch();
+async function assertSearchNextButtonScrollsTheViewToTheCurrentMatch() {
+    await setUpTallSearch();
     // Action: click > with the mouse.
-    await clickSearchButtonAndSettle('#searchNextBtn');
+    await dispatchSearchButtonClickAndSettle('#searchNextBtn');
     // Check: the second match is current and is on screen.
     assert.equal((await searchState()).counter, '2 / 2');
-    assert.equal(await nodeIsInMainView('B_N59'), true);
+    assert.equal(await isNodeInMainView('B_N59'), true);
     // Action: click > again, which goes back to the first match.
-    await clickSearchButtonAndSettle('#searchNextBtn');
+    await dispatchSearchButtonClickAndSettle('#searchNextBtn');
     assert.equal((await searchState()).counter, '1 / 2');
-    assert.equal(await nodeIsInMainView('B_N0'), true);
-});
+    assert.equal(await isNodeInMainView('B_N0'), true);
+}
 
-test('test_search_previous_button_scrolls_the_view_to_the_current_match', async () => {
-    await startTallSearch();
+async function assertSearchPreviousButtonScrollsTheViewToTheCurrentMatch() {
+    await setUpTallSearch();
     // Action: click < with the mouse.
-    await clickSearchButtonAndSettle('#searchPreviousBtn');
+    await dispatchSearchButtonClickAndSettle('#searchPreviousBtn');
     // Check: the last match is current and is on screen.
     assert.equal((await searchState()).counter, '2 / 2');
-    assert.equal(await nodeIsInMainView('B_N59'), true);
+    assert.equal(await isNodeInMainView('B_N59'), true);
     // Action: click < again, which goes back to the first match.
-    await clickSearchButtonAndSettle('#searchPreviousBtn');
+    await dispatchSearchButtonClickAndSettle('#searchPreviousBtn');
     assert.equal((await searchState()).counter, '1 / 2');
-    assert.equal(await nodeIsInMainView('B_N0'), true);
-});
+    assert.equal(await isNodeInMainView('B_N0'), true);
+}
+
+function main() {
+    registerBrowserHooks(import.meta.url, openEditorDrawer);
+    test('test_search_next_button_scrolls_the_view_to_the_current_match', assertSearchNextButtonScrollsTheViewToTheCurrentMatch);
+    test('test_search_previous_button_scrolls_the_view_to_the_current_match', assertSearchPreviousButtonScrollsTheViewToTheCurrentMatch);
+}
+
+if (import.meta.main) {
+    main();
+}

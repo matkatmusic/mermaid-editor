@@ -2,49 +2,59 @@ import { getNodeAlign } from './node-align.ts';
 import { CODE_BLOCK_STYLE } from './label-code.ts';
 import { buildSourceWithNodeProps, parsePropsLine } from './node-props.ts';
 import type { Alignment, Justification, NodeAlign } from './node-align.ts';
+import type { NodeProps } from './node-props.ts';
 
-// Mermaid (look "neo") draws a rectangle 16 px per side wider and 12 px per side higher than its label, and a hexagon 16 px per side wider and 35 px per side higher.
-// Every label gets a negative margin that takes all of that back except TEXT_PADDING, so a block is its text box plus TEXT_PADDING on each side.
-const TEXT_PADDING = 4;
-const MERMAID_PADDING_X = 16;
-const MERMAID_RECT_PADDING_Y = 12;
-const MERMAID_HEXAGON_PADDING_Y = 35;
-// Mermaid measures a label as 0 px high at the least, and the hexagon text sits off-centre when the margins push it below 0.
-// 11 px per side keeps a one-line label (24 px) at 2 px or more.
-const HEXAGON_LABEL_MARGIN_Y = 11;
-export const LABEL_MARGIN_X = MERMAID_PADDING_X - TEXT_PADDING;
-const RECT_LABEL_MARGIN = `-${MERMAID_RECT_PADDING_Y - TEXT_PADDING}px -${LABEL_MARGIN_X}px`;
-const HEXAGON_LABEL_MARGIN = `-${HEXAGON_LABEL_MARGIN_Y}px -${LABEL_MARGIN_X}px`;
-// The outer box of a block is its text box plus this much; node-size.test.ts and tests/node-size.test.ts pin both numbers.
-export const NODE_PADDING_WIDTH = 2 * TEXT_PADDING;
-export const NODE_PADDING_HEIGHT = 2 * TEXT_PADDING;
-// A hexagon decision is drawn this much higher than its text box, and its two points add this fraction of the outer height to the outer width.
-// Measured with tests/node-resize-hexagon.test.ts: outer width = text box width + NODE_PADDING_WIDTH + 4/7 * outer height.
-export const HEXAGON_PADDING_HEIGHT = 2 * (MERMAID_HEXAGON_PADDING_Y - HEXAGON_LABEL_MARGIN_Y);
+// Mermaid (neo look) draws a rectangle 16 px wider and 12 px higher per side, a hexagon 16 and 35.  Each label gets a negative margin that takes it all back except the text padding.  Hexagon label margin: 11 px per side keeps a one-line label at 2 px or more.
+function getBlockPaddings() {
+    return { textPadding: 4, mermaidPaddingX: 16, mermaidRectPaddingY: 12, mermaidHexagonPaddingY: 35, hexagonLabelMarginY: 11 };
+}
+export const LABEL_MARGIN_X = getBlockPaddings().mermaidPaddingX - getBlockPaddings().textPadding;
+function getRectLabelMargin() {
+    return `-${getBlockPaddings().mermaidRectPaddingY - getBlockPaddings().textPadding}px -${LABEL_MARGIN_X}px`;
+}
+function getHexagonLabelMargin() {
+    return `-${getBlockPaddings().hexagonLabelMarginY}px -${LABEL_MARGIN_X}px`;
+}
+// The outer box of a block is its text box plus this much; both test files pin both numbers.
+export const NODE_PADDING_WIDTH = 2 * getBlockPaddings().textPadding;
+export const NODE_PADDING_HEIGHT = 2 * getBlockPaddings().textPadding;
+// A hexagon is drawn this much higher than its text box; its points add this fraction of the outer height to the width.
+export const HEXAGON_PADDING_HEIGHT = 2 * (getBlockPaddings().mermaidHexagonPaddingY - getBlockPaddings().hexagonLabelMarginY);
 export const HEXAGON_POINTS_WIDTH_RATIO = 4 / 7;
 
-export type NodeSize = { id: string; width: number; height: number };
+export interface NodeSize { id: string; width: number; height: number }
 
-const FLEX_JUSTIFY_CONTENT: Record<Justification, string> = { left: 'flex-start', center: 'center', right: 'flex-end' };
-const FLEX_ALIGN_ITEMS: Record<Alignment, string> = { top: 'flex-start', center: 'center', bottom: 'flex-end' };
+function getFlexJustifyContent(): Record<Justification, string> {
+    return { left: 'flex-start', center: 'center', right: 'flex-end' };
+}
+function getFlexAlignItems(): Record<Alignment, string> {
+    return { top: 'flex-start', center: 'center', bottom: 'flex-end' };
+}
 
-const SIZE_LINE_PATTERN = /^%% ==size==: ([A-Za-z0-9_]+) (\d+) (\d+)$/;
-const DECLARATION_PATTERN = /^(\s*)([A-Za-z0-9_]+)(\[|\{\{)"(.*)"(\]|\}\})\s*$/;
-const DIAMOND_DECLARATION_PATTERN = /^(\s*[A-Za-z0-9_]+)\{"(.*)"\}\s*$/;
+function getSizeLinePattern() {
+    return /^%% ==size==: ([A-Za-z0-9_]+) (\d+) (\d+)$/;
+}
+function getDeclarationPattern() {
+    return /^(\s*)([A-Za-z0-9_]+)(\[|\{\{)"(.*)"(\]|\}\})\s*$/;
+}
+function getDiamondDeclarationPattern() {
+    return /^(\s*[A-Za-z0-9_]+)\{"(.*)"\}\s*$/;
+}
 
-// Mermaid cuts the spaces at the two ends of a label. A diamond has no size wrapper, so a div keeps its spaces.
+// Mermaid cuts the spaces at both ends of a label. A diamond has no size wrapper, so a div keeps them.
 function buildDiamondLineKeepingSpaces(line: string) {
-    const diamond = line.match(DIAMOND_DECLARATION_PATTERN);
+    const diamond = line.match(getDiamondDeclarationPattern());
     if (!diamond)
         return line;
     const [, declarationStart, label] = diamond;
-    if (label === label.trim())
+    const labelHasNoEdgeSpaces = label === label.trim();
+    if (labelHasNoEdgeSpaces)
         return line;
     return `${declarationStart}{"<div>${label}</div>"}`;
 }
 
 export function parseSizeLine(line: string): NodeSize | null {
-    const match = line.trim().match(SIZE_LINE_PATTERN);
+    const match = line.trim().match(getSizeLinePattern());
     if (!match)
         return null;
     return { id: match[1], width: Number(match[2]), height: Number(match[3]) };
@@ -73,76 +83,96 @@ export function buildSourceWithNodeSize(source: string, id: string, width: numbe
     return buildSourceWithNodeProps(source, id, { width, height });
 }
 
-// Only the render path uses this text. The wrapper makes Mermaid lay the node out at the stored size:
-// width is at least 25 "0" characters (ch) and height at least 2 text rows (lh); taller text grows the node.
-export function buildSourceWithSizeWrappers(source: string) {
-    const lines = source.split('\n');
+interface NodeLayoutProps {
+    sizes: Map<string, NodeSize>;
+    aligns: Map<string, NodeAlign>;
+    storedJustifications: Map<string, Justification | undefined>;
+}
+
+function addNodeSizeIfComplete(sizes: Map<string, NodeSize>, props: NodeProps) {
+    if (props.width === undefined)
+        return;
+    if (props.height === undefined)
+        return;
+    sizes.set(props.blockId, { id: props.blockId, width: props.width, height: props.height });
+}
+
+function collectNodeLayoutProps(lines: string[]): NodeLayoutProps {
     const sizes = new Map<string, NodeSize>();
-    // for (const line of lines) {
-    //     const size = parseSizeLine(line);
-    //     if (size)
-    //         sizes.set(size.id, size);
-    // }
     const aligns = new Map<string, NodeAlign>();
-    // for (const line of lines) {
-    //     const align = parseAlignLine(line);
-    //     if (align)
-    //         aligns.set(align.id, align);
-    // }
     const storedJustifications = new Map<string, Justification | undefined>();
     for (const line of lines) {
         const props = parsePropsLine(line);
         if (!props)
             continue;
-        const id = props.blockId;
-        storedJustifications.set(id, props.justification);
-        if (props.width !== undefined) {
-            if (props.height !== undefined)
-                sizes.set(id, { id, width: props.width, height: props.height });
-        }
-        aligns.set(id, getNodeAlign([line], id));
+        storedJustifications.set(props.blockId, props.justification);
+        addNodeSizeIfComplete(sizes, props);
+        aligns.set(props.blockId, getNodeAlign([line], props.blockId));
     }
+    return { sizes, aligns, storedJustifications };
+}
+
+function getLabelJustification(label: string, storedJustification: Justification | undefined): Justification {
+    // This label comes after buildSourceWithCodeTags, so a code fence is a code tag here.
+    const hasCodeBlock = label.includes(CODE_BLOCK_STYLE);
+    const defaultJustification = hasCodeBlock ? 'left' : 'center';
+    return storedJustification ?? defaultJustification;
+}
+
+function buildUnsizedLabelLine(declaration: RegExpMatchArray, labelMargin: string, justification: Justification) {
+    const [, indent, id, open, label, close] = declaration;
+    // Without a size line the label is as big as its text; only its line justification shows.
+    let style = `margin:${labelMargin}`;
+    // if (align) {
+    //     if (align.justification !== 'center')
+    //         style += `;text-align:${align.justification}`;
+    // }
+    if (justification !== 'center')
+        style += `;text-align:${justification}`;
+    return `${indent}${id}${open}"<div style='${style}'>${label}</div>"${close}`;
+}
+
+function getWrapperSize(size: NodeSize, isHexagon: boolean) {
+    if (isHexagon) {
+        const width = Number((size.width - NODE_PADDING_WIDTH - HEXAGON_POINTS_WIDTH_RATIO * size.height).toFixed(2));
+        return { width, height: size.height - HEXAGON_PADDING_HEIGHT };
+    }
+    return { width: size.width - NODE_PADDING_WIDTH, height: size.height - NODE_PADDING_HEIGHT };
+}
+
+function buildSizedLabelLine(declaration: RegExpMatchArray, size: NodeSize, align: NodeAlign | undefined, labelMargin: string, justification: Justification) {
+    const [, indent, id, open, label, close] = declaration;
+    const wrapperSize = getWrapperSize(size, open === '{{');
+    // const justification = align?.justification ?? 'center';
+    const alignment = align?.alignment ?? 'center';
+    const style = `display:flex;align-items:${getFlexAlignItems()[alignment]};justify-content:${getFlexJustifyContent()[justification]};width:max(${wrapperSize.width}px,25ch);min-height:max(${wrapperSize.height}px,2lh);white-space:normal;margin:${labelMargin}`;
+    const labelOpen = justification === 'center' ? '<div>' : `<div style='text-align:${justification}'>`;
+    return `${indent}${id}${open}"<div style='${style}'>${labelOpen}${label}</div></div>"${close}`;
+}
+
+function buildWrappedLine(line: string, layoutProps: NodeLayoutProps) {
+    const declaration = line.match(getDeclarationPattern());
+    if (!declaration) {
+        // wrappedLines.push(line);
+        return buildDiamondLineKeepingSpaces(line);
+    }
+    const [, , id, open, label] = declaration;
+    const labelMargin = open === '{{' ? getHexagonLabelMargin() : getRectLabelMargin();
+    const justification = getLabelJustification(label, layoutProps.storedJustifications.get(id));
+    const size = layoutProps.sizes.get(id);
+    if (!size)
+        return buildUnsizedLabelLine(declaration, labelMargin, justification);
+    return buildSizedLabelLine(declaration, size, layoutProps.aligns.get(id), labelMargin, justification);
+}
+
+// Only the render path uses this text. Each size wrapper has a width of at least 25 "0" characters and a height of at least 2 text rows.
+export function buildSourceWithSizeWrappers(source: string) {
+    const lines = source.split('\n');
     // if (sizes.size === 0 && aligns.size === 0)
     //     return source;
+    const layoutProps = collectNodeLayoutProps(lines);
     const wrappedLines: string[] = [];
-    for (const line of lines) {
-        const declaration = line.match(DECLARATION_PATTERN);
-        if (!declaration) {
-            // wrappedLines.push(line);
-            wrappedLines.push(buildDiamondLineKeepingSpaces(line));
-            continue;
-        }
-        const size = sizes.get(declaration[2]);
-        const align = aligns.get(declaration[2]);
-        const [, indent, id, open, label, close] = declaration;
-        const isHexagon = open === '{{';
-        const labelMargin = isHexagon ? HEXAGON_LABEL_MARGIN : RECT_LABEL_MARGIN;
-        // This label comes after buildSourceWithCodeTags, so a code fence is a code tag here.
-        const hasCodeBlock = label.includes(CODE_BLOCK_STYLE);
-        const justification = storedJustifications.get(id) ?? (hasCodeBlock ? 'left' : 'center');
-        if (!size) {
-            // Without a size line the label is as big as its text, so only the justification of its lines can show.
-            let style = `margin:${labelMargin}`;
-            // if (align) {
-            //     if (align.justification !== 'center')
-            //         style += `;text-align:${align.justification}`;
-            // }
-            if (justification !== 'center')
-                style += `;text-align:${justification}`;
-            wrappedLines.push(`${indent}${id}${open}"<div style='${style}'>${label}</div>"${close}`);
-            continue;
-        }
-        let wrapperWidth = size.width - NODE_PADDING_WIDTH;
-        let wrapperHeight = size.height - NODE_PADDING_HEIGHT;
-        if (isHexagon) {
-            wrapperWidth = Number((size.width - NODE_PADDING_WIDTH - HEXAGON_POINTS_WIDTH_RATIO * size.height).toFixed(2));
-            wrapperHeight = size.height - HEXAGON_PADDING_HEIGHT;
-        }
-        // const justification = align?.justification ?? 'center';
-        const alignment = align?.alignment ?? 'center';
-        const style = `display:flex;align-items:${FLEX_ALIGN_ITEMS[alignment]};justify-content:${FLEX_JUSTIFY_CONTENT[justification]};width:max(${wrapperWidth}px,25ch);min-height:max(${wrapperHeight}px,2lh);white-space:normal;margin:${labelMargin}`;
-        const labelOpen = justification === 'center' ? '<div>' : `<div style='text-align:${justification}'>`;
-        wrappedLines.push(`${indent}${id}${open}"<div style='${style}'>${labelOpen}${label}</div></div>"${close}`);
-    }
+    for (const line of lines)
+        wrappedLines.push(buildWrappedLine(line, layoutProps));
     return wrappedLines.join('\n');
 }

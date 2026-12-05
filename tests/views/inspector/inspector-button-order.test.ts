@@ -4,14 +4,14 @@ import { registerBrowserHooks } from "../../browser-harness.ts";
 import { executeExpression } from "../../cdp.ts";
 import { openEditorDrawer, resetEditorFixture, selectEditorNode, setEditorSource } from "../../editor-helpers.ts";
 
-registerBrowserHooks(import.meta.url, openEditorDrawer);
-
-const SOURCE = 'flowchart TD\n  B_A["A"]\n  Q_ASK{"Ask?"}\n  Q_CHOICE_ASK_YES["yes"]\n  B_END["end"]\n  B_A --> Q_ASK\n  Q_ASK --> Q_CHOICE_ASK_YES\n  Q_CHOICE_ASK_YES --> B_END';
+// Disabled with the tests below: top-level code is not allowed. Re-enable inside a describe() block.
+// registerBrowserHooks(import.meta.url, openEditorDrawer);
 
 // The shown buttons of the picture button row, from left to right.
 async function listShownButtonsLeftToRight(nodeId: string): Promise<string[]> {
+    const source = 'flowchart TD\n  B_A["A"]\n  Q_ASK{"Ask?"}\n  Q_CHOICE_ASK_YES["yes"]\n  B_END["end"]\n  B_A --> Q_ASK\n  Q_ASK --> Q_CHOICE_ASK_YES\n  Q_CHOICE_ASK_YES --> B_END';
     await resetEditorFixture();
-    await setEditorSource(SOURCE);
+    await setEditorSource(source);
     await selectEditorNode(nodeId);
     return JSON.parse(await executeExpression<string>(`JSON.stringify([...document.querySelectorAll('#nodeInspectorButtonsRow button')]
         .filter((button) => button.getClientRects().length > 0)

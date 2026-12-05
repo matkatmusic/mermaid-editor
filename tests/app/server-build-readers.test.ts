@@ -3,39 +3,70 @@ import assert from "node:assert/strict";
 import { mkdtempSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { buildViewerBundle } from "../../source/app/server.ts";
+import { buildViewerBundle } from "../../source/app/server-build.ts";
 
-const SERVER_MODULE_PATH = join(import.meta.dirname, "..", "..", "source", "app", "server.ts");
+interface ReaderResults {
+    isBuilding: boolean;
+    replyCount: number;
+    wrongReplies: (number | string)[];
+}
 
-// Each server start builds the bundle again while pages of other servers read it.
-test("test_a_reader_gets_only_full_viewer_bundles_while_the_bundle_is_built_again", { timeout: 120_000 }, async () => {
+function getServerModulePath(): string {
+    return join(import.meta.dirname, "..", "..", "source", "app", "server-build.ts");
+}
+
+function createBundleServer(bundlePath: string) {
+    function sendBundleResponse() {
+        return new Response(Bun.file(bundlePath));
+    }
+    return Bun.serve({ port: 0, fetch: sendBundleResponse });
+}
+
+function spawnRepeatedBundleBuilds(bundlePath: string) {
+    const serverModulePath = JSON.stringify(getServerModulePath());
+    const buildScript = `import { buildViewerBundle } from ${serverModulePath}; for (let i = 0; i < 200; i++) buildViewerBundle(${JSON.stringify(bundlePath)});`;
+    return Bun.spawn(["bun", "-e", buildScript]);
+}
+
+async function fetchReplyLength(port: number): Promise<number | string> {
+    try {
+        const response = await fetch(`http://localhost:${port}`, { signal: AbortSignal.timeout(5000) });
+        const body = await response.arrayBuffer();
+        return body.byteLength;
+    }
+    catch (error) {
+        return (error as Error).name;
+    }
+}
+
+async function readBundleWhileBuilding(port: number, fullLength: number, results: ReaderResults) {
+    while (results.isBuilding) {
+        const replyLength = await fetchReplyLength(port);
+        results.replyCount++;
+        if (replyLength !== fullLength)
+            results.wrongReplies.push(replyLength);
+    }
+}
+
+async function assertReadersGetOnlyFullViewerBundlesWhileBuilding() {
     // Step: one full bundle in its own folder, served over HTTP as the page gets viewer.js.
     const bundlePath = join(mkdtempSync(join(tmpdir(), "viewer-bundle-")), "viewer.js");
     buildViewerBundle(bundlePath);
     const fullLength = statSync(bundlePath).size;
-    using server = Bun.serve({ port: 0, fetch: () => new Response(Bun.file(bundlePath)) });
+    using server = createBundleServer(bundlePath);
     // Step: a second process builds the bundle 200 times.
-    const buildScript = `import { buildViewerBundle } from ${JSON.stringify(SERVER_MODULE_PATH)}; for (let i = 0; i < 200; i++) buildViewerBundle(${JSON.stringify(bundlePath)});`;
-    const builder = Bun.spawn(["bun", "-e", buildScript]);
-    // Step: four loops read the bundle while the builds run, and keep each reply that is not a full bundle.
-    let isBuilding = true;
-    let replyCount = 0;
-    const wrongReplies: (number | string)[] = [];
-    async function readBundleWhileBuilding() {
-        while (isBuilding) {
-            const replyLength = await fetch(`http://localhost:${server.port}`, { signal: AbortSignal.timeout(5000) })
-                .then((response) => response.arrayBuffer())
-                .then((body) => body.byteLength, (error: Error) => error.name);
-            replyCount++;
-            if (replyLength !== fullLength)
-                wrongReplies.push(replyLength);
-        }
-    }
-    const readers = [readBundleWhileBuilding(), readBundleWhileBuilding(), readBundleWhileBuilding(), readBundleWhileBuilding()];
+    const builder = spawnRepeatedBundleBuilds(bundlePath);
+    // Step: four loops read the bundle during the builds and keep each wrong reply.
+    const results: ReaderResults = { isBuilding: true, replyCount: 0, wrongReplies: [] };
+    const port = server.port!;
+    const readers = [readBundleWhileBuilding(port, fullLength, results), readBundleWhileBuilding(port, fullLength, results), readBundleWhileBuilding(port, fullLength, results), readBundleWhileBuilding(port, fullLength, results)];
     const builderExitCode = await builder.exited;
-    isBuilding = false;
+    results.isBuilding = false;
     await Promise.all(readers);
-    console.log("replies", replyCount, "not full", wrongReplies.length);
+    console.log("replies", results.replyCount, "not full", results.wrongReplies.length);
     assert.equal(builderExitCode, 0);
-    assert.deepEqual(wrongReplies, []);
-});
+    assert.deepEqual(results.wrongReplies, []);
+}
+
+// Each server start builds the bundle again while pages of other servers read it.
+test("test_a_reader_gets_only_full_viewer_bundles_while_the_bundle_is_built_again", { timeout: 120_000 }, assertReadersGetOnlyFullViewerBundlesWhileBuilding);

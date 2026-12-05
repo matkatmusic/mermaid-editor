@@ -5,16 +5,25 @@ import { join } from "node:path";
 import { SERVER_PORT, registerBrowserHooks } from "../../browser-harness.ts";
 import { executeExpression, waitForExpression } from "../../cdp.ts";
 import { setEditorSource } from "../../editor-helpers.ts";
-import { patchMermaidScript } from "../../../source/app/mermaid-script.ts";
+import { replaceMermaidSettingsReader } from "../../../source/app/mermaid-script.ts";
 
-const librarySource = readFileSync(join(process.cwd(), "node_modules/mermaid/dist/mermaid.min.js"), "utf8");
-const smallDiagram = readFileSync(join(process.cwd(), "..", "diagrams", "say-something-or-let-it-go.mmd"), "utf8");
+type ThemeName = "dark" | "light";
 
-const DARK_COLORS = { primaryColor: "#ececff", nodeBkg: "#ececff", mainBkg: "#ececff", primaryTextColor: "#000", nodeTextColor: "#000", primaryBorderColor: "#9370db", nodeBorder: "#9370db" };
-const THEMES = {
-    dark: { theme: "dark", themeVariables: DARK_COLORS },
-    light: { theme: "default", themeVariables: {} },
-};
+function readLibrarySource() {
+    return readFileSync(join(process.cwd(), "node_modules/mermaid/dist/mermaid.min.js"), "utf8");
+}
+
+function readSmallDiagram() {
+    return readFileSync(join(process.cwd(), "..", "diagrams", "say-something-or-let-it-go.mmd"), "utf8");
+}
+
+function getThemes() {
+    const darkColors = { primaryColor: "#ececff", nodeBkg: "#ececff", mainBkg: "#ececff", primaryTextColor: "#000", nodeTextColor: "#000", primaryBorderColor: "#9370db", nodeBorder: "#9370db" };
+    return {
+        dark: { theme: "dark", themeVariables: darkColors },
+        light: { theme: "default", themeVariables: {} },
+    };
+}
 
 // Class lines, decisions, line breaks, code marks and arrow labels, as in the user's large diagrams.
 function buildLargeDiagram(stepCount: number) {
@@ -31,8 +40,9 @@ function buildLargeDiagram(stepCount: number) {
     return lines.join("\n");
 }
 
-// Loads the library as the editor gets it from the server, and the library file as installed, next to each other.
+// Loads the library as served and as installed, side by side.
 async function loadBothLibraries() {
+    const librarySource = readLibrarySource();
     const servedSource = await (await fetch(`http://localhost:${SERVER_PORT}/mermaid.min.js`)).text();
     await executeExpression(`(() => {
         const pageMermaid = globalThis.mermaid;
@@ -58,8 +68,8 @@ async function readDrawingText(diagram: string) {
     return executeExpression<string>("window.drawingText");
 }
 
-async function drawWith(library: "installed" | "served", drawingText: string, theme: keyof typeof THEMES) {
-    const options = { startOnLoad: false, suppressErrorRendering: true, maxTextSize: 1000000, maxEdges: 1500, flowchart: { wrappingWidth: 600, minNodeWidth: 0 }, ...THEMES[theme] };
+async function renderWith(library: "installed" | "served", drawingText: string, theme: ThemeName) {
+    const options = { startOnLoad: false, suppressErrorRendering: true, maxTextSize: 1000000, maxEdges: 1500, flowchart: { wrappingWidth: 600, minNodeWidth: 0 }, ...getThemes()[theme] };
     return executeExpression<string>(`(async () => {
         window.bothLibraries.${library}.initialize(${JSON.stringify(options)});
         return (await window.bothLibraries.${library}.render("keptSettingsCheck", ${JSON.stringify(drawingText)})).svg;
@@ -70,59 +80,68 @@ function readSettingsOf(library: "installed" | "served") {
     return executeExpression<string>(`JSON.stringify(window.bothLibraries.${library}.mermaidAPI.getConfig(), (key, value) => typeof value === "function" ? value.toString() : value)`);
 }
 
-async function assertSameDrawing(drawingText: string, theme: keyof typeof THEMES) {
-    const installedDrawing = await drawWith("installed", drawingText, theme);
-    const servedDrawing = await drawWith("served", drawingText, theme);
+async function assertSameDrawing(drawingText: string, theme: ThemeName) {
+    const installedDrawing = await renderWith("installed", drawingText, theme);
+    const servedDrawing = await renderWith("served", drawingText, theme);
     assert.ok(installedDrawing.includes("flowchart-"), installedDrawing.slice(0, 200));
     assert.equal(servedDrawing, installedDrawing);
     assert.equal(await readSettingsOf("served"), await readSettingsOf("installed"));
 }
 
-registerBrowserHooks(import.meta.url, loadBothLibraries);
-
-test("test_the_server_sends_mermaid_with_the_kept_settings_reader_and_asks_the_browser_to_check_again", async () => {
+async function assertServerSendsMermaidWithKeptSettingsReaderAndAsksBrowserToCheckAgain() {
     const response = await fetch(`http://localhost:${SERVER_PORT}/mermaid.min.js`);
-    assert.equal(await response.text(), patchMermaidScript(librarySource));
+    assert.equal(await response.text(), replaceMermaidSettingsReader(readLibrarySource()));
     assert.equal(response.headers.get("Cache-Control"), "no-cache");
-});
+}
 
-test("test_a_small_diagram_draws_the_same_with_the_kept_settings_in_dark_and_light", async () => {
-    const drawingText = await readDrawingText(smallDiagram);
+async function assertSmallDiagramDrawsTheSameWithKeptSettingsInDarkAndLight() {
+    const drawingText = await readDrawingText(readSmallDiagram());
     await assertSameDrawing(drawingText, "dark");
     await assertSameDrawing(drawingText, "light");
-});
+}
 
-test("test_a_large_diagram_draws_the_same_with_the_kept_settings_in_dark_and_light", async () => {
+async function assertLargeDiagramDrawsTheSameWithKeptSettingsInDarkAndLight() {
     const drawingText = await readDrawingText(buildLargeDiagram(30));
     assert.ok(drawingText?.includes("B_31"), String(drawingText).slice(0, 200));
     await assertSameDrawing(drawingText, "dark");
     await assertSameDrawing(drawingText, "light");
-});
+}
 
-const READ_ARROW_COLOR = "getComputedStyle(document.querySelector('#diagram path.flowchart-link')).stroke";
-const READ_MERMAID_THEME = "mermaid.mermaidAPI.getConfig().theme";
-const CLICK_THEME_BUTTON = "document.getElementById('lightDarkModeBtn').click()";
+async function assertDarkLightButtonChangesSettingsOfNextDrawing() {
+    const readArrowColor = "getComputedStyle(document.querySelector('#diagram path.flowchart-link')).stroke";
+    const readMermaidTheme = "mermaid.mermaidAPI.getConfig().theme";
+    const clickThemeButton = "document.getElementById('lightDarkModeBtn').click()";
+    await setEditorSource(readSmallDiagram());
+    const darkArrowColor = await executeExpression<string>(readArrowColor);
+    assert.equal(await executeExpression(readMermaidTheme), "dark");
+    await executeExpression(clickThemeButton);
+    await waitForExpression(`${readArrowColor} !== ${JSON.stringify(darkArrowColor)}`);
+    assert.equal(await executeExpression(readMermaidTheme), "default");
+    await executeExpression(clickThemeButton);
+    await waitForExpression(`${readArrowColor} === ${JSON.stringify(darkArrowColor)}`);
+    assert.equal(await executeExpression(readMermaidTheme), "dark");
+}
 
-test("test_the_dark_light_button_changes_the_settings_of_the_next_drawing", async () => {
-    await setEditorSource(smallDiagram);
-    const darkArrowColor = await executeExpression<string>(READ_ARROW_COLOR);
-    assert.equal(await executeExpression(READ_MERMAID_THEME), "dark");
-    await executeExpression(CLICK_THEME_BUTTON);
-    await waitForExpression(`${READ_ARROW_COLOR} !== ${JSON.stringify(darkArrowColor)}`);
-    assert.equal(await executeExpression(READ_MERMAID_THEME), "default");
-    await executeExpression(CLICK_THEME_BUTTON);
-    await waitForExpression(`${READ_ARROW_COLOR} === ${JSON.stringify(darkArrowColor)}`);
-    assert.equal(await executeExpression(READ_MERMAID_THEME), "dark");
-});
-
-const READ_NODE_FONT_SIZE = "getComputedStyle(document.querySelector('#diagram .node .nodeLabel')).fontSize";
-
-test("test_a_font_size_setting_in_the_diagram_text_holds_for_its_own_drawing_only", async () => {
+async function assertFontSizeSettingInDiagramTextHoldsForItsOwnDrawingOnly() {
+    const readNodeFontSize = "getComputedStyle(document.querySelector('#diagram .node .nodeLabel')).fontSize";
     const plainDiagram = 'flowchart TD\n  B_A["One block"]';
     await setEditorSource(plainDiagram);
-    const usualFontSize = await executeExpression<string>(READ_NODE_FONT_SIZE);
+    const usualFontSize = await executeExpression<string>(readNodeFontSize);
     await setEditorSource('%%{init: {"themeVariables": {"fontSize": "31px"}}}%%\n' + plainDiagram);
-    assert.equal(await executeExpression(READ_NODE_FONT_SIZE), "31px");
+    assert.equal(await executeExpression(readNodeFontSize), "31px");
     await setEditorSource(plainDiagram + '\n  B_B["Another block"]');
-    assert.equal(await executeExpression(READ_NODE_FONT_SIZE), usualFontSize);
-});
+    assert.equal(await executeExpression(readNodeFontSize), usualFontSize);
+}
+
+function main() {
+    registerBrowserHooks(import.meta.url, loadBothLibraries);
+    test("test_the_server_sends_mermaid_with_the_kept_settings_reader_and_asks_the_browser_to_check_again", assertServerSendsMermaidWithKeptSettingsReaderAndAsksBrowserToCheckAgain);
+    test("test_a_small_diagram_draws_the_same_with_the_kept_settings_in_dark_and_light", assertSmallDiagramDrawsTheSameWithKeptSettingsInDarkAndLight);
+    test("test_a_large_diagram_draws_the_same_with_the_kept_settings_in_dark_and_light", assertLargeDiagramDrawsTheSameWithKeptSettingsInDarkAndLight);
+    test("test_the_dark_light_button_changes_the_settings_of_the_next_drawing", assertDarkLightButtonChangesSettingsOfNextDrawing);
+    test("test_a_font_size_setting_in_the_diagram_text_holds_for_its_own_drawing_only", assertFontSizeSettingInDiagramTextHoldsForItsOwnDrawingOnly);
+}
+
+if (import.meta.main) {
+    main();
+}

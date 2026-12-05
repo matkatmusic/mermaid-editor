@@ -12,40 +12,65 @@ export function findNetworkHost(mountTable: string, path: string): string | null
         const volume = line.match(/^\/\/(?:[^@/]*@)?([^/]+)\/.* on (.+) \((?:smbfs|afpfs)[,)]/);
         if (!volume)
             continue;
-        if (path.startsWith(volume[2]! + "/"))
+        const isPathOnVolume = path.startsWith(volume[2]! + "/");
+        if (isPathOnVolume)
             return volume[1]!;
     }
     return null;
 }
 
 // dns-sd never ends by itself, so it is stopped after it had time to answer.
-async function runDnsSdForTwoSeconds(dnsSdArguments: string[]) {
+async function executeDnsSdForTwoSeconds(dnsSdArguments: string[]) {
     const search = Bun.spawn(["dns-sd", ...dnsSdArguments], { stdout: "pipe", timeout: 2000 });
     return new Response(search.stdout).text();
 }
 
-// The name that a computer announces, for example "Matkat’s MacBook Pro". The host is the answer when no computer announces it.
-export async function findDeviceName(host: string, runDnsSd: RunDnsSd = runDnsSdForTwoSeconds): Promise<string> {
+function findAnnouncedNames(browseOutput: string): string[] {
+    const names: string[] = [];
+    for (const announcement of browseOutput.matchAll(/\sAdd\s.*\s_smb\._tcp\.\s+(.+)$/gm)) {
+        const announcedName = announcement[1]!.trim();
+        names.push(announcedName);
+    }
+    return names;
+}
+
+function isReachedAtHost(resolveOutput: string, hostLabel: string): boolean {
+    const lowerCaseResolveOutput = resolveOutput.toLowerCase();
+    return lowerCaseResolveOutput.includes(`can be reached at ${hostLabel.toLowerCase()}.local.:`);
+}
+
+// The name that a computer announces, for example "Matkat’s MacBook Pro". Without an announcement, the host is the answer.
+export async function findDeviceName(host: string, runDnsSd: RunDnsSd = executeDnsSdForTwoSeconds): Promise<string> {
     const hostLabel = decodeURIComponent(host.replace(/(\._(smb|afpovertcp)\._tcp)?\.local\.?$/, ""));
     const browseOutput = await runDnsSd(["-B", "_smb._tcp", "local"]);
-    const names = [...browseOutput.matchAll(/\sAdd\s.*\s_smb\._tcp\.\s+(.+)$/gm)].map((line) => line[1]!.trim());
-    if (names.includes(hostLabel))
+    const names = findAnnouncedNames(browseOutput);
+    const isHostAnnounced = names.includes(hostLabel);
+    if (isHostAnnounced)
         return hostLabel;
     for (const name of new Set(names)) {
         const resolveOutput = await runDnsSd(["-L", name, "_smb._tcp", "local"]);
-        if (resolveOutput.toLowerCase().includes(`can be reached at ${hostLabel.toLowerCase()}.local.:`))
+        const isNameReachableAtHost = isReachedAtHost(resolveOutput, hostLabel);
+        if (isNameReachableAtHost)
             return name;
     }
     return host;
 }
 
-const deviceNamesByHost = new Map<string, string>();
+class DeviceNameCache {
+    private static instance = new DeviceNameCache();
+    public deviceNamesByHost = new Map<string, string>();
+    private constructor() {}
+    public static getInstance(): DeviceNameCache {
+        return DeviceNameCache.instance;
+    }
+}
 
 // Every edit saves the file, so the slow name search runs one time for each host.
 export async function getDeviceHeaders(path: string, mountTable: string, runDnsSd?: RunDnsSd): Promise<Record<string, string>> {
     const host = findNetworkHost(mountTable, path);
     if (host === null)
         return {};
+    const deviceNamesByHost = DeviceNameCache.getInstance().deviceNamesByHost;
     let deviceName = deviceNamesByHost.get(host);
     if (deviceName === undefined) {
         deviceName = await findDeviceName(host, runDnsSd);

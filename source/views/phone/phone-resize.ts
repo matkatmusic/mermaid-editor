@@ -1,21 +1,28 @@
-const phoneWorkspace = document.getElementById('phoneWorkspace')!;
-const phoneResizeHandle = document.getElementById('phoneResizeHandle')!;
+export function installPhoneResizeHandle(): void {
+    const phoneWorkspace = document.getElementById('phoneWorkspace')!;
+    const phoneResizeHandle = document.getElementById('phoneResizeHandle')!;
+    function launchDrag(event: MouseEvent): void {
+        launchPhoneResizeDrag(phoneWorkspace, event);
+    }
+    phoneResizeHandle.addEventListener('mousedown', launchDrag);
+}
 
-function startPhoneResizeDrag(event: MouseEvent) {
+function launchPhoneResizeDrag(phoneWorkspace: HTMLElement, event: MouseEvent): void {
     event.preventDefault();
     const startX = event.clientX;
     const startWidth = phoneWorkspace.getBoundingClientRect().width;
-    function resizePhoneWithMouse(moveEvent: MouseEvent) {
-        // The CSS limits of the phone view hold this width in range.
-        phoneWorkspace.style.width = `${startWidth + startX - moveEvent.clientX}px`;
-        // The main diagram area changed its width, so its parts draw again as after a window resize.
-        window.dispatchEvent(new Event('resize'));
-    }
-    function stopPhoneResizeDrag() {
-        document.removeEventListener('mousemove', resizePhoneWithMouse);
-        document.removeEventListener('mouseup', stopPhoneResizeDrag);
-    }
-    document.addEventListener('mousemove', resizePhoneWithMouse);
-    document.addEventListener('mouseup', stopPhoneResizeDrag);
+    const moveDrag = (moveEvent: MouseEvent) => setPhoneWorkspaceWidth(phoneWorkspace, startWidth + startX - moveEvent.clientX);
+    const stopDrag = () => {
+        document.removeEventListener('mousemove', moveDrag);
+        document.removeEventListener('mouseup', stopDrag);
+    };
+    document.addEventListener('mousemove', moveDrag);
+    document.addEventListener('mouseup', stopDrag);
 }
-phoneResizeHandle.addEventListener('mousedown', startPhoneResizeDrag);
+
+function setPhoneWorkspaceWidth(phoneWorkspace: HTMLElement, width: number): void {
+    // The CSS limits of the phone view hold this width in range.
+    phoneWorkspace.style.width = `${width}px`;
+    // The main diagram area changed its width, so its parts draw again as after a window resize.
+    window.dispatchEvent(new Event('resize'));
+}

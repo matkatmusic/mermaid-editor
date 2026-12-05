@@ -3,12 +3,10 @@ import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../../browser-harness.ts";
 import { executeExpression, send } from "../../cdp.ts";
 import { openEditorDrawer, resetEditorFixture, selectEditorNode, setEditorSource } from "../../editor-helpers.ts";
-import { clickNodeWithMouse, Modifier } from "../../real-input.ts";
+import { dispatchMouseClickOnNode, Modifier } from "../../real-input.ts";
 
-registerBrowserHooks(import.meta.url, openEditorDrawer);
-
-const SOURCE = 'flowchart TD\n  B_A["A"]\n  Q_ASK{"Ask?"}\n  Q_CHOICE_ASK_YES["yes"]\n  B_END["end"]\n  B_A --> Q_ASK\n  Q_ASK --> Q_CHOICE_ASK_YES\n  Q_CHOICE_ASK_YES --> B_END';
-const LOOSE_BLOCKS = 'flowchart TD\n  B_A["A"]\n  B_B["B"]\n  B_C["C"]';
+// Disabled with the tests below: top-level code is not allowed.
+// registerBrowserHooks(import.meta.url, openEditorDrawer);
 
 // The shown buttons and divider lines of a button row, from left to right; "|" is a divider line.
 function listShownRowParts(rowId: string): Promise<string[]> {
@@ -19,21 +17,23 @@ function listShownRowParts(rowId: string): Promise<string[]> {
 }
 
 async function listSingleRowParts(nodeId: string) {
+    const source = 'flowchart TD\n  B_A["A"]\n  Q_ASK{"Ask?"}\n  Q_CHOICE_ASK_YES["yes"]\n  B_END["end"]\n  B_A --> Q_ASK\n  Q_ASK --> Q_CHOICE_ASK_YES\n  Q_CHOICE_ASK_YES --> B_END';
     await resetEditorFixture();
-    await setEditorSource(SOURCE);
+    await setEditorSource(source);
     await selectEditorNode(nodeId);
     return listShownRowParts("nodeInspectorButtonsRow");
 }
 
 async function listMultiRowParts(...nodeIds: string[]) {
     await send("Emulation.setDeviceMetricsOverride", { width: 1500, height: 1000, deviceScaleFactor: 1, mobile: false });
+    const looseBlocks = 'flowchart TD\n  B_A["A"]\n  B_B["B"]\n  B_C["C"]';
     await resetEditorFixture();
-    await setEditorSource(LOOSE_BLOCKS);
+    await setEditorSource(looseBlocks);
     await executeExpression("render()");
     const [firstId, ...moreIds] = nodeIds;
-    await clickNodeWithMouse(firstId!);
+    await dispatchMouseClickOnNode(firstId!);
     for (const id of moreIds)
-        await clickNodeWithMouse(id, Modifier.Meta);
+        await dispatchMouseClickOnNode(id, Modifier.Meta);
     return listShownRowParts("multiNodeButtons");
 }
 

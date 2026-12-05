@@ -1,19 +1,19 @@
-import { test } from "node:test";
+import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../../browser-harness.ts";
 import { executeExpression, send, waitMilliseconds } from "../../cdp.ts";
 import { openEditorDrawer, resetEditorFixture, setEditorSource } from "../../editor-helpers.ts";
-import { clickNodeWithMouse, getHighlightedNodeIds, KeyName, Modifier, pressKey } from "../../real-input.ts";
+import { dispatchMouseClickOnNode, getHighlightedNodeIds, KeyName, Modifier, dispatchKeyPress } from "../../real-input.ts";
 
-registerBrowserHooks(import.meta.url, openEditorDrawer);
-
-const SOURCE = 'flowchart TD\n  B_A["Alpha"]\n  B_B["Beta"]\n  B_A --> B_B';
+function getTwoBlocksSource(): string {
+    return 'flowchart TD\n  B_A["Alpha"]\n  B_B["Beta"]\n  B_A --> B_B';
+}
 
 async function selectBlockAndTypeBadName() {
     await resetEditorFixture();
-    await setEditorSource(SOURCE);
+    await setEditorSource(getTwoBlocksSource());
     // await waitMilliseconds(500);
-    await clickNodeWithMouse("B_A");
+    await dispatchMouseClickOnNode("B_A");
     // await waitMilliseconds(300);
     await executeExpression("(() => { const box = document.getElementById('nodeNameInput'); box.focus(); box.select(); })()");
     await send("Input.insertText", { text: "bad-name" });
@@ -37,35 +37,45 @@ async function assertSelectionStayedWithErrorAndNotice() {
     assert.equal(notice.text, "Fix the bad Node Name first.");
 }
 
-test("test_click_on_another_node_is_refused_while_the_node_name_is_invalid", async () => {
+async function assertClickOnAnotherNodeIsRefusedWhileTheNodeNameIsInvalid() {
     await selectBlockAndTypeBadName();
-    await clickNodeWithMouse("B_B");
+    await dispatchMouseClickOnNode("B_B");
     await assertSelectionStayedWithErrorAndNotice();
-});
+}
 
-test("test_cmd_click_on_another_node_is_refused_while_the_node_name_is_invalid", async () => {
+async function assertCmdClickOnAnotherNodeIsRefusedWhileTheNodeNameIsInvalid() {
     await selectBlockAndTypeBadName();
-    await clickNodeWithMouse("B_B", Modifier.Meta);
+    await dispatchMouseClickOnNode("B_B", Modifier.Meta);
     await assertSelectionStayedWithErrorAndNotice();
-});
+}
 
-test("test_arrow_key_is_refused_while_the_node_name_is_invalid", async () => {
+async function assertArrowKeyIsRefusedWhileTheNodeNameIsInvalid() {
     await selectBlockAndTypeBadName();
     // Step: a refused click leaves the focus on the page, where the arrow keys work.
-    await clickNodeWithMouse("B_B");
+    await dispatchMouseClickOnNode("B_B");
     await executeExpression("document.getElementById('inspectorNotice').hidden = true");
-    await pressKey(KeyName.ArrowDown);
+    await dispatchKeyPress(KeyName.ArrowDown);
     await assertSelectionStayedWithErrorAndNotice();
-});
+}
 
-test("test_click_on_another_node_works_again_after_the_name_is_fixed", async () => {
+async function assertClickOnAnotherNodeWorksAgainAfterTheNameIsFixed() {
     await selectBlockAndTypeBadName();
-    await clickNodeWithMouse("B_B");
+    await dispatchMouseClickOnNode("B_B");
     await executeExpression("(() => { const box = document.getElementById('nodeNameInput'); box.focus(); box.select(); })()");
     await send("Input.insertText", { text: "GOOD" });
-    await pressKey(KeyName.Enter);
+    await dispatchKeyPress(KeyName.Enter);
     await executeExpression("window.editorActionPromise");
     // await waitMilliseconds(300);
-    await clickNodeWithMouse("B_B");
+    await dispatchMouseClickOnNode("B_B");
     assert.equal(await executeExpression("selectedEditorNodeId"), "B_B");
-});
+}
+
+function registerNameInvalidKeepsSelectionTests() {
+    registerBrowserHooks(import.meta.url, openEditorDrawer);
+    test("test_click_on_another_node_is_refused_while_the_node_name_is_invalid", assertClickOnAnotherNodeIsRefusedWhileTheNodeNameIsInvalid);
+    test("test_cmd_click_on_another_node_is_refused_while_the_node_name_is_invalid", assertCmdClickOnAnotherNodeIsRefusedWhileTheNodeNameIsInvalid);
+    test("test_arrow_key_is_refused_while_the_node_name_is_invalid", assertArrowKeyIsRefusedWhileTheNodeNameIsInvalid);
+    test("test_click_on_another_node_works_again_after_the_name_is_fixed", assertClickOnAnotherNodeWorksAgainAfterTheNameIsFixed);
+}
+
+describe("name invalid keeps selection", registerNameInvalidKeepsSelectionTests);

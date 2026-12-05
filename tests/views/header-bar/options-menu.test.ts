@@ -1,76 +1,75 @@
-import { test } from "node:test";
+import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../../browser-harness.ts";
 import { executeExpression, waitForExpression } from "../../cdp.ts";
 import { resetEditorFixture } from "../../editor-helpers.ts";
 import { dispatchClickWithMouse } from "../../filtered-route-view-helpers.ts";
 
-registerBrowserHooks(import.meta.url);
-
 // const OPTION_IDS = ["functionsOnlyToggle", "copyIdOnSelectToggle", "exportAllPathsBtn"];
-const OPTION_IDS = ["functionsOnlyToggle", "exportAllPathsBtn"];
-const IS_MENU_OPEN = "document.getElementById('viewOptionsMenu').open";
+function getOptionIds(): string[] {
+    return ["functionsOnlyToggle", "exportAllPathsBtn"];
+}
 
-async function startWithTheMenuClosed() {
+function getIsMenuOpenExpression(): string {
+    return "document.getElementById('viewOptionsMenu').open";
+}
+
+async function resetEditorWithTheMenuClosed() {
     await resetEditorFixture();
-    await executeExpression(`${IS_MENU_OPEN} = false`);
+    await executeExpression(`${getIsMenuOpenExpression()} = false`);
 }
 
 async function openTheMenuWithTheMouse() {
     await dispatchClickWithMouse("#viewOptionsBtn");
-    await waitForExpression(IS_MENU_OPEN);
+    await waitForExpression(getIsMenuOpenExpression());
 }
 
 async function readShownOptionIds(): Promise<string[]> {
     return JSON.parse(await executeExpression<string>("JSON.stringify([...document.querySelectorAll('#viewOptionsMenuItems input, #viewOptionsMenuItems button')].filter((each) => each.checkVisibility()).map((each) => each.id))"));
 }
 
-test("test_the_header_shows_only_the_options_button_while_the_options_menu_is_closed", async () => {
-    await startWithTheMenuClosed();
+async function assertHeaderShowsOnlyTheOptionsButtonWhileTheMenuIsClosed() {
+    await resetEditorWithTheMenuClosed();
     assert.equal(await executeExpression("document.getElementById('viewOptionsMenu').parentElement.id"), "header");
     assert.equal(await executeExpression("document.getElementById('viewOptionsBtn').textContent"), "Options");
     assert.deepEqual(await readShownOptionIds(), []);
-});
-
-test("test_the_options_menu_has_no_copy_id_item", async () => {
-    await startWithTheMenuClosed();
-    assert.equal(await executeExpression("document.getElementById('viewOptionsMenuItems').textContent.includes('Copy ID')"), false);
-});
-
-// test("test_a_click_on_the_options_button_opens_a_menu_with_the_three_options", async () => {
-test("test_a_click_on_the_options_button_opens_a_menu_with_the_two_options", async () => {
-    await startWithTheMenuClosed();
-    await openTheMenuWithTheMouse();
-    assert.deepEqual(await readShownOptionIds(), OPTION_IDS);
-});
-
-// for (const checkboxId of ["functionsOnlyToggle", "copyIdOnSelectToggle"]) {
-for (const checkboxId of ["functionsOnlyToggle"]) {
-    test(`test_the_options_menu_stays_open_after_a_click_on_${checkboxId}`, async () => {
-        await startWithTheMenuClosed();
-        await openTheMenuWithTheMouse();
-        const readChecked = `document.getElementById('${checkboxId}').checked`;
-        const checkedBefore = await executeExpression(readChecked);
-        await dispatchClickWithMouse(`#${checkboxId}`);
-        const checkedAfter = await executeExpression(readChecked);
-        const isOpen = await executeExpression(IS_MENU_OPEN);
-        // Put the checkbox back for the later tests.
-        await dispatchClickWithMouse(`#${checkboxId}`);
-        assert.notEqual(checkedAfter, checkedBefore);
-        assert.equal(isOpen, true);
-    });
 }
 
-test("test_a_click_on_export_all_paths_closes_the_options_menu", async () => {
-    await startWithTheMenuClosed();
+async function assertOptionsMenuHasNoCopyIdItem() {
+    await resetEditorWithTheMenuClosed();
+    assert.equal(await executeExpression("document.getElementById('viewOptionsMenuItems').textContent.includes('Copy ID')"), false);
+}
+
+async function assertClickOnOptionsButtonOpensMenuWithTheOptions() {
+    await resetEditorWithTheMenuClosed();
+    await openTheMenuWithTheMouse();
+    assert.deepEqual(await readShownOptionIds(), getOptionIds());
+}
+
+async function assertMenuStaysOpenAfterClickOnCheckbox(checkboxId: string) {
+    await resetEditorWithTheMenuClosed();
+    await openTheMenuWithTheMouse();
+    const readChecked = `document.getElementById('${checkboxId}').checked`;
+    const checkedBefore = await executeExpression(readChecked);
+    await dispatchClickWithMouse(`#${checkboxId}`);
+    const checkedAfter = await executeExpression(readChecked);
+    const isOpen = await executeExpression(getIsMenuOpenExpression());
+    // Put the checkbox back for the later tests.
+    await dispatchClickWithMouse(`#${checkboxId}`);
+    assert.notEqual(checkedAfter, checkedBefore);
+    assert.equal(isOpen, true);
+}
+
+async function assertClickOnExportAllPathsClosesTheMenu() {
+    await resetEditorWithTheMenuClosed();
     await openTheMenuWithTheMouse();
     await dispatchClickWithMouse("#exportAllPathsBtn");
     await waitForExpression("!document.getElementById('exportAllPathsBtn').disabled");
-    assert.equal(await executeExpression(IS_MENU_OPEN), false);
-});
+    assert.equal(await executeExpression(getIsMenuOpenExpression()), false);
+}
 
-test("test_the_closed_view_menu_shows_its_longest_name_whole", async () => {
-    await startWithTheMenuClosed();
+async function assertClosedViewMenuShowsItsLongestNameWhole() {
+    await resetEditorWithTheMenuClosed();
     const widths = JSON.parse(await executeExpression<string>(`JSON.stringify((() => {
         const select = document.getElementById('filteredRouteViewSelect');
         const shown = select.getBoundingClientRect().width;
@@ -80,4 +79,20 @@ test("test_the_closed_view_menu_shows_its_longest_name_whole", async () => {
         return { shown, whole };
     })())`)) as { shown: number; whole: number };
     assert.equal(widths.shown, widths.whole);
-});
+}
+
+function registerOptionsMenuTests() {
+    registerBrowserHooks(import.meta.url);
+    test("test_the_header_shows_only_the_options_button_while_the_options_menu_is_closed", assertHeaderShowsOnlyTheOptionsButtonWhileTheMenuIsClosed);
+    test("test_the_options_menu_has_no_copy_id_item", assertOptionsMenuHasNoCopyIdItem);
+    // test("test_a_click_on_the_options_button_opens_a_menu_with_the_three_options", assertClickOnOptionsButtonOpensMenuWithTheOptions);
+    test("test_a_click_on_the_options_button_opens_a_menu_with_the_two_options", assertClickOnOptionsButtonOpensMenuWithTheOptions);
+    // for (const checkboxId of ["functionsOnlyToggle", "copyIdOnSelectToggle"]) {
+    for (const checkboxId of ["functionsOnlyToggle"]) {
+        test(`test_the_options_menu_stays_open_after_a_click_on_${checkboxId}`, assertMenuStaysOpenAfterClickOnCheckbox.bind(null, checkboxId));
+    }
+    test("test_a_click_on_export_all_paths_closes_the_options_menu", assertClickOnExportAllPathsClosesTheMenu);
+    test("test_the_closed_view_menu_shows_its_longest_name_whole", assertClosedViewMenuShowsItsLongestNameWhole);
+}
+
+describe("options menu", registerOptionsMenuTests);

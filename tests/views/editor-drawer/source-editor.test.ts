@@ -4,12 +4,15 @@ import { registerBrowserHooks, SERVER_PORT } from "../../browser-harness.ts";
 import { executeExpression, send, waitForExpression, waitForTwoFrames } from "../../cdp.ts";
 import { dispatchNodeClick, findNodeLineIndex, measureSourceLineBounds, openEditorDrawer, resetEditorFixture, selectEditorNode, setEditorSource } from "../../editor-helpers.ts";
 import { SCROLL_FIXTURE_NAME, scrollFixtureSource } from "../../fixtures.ts";
-import { KeyName, Modifier, pressKey } from "../../real-input.ts";
+import { KeyName, Modifier, dispatchKeyPress } from "../../real-input.ts";
 
-registerBrowserHooks(import.meta.url, openEditorDrawer);
+function getTwoBlocksSource(): string {
+    return 'flowchart TD\n  B_A["A"]\n  B_B["B"]\n  B_A --> B_B';
+}
 
-const TWO_BLOCKS = 'flowchart TD\n  B_A["A"]\n  B_B["B"]\n  B_A --> B_B';
-const TYPED_LINE = '\n  B_TYPED["Typed block"]';
+function getTypedLine(): string {
+    return '\n  B_TYPED["Typed block"]';
+}
 
 async function loadScrollFixture() {
     await fetch(`http://localhost:${SERVER_PORT}/api/diagrams/${SCROLL_FIXTURE_NAME}`, { method: "PUT", body: scrollFixtureSource });
@@ -19,7 +22,7 @@ async function loadScrollFixture() {
 // Writes the source with no input event, so no other part of the page writes the source afterwards.
 async function loadTwoBlocksAndFocusSourceEnd() {
     await resetEditorFixture();
-    await executeExpression(`codeBox.value = ${JSON.stringify(TWO_BLOCKS)}; render()`);
+    await executeExpression(`codeBox.value = ${JSON.stringify(getTwoBlocksSource())}; render()`);
     await executeExpression("codeBox.focus(); codeBox.setSelectionRange(codeBox.value.length, codeBox.value.length)");
 }
 
@@ -28,42 +31,49 @@ async function readMarkedLines(): Promise<string[]> {
     return JSON.parse(json) as string[];
 }
 
-test("test_source_editor_shows_one_line_number_per_line", async () => {
+async function assertSourceEditorShowsOneLineNumberPerLine() {
     // Scenario: a short diagram shows the numbers 1 to the line count.
     await resetEditorFixture();
-    await setEditorSource(TWO_BLOCKS);
+    await setEditorSource(getTwoBlocksSource());
     await waitForTwoFrames();
     const lineCount = await executeExpression<number>("codeBox.value.split('\\n').length");
     // Step: the editor keeps one hidden number to size the number column; it is not shown.
     const json = await executeExpression<string>("JSON.stringify([...document.querySelectorAll('#code .cm-lineNumbers .cm-gutterElement')].filter((element) => element.style.visibility !== 'hidden').map((element) => element.textContent))");
-    assert.deepEqual(JSON.parse(json) as string[], Array.from({ length: lineCount }, (_, index) => String(index + 1)));
-});
+    const expectedNumbers: string[] = [];
+    for (let index = 0; index < lineCount; index++) {
+        expectedNumbers.push(String(index + 1));
+    }
+    assert.deepEqual(JSON.parse(json) as string[], expectedNumbers);
+}
 
-test("test_editor_line_and_line_number_are_drawn_at_12_pixels", async () => {
+async function assertEditorLineAndLineNumberAreDrawnAt12Pixels() {
     // Scenario: the drawer text and its line numbers have the small font.
     await resetEditorFixture();
-    await setEditorSource(TWO_BLOCKS);
+    await setEditorSource(getTwoBlocksSource());
     await waitForTwoFrames();
     // Step: read the drawn size of one text line.
     const lineSize = await executeExpression("getComputedStyle(document.querySelector('#code .cm-line')).fontSize");
     // Step: read the drawn size of one shown line number.
     const numberSize = await executeExpression("getComputedStyle([...document.querySelectorAll('#code .cm-lineNumbers .cm-gutterElement')].find((element) => element.style.visibility !== 'hidden')).fontSize");
     assert.deepEqual([lineSize, numberSize], ["12px", "12px"]);
-});
+}
 
-test("test_line_number_top_equals_the_line_top", async () => {
+async function assertLineNumberTopEqualsTheLineTop() {
     // Scenario: each line number sits on the same height as its text line.
     await resetEditorFixture();
-    await setEditorSource(TWO_BLOCKS);
+    await setEditorSource(getTwoBlocksSource());
     await waitForTwoFrames();
     // Step: both lists are in line order; the hidden number is not shown.
     const json = await executeExpression<string>("JSON.stringify((() => { const numbers = [...document.querySelectorAll('#code .cm-lineNumbers .cm-gutterElement')].filter((element) => element.style.visibility !== 'hidden'); return [...document.querySelectorAll('#code .cm-line')].map((line, index) => Math.abs(line.getBoundingClientRect().top - numbers[index].getBoundingClientRect().top)); })())");
     const distances = JSON.parse(json) as number[];
     assert.equal(distances.length, 4);
-    assert.ok(distances.every((distance) => distance <= 1), json);
-});
+    for (const distance of distances) {
+        const isWithinOnePixel = distance <= 1;
+        assert.ok(isWithinOnePixel, json);
+    }
+}
 
-test("test_line_number_lines_up_with_the_first_row_of_a_wrapped_line", async () => {
+async function assertLineNumberLinesUpWithTheFirstRowOfAWrappedLine() {
     // Scenario: the number of a wrapped line sits at the top of that line.
     await loadScrollFixture();
     await waitForTwoFrames();
@@ -74,12 +84,12 @@ test("test_line_number_lines_up_with_the_first_row_of_a_wrapped_line", async () 
     // Step: both tops are measured from the top of the text.
     const numberTop = await executeExpression<number>(`[...document.querySelectorAll('#code .cm-lineNumbers .cm-gutterElement')].find((element) => element.style.visibility !== 'hidden' && element.textContent === '${wrappedIndex + 1}').getBoundingClientRect().top - document.querySelector('#code .cm-content').getBoundingClientRect().top`);
     assert.ok(Math.abs(numberTop - bounds.top) <= 1, `${numberTop} vs ${bounds.top}`);
-});
+}
 
-test("test_selected_block_line_is_marked_and_the_mark_moves", async () => {
+async function assertSelectedBlockLineIsMarkedAndTheMarkMoves() {
     // Scenario: only the definition line of the selected block is marked.
     await resetEditorFixture();
-    await setEditorSource(TWO_BLOCKS);
+    await setEditorSource(getTwoBlocksSource());
     // Step: a click on a block marks its line.
     await dispatchNodeClick("B_A");
     const firstLine = await executeExpression<string>(`codeBox.value.split('\\n')[${await findNodeLineIndex("B_A")}]`);
@@ -91,40 +101,40 @@ test("test_selected_block_line_is_marked_and_the_mark_moves", async () => {
     // Step: no selected block, no marked line.
     await selectEditorNode(null);
     assert.deepEqual(await readMarkedLines(), []);
-});
+}
 
-test("test_typing_in_the_source_editor_redraws_the_diagram", async () => {
+async function assertTypingInTheSourceEditorRedrawsTheDiagram() {
     await loadTwoBlocksAndFocusSourceEnd();
-    await send("Input.insertText", { text: TYPED_LINE });
+    await send("Input.insertText", { text: getTypedLine() });
     await waitForExpression("document.querySelector('#diagram [id*=\"flowchart-B_TYPED-\"]')");
-});
+}
 
-test("test_read_only_source_editor_refuses_typing", async () => {
+async function assertReadOnlySourceEditorRefusesTyping() {
     await loadTwoBlocksAndFocusSourceEnd();
     await executeExpression("codeBox.readOnly = true; codeBox.focus()");
-    await send("Input.insertText", { text: TYPED_LINE });
+    await send("Input.insertText", { text: getTypedLine() });
     // Step: the editor reads typed text a moment later, so wait before the check.
     await waitForTwoFrames();
     const value = await executeExpression("codeBox.value");
     await executeExpression("codeBox.readOnly = false");
-    assert.equal(value, TWO_BLOCKS);
-});
+    assert.equal(value, getTwoBlocksSource());
+}
 
-test("test_command_z_in_the_source_editor_undoes_typing", async () => {
+async function assertCommandZInTheSourceEditorUndoesTyping() {
     await loadTwoBlocksAndFocusSourceEnd();
-    await send("Input.insertText", { text: TYPED_LINE });
+    await send("Input.insertText", { text: getTypedLine() });
     await waitForExpression("codeBox.value.includes('B_TYPED')");
-    await pressKey(KeyName.Z, Modifier.Meta);
-    assert.equal(await executeExpression("codeBox.value"), TWO_BLOCKS);
-});
+    await dispatchKeyPress(KeyName.Z, Modifier.Meta);
+    assert.equal(await executeExpression("codeBox.value"), getTwoBlocksSource());
+}
 
-test("test_undo_after_a_block_click_removes_only_the_typed_text", async () => {
+async function assertUndoAfterABlockClickRemovesOnlyTheTypedText() {
     // Scenario: a block click writes the view state into the source; undo must not damage that write.
     await resetEditorFixture();
-    await setEditorSource(TWO_BLOCKS);
+    await setEditorSource(getTwoBlocksSource());
     // Step: type a new block line after the first line.
     await executeExpression("codeBox.focus(); codeBox.setSelectionRange(codeBox.value.indexOf('\\n'), codeBox.value.indexOf('\\n'))");
-    await send("Input.insertText", { text: TYPED_LINE });
+    await send("Input.insertText", { text: getTypedLine() });
     await waitForExpression("document.querySelector('#diagram [id*=\"flowchart-B_TYPED-\"]')");
     // Step: a click on another block writes the saved view state line.
     await dispatchNodeClick("B_B");
@@ -132,11 +142,11 @@ test("test_undo_after_a_block_click_removes_only_the_typed_text", async () => {
     const valueAfterClick = await executeExpression<string>("codeBox.value");
     // Step: undo removes the typed line and nothing else.
     await executeExpression("codeBox.focus()");
-    await pressKey(KeyName.Z, Modifier.Meta);
-    assert.equal(await executeExpression("codeBox.value"), valueAfterClick.replace(TYPED_LINE, ""));
-});
+    await dispatchKeyPress(KeyName.Z, Modifier.Meta);
+    assert.equal(await executeExpression("codeBox.value"), valueAfterClick.replace(getTypedLine(), ""));
+}
 
-test("test_view_state_save_keeps_the_editor_scroll_position", async () => {
+async function assertViewStateSaveKeepsTheEditorScrollPosition() {
     // Scenario: an arrow key moves the selection and saves the view state; the source stays where it is.
     await loadScrollFixture();
     await selectEditorNode("B_RAISE_ISSUE");
@@ -147,4 +157,22 @@ test("test_view_state_save_keeps_the_editor_scroll_position", async () => {
     await waitForTwoFrames();
     assert.equal(await executeExpression("codeBox.scrollTop"), 300);
     await fetch(`http://localhost:${SERVER_PORT}/api/diagrams/${SCROLL_FIXTURE_NAME}`, { method: "PUT", body: scrollFixtureSource });
-});
+}
+
+function main() {
+    registerBrowserHooks(import.meta.url, openEditorDrawer);
+    test("test_source_editor_shows_one_line_number_per_line", assertSourceEditorShowsOneLineNumberPerLine);
+    test("test_editor_line_and_line_number_are_drawn_at_12_pixels", assertEditorLineAndLineNumberAreDrawnAt12Pixels);
+    test("test_line_number_top_equals_the_line_top", assertLineNumberTopEqualsTheLineTop);
+    test("test_line_number_lines_up_with_the_first_row_of_a_wrapped_line", assertLineNumberLinesUpWithTheFirstRowOfAWrappedLine);
+    test("test_selected_block_line_is_marked_and_the_mark_moves", assertSelectedBlockLineIsMarkedAndTheMarkMoves);
+    test("test_typing_in_the_source_editor_redraws_the_diagram", assertTypingInTheSourceEditorRedrawsTheDiagram);
+    test("test_read_only_source_editor_refuses_typing", assertReadOnlySourceEditorRefusesTyping);
+    test("test_command_z_in_the_source_editor_undoes_typing", assertCommandZInTheSourceEditorUndoesTyping);
+    test("test_undo_after_a_block_click_removes_only_the_typed_text", assertUndoAfterABlockClickRemovesOnlyTheTypedText);
+    test("test_view_state_save_keeps_the_editor_scroll_position", assertViewStateSaveKeepsTheEditorScrollPosition);
+}
+
+if (import.meta.main) {
+    main();
+}

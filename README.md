@@ -37,8 +37,12 @@ You can also run the two parts yourself, each in its own terminal:
 
 ```sh
 bun --watch source/app/server.ts --port 3000
-bun build source/app/viewer.ts --format=iife --outfile source/app/viewer.js --watch
+bun build source/app/viewer.ts --format=iife --define import.meta.main=true --outfile source/app/viewer.js --watch
 ```
+
+## Run the tests
+
+Run the full test suite with `bun run test`. A plain `bun test <folder>` breaks when the folder has mixed test files.
 
 ## Node names
 

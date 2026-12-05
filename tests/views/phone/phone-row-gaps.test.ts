@@ -1,33 +1,40 @@
-import { test } from "node:test";
+import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../../browser-harness.ts";
 import { executeExpression, send, waitForExpression, waitForTwoFrames } from "../../cdp.ts";
 import { openEditorDrawer, resetEditorFixture } from "../../editor-helpers.ts";
-import { clickNodeWithMouse } from "../../real-input.ts";
+import { dispatchMouseClickOnNode } from "../../real-input.ts";
 
-registerBrowserHooks(import.meta.url, openEditorDrawer);
-
-// B_ONE and B_FOUR have a note, B_THREE has a second parent, and B_FIVE has a note above it and a second parent.
-const DIAGRAM = [
-    "flowchart TD",
+function getRowDiagramBlockLines() {
     // A note button stands above its block, so a block above B_ONE gives its button a neighbour above.
-    '  B_ZERO["Zero"]',
-    '  %% ==props==: {"blockId":"B_ONE","note":"about one"}',
-    '  B_ONE["One"]',
-    '  B_TWO["Two"]',
-    '  B_THREE["Three"]',
-    '  %% ==props==: {"blockId":"B_FOUR","note":"about four"}',
-    '  B_FOUR["Four"]',
-    '  B_FIVE["Five"]',
-    '  B_SIDE["Side"]',
-    '  B_OTHER["Other"]',
-    "  B_ZERO --> B_ONE --> B_TWO --> B_THREE --> B_FOUR --> B_FIVE",
-    "  B_SIDE --> B_THREE",
-    "  B_OTHER --> B_FIVE",
-].join("\n");
+    return [
+        '  B_ZERO["Zero"]',
+        '  %% ==props==: {"blockId":"B_ONE","note":"about one"}',
+        '  B_ONE["One"]',
+        '  B_TWO["Two"]',
+        '  B_THREE["Three"]',
+        '  %% ==props==: {"blockId":"B_FOUR","note":"about four"}',
+        '  B_FOUR["Four"]',
+        '  B_FIVE["Five"]',
+        '  B_SIDE["Side"]',
+        '  B_OTHER["Other"]',
+    ];
+}
 
-// B_ONE note, B_THREE side paths, B_FOUR note, B_FIVE side paths.
-const BUTTON_COUNT = 4;
+function getRowDiagram() {
+    // Notes sit on B_ONE and B_FOUR. Second parents sit on B_THREE and B_FIVE.
+    const arrowLines = [
+        "  B_ZERO --> B_ONE --> B_TWO --> B_THREE --> B_FOUR --> B_FIVE",
+        "  B_SIDE --> B_THREE",
+        "  B_OTHER --> B_FIVE",
+    ];
+    return ["flowchart TD", ...getRowDiagramBlockLines(), ...arrowLines].join("\n");
+}
+
+function getRowDiagramButtonCount() {
+    // B_ONE note, B_THREE side paths, B_FOUR note, B_FIVE side paths.
+    return 4;
+}
 
 interface ButtonGaps {
     button: string;
@@ -40,10 +47,10 @@ async function openRowDiagram() {
     await send("Emulation.setDeviceMetricsOverride", { width: 1500, height: 1000, deviceScaleFactor: 1, mobile: false });
     await resetEditorFixture();
     await executeExpression("phoneOpenKeys.clear()");
-    await executeExpression(`showOpenedFile('/tmp/phone-row-gaps.mmd', ${JSON.stringify(DIAGRAM)})`);
+    await executeExpression(`renderOpenedFile('/tmp/phone-row-gaps.mmd', ${JSON.stringify(getRowDiagram())})`);
     await waitForExpression("document.querySelector('#diagram [id*=\"flowchart-B_ZERO-\"]') !== null");
-    await clickNodeWithMouse("B_ZERO");
-    await waitForExpression(`document.querySelectorAll('#phoneDiagram .phone-side-badge').length === ${BUTTON_COUNT}`);
+    await dispatchMouseClickOnNode("B_ZERO");
+    await waitForExpression(`document.querySelectorAll('#phoneDiagram .phone-side-badge').length === ${getRowDiagramButtonCount()}`);
     await waitForTwoFrames();
 }
 
@@ -61,7 +68,7 @@ async function measureButtonGaps() {
     })()`);
 }
 
-test("test_each_button_between_two_blocks_has_2_to_3_pixels_above_and_below_it", async () => {
+async function assertEachButtonBetweenTwoBlocksHasTwoToThreePixelsAboveAndBelow() {
     await openRowDiagram();
     const gaps = await measureButtonGaps();
     for (const gap of gaps) {
@@ -71,32 +78,39 @@ test("test_each_button_between_two_blocks_has_2_to_3_pixels_above_and_below_it",
             assert.ok(space <= 3, JSON.stringify(gaps));
         }
     }
-});
+}
 
-// Q_ASK and B_JOIN each have a second parent, so a side button stands above each of them.
-const DECISION_DIAGRAM = [
-    "flowchart TD",
-    '  B_TOP["Top"]',
-    '  Q_ASK{"Ask?"}',
-    '  Q_CHOICE_ASK_YES["Yes"]',
-    '  Q_CHOICE_ASK_NO["No"]',
-    '  B_JOIN["Join"]',
-    '  B_END["End"]',
-    '  B_SIDE["Side"]',
-    '  B_OTHER["Other"]',
-    "  B_TOP --> Q_ASK",
-    "  Q_ASK --> Q_CHOICE_ASK_YES --> B_JOIN",
-    "  Q_ASK --> Q_CHOICE_ASK_NO --> B_END",
-    "  B_SIDE --> B_JOIN",
-    "  B_OTHER --> Q_ASK",
-].join("\n");
+function getDecisionDiagramBlockLines() {
+    return [
+        '  B_TOP["Top"]',
+        '  Q_ASK{"Ask?"}',
+        '  Q_CHOICE_ASK_YES["Yes"]',
+        '  Q_CHOICE_ASK_NO["No"]',
+        '  B_JOIN["Join"]',
+        '  B_END["End"]',
+        '  B_SIDE["Side"]',
+        '  B_OTHER["Other"]',
+    ];
+}
+
+function getDecisionDiagram() {
+    // Q_ASK and B_JOIN each have a second parent, so a side button stands above each of them.
+    const arrowLines = [
+        "  B_TOP --> Q_ASK",
+        "  Q_ASK --> Q_CHOICE_ASK_YES --> B_JOIN",
+        "  Q_ASK --> Q_CHOICE_ASK_NO --> B_END",
+        "  B_SIDE --> B_JOIN",
+        "  B_OTHER --> Q_ASK",
+    ];
+    return ["flowchart TD", ...getDecisionDiagramBlockLines(), ...arrowLines].join("\n");
+}
 
 async function openDecisionDiagram() {
     await resetEditorFixture();
     await executeExpression("phoneOpenKeys.clear()");
-    await executeExpression(`showOpenedFile('/tmp/phone-row-gaps-decision.mmd', ${JSON.stringify(DECISION_DIAGRAM)})`);
+    await executeExpression(`renderOpenedFile('/tmp/phone-row-gaps-decision.mmd', ${JSON.stringify(getDecisionDiagram())})`);
     await waitForExpression("document.querySelector('#diagram [id*=\"flowchart-B_TOP-\"]') !== null");
-    await clickNodeWithMouse("B_TOP");
+    await dispatchMouseClickOnNode("B_TOP");
     await waitForExpression("document.querySelector('#phoneFooter .phone-side-badge') !== null");
     await waitForTwoFrames();
 }
@@ -106,12 +120,12 @@ function assertTwoToThreePixels(space: number) {
     assert.ok(space <= 3, String(space));
 }
 
-test("test_the_button_above_the_open_decision_in_the_bottom_part_is_2_to_3_pixels_above_it", async () => {
+async function assertButtonAboveOpenDecisionInBottomPartIsTwoToThreePixelsAboveIt() {
     await openDecisionDiagram();
     assertTwoToThreePixels(await executeExpression<number>("document.querySelector('#phoneFooter .phone-question').getBoundingClientRect().top - document.querySelector('#phoneFooter .phone-side-badge').getBoundingClientRect().bottom"));
-});
+}
 
-test("test_the_button_under_an_answered_decision_is_2_to_3_pixels_under_its_choices", async () => {
+async function assertButtonUnderAnsweredDecisionIsTwoToThreePixelsUnderItsChoices() {
     await openDecisionDiagram();
     await executeExpression("document.querySelector('#phoneDiagram .phone-choice[data-node-id=\"Q_CHOICE_ASK_YES\"]').click()");
     await waitForExpression("document.querySelector('#phoneDiagram [data-node-id=\"B_JOIN\"]') !== null");
@@ -121,15 +135,15 @@ test("test_the_button_under_an_answered_decision_is_2_to_3_pixels_under_its_choi
         const buttons = [...document.querySelectorAll('#phoneDiagram .phone-side-badge')];
         return buttons.at(-1).getBoundingClientRect().top - choicesBottom;
     })()`));
-});
+}
 
-test("test_a_block_next_to_a_button_row_keeps_its_own_height", async () => {
+async function assertBlockNextToButtonRowKeepsItsOwnHeight() {
     await openRowDiagram();
     const heights = await executeExpression<number[]>("[...document.querySelectorAll('#phoneDiagram .phone-block')].map((block) => block.getBoundingClientRect().height)");
     assert.equal(new Set(heights).size, 1, JSON.stringify(heights));
-});
+}
 
-test("test_the_row_with_a_down_arrow_is_only_as_tall_as_its_button_and_the_space_around_it", async () => {
+async function assertRowWithDownArrowIsOnlyAsTallAsItsButtonAndTheSpaceAroundIt() {
     await openRowDiagram();
     // Only the rows of side paths have the long arrow at the left.
     const rows = await executeExpression<{ row: number; button: number }[]>(`[...document.querySelectorAll('#phoneDiagram .phone-merge-area')].map((area) => ({
@@ -137,4 +151,15 @@ test("test_the_row_with_a_down_arrow_is_only_as_tall_as_its_button_and_the_space
     assert.equal(rows.length, 2);
     for (const { row, button } of rows)
         assert.ok(row <= button + 6, JSON.stringify(rows));
-});
+}
+
+function registerPhoneRowGapsTests() {
+    registerBrowserHooks(import.meta.url, openEditorDrawer);
+    test("test_each_button_between_two_blocks_has_2_to_3_pixels_above_and_below_it", assertEachButtonBetweenTwoBlocksHasTwoToThreePixelsAboveAndBelow);
+    test("test_the_button_above_the_open_decision_in_the_bottom_part_is_2_to_3_pixels_above_it", assertButtonAboveOpenDecisionInBottomPartIsTwoToThreePixelsAboveIt);
+    test("test_the_button_under_an_answered_decision_is_2_to_3_pixels_under_its_choices", assertButtonUnderAnsweredDecisionIsTwoToThreePixelsUnderItsChoices);
+    test("test_a_block_next_to_a_button_row_keeps_its_own_height", assertBlockNextToButtonRowKeepsItsOwnHeight);
+    test("test_the_row_with_a_down_arrow_is_only_as_tall_as_its_button_and_the_space_around_it", assertRowWithDownArrowIsOnlyAsTallAsItsButtonAndTheSpaceAroundIt);
+}
+
+describe("phone row gaps", registerPhoneRowGapsTests);

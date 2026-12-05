@@ -1,32 +1,54 @@
-import { test } from 'node:test';
+import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { registerBrowserHooks } from '../../browser-harness.ts';
 import { executeExpression, waitForEditorAction } from '../../cdp.ts';
 import { openEditorDrawer, resetEditorFixture, selectEditorNode, setEditorSource } from '../../editor-helpers.ts';
-import { clickNodeWithMouse, KeyName, Modifier, pressKey } from '../../real-input.ts';
-import { clickInspectorAction } from '../../inspector-helpers.ts';
-
-registerBrowserHooks(import.meta.url, openEditorDrawer);
+import { dispatchMouseClickOnNode, KeyName, Modifier, dispatchKeyPress } from '../../real-input.ts';
+import { triggerInspectorAction } from '../../inspector-helpers.ts';
 
 // A diagram that is much taller than the main view.
-const TALL_CHAIN = 'flowchart TD\n' + Array.from({ length: 14 }, (_, index) => `  B_${index + 1}["Block ${index + 1}"]`).join('\n') + '\n' + Array.from({ length: 13 }, (_, index) => `  B_${index + 1} --> B_${index + 2}`).join('\n');
-const TALL_QUESTION = TALL_CHAIN + '\n  Q_ASK{"Ask"}\n  Q_CHOICE_ASK_YES["Yes"]\n  B_14 --> Q_ASK\n  Q_ASK --> Q_CHOICE_ASK_YES';
-// B_X has two parents. The text lists B_LONG_2 first; the shortest route to B_X goes through B_SHORT.
-const TWO_PARENTS = 'flowchart TD\n  B_START["Start"]\n  Q_ASK{"Ask"}\n  Q_CHOICE_ASK_LONG["Long"]\n  Q_CHOICE_ASK_SHORT["Short"]\n  B_LONG_1["Long one"]\n  B_LONG_2["Long two"]\n  B_SHORT["Short block"]\n  B_X["X"]\n  B_START --> Q_ASK\n  Q_ASK --> Q_CHOICE_ASK_LONG --> B_LONG_1 --> B_LONG_2 --> B_X\n  Q_ASK --> Q_CHOICE_ASK_SHORT --> B_SHORT --> B_X';
-const START_QUESTION = 'flowchart TD\n  Q_ASK{"Ask"}\n  Q_CHOICE_ASK_YES["Yes"]\n  Q_CHOICE_ASK_NO["No"]\n  B_YES["Yes end"]\n  B_NO["No end"]\n  Q_ASK --> Q_CHOICE_ASK_YES --> B_YES\n  Q_ASK --> Q_CHOICE_ASK_NO --> B_NO';
-const ONE_QUESTION = START_QUESTION + '\n  B_START["Start"]\n  B_START --> Q_ASK';
+function getTallChainSource(): string {
+    let source = 'flowchart TD\n';
+    for (let index = 1; index <= 14; index++) {
+        source += `  B_${index}["Block ${index}"]\n`;
+    }
+    for (let index = 1; index <= 13; index++) {
+        source += `  B_${index} --> B_${index + 1}`;
+        if (index < 13) {
+            source += '\n';
+        }
+    }
+    return source;
+}
 
-async function startRemoveTest(source: string) {
+function getTallQuestionSource(): string {
+    return getTallChainSource() + '\n  Q_ASK{"Ask"}\n  Q_CHOICE_ASK_YES["Yes"]\n  B_14 --> Q_ASK\n  Q_ASK --> Q_CHOICE_ASK_YES';
+}
+
+// B_X has two parents. The text lists B_LONG_2 first; the shortest route to B_X goes through B_SHORT.
+function getTwoParentsSource(): string {
+    return 'flowchart TD\n  B_START["Start"]\n  Q_ASK{"Ask"}\n  Q_CHOICE_ASK_LONG["Long"]\n  Q_CHOICE_ASK_SHORT["Short"]\n  B_LONG_1["Long one"]\n  B_LONG_2["Long two"]\n  B_SHORT["Short block"]\n  B_X["X"]\n  B_START --> Q_ASK\n  Q_ASK --> Q_CHOICE_ASK_LONG --> B_LONG_1 --> B_LONG_2 --> B_X\n  Q_ASK --> Q_CHOICE_ASK_SHORT --> B_SHORT --> B_X';
+}
+
+function getStartQuestionSource(): string {
+    return 'flowchart TD\n  Q_ASK{"Ask"}\n  Q_CHOICE_ASK_YES["Yes"]\n  Q_CHOICE_ASK_NO["No"]\n  B_YES["Yes end"]\n  B_NO["No end"]\n  Q_ASK --> Q_CHOICE_ASK_YES --> B_YES\n  Q_ASK --> Q_CHOICE_ASK_NO --> B_NO';
+}
+
+function getOneQuestionSource(): string {
+    return getStartQuestionSource() + '\n  B_START["Start"]\n  B_START --> Q_ASK';
+}
+
+async function resetEditorToSource(source: string) {
     await resetEditorFixture();
     await setEditorSource(source);
 }
 
-async function pressButton(id: string) {
+async function executeButtonClick(id: string) {
     await executeExpression(`document.getElementById('${id}').click()`);
     await waitForEditorAction();
 }
 
-function scrollMainViewTo(top: number) {
+function setMainViewScrollTop(top: number) {
     return executeExpression(`document.getElementById('output').scrollTop = ${top}`);
 }
 
@@ -42,97 +64,114 @@ function measureVerticalOffsetFromPaneCenter(id: string): Promise<number> {
     })()`);
 }
 
-test('test_remove_block_selects_the_parent', async () => {
-    await startRemoveTest(TALL_CHAIN);
-    await clickNodeWithMouse('B_7');
-    await pressButton('removeBlockBtn');
+async function assertRemoveBlockSelectsTheParent() {
+    await resetEditorToSource(getTallChainSource());
+    await dispatchMouseClickOnNode('B_7');
+    await executeButtonClick('removeBlockBtn');
     assert.equal(await readSelectedId(), 'B_6');
-});
+}
 
-test('test_remove_block_centers_the_parent_after_the_redraw', async () => {
-    await startRemoveTest(TALL_CHAIN);
-    await clickNodeWithMouse('B_7');
-    await scrollMainViewTo(0);
-    await pressButton('removeBlockBtn');
+async function assertRemoveBlockCentersTheParentAfterTheRedraw() {
+    await resetEditorToSource(getTallChainSource());
+    await dispatchMouseClickOnNode('B_7');
+    await setMainViewScrollTop(0);
+    await executeButtonClick('removeBlockBtn');
     assert.ok(await measureVerticalOffsetFromPaneCenter('B_6') < 5);
-});
+}
 
-test('test_remove_block_selects_the_parent_on_the_phone_path', async () => {
-    await startRemoveTest(TWO_PARENTS);
-    await clickNodeWithMouse('B_X');
-    await pressButton('removeBlockBtn');
+async function assertRemoveBlockSelectsTheParentOnThePhonePath() {
+    await resetEditorToSource(getTwoParentsSource());
+    await dispatchMouseClickOnNode('B_X');
+    await executeButtonClick('removeBlockBtn');
     assert.equal(await readSelectedId(), 'B_SHORT');
-});
+}
 
-test('test_remove_block_selects_the_first_parent_in_the_text_with_no_clicked_path', async () => {
-    await startRemoveTest(TWO_PARENTS);
+async function assertRemoveBlockSelectsTheFirstParentInTheTextWithNoClickedPath() {
+    await resetEditorToSource(getTwoParentsSource());
     await selectEditorNode('B_X');
-    await pressButton('removeBlockBtn');
+    await executeButtonClick('removeBlockBtn');
     assert.equal(await readSelectedId(), 'B_LONG_2');
-});
+}
 
-test('test_remove_block_with_no_parent_selects_and_centers_the_child', async () => {
-    await startRemoveTest(TALL_CHAIN);
-    await clickNodeWithMouse('B_1');
-    await scrollMainViewTo(100000);
-    await pressButton('removeBlockBtn');
+async function assertRemoveBlockWithNoParentSelectsAndCentersTheChild() {
+    await resetEditorToSource(getTallChainSource());
+    await dispatchMouseClickOnNode('B_1');
+    await setMainViewScrollTop(100000);
+    await executeButtonClick('removeBlockBtn');
     assert.equal(await readSelectedId(), 'B_2');
     assert.ok(await measureVerticalOffsetFromPaneCenter('B_2') < 5);
-});
+}
 
-test('test_delete_key_selects_and_centers_the_parent', async () => {
-    await startRemoveTest(TALL_CHAIN);
-    await clickNodeWithMouse('B_7');
-    await scrollMainViewTo(0);
-    await pressKey(KeyName.Delete);
+async function assertDeleteKeySelectsAndCentersTheParent() {
+    await resetEditorToSource(getTallChainSource());
+    await dispatchMouseClickOnNode('B_7');
+    await setMainViewScrollTop(0);
+    await dispatchKeyPress(KeyName.Delete);
     assert.equal(await readSelectedId(), 'B_6');
     assert.ok(await measureVerticalOffsetFromPaneCenter('B_6') < 5);
-});
+}
 
-test('test_delete_key_with_two_blocks_selects_the_nearest_parent_that_stays', async () => {
-    await startRemoveTest(TALL_CHAIN);
-    await clickNodeWithMouse('B_6');
-    await clickNodeWithMouse('B_7', Modifier.Meta);
-    await pressKey(KeyName.Delete);
+async function assertDeleteKeyWithTwoBlocksSelectsTheNearestParentThatStays() {
+    await resetEditorToSource(getTallChainSource());
+    await dispatchMouseClickOnNode('B_6');
+    await dispatchMouseClickOnNode('B_7', Modifier.Meta);
+    await dispatchKeyPress(KeyName.Delete);
     assert.equal(await readSelectedId(), 'B_5');
-});
+}
 
 // Disabled: a choice cannot be removed alone.
 // test.skip('test_remove_choice_selects_the_question', async () => {
-test('test_remove_choice_selects_the_question', async () => {
-    await startRemoveTest(ONE_QUESTION);
-    await clickNodeWithMouse('Q_CHOICE_ASK_NO');
-    // await pressButton('removeChoiceBtn');
+async function assertRemoveChoiceSelectsTheQuestion() {
+    await resetEditorToSource(getOneQuestionSource());
+    await dispatchMouseClickOnNode('Q_CHOICE_ASK_NO');
+    // await executeButtonClick('removeChoiceBtn');
     // await executeExpression(`document.querySelector('[data-action="remove-choice"]').click()`);
     // await waitForEditorAction();
-    await clickInspectorAction('remove-choice');
+    await triggerInspectorAction('remove-choice');
     assert.equal(await readSelectedId(), 'Q_ASK');
-});
+}
 
-test('test_remove_choices_selects_and_centers_the_question', async () => {
-    await startRemoveTest(TALL_QUESTION);
-    await clickNodeWithMouse('Q_ASK');
-    await scrollMainViewTo(0);
+async function assertRemoveChoicesSelectsAndCentersTheQuestion() {
+    await resetEditorToSource(getTallQuestionSource());
+    await dispatchMouseClickOnNode('Q_ASK');
+    await setMainViewScrollTop(0);
     // await executeExpression(`document.querySelector('[data-action="remove-choices"]').click()`);
     // await waitForEditorAction();
-    await clickInspectorAction('remove-choices');
+    await triggerInspectorAction('remove-choices');
     assert.equal(await readSelectedId(), 'Q_ASK');
     assert.ok(await measureVerticalOffsetFromPaneCenter('Q_ASK') < 5);
-});
+}
 
-test('test_remove_question_selects_the_parent_of_the_question', async () => {
-    await startRemoveTest(ONE_QUESTION);
-    await clickNodeWithMouse('Q_ASK');
-    await pressButton('removeQuestionBtn');
-    await pressButton('confirmRemoveQuestionBtn');
+async function assertRemoveQuestionSelectsTheParentOfTheQuestion() {
+    await resetEditorToSource(getOneQuestionSource());
+    await dispatchMouseClickOnNode('Q_ASK');
+    await executeButtonClick('removeQuestionBtn');
+    await executeButtonClick('confirmRemoveQuestionBtn');
     assert.equal(await readSelectedId(), 'B_START');
-});
+}
 
-test('test_remove_start_question_selects_the_successor_that_stays_on_the_kept_path', async () => {
-    await startRemoveTest(START_QUESTION);
-    await clickNodeWithMouse('Q_ASK');
-    await pressButton('removeQuestionBtn');
-    await pressButton('nextRemovalPathBtn');
-    await pressButton('confirmRemoveQuestionBtn');
+async function assertRemoveStartQuestionSelectsTheSuccessorThatStaysOnTheKeptPath() {
+    await resetEditorToSource(getStartQuestionSource());
+    await dispatchMouseClickOnNode('Q_ASK');
+    await executeButtonClick('removeQuestionBtn');
+    await executeButtonClick('nextRemovalPathBtn');
+    await executeButtonClick('confirmRemoveQuestionBtn');
     assert.equal(await readSelectedId(), 'B_NO');
-});
+}
+
+function registerSelectAfterRemoveTests() {
+    registerBrowserHooks(import.meta.url, openEditorDrawer);
+    test('test_remove_block_selects_the_parent', assertRemoveBlockSelectsTheParent);
+    test('test_remove_block_centers_the_parent_after_the_redraw', assertRemoveBlockCentersTheParentAfterTheRedraw);
+    test('test_remove_block_selects_the_parent_on_the_phone_path', assertRemoveBlockSelectsTheParentOnThePhonePath);
+    test('test_remove_block_selects_the_first_parent_in_the_text_with_no_clicked_path', assertRemoveBlockSelectsTheFirstParentInTheTextWithNoClickedPath);
+    test('test_remove_block_with_no_parent_selects_and_centers_the_child', assertRemoveBlockWithNoParentSelectsAndCentersTheChild);
+    test('test_delete_key_selects_and_centers_the_parent', assertDeleteKeySelectsAndCentersTheParent);
+    test('test_delete_key_with_two_blocks_selects_the_nearest_parent_that_stays', assertDeleteKeyWithTwoBlocksSelectsTheNearestParentThatStays);
+    test('test_remove_choice_selects_the_question', assertRemoveChoiceSelectsTheQuestion);
+    test('test_remove_choices_selects_and_centers_the_question', assertRemoveChoicesSelectsAndCentersTheQuestion);
+    test('test_remove_question_selects_the_parent_of_the_question', assertRemoveQuestionSelectsTheParentOfTheQuestion);
+    test('test_remove_start_question_selects_the_successor_that_stays_on_the_kept_path', assertRemoveStartQuestionSelectsTheSuccessorThatStaysOnTheKeptPath);
+}
+
+describe('select after remove', registerSelectAfterRemoveTests);

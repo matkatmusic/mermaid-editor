@@ -1,9 +1,7 @@
-import { test } from "node:test";
+import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../../browser-harness.ts";
 import { executeExpression, send, waitForExpression } from "../../cdp.ts";
-
-registerBrowserHooks(import.meta.url);
 
 async function dispatchDoubleClickWithMouse(selector: string) {
     const center: { x: number; y: number } = JSON.parse(await executeExpression<string>(`JSON.stringify((() => {
@@ -16,7 +14,7 @@ async function dispatchDoubleClickWithMouse(selector: string) {
     }
 }
 
-test("test_double_click_on_the_loaded_file_name_copies_the_full_file_path", async () => {
+async function assertDoubleClickOnFileNameCopiesFullFilePath() {
     // The header shows the name of the loaded file, and its tooltip holds the full path.
     await executeExpression("loadDiagram('accountability.mmd')");
     await waitForExpression("document.getElementById('currentFileName').title.endsWith('/accountability.mmd')");
@@ -26,4 +24,11 @@ test("test_double_click_on_the_loaded_file_name_copies_the_full_file_path", asyn
     await executeExpression("window.copied = []; navigator.clipboard.writeText = async (text) => { window.copied.push(text); };");
     await dispatchDoubleClickWithMouse("#currentFileName");
     assert.deepEqual(await executeExpression("window.copied"), [fullPath]);
-});
+}
+
+function registerFileNameCopyTests() {
+    registerBrowserHooks(import.meta.url);
+    test("test_double_click_on_the_loaded_file_name_copies_the_full_file_path", assertDoubleClickOnFileNameCopiesFullFilePath);
+}
+
+describe("file name copy", registerFileNameCopyTests);

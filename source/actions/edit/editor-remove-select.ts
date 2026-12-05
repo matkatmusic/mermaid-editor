@@ -5,7 +5,7 @@ import { parseEdges } from '../../model/diagram-source.ts';
 import { getChosenPathIds } from '../../model/path-export.ts';
 import { findBlockToSelectAfterRemoval } from '../../model/removal-selection.ts';
 import { moveNodeToViewportCenter } from '../../views/main-diagram/zoom.ts';
-import { isNodeDrawn } from '../navigation/filtered-route-view.ts';
+import { isNodeDrawn } from '../navigation/filtered-route-view-state.ts';
 import { applyEditorSource, selectEditorNode } from './editor-actions.ts';
 
 // Applies a removal, then selects and centres a neighbour block on the redrawn diagram.

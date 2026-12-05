@@ -4,20 +4,26 @@ import { registerBrowserHooks } from "../../browser-harness.ts";
 import { executeExpression, waitMilliseconds } from "../../cdp.ts";
 import { openEditorDrawer, resetEditorFixture, setEditorSource } from "../../editor-helpers.ts";
 
-registerBrowserHooks(import.meta.url, openEditorDrawer);
+function getFence() {
+    return "#96;#96;#96;";
+}
 
-const FENCE = "#96;#96;#96;";
-const LONG_CODE_LINE = "const resultOfTheLongComputation = computeTheLongThing(firstArgument, secondArgument, thirdArgument, fourthArgument);";
-const SOURCE = [
-    "flowchart TD",
-    `  B_CODE["Intro<br/>${FENCE}<br/>${LONG_CODE_LINE}<br/>${FENCE}"]`,
-    '  B_SHORT["Short text"]',
-    "  B_CODE --> B_SHORT",
-].join("\n");
+function getLongCodeLine() {
+    return "const resultOfTheLongComputation = computeTheLongThing(firstArgument, secondArgument, thirdArgument, fourthArgument);";
+}
 
-async function showBlocksInPhoneView() {
+function getSource() {
+    return [
+        "flowchart TD",
+        `  B_CODE["Intro<br/>${getFence()}<br/>${getLongCodeLine()}<br/>${getFence()}"]`,
+        '  B_SHORT["Short text"]',
+        "  B_CODE --> B_SHORT",
+    ].join("\n");
+}
+
+async function loadBlocksInPhoneView() {
     await resetEditorFixture();
-    await setEditorSource(SOURCE);
+    await setEditorSource(getSource());
     // await waitMilliseconds(800);
 }
 
@@ -37,10 +43,10 @@ async function showBlocksInPhoneView() {
 //     assert.ok(edges.blockRight >= edges.codeTextRight - 0.5, JSON.stringify(edges));
 // });
 
-test("test_phone_history_does_not_scroll_sideways_for_a_long_code_line", async () => {
+async function assertPhoneHistoryDoesNotScrollSidewaysForALongCodeLine() {
     // Step: show a block with a fenced code line of about 120 characters.
-    assert.ok(LONG_CODE_LINE.length >= 115);
-    await showBlocksInPhoneView();
+    assert.ok(getLongCodeLine().length >= 115);
+    await loadBlocksInPhoneView();
     // Step: measure the content width and the visible width of the phone history.
     // const widths = JSON.parse(await executeExpression(`JSON.stringify((() => {
     const widths: { scrollWidth: number; clientWidth: number } = JSON.parse(await executeExpression(`JSON.stringify((() => {
@@ -49,11 +55,11 @@ test("test_phone_history_does_not_scroll_sideways_for_a_long_code_line", async (
     })())`));
     // Step: the phone history has nothing to scroll sideways.
     assert.ok(widths.scrollWidth <= widths.clientWidth, JSON.stringify(widths));
-});
+}
 
-test("test_phone_block_with_a_long_code_line_scrolls_sideways_by_itself", async () => {
+async function assertPhoneBlockWithALongCodeLineScrollsSidewaysByItself() {
     // Step: show a block with a fenced code line of about 120 characters.
-    await showBlocksInPhoneView();
+    await loadBlocksInPhoneView();
     // Step: measure the block and its container.
     // const widths = JSON.parse(await executeExpression(`JSON.stringify((() => {
     const widths: { blockWidth: number; expectedWidth: number; scrollWidth: number; clientWidth: number } = JSON.parse(await executeExpression(`JSON.stringify((() => {
@@ -66,11 +72,11 @@ test("test_phone_block_with_a_long_code_line_scrolls_sideways_by_itself", async 
     assert.ok(Math.abs(widths.blockWidth - widths.expectedWidth) <= 1, JSON.stringify(widths));
     // Step: the block has content to scroll sideways.
     assert.ok(widths.scrollWidth > widths.clientWidth, JSON.stringify(widths));
-});
+}
 
-test("test_phone_block_with_short_text_is_as_wide_as_the_phone_view_minus_16_pixels", async () => {
+async function assertPhoneBlockWithShortTextIsAsWideAsThePhoneViewMinus16Pixels() {
     // Step: show a block with only short text.
-    await showBlocksInPhoneView();
+    await loadBlocksInPhoneView();
     // Step: the block is as wide as its container minus 16 pixels.
     // const widths = JSON.parse(await executeExpression(`JSON.stringify((() => {
     const widths: { blockWidth: number; expectedWidth: number } = JSON.parse(await executeExpression(`JSON.stringify((() => {
@@ -80,4 +86,15 @@ test("test_phone_block_with_short_text_is_as_wide_as_the_phone_view_minus_16_pix
         return { blockWidth: block.getBoundingClientRect().width, expectedWidth: parentContentWidth - 16 };
     })())`));
     assert.ok(Math.abs(widths.blockWidth - widths.expectedWidth) <= 1, JSON.stringify(widths));
-});
+}
+
+function main() {
+    registerBrowserHooks(import.meta.url, openEditorDrawer);
+    test("test_phone_history_does_not_scroll_sideways_for_a_long_code_line", assertPhoneHistoryDoesNotScrollSidewaysForALongCodeLine);
+    test("test_phone_block_with_a_long_code_line_scrolls_sideways_by_itself", assertPhoneBlockWithALongCodeLineScrollsSidewaysByItself);
+    test("test_phone_block_with_short_text_is_as_wide_as_the_phone_view_minus_16_pixels", assertPhoneBlockWithShortTextIsAsWideAsThePhoneViewMinus16Pixels);
+}
+
+if (import.meta.main) {
+    main();
+}

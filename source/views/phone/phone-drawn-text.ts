@@ -1,8 +1,9 @@
-// The text a person sees in one block of the phone view. The arrow of a declined choice is our addition, not block text.
+// The text a person sees in one block. A declined choice's arrow is our addition.
 export function readPhoneDrawnText(nodeEl: HTMLElement) {
-    if (nodeEl.hasAttribute('data-revert'))
+    const isRevertNode = nodeEl.hasAttribute('data-revert');
+    if (isRevertNode)
         return nodeEl.innerText.replace(/^↺ /, '');
-    // A block and a decision keep their text in a span; the node name row above it is our addition too.
+    // A block and a decision keep their text in a span.
     const textEl = nodeEl.querySelector<HTMLElement>(':scope > span');
     if (textEl)
         return textEl.innerText;
