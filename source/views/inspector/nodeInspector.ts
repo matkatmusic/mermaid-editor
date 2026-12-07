@@ -9,7 +9,8 @@ import { decisionShapeRow, nodeAlignRow, nodeInspector, nodeInspectorActions, no
 import { nodeKindRow } from '../../app/dom.ts';
 import { renderMultiNodeInspector } from './multiNodeInspector.ts';
 import { findSubgraph } from '../../model/subgraph.ts';
-import { state } from '../../app/state.ts';
+// import { state } from '../../app/state.ts';
+import { getState } from '../../app/state.ts';
 import { renderNodeAlignFields, renderNodeKindFields, renderNodeNameFields, renderNodeRowVisibility } from './nodeInspectorFields.ts';
 import { clearInspectorFocus, updateNodeInspectorPosition } from './nodeInspectorFocus.ts';
 import { applyInspectorExtraHeight } from './inspectorResize.ts';
@@ -43,6 +44,7 @@ function hideInspectorWithoutGraph() {
 }
 
 function renderInspectorForGraph(graph: EditorGraph) {
+    const state = getState();
     // renderMultiNodeInspector(isMultiSelection);
     renderMultiNodeInspector(graph);
     if (state.multiSelectedNodeIds.length >= 2) {
@@ -68,6 +70,7 @@ function renderMultiSelectionInspector() {
 }
 
 function renderSelectedNodeInspector(graph: EditorGraph) {
+    const state = getState();
     const node = graph.nodes.get(state.selectedEditorNodeId ?? '');
     nodeInspector.hidden = !node;
     if (!node) {

@@ -1,7 +1,8 @@
 import { codeBox, diagramBox, outputBox, phoneDiagramBox } from '../../app/dom.ts';
 import { selectEditorNode } from './editorActions.ts';
 import { getEditorGraph } from '../../model/editorGraph.ts';
-import { phonePath, state } from '../../app/state.ts';
+// import { phonePath, state } from '../../app/state.ts';
+import { getPhonePath, getState } from '../../app/state.ts';
 import { render } from '../../views/main-diagram/render.ts';
 // import { findAnswersLeadingTo, isPhoneShowingHistory, selectPhonePathToNode } from '../../model/phoneRender.ts';
 import { isPhoneShowingHistory } from '../../model/phoneRender.ts';
@@ -18,6 +19,7 @@ function findPhoneChoiceButton(event: MouseEvent) {
     return clickedElement.closest<HTMLButtonElement>('button[data-choose], button[data-revert], button[data-undo], button[data-reset-decisions], button[data-write-path]');
 }
 async function executeFilteredRouteViewTap(target: HTMLButtonElement) {
+    const state = getState();
     if (!state.filteredRouteView)
         return false;
     const isHandled = await executePhoneTapInFilteredRouteView(target);
@@ -41,6 +43,8 @@ async function executePhoneButtonSpecialCase(target: HTMLButtonElement) {
     return executeResetDecisionsTap(target);
 }
 function appendChosenAnswerToPhonePath(choiceId: string) {
+    const state = getState();
+    const phonePath = getPhonePath();
     // A main-view jump shows a decision off the phone's path; rebuild the path so the history walk reaches it.
     // const isShowingHistory = isPhoneShowingHistory();
     const isShowingHistory = isPhoneShowingHistory(state);
@@ -53,6 +57,7 @@ function appendChosenAnswerToPhonePath(choiceId: string) {
     phonePath.push(choiceId);
 }
 function updatePhonePathFromButton(target: HTMLButtonElement) {
+    const phonePath = getPhonePath();
     const isUndo = target.dataset.undo !== undefined;
     if (isUndo) {
         phonePath.pop();
@@ -78,6 +83,7 @@ function moveOutputBoxToNode(nodeId: string) {
     });
 }
 function selectOpenDecisionInMainView() {
+    const state = getState();
     // if (state.currentBottomQ) {
     const openDecisionId = state.currentBottomQ;
     if (!openDecisionId)
@@ -92,6 +98,7 @@ function selectOpenDecisionInMainView() {
 }
 // A phone choice also selects and scrolls the main view to the next open decision.
 async function selectPhoneChoice(event: MouseEvent) {
+    const state = getState();
     const target = findPhoneChoiceButton(event);
     if (!target)
         return;

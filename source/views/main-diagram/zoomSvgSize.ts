@@ -1,5 +1,6 @@
 import { outputBox } from '../../app/dom.ts';
-import { state } from '../../app/state.ts';
+// import { state } from '../../app/state.ts';
+import { getState } from '../../app/state.ts';
 
 export function applySvgZoomKeepingCenter(svg: SVGSVGElement, scale: number, preserveViewportCenter: boolean) {
     const oldSize = readSvgSize(svg);
@@ -34,6 +35,7 @@ function measureViewportCenter(svg: SVGSVGElement): ViewportCenter {
 }
 
 function setSvgSizeFromZoom(svg: SVGSVGElement, scale: number): SvgSize {
+    const state = getState();
     const zoom = state.mainZoomPercent / 100;
     const width = svg.viewBox.baseVal.width * scale * zoom;
     const height = svg.viewBox.baseVal.height * scale * zoom;

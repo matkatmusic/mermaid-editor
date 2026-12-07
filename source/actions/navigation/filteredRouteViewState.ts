@@ -3,11 +3,13 @@ import { getEditorGraph } from '../../model/editorGraph.ts';
 import { renderInspectorNotice } from '../../views/inspector/nodeInspectorNotice.ts';
 import { findViewEditRefusal, isViewRoutePresent,isViewLimitingEdits } from '../../model/filteredRouteViewModel.ts';
 import type { FilteredRouteView, ViewEdit } from '../../model/filteredRouteViewModel.ts';
-import { phonePath, state } from '../../app/state.ts';
+// import { phonePath, state } from '../../app/state.ts';
+import { getPhonePath, getState } from '../../app/state.ts';
 import type { EditorGraph } from '../../model/editorTypes.ts';
 
 // An edit or an undo that takes a clicked block away turns the view off.
 export function closeViewWithRemovedBlock(graph: EditorGraph) {
+    const state = getState();
     const view = state.filteredRouteView;
     if (!view)
         return;
@@ -51,6 +53,7 @@ export function closeViewWithRemovedBlock(graph: EditorGraph) {
 
 // An edit or an undo that leaves the view no route to draw turns the view off.
 export function closeViewWithoutRoute() {
+    const state = getState();
     const filteredRouteView = state.filteredRouteView;
     const isLimitingEdits = isViewLimitingEdits(filteredRouteView);
     if (!isLimitingEdits)
@@ -65,6 +68,7 @@ export function closeViewWithoutRoute() {
 
 // False only for a block that the view on screen leaves out.
 export function isNodeDrawn(id: string) {
+    const state = getState();
     if (!state.filteredRouteView)
         return true;
     return state.filteredRouteView.shownNodeIds.includes(id);
@@ -72,6 +76,8 @@ export function isNodeDrawn(id: string) {
 
 // The phone walks the drawn route: one answer for each decision on it.
 export function setPhonePathFromRouteView(view: FilteredRouteView, graph: EditorGraph) {
+    const state = getState();
+    const phonePath = getPhonePath();
     phonePath.length = 0;
     for (let i = 0; i + 1 < view.protectedIds.length; i++) {
         const isQuestion = graph.nodes.get(view.protectedIds[i])!.kind === 'question';
@@ -85,6 +91,7 @@ export function setPhonePathFromRouteView(view: FilteredRouteView, graph: Editor
 export function blockEditInFilteredRouteView(edit: ViewEdit, nodeId: string | null) {
     // if (!state.pathView)
     //     return false;
+    const state = getState();
     const isLimitingEdits = isViewLimitingEdits(state.filteredRouteView);
     if (!isLimitingEdits)
         return false;

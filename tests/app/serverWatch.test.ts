@@ -82,7 +82,7 @@ async function assertDeletionAndReturnAreReported(watched: Watch) {
     // Step: the file disappears; the watch reports it.
     unlinkSync(watched.path);
     assert.equal(await readNextEvent(watched.reader.read(), 2000), "data: changed\n\n");
-    // Step: the file stays away; the watch reports nothing more.  This read stays open: the next step takes its event.
+    // Step: the file stays away, so the watch reports nothing. This read stays open for the next step.
     const pendingRead = watched.reader.read();
     assert.equal(await readNextEvent(pendingRead, 500), "no event");
     // Step: the file comes back; the watch reports it.

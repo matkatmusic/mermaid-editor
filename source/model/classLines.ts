@@ -138,7 +138,9 @@ function buildClassDef(match: RegExpMatchArray, lineIndex: number): ClassDef {
         if (props[key])
             def[key] = props[key];
     }
-    if (props[getLevelsToggleKey()] === getLevelsOffValue())
+    const levelsToggleKey = getLevelsToggleKey();
+    const levelsOffValue = getLevelsOffValue();
+    if (props[levelsToggleKey] === levelsOffValue)
         def.isLevelsOff = true;
     return def;
 }

@@ -80,7 +80,7 @@ function assertPageShellMarkup(fakePage: FakePage): void {
 }
 
 function assertInsertPageShellAddsStyleAndNestsBoxes(): void {
-    // Scenario: insertPageShell adds the shared style and builds three nested boxes.  Step: swap in a fake page that records the html put into each element.
+    // Scenario: insertPageShell adds the shared style and builds three nested boxes.  Step: swap in a fake page.
     const previousDocument = globalThis.document;
     const fakePage = createFakePage();
     installFakeDocument(fakePage);

@@ -1,4 +1,5 @@
-import { state } from '../../app/state.ts';
+// import { state } from '../../app/state.ts';
+import { getState } from '../../app/state.ts';
 
 // declare global {
 //     interface Window {
@@ -26,6 +27,7 @@ function isMissingFileChoice(error: unknown): boolean {
 // if (!isUserCancel)
 // console.log('User canceled Save');
 export async function selectSaveFileHandle(): Promise<boolean> {
+    const state = getState();
     try {
         const pickerWindow = window as unknown as SaveFilePickerWindow;
         state.openedFileHandle = await pickerWindow.showSaveFilePicker({ suggestedName: 'diagram.mmd', types: getMmdFileTypes() });

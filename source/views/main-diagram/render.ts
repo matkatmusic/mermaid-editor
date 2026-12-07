@@ -7,7 +7,8 @@ import { codeBox, decisionCounter, diagramBox, errorBox, errorLog, openFileMessa
 import { createDiagramDraw, RenderedDiagramMemory } from './renderDraw.ts';
 import type { DiagramDraw } from './renderDraw.ts';
 import type { getEditorGraph } from '../../model/editorGraph.ts';
-import { state } from '../../app/state.ts';
+// import { state } from '../../app/state.ts';
+import { getState } from '../../app/state.ts';
 import { applyNodeTypeColors } from './nodeTypeColors.ts';
 import { applyNoteDots } from './noteDots.ts';
 // import { renderEditorSelection } from '../../actions/edit/editor-actions.ts';
@@ -39,6 +40,7 @@ function initRenderingOnce() {
 }
 
 function updateDiagramScale(graph: ReturnType<typeof getEditorGraph>) {
+    const state = getState();
     const hasNodes = graph.nodes.size > 0;
     const scaleIsUnset = state.diagramScale === null;
     if (hasNodes) {
@@ -61,6 +63,7 @@ function applyMarksToNewDrawing(draw: DiagramDraw, regularSvg: string) {
 }
 
 function setDiagramSvgSize(graph: ReturnType<typeof getEditorGraph>, regularSvg: string) {
+    const state = getState();
     const hasNodes = graph.nodes.size > 0;
     if (hasNodes) {
         const scale = state.diagramScale!;
@@ -73,7 +76,7 @@ function setDiagramSvgSize(graph: ReturnType<typeof getEditorGraph>, regularSvg:
 }
 
 function updateDiagramOnPage(draw: DiagramDraw, regularSvg: string) {
-    // Set the scale before the DOM write: awaiting after innerHTML flashes unsized, overlapping nodes.  A diagram with nodes but no edges still needs the scale and the pixel size.
+    // Scale before the DOM write, or unsized nodes flash. A diagram with no edges needs the size too.
     updateDiagramScale(draw.graph);
     if (!draw.isKeptDrawing) {
         RenderedDiagramMemory.getInstance().drawnKey = '';
@@ -101,6 +104,7 @@ function updateViewAfterDraw(draw: DiagramDraw) {
 }
 
 async function renderDiagram() {
+    const state = getState();
     const draw = createDiagramDraw();
     let regularSvg = RenderedDiagramMemory.getInstance().drawnSvg;
     if (!draw.isKeptDrawing) {
@@ -117,6 +121,7 @@ async function renderDiagram() {
 }
 
 export async function render() {
+    const state = getState();
     initRenderingOnce();
     if (codeBox.value !== '')
         openFileMessage.hidden = true;

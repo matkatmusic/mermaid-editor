@@ -2,7 +2,8 @@ import type { EditorGraph } from '../../model/editorTypes.ts';
 import { buildChoiceAddedSource } from '../../model/sourceEditInsertAfter.ts';
 import { buildChoiceId } from '../../model/sourceEditIds.ts';
 import { applyEditorSource, selectEditorNode, setEditorActionPromise } from './editorActions.ts';
-import { state } from '../../app/state.ts';
+// import { state } from '../../app/state.ts';
+import { getState } from '../../app/state.ts';
 import { getEditorGraph } from '../../model/editorGraph.ts';
 import { diagramBox, outputBox } from '../../app/dom.ts';
 import { moveNodeToViewportCenter } from '../../views/main-diagram/zoom.ts';
@@ -31,6 +32,7 @@ async function appendChoiceToDecision(questionId: string, graph: EditorGraph) {
 }
 
 export function addChoiceOnDecision() {
+    const state = getState();
     if (!state.selectedEditorNodeId)
         return;
     const graph = getEditorGraph();

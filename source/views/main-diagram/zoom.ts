@@ -4,7 +4,8 @@
 import { diagramBox, outputBox } from '../../app/dom.ts';
 // import type { Edge } from '../../app/dom.ts';
 // import { MAX_MAIN_ZOOM, MIN_MAIN_ZOOM, /* PHONE_INNER, */ phonePath, state } from '../../app/state.ts';
-import { state } from '../../app/state.ts';
+// import { state } from '../../app/state.ts';
+import { getState } from '../../app/state.ts';
 // import { sliceIds } from '../../model/graphSlice.ts';
 // import { chunkSource } from '../../model/diagram-source.ts';
 import { updateOffscreenArrowHeads } from './offscreenArrowHeads.ts';
@@ -44,6 +45,7 @@ export function applyMainZoom(preserveViewportCenter = true) {
     // zoomOutBtn.disabled = state.mainZoomPercent <= MIN_MAIN_ZOOM;
     // zoomResetBtn.disabled = state.mainZoomPercent === 100;
     const svg = diagramBox.querySelector('svg') as SVGSVGElement | null;
+    const state = getState();
     const scale = state.diagramScale;
     const hasSvg = svg !== null;
     const hasScale = scale !== null;

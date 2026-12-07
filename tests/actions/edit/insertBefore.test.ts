@@ -81,7 +81,7 @@ async function assertInsertDecisionBeforeAddsOneLeadingChoiceAndSplicesIncomingE
     const historyBefore = await executeExpression<number>('editorHistory.length');
     await triggerInspectorAction('insert-decision-before');
     const source = await executeExpression<string>('codeBox.value');
-    // Step: the new Decision has one outgoing edge, to a new choice.  Step: that choice leads to "Let it go" with no label.
+    // Step: the new Decision has one edge, to a new choice that leads to "Let it go" unlabeled.
     assertNewDecisionHasOneLeadingChoiceInto(source, 'B_LetGo');
     assert.ok(source.includes('B_LetGo["Let it go"]'));
     // Step: every former incoming edge is redirected to the new Decision.

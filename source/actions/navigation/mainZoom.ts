@@ -1,20 +1,28 @@
 // import { MAX_MAIN_ZOOM, MIN_MAIN_ZOOM, state } from '../../app/state.ts';
-import { MAIN_ZOOM_STEP, MAX_MAIN_ZOOM, MIN_MAIN_ZOOM, state } from '../../app/state.ts';
+// import { MAIN_ZOOM_STEP, MAX_MAIN_ZOOM, MIN_MAIN_ZOOM, state } from '../../app/state.ts';
+import { getMainZoomStep, getMaxMainZoom, getMinMainZoom, getState } from '../../app/state.ts';
 import { applyMainZoom } from '../../views/main-diagram/zoom.ts';
 import { isCommandKeyHeld } from '../../model/keyNames.ts';
 // import { zoomInBtn, zoomOutBtn } from '../../app/dom.ts';
 import { diagramBox, outputBox, zoomInBtn, zoomOutBtn, zoomResetBtn } from '../../app/dom.ts';
 
 export function setMainZoomPercent(percent: number) {
+    const state = getState();
+    const MIN_MAIN_ZOOM = getMinMainZoom();
+    const MAX_MAIN_ZOOM = getMaxMainZoom();
     state.mainZoomPercent = Math.max(MIN_MAIN_ZOOM, Math.min(MAX_MAIN_ZOOM, Math.round(percent)));
     applyMainZoom();
 }
 
 function applyZoomIn() {
+    const state = getState();
+    const MAIN_ZOOM_STEP = getMainZoomStep();
     setMainZoomPercent(state.mainZoomPercent + MAIN_ZOOM_STEP);
 }
 
 function applyZoomOut() {
+    const state = getState();
+    const MAIN_ZOOM_STEP = getMainZoomStep();
     setMainZoomPercent(state.mainZoomPercent - MAIN_ZOOM_STEP);
 }
 
@@ -24,6 +32,8 @@ function resetZoom() {
 
 // Fit skips the MIN_MAIN_ZOOM clamp: the whole diagram must fit, however large it is.
 function applyZoomToFit() {
+    const state = getState();
+    const MAX_MAIN_ZOOM = getMaxMainZoom();
     const FIT_MARGIN_BOTH_SIDES_PX = 24;
     const svg = diagramBox.querySelector('svg')!;
     const widthShare = (outputBox.clientWidth - FIT_MARGIN_BOTH_SIDES_PX) / (svg.viewBox.baseVal.width * state.diagramScale!);

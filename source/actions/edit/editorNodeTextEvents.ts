@@ -1,5 +1,6 @@
 import { decisionShapeSwitch, nodeTextInput } from '../../app/dom.ts';
-import { state } from '../../app/state.ts';
+// import { state } from '../../app/state.ts';
+import { getState } from '../../app/state.ts';
 import { updateDecisionShape, updateNodeText } from './editorCommit.ts';
 import { getIsPointerPressed } from './editorPointerPressed.ts';
 
@@ -47,6 +48,7 @@ function writeNodeTextAfterClick(id: string | null, text: string) {
 }
 // Click-away writes the text but skips the move-on step.
 function writeNodeTextOnChange() {
+    const state = getState();
     state.advanceAfterDecisionText = null;
     state.focusDestinationAfterTextId = null;
     // const id = state.selectedEditorNodeId;
@@ -63,6 +65,7 @@ function writeNodeTextOnChange() {
 }
 // The switch is on the diamond side when checked.
 function updateDecisionShapeOnSwitch() {
+    const state = getState();
     updateDecisionShape(state.selectedEditorNodeId, !decisionShapeSwitch.checked);
 }
 export function addNodeTextEventListeners() {

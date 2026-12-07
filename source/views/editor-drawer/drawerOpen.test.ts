@@ -4,11 +4,14 @@ async function loadDrawerOpenWithFakeDom() {
     const toggleCalls: [string, boolean][] = [];
     const fakeDrawer = { classList: { toggle: (className: string, force: boolean) => toggleCalls.push([className, force]) } };
     let inspectorPositionUpdateCount = 0;
-    function countInspectorPositionUpdate() {
-        inspectorPositionUpdateCount += 1;
+    function createFakeDomModule() {
+        return { drawer: fakeDrawer };
     }
-    mock.module("../../app/dom.ts", () => ({ drawer: fakeDrawer }));
-    mock.module("../inspector/nodeInspectorFocus.ts", () => ({ updateNodeInspectorPosition: countInspectorPositionUpdate }));
+    function createFakeNodeInspectorFocusModule() {
+        return { updateNodeInspectorPosition: () => inspectorPositionUpdateCount++ };
+    }
+    mock.module("../../app/dom.ts", createFakeDomModule);
+    mock.module("../inspector/nodeInspectorFocus.ts", createFakeNodeInspectorFocusModule);
     const { setDrawerOpen } = await import("./drawerOpen.ts");
     return { setDrawerOpen, toggleCalls, getInspectorPositionUpdateCount: () => inspectorPositionUpdateCount };
 }

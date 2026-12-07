@@ -3,7 +3,7 @@ import { selectEditorNode, setEditorSource, resetEditorFixture } from "../../edi
 import { getFilteredRouteViewSource,FilteredRouteViewChoice, selectFilteredRouteView } from "../../filteredRouteViewHelpers.ts";
 import { setSearchQuery } from "../../searchHelpers.ts";
 
-// "hidden" is only in comment lines.  "mixed" is in a comment, then in a block.  "information" is first in a class line.
+// "hidden" is only in comments. "mixed" is in a comment, then a block. "information" is first in a class line.
 function getPopupSource(): string {
     return [
         'flowchart TD',
@@ -44,7 +44,7 @@ function buildTallCommentSource(): string {
     ].join("\n");
 }
 
-// 60 blocks are taller than the main view.  The first and last lines name the last block, which is off screen.
+// 60 blocks are taller than the main view. The first and last lines name the off-screen last block.
 export function getTallCommentSource(): string {
     return buildTallCommentSource();
 }

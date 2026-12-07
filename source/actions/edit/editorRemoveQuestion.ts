@@ -1,4 +1,5 @@
-import { state } from '../../app/state.ts';
+// import { state } from '../../app/state.ts';
+import { getState } from '../../app/state.ts';
 // import type { EditorGraph } from '../../model/editor-types.ts';
 import { getEditorGraph } from '../../model/editorGraph.ts';
 // import { appendInlineDecl, buildSourceWithLinesReplaced } from '../../model/source-edit.ts';
@@ -18,6 +19,7 @@ function getQuestionChoiceIds(graph: ReturnType<typeof getEditorGraph>, question
 }
 
 export function removeQuestion() {
+    const state = getState();
     if (!state.selectedEditorNodeId)
         return;
     const questionId = state.selectedEditorNodeId;
@@ -33,6 +35,7 @@ export function removeQuestion() {
 }
 
 export function moveRemovalPreview() {
+    const state = getState();
     if (!state.pendingRemoval)
         return;
     state.pendingRemoval.index = (state.pendingRemoval.index + 1) % state.pendingRemoval.choices.length;
@@ -44,6 +47,7 @@ export function clearQuestionRemoval() {
 }
 
 export function applyQuestionRemoval() {
+    const state = getState();
     if (!state.pendingRemoval)
         return;
     const { questionId, choices, index } = state.pendingRemoval;

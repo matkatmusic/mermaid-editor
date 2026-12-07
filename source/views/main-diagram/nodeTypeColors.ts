@@ -2,7 +2,7 @@ import type { EditorGraph } from '../../model/editorTypes.ts';
 import { codeBox, diagramBox } from '../../app/dom.ts';
 import { getNodeId } from './renderHelpers.ts';
 import { buildClassStyleIndex, findNodeStyle } from '../../model/classStyleIndex.ts';
-import { UNCLASSED_STRIPE_COLORS, addStripePattern } from './stripePattern.ts';
+import { getUnclassedStripeColors, addStripePattern } from './stripePattern.ts';
 
 // Retired: colors used to come from state.typeColors/state.nodeTypes metadata (a second system
 // that fought mermaid's own `classDef`/`class` lines). Color now comes only from those lines.
@@ -45,7 +45,7 @@ import { UNCLASSED_STRIPE_COLORS, addStripePattern } from './stripePattern.ts';
 
 function getStripeColorStrings() {
     const colorStrings: string[] = [];
-    for (const color of UNCLASSED_STRIPE_COLORS)
+    for (const color of getUnclassedStripeColors())
         colorStrings.push(`rgb(${color.join(', ')})`);
     return colorStrings;
 }

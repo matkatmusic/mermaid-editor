@@ -77,7 +77,12 @@ export function createFakeDomModule() {
 }
 
 export function createFakeStateModule() {
-    return { state: DiagramWatcherTestHarness.getInstance().fakeState };
+    // return { state: DiagramWatcherTestHarness.getInstance().fakeState };
+    return { getState: getFakeState };
+}
+
+function getFakeState() {
+    return DiagramWatcherTestHarness.getInstance().fakeState;
 }
 
 export function createFakeRenderModule() {

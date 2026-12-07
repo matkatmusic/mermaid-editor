@@ -2,7 +2,8 @@
 // import { codeBox, selectBox, statusBox } from '../../app/dom.ts';
 // import { codeBox, currentFileName, selectBox, statusBox } from '../../app/dom.ts';
 import { codeBox, statusBox } from '../../app/dom.ts';
-import { phonePath, state } from '../../app/state.ts';
+// import { phonePath, state } from '../../app/state.ts';
+import { getPhonePath, getState } from '../../app/state.ts';
 import { selectEditorNode } from '../edit/editorActions.ts';
 import type { EditorGraph } from '../../model/editorTypes.ts';
 import { getEditorGraph } from '../../model/editorGraph.ts';
@@ -21,6 +22,7 @@ import { selectPhonePathToSelectedBlock } from '../navigation/phonePathSelection
 type LoadedMetadata = ReturnType<typeof splitEditorMetadata>['metadata'];
 
 export function closeDiagramWatcher() {
+    const state = getState();
     if (state.watcher) {
         state.watcher.close();
         state.watcher = null;
@@ -28,6 +30,8 @@ export function closeDiagramWatcher() {
 }
 
 function resetPhoneViewState() {
+    const state = getState();
+    const phonePath = getPhonePath();
     phonePath.length = 0;
     state.filteredRouteView = null;
     state.phoneFocusNodeId = null;
@@ -37,6 +41,7 @@ function resetPhoneViewState() {
 }
 
 function resetLoadedDiagramState(name: string, metadata: LoadedMetadata) {
+    const state = getState();
     state.currentName = name;
     // sessionStorage.setItem('loadedDiagram', name);
     sessionStorage.setItem('tabOpenedFile', JSON.stringify({ name }));
@@ -54,6 +59,7 @@ function resetLoadedDiagramState(name: string, metadata: LoadedMetadata) {
 
 function applyLoadedDiagramText(name: string, text: string, loadedPath: string | null): LoadedMetadata {
     closeDiagramWatcher();
+    const state = getState();
     state.loadedPath = loadedPath;
     setLastSavedDiagramText(text);
     const { metadata } = splitEditorMetadata(text);

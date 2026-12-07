@@ -5,7 +5,9 @@ import type { EditorGraph } from '../../model/editorTypes.ts';
 
 // Loaded inside a function: a static import links the page elements before the first file replaces them.
 async function loadPhoneNoteModules() {
-    const { state } = await import('../../app/state.ts');
+    // const { state } = await import('../../app/state.ts');
+    const { getState } = await import('../../app/state.ts');
+    const state = getState();
     const { addChoiceNote, buildNoteParts, getButtonArrowHtml } = await import('./phoneNoteHtml.ts');
     return { state, addChoiceNote, buildNoteParts, getButtonArrowHtml };
 }

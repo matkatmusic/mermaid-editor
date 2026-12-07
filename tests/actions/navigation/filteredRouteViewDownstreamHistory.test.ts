@@ -4,14 +4,14 @@ import { registerBrowserHooks } from '../../browserHarness.ts';
 import { openEditorDrawer } from '../../editorHelpers.ts';
 // import { PATH_VIEW_SOURCE, dispatchMouseClickAndWaitForRender, readErrorLog, readShownNodeIds } from '../../path-view-helpers.ts';
 import { FilteredRouteViewChoice, selectFilteredRouteView, dispatchMouseClickAndWaitForRender } from '../../filteredRouteViewHelpers.ts';
-import { ALL_NODE_IDS, NO_NODE_IDS, assertShown, assertViewIsOff, dispatchMouseClickOnFilterNode, isDisabled, readJson, readTogglePressed, loadFullDiagramAndSelectDownstreamView } from './filteredRouteViewDownstreamHelpers.ts';
+import { getAllNodeIds, getNoNodeIds, assertShown, assertViewIsOff, dispatchMouseClickOnFilterNode, isDisabled, readJson, readTogglePressed, loadFullDiagramAndSelectDownstreamView } from './filteredRouteViewDownstreamHelpers.ts';
 
 async function assertBackButtonUndoesTheLastFilterClick() {
     await loadFullDiagramAndSelectDownstreamView();
     await dispatchMouseClickOnFilterNode('Q_ASK');
     await dispatchMouseClickOnFilterNode('B_NO');
     await dispatchMouseClickAndWaitForRender('#backDownstreamViewBtn');
-    await assertShown(ALL_NODE_IDS);
+    await assertShown(getAllNodeIds());
     assert.deepEqual(await readJson('filteredRouteView.clickedIds'), ['Q_ASK']);
 }
 
@@ -21,7 +21,7 @@ async function assertBackAfterARouteClickRestoresTheEarlierClickList() {
     await dispatchMouseClickOnFilterNode('B_NO');
     await dispatchMouseClickOnFilterNode('Q_ASK');
     await dispatchMouseClickAndWaitForRender('#backDownstreamViewBtn');
-    await assertShown(NO_NODE_IDS);
+    await assertShown(getNoNodeIds());
     assert.deepEqual(await readJson('filteredRouteView.clickedIds'), ['Q_ASK', 'B_NO']);
 }
 
@@ -31,7 +31,7 @@ async function assertBackWalksEachFilterStateToNoFilter() {
     await dispatchMouseClickOnFilterNode('B_NO');
     await dispatchMouseClickAndWaitForRender('#backDownstreamViewBtn');
     await dispatchMouseClickAndWaitForRender('#backDownstreamViewBtn');
-    await assertShown(ALL_NODE_IDS);
+    await assertShown(getAllNodeIds());
     assert.deepEqual(await readJson('filteredRouteView.clickedIds'), []);
     assert.equal(await isDisabled('#backDownstreamViewBtn'), true);
 }
@@ -53,7 +53,7 @@ async function assertResetButtonDrawsTheFullDiagramAndKeepsTheToggleOn() {
     await loadFullDiagramAndSelectDownstreamView();
     await dispatchMouseClickOnFilterNode('B_YES');
     await dispatchMouseClickAndWaitForRender('#resetDownstreamViewBtn');
-    await assertShown(ALL_NODE_IDS);
+    await assertShown(getAllNodeIds());
     assert.equal(await readTogglePressed(), 'true');
 }
 
@@ -69,7 +69,7 @@ async function assertDownstreamToggleOffRestoresTheFullDiagram() {
     await dispatchMouseClickOnFilterNode('B_YES');
     // await dispatchMouseClickAndWaitForRender('#downstreamViewBtn');
     await selectFilteredRouteView(FilteredRouteViewChoice.All);
-    await assertShown(ALL_NODE_IDS);
+    await assertShown(getAllNodeIds());
     await assertViewIsOff();
 }
 

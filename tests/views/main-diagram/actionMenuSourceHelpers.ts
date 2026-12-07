@@ -3,7 +3,7 @@ import { executeExpression, send } from "../../cdp.ts";
 import { writeFixtureOnDisk } from "../../editorHelpers.ts";
 import { getEditorFixtureName } from "../../fixtures.ts";
 
-export function getActionMenuSource() {
+function getActionMenuBlockLines() {
     return [
         "flowchart TD",
         '  B_ONE["One"]',
@@ -13,12 +13,21 @@ export function getActionMenuSource() {
         '  Q_ASK{"Ask?"}',
         '  Q_CHOICE_ASK_YES["Yes"]',
         '  Q_CHOICE_ASK_NO["No"]',
+    ];
+}
+
+function getActionMenuArrowLines() {
+    return [
         "  B_ONE --> B_TWO",
         "  B_TWO --> B_THREE",
         "  B_THREE --> Q_ASK",
         "  Q_ASK --> Q_CHOICE_ASK_YES",
         "  Q_ASK --> Q_CHOICE_ASK_NO",
-    ].join("\n");
+    ];
+}
+
+export function getActionMenuSource() {
+    return [...getActionMenuBlockLines(), ...getActionMenuArrowLines()].join("\n");
 }
 
 export function getAddBlocks() {

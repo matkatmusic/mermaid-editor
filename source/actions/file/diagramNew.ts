@@ -1,5 +1,6 @@
 import { codeBox, copyFilePathBtn, currentFileName, statusBox } from '../../app/dom.ts';
-import { state } from '../../app/state.ts';
+// import { state } from '../../app/state.ts';
+import { getState } from '../../app/state.ts';
 import { getEditorGraph } from '../../model/editorGraph.ts';
 import { applyTypeMetadata } from '../../model/editorMetadata.ts';
 import { render } from '../../views/main-diagram/render.ts';
@@ -12,6 +13,7 @@ import { setViewChoicesFromMetadata } from '../../views/header-bar/viewChoices.t
 import { closeDiagramWatcher } from './diagramLoad.ts';
 
 function resetNewDiagramState() {
+    const state = getState();
     state.currentName = null;
     state.openedFileHandle = null;
     state.loadedPath = null;

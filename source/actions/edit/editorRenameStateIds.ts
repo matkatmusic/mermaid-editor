@@ -1,4 +1,5 @@
-import { phonePath, state } from '../../app/state.ts';
+// import { phonePath, state } from '../../app/state.ts';
+import { getPhonePath, getState } from '../../app/state.ts';
 import type { FilteredRouteView } from '../../model/filteredRouteViewModel.ts';
 
 function getRenamedId(renames: Map<string, string>, id: string): string {
@@ -35,6 +36,8 @@ function renameFilteredRouteViewIds(renames: Map<string, string>, view: Filtered
 }
 
 export function renameStateIds(renames: Map<string, string>) {
+    const state = getState();
+    const phonePath = getPhonePath();
     for (let i = 0; i < phonePath.length; i++)
         phonePath[i] = getRenamedId(renames, phonePath[i]);
     state.selectedEditorNodeId = getRenamedNullableId(renames, state.selectedEditorNodeId);

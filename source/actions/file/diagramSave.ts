@@ -1,6 +1,7 @@
 import { codeBox } from '../../app/dom.ts';
 import { isCommandKeyHeld } from '../../model/keyNames.ts';
-import { state } from '../../app/state.ts';
+// import { state } from '../../app/state.ts';
+import { getState } from '../../app/state.ts';
 // import { loadList, resetEditorHistory, setStatus } from '../../views/header-bar/diagramIo.ts';
 import { loadList, setStatus } from '../../views/header-bar/diagramIo.ts';
 import { addSubgraphPrefixesToSaveText } from '../edit/editorSubgraphRename.ts';
@@ -9,6 +10,7 @@ import { createDiagramWatcher, getWatchedDiagramName } from './diagramWatcher.ts
 import { selectSaveFileHandle } from './diagramSavePicker.ts';
 
 async function saveToOpenedFileHandle(): Promise<boolean> {
+    const state = getState();
     const fileHandle = state.openedFileHandle;
     if (!fileHandle)
         return false;
@@ -28,6 +30,7 @@ function getDevicePrefix(openFileResponse: Response): string {
 }
 
 async function writeTextToLoadedPath(): Promise<string> {
+    const state = getState();
     addPendingSave();
     let devicePrefix = '';
     try {
@@ -43,6 +46,7 @@ async function writeTextToLoadedPath(): Promise<string> {
 }
 
 async function saveToLoadedPath(): Promise<boolean> {
+    const state = getState();
     const hasNoName = !state.currentName;
     const hasLoadedPath = !!state.loadedPath;
     const savesToLoadedPath = hasNoName && hasLoadedPath;
@@ -70,6 +74,7 @@ async function writeTextToDiagramName(name: string) {
 
 // Don't reopen an already-watching watcher; that raced a stale onmessage against the new one.
 function updateWatcherAfterSave(name: string) {
+    const state = getState();
     const hasNoWatcher = !state.watcher;
     if (hasNoWatcher) {
         createDiagramWatcher(name);
@@ -91,6 +96,7 @@ function updateWatcherAfterSave(name: string) {
 //     name += '.mmd';
 // }
 async function saveToCurrentName() {
+    const state = getState();
     const name = state.currentName!;
     setLastSavedDiagramText(codeBox.value);
     await writeTextToDiagramName(name);
@@ -109,6 +115,7 @@ async function saveToLoadedPathOrCurrentName() {
 
 // Every write passes the prefix step after the Save As dialog, which needs the user click.
 export async function saveDiagram() {
+    const state = getState();
     const needsSaveAsDialog = !state.currentName && !state.openedFileHandle && !state.loadedPath;
     if (needsSaveAsDialog) {
         const hasChosenFile = await selectSaveFileHandle();

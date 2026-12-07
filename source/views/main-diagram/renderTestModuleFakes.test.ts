@@ -1,6 +1,6 @@
 import { test } from "bun:test";
 import assert from "node:assert/strict";
-import { fakeElements, fakeGraphBehavior } from "./renderTestFakes.ts";
+import { RenderTestFakes } from "./renderTestFakes.ts";
 import { getFakeEditorGraph, getFakeModuleEntries } from "./renderTestModuleFakes.ts";
 
 function assertFakeModuleListNamesEachModuleOneTime(): void {
@@ -23,18 +23,18 @@ function assertFakeDomModuleHoldsTheFakeElements(): void {
     }
     assert.equal(domEntries.length, 1);
     // Step: the module made by the entry is the fake elements object.
-    assert.equal(domEntries[0][1](), fakeElements);
+    assert.equal(domEntries[0][1](), RenderTestFakes.getInstance().fakeElements);
 }
 
 function assertFakeEditorGraphThrowsTheSetErrorAndOtherwiseGivesOneNode(): void {
-    // Scenario: the fake editor graph throws when a test sets an error.  Step: without an error the graph has one node.
+    // Scenario: the fake editor graph throws when a test sets an error.
     assert.equal(getFakeEditorGraph().nodes.size, 1);
     // Step: set an error and read the graph.
     const graphError = new Error("bad diagram");
-    fakeGraphBehavior.error = graphError;
+    RenderTestFakes.getInstance().fakeGraphBehavior.error = graphError;
     // Step: the read throws that error.
     assert.throws(getFakeEditorGraph, graphError);
-    fakeGraphBehavior.error = null;
+    RenderTestFakes.getInstance().fakeGraphBehavior.error = null;
 }
 
 test("test_the_fake_module_list_names_each_module_one_time", assertFakeModuleListNamesEachModuleOneTime);

@@ -35,7 +35,7 @@ function assertEachReadReturnsNewObject() {
 }
 
 function assertTopLevelWriteStaysOutOfNextRead() {
-    // Scenario: a caller changes a top-level value; the next read does not see it.  Step: load the library and read once.
+    // Scenario: a caller changes a top-level value; the next read does not see it.
     const library = loadPatchedFakeLibrary();
     const firstSettings = library.read();
     // Step: write a new theme into the first result.
@@ -45,7 +45,7 @@ function assertTopLevelWriteStaysOutOfNextRead() {
 }
 
 function assertNestedWriteStaysOutOfNextRead() {
-    // Scenario: a caller changes a nested value; the next read does not see it.  Step: load the library and read once.
+    // Scenario: a caller changes a nested value; the next read does not see it.
     const library = loadPatchedFakeLibrary();
     const firstSettings = library.read();
     // Step: write a new padding into the nested object of the first result.
@@ -55,7 +55,7 @@ function assertNestedWriteStaysOutOfNextRead() {
 }
 
 function assertTwoLevelNestedWriteStaysOutOfNextRead() {
-    // Scenario: a caller changes a value two levels down; the next read does not see it.  Step: load the library and read once.
+    // Scenario: a caller changes a value two levels down; the next read does not see it.
     const library = loadPatchedFakeLibrary();
     const firstSettings = library.read();
     // Step: write a new level into the object two levels down.
@@ -65,7 +65,7 @@ function assertTwoLevelNestedWriteStaysOutOfNextRead() {
 }
 
 function assertArrayPushStaysOutOfNextRead() {
-    // Scenario: a caller adds to an array; the next read does not see it.  Step: load the library and read once.
+    // Scenario: a caller adds to an array; the next read does not see it.
     const library = loadPatchedFakeLibrary();
     const firstSettings = library.read();
     // Step: push a new item into the array of the first result.

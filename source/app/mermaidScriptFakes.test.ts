@@ -12,7 +12,7 @@ function assertFakeLibrarySourceHoldsTheSettingsReaderOnce() {
 }
 
 function assertFakeLibrarySourceReturnsAnObject() {
-    // Scenario: the fake library source runs as a function body and returns the library.  Step: run the source as a function body.
+    // Scenario: the fake library source returns the library.  Step: run the source as a function body.
     const library = new Function(getFakeLibrarySource())();
     // Step: the library has the read, replace and count functions.
     assert.deepEqual(Object.keys(library).sort(), ["countDeepCopies", "read", "replace"]);
@@ -58,7 +58,7 @@ function assertReplacementSettingsHaveTheReplacementValues() {
 }
 
 function assertReplacementSettingsAreANewObjectOnEachCall() {
-    // Scenario: two calls give two objects, so a write to one does not change the other.  Step: get the settings twice.
+    // Scenario: two calls give two objects. A write to one does not change the other.
     const firstSettings = getReplacementSettings();
     const secondSettings = getReplacementSettings();
     // Step: write to the first object.

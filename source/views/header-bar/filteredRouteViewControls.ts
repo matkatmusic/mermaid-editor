@@ -1,11 +1,13 @@
 // import { backDownstreamViewBtn, copyDownstreamCommandBtn, copyPathCommandBtn, downstreamViewBtn, downstreamViewControls, functionsOnlyToggle, nextViewPathBtn, onePathViewBtn, pathViewControls, previousViewPathBtn, viewPathLabel } from '../../app/dom.ts';
 import { backDownstreamViewBtn, copyDownstreamCommandBtn, copyPathCommandBtn, downstreamViewControls, functionsOnlyToggle, nextViewPathBtn, filteredRouteViewControls, filteredRouteViewSelect, previousViewPathBtn, viewPathLabel } from '../../app/dom.ts';
-import { state } from '../../app/state.ts';
+// import { state } from '../../app/state.ts';
+import { getState } from '../../app/state.ts';
 import { findNeighbourDigits } from '../../model/pathNeighbourDigits.ts';
 import { formatPathNumber } from '../../model/pathDiagram.ts';
 import type { PathDiagram } from '../../model/pathDiagram.ts';
 
 export function renderFilteredRouteViewControls() {
+    const state = getState();
     const view = state.filteredRouteView;
     const isOnePath = view?.kind === 'onePath';
     const isDownstream = view?.kind === 'downstream';

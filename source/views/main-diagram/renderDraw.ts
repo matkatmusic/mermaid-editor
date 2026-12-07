@@ -6,7 +6,8 @@ import { parseEdges } from '../../model/diagramSource.ts';
 import { filterToFunctions } from '../../model/functionRouting.ts';
 import { moveClassLinesToEnd } from '../../model/classLines.ts';
 import { getSliceIds } from '../../model/graphSlice.ts';
-import { phonePath, state } from '../../app/state.ts';
+// import { phonePath, state } from '../../app/state.ts';
+import { getPhonePath, getState } from '../../app/state.ts';
 // import { buildSourceWithCodeTags } from '../../model/labelCode.ts';
 import { buildSourceWithCodeTags, buildSourceWithSpareSemicolons } from '../../model/labelCode.ts';
 // import { buildSourceWithSizeWrappers } from '../../model/node-size.ts';
@@ -50,6 +51,7 @@ function updatePhoneStateAndGetEdges(graph: ReturnType<typeof getEditorGraph>) {
     clearInvalidPhonePreview(graph);
     updateDecisionCounter(graph);
     const edges = parseEdges(codeBox.value);
+    const phonePath = getPhonePath();
     clearStalePhonePath(phonePath, edges);
     return edges;
 }
@@ -57,6 +59,8 @@ function updatePhoneStateAndGetEdges(graph: ReturnType<typeof getEditorGraph>) {
 function updateBottomQuestion(graph: ReturnType<typeof getEditorGraph>, edges: ReturnType<typeof parseEdges>) {
     // state.currentBottomQ is kept for the main-view decision-focus and preview (decision-nav.ts, editor-events.ts).
     // const ids = edges.length > 0 ? sliceIds(edges) : [];
+    const state = getState();
+    const phonePath = getPhonePath();
     const ids = edges.length > 0 ? getSliceIds(edges, state, phonePath) : [];
     state.currentBottomQ = findBottomQuestionId(graph, edges, ids, state.phoneFocusNodeId);
 }
@@ -74,7 +78,7 @@ function buildMainSource(viewSource: string) {
 }
 
 function computeSourceKey(mainSource: string) {
-    // The view lines at the end of the text change on each click.  The marks read keys that are not in mainSource.
+    // Click view lines are cut off. codeBox is in the key too: the marks read keys that mainSource lacks.
     return JSON.stringify([isDarkTheme(), splitEditorMetadata(codeBox.value).source, splitEditorMetadata(mainSource).source]);
 }
 
@@ -85,6 +89,7 @@ export function createDiagramDraw(): DiagramDraw {
     const viewSource = buildMainViewSource(graph);
     updateBottomQuestion(graph, edges);
     const mainSource = buildMainSource(viewSource);
+    const state = getState();
     const phoneEdges = state.functionsOnly ? parseEdges(filterToFunctions(codeBox.value)) : edges;
     const viewport = { left: outputBox.scrollLeft, top: outputBox.scrollTop };
     const sourceKey = computeSourceKey(mainSource);

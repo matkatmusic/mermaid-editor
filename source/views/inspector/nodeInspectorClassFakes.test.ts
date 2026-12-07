@@ -22,10 +22,10 @@ function assertFakeButtonStoresTheArgumentsOfAListenerCall() {
     const fakes = NodeInspectorClassFakes.getInstance();
     fakes.buttonListenerCalls.length = 0;
     // add a click listener to the fake button.
-    const listener = () => {};
-    fakes.fakeClassPickerBtn.addEventListener("click", listener);
+    const executeNothing = () => {};
+    fakes.fakeClassPickerBtn.addEventListener("click", executeNothing);
     // the call is stored with its arguments in order.
-    assert.deepEqual(fakes.buttonListenerCalls, [["click", listener]]);
+    assert.deepEqual(fakes.buttonListenerCalls, [["click", executeNothing]]);
 }
 
 function assertFakeButtonReportsTheFixedRectangle() {
@@ -98,10 +98,10 @@ async function assertLoadNodeInspectorClassSetsADocumentThatStoresListenerCalls(
     fakes.documentListenerCalls.length = 0;
     await loadNodeInspectorClass();
     // add a click listener to the global document.
-    const listener = () => {};
-    (globalThis as unknown as { document: { addEventListener: (...args: unknown[]) => void } }).document.addEventListener("click", listener);
+    const executeNothing = () => {};
+    (globalThis as unknown as { document: { addEventListener: (...args: unknown[]) => void } }).document.addEventListener("click", executeNothing);
     // the call is stored with its arguments in order.
-    assert.deepEqual(fakes.documentListenerCalls, [["click", listener]]);
+    assert.deepEqual(fakes.documentListenerCalls, [["click", executeNothing]]);
 }
 
 function main() {

@@ -1,5 +1,6 @@
 import { codeBox, nodeNameInput } from '../../app/dom.ts';
-import { state } from '../../app/state.ts';
+// import { state } from '../../app/state.ts';
+import { getState } from '../../app/state.ts';
 import { applyEditorSource, appendEditorAction } from './editorActions.ts';
 import { getEditorGraph } from '../../model/editorGraph.ts';
 import { validateNodeName, validateSubgraphId, getNodeNamePart } from '../../model/nodeName.ts';
@@ -14,6 +15,7 @@ import { renameSubgraphId } from './editorSubgraphRename.ts';
 
 // Live check on every key stroke.
 export function validateTypedNodeName() {
+    const state = getState();
     if (state.selectedSubgraphId) {
         renderNameCheck(validateSubgraphId(getEditorGraph(), state.selectedSubgraphId, nodeNameInput.value));
         return;
@@ -38,7 +40,8 @@ export function blockMoveWhileNodeNameIsInvalid() {
 }
 
 // export function commitNodeName(oldId = state.selectedEditorNodeId, name = nodeNameInput.value) {
-export function renameNodeOrSubgraphToTypedName(oldId = state.selectedEditorNodeId ?? state.selectedSubgraphId, name = nodeNameInput.value) {
+// export function renameNodeOrSubgraphToTypedName(oldId = state.selectedEditorNodeId ?? state.selectedSubgraphId, name = nodeNameInput.value) {
+export function renameNodeOrSubgraphToTypedName(oldId = getState().selectedEditorNodeId ?? getState().selectedSubgraphId, name = nodeNameInput.value) {
     if (!oldId)
         return;
     const graph = getEditorGraph();
@@ -63,6 +66,7 @@ function renameNodeFromTypedName(graph: EditorGraph, oldId: string, name: string
 }
 
 function resetNodeNameBoxIfStillSelected(graph: EditorGraph, node: EditorNode, oldId: string, check: NameCheck) {
+    const state = getState();
     const isStillSelected = state.selectedEditorNodeId === oldId;
     if (isStillSelected) {
         nodeNameInput.value = getNodeNamePart(graph, node);

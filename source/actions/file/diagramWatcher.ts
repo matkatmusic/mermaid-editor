@@ -1,5 +1,6 @@
 import { codeBox } from '../../app/dom.ts';
-import { state } from '../../app/state.ts';
+// import { state } from '../../app/state.ts';
+import { getState } from '../../app/state.ts';
 import { applyTypeMetadata, buildSourceInCurrentFileFormat, splitEditorMetadata } from '../../model/editorMetadata.ts';
 import { render } from '../../views/main-diagram/render.ts';
 import { resetEditorHistory } from '../edit/editorHistory.ts';
@@ -28,6 +29,7 @@ export function getWatchedDiagramName(): string | null {
 }
 
 export function createDiagramWatcher(name: string, watchUrl = '/api/watch/' + encodeURIComponent(name), diskUrl = '/api/diagrams/' + encodeURIComponent(name)) {
+    const state = getState();
     if (state.watcher)
         state.watcher.close();
     WatchedDiagramNameMemory.getInstance().watchedDiagramName = name;
@@ -57,6 +59,7 @@ async function refreshEditorFromDisk(source: EventSource, diskUrl: string) {
 }
 
 function isStaleWatcherOrOwnSave(source: EventSource, versionAtFetchStart: number, saveInFlightAtFetchStart: boolean, diskText: string, text: string): boolean {
+    const state = getState();
     if (state.watcher !== source)
         return true;
     // The server may answer this GET from the file before that save's PUT lands, returning pre-edit text.

@@ -6,7 +6,7 @@ import { executeExpression, waitForEditorAction } from '../../cdp.ts';
 import { openEditorDrawer } from '../../editorHelpers.ts';
 // import { PATH_VIEW_SOURCE, dispatchMouseClickAndWaitForRender, readErrorLog, readShownNodeIds } from '../../path-view-helpers.ts';
 import { dispatchMouseClickAndWaitForRender, readErrorLog, readShownNodeIds } from '../../filteredRouteViewHelpers.ts';
-import { ALL_NODE_IDS, assertViewIsOff, dispatchMouseClickOnFilterNode, readJson, readTogglePressed, renameSelectedBlock, triggerInspectorActionByName, selectBlock, loadFullDiagramAndSelectDownstreamView } from './filteredRouteViewDownstreamHelpers.ts';
+import { getAllNodeIds, assertViewIsOff, dispatchMouseClickOnFilterNode, readJson, readTogglePressed, renameSelectedBlock, triggerInspectorActionByName, selectBlock, loadFullDiagramAndSelectDownstreamView } from './filteredRouteViewDownstreamHelpers.ts';
 
 describe('filtered route view downstream edits', registerHooksAndTests);
 
@@ -27,7 +27,7 @@ async function test_assert_add_choice_in_the_downstream_view_keeps_the_shown_pat
     await dispatchMouseClickOnFilterNode('Q_ASK');
     await triggerInspectorActionByName('add-choice');
     assert.deepEqual(await readJson('filteredRouteView.protectedIds'), ['B_START', 'Q_ASK']);
-    assert.equal((await readShownNodeIds()).length, ALL_NODE_IDS.length + 1);
+    assert.equal((await readShownNodeIds()).length, getAllNodeIds().length + 1);
     assert.equal(await readErrorLog(), '');
 }
 

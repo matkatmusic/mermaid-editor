@@ -38,7 +38,7 @@ async function loadColorsWithFakeDom(nodeEls: unknown[], svg: unknown, source: s
 }
 
 async function assertUnclassedNodeGetsStripeFill() {
-    // Scenario: a node with no class gets the stripe pattern as its fill.  The graph holds block A. The source has no class lines.
+    // Scenario: a node with no class gets the stripe pattern as its fill.
     const { nodeEl, shape } = createFakeNode("A");
     const { svg, insertedMarkup } = createFakeSvg();
     const applyNodeTypeColors = await loadColorsWithFakeDom([nodeEl], svg, "flowchart TD\nA[Alpha]");
@@ -54,7 +54,7 @@ async function assertUnclassedNodeGetsStripeFill() {
 test("test_applyNodeTypeColors_gives_an_unclassed_node_the_stripe_fill", assertUnclassedNodeGetsStripeFill);
 
 async function assertClassedNodeKeepsItsFill() {
-    // Scenario: a node with a class keeps its fill and the svg gets no pattern.  The graph holds block A. The source gives A a class with a fill.
+    // Scenario: a node with a class keeps its fill and the svg gets no pattern.
     const { nodeEl, shape } = createFakeNode("A");
     const { svg, insertedMarkup } = createFakeSvg();
     const source = "flowchart TD\nA[Alpha]\nclassDef red fill:#f00,stroke:#900\nclass A red";

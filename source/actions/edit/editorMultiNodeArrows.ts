@@ -1,4 +1,5 @@
-import { state } from '../../app/state.ts';
+// import { state } from '../../app/state.ts';
+import { getState } from '../../app/state.ts';
 import { getEditorGraph } from '../../model/editorGraph.ts';
 import type { EditorGraph } from '../../model/editorTypes.ts';
 import { buildSourceWithNodesSwapped } from '../../model/sourceEditSwap.ts';
@@ -14,6 +15,7 @@ export function applySwapToSelectedNodes() {
     // A filtered route view allows this change.
     // if (refuseEditInPathView('changeDestination', null))
     //     return;
+    const state = getState();
     const ids = [...state.multiSelectedNodeIds];
     async function applySwap() {
         await applySourceAndKeepSelection(buildSourceWithNodesSwapped(getEditorGraph(), ids[0], ids[1]), ids);
@@ -25,6 +27,7 @@ export function applySwapToSelectedNodes() {
 export function addArrowBetweenSelectedNodes() {
     // if (refuseEditInPathView('connectNodes', null))
     //     return;
+    const state = getState();
     const ids = [...state.multiSelectedNodeIds];
     async function applyLink() {
         // await applySourceAndKeepSelection(buildSourceWithArrowAdded(getEditorGraph(), ids[0], ids[1]), ids);
@@ -42,6 +45,7 @@ export function addArrowBetweenSelectedNodes() {
 export function moveArrowOfSelectedNodes(findMove: (graph: EditorGraph, ids: string[]) => ArrowMove | string) {
     // if (refuseEditInPathView('changeDestination', null))
     //     return;
+    const state = getState();
     const ids = [...state.multiSelectedNodeIds];
     async function applyMove() {
         const graph = getEditorGraph();

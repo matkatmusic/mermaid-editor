@@ -7,7 +7,7 @@ import { selectMultiNodeLevel, dispatchClickAndWaitForEditorAction, isShown, rea
 async function assertStartWithSelectionShowsTheMultiNodePanel() {
     // Action: load the diagram and select two blocks.
     await selectNodesAfterLoadingFixtureDiagram("B_ONE", "B_TWO");
-    // Check: the panel lists both ids. The list is a text box.  Its ids are its value, not its text content.
+    // Check: the panel lists both ids. The list is a text box, so the ids are its value.
     assert.equal(await executeExpression("document.getElementById('multiNodeIdList').value"), "B_ONE\nB_TWO");
 }
 

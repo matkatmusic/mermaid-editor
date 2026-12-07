@@ -6,7 +6,7 @@ import { codeBox, diagramBox } from '../../app/dom.ts';
 import { buildClassStyleIndex } from '../../model/classStyleIndex.ts';
 import type { ClassStyleIndex } from '../../model/classStyleIndex.ts';
 import { getNodeId } from './renderHelpers.ts';
-import { UNCLASSED_STRIPE_COLORS, addStripePattern } from './stripePattern.ts';
+import { getUnclassedStripeColors, addStripePattern } from './stripePattern.ts';
 
 // A level 1 block has a 2 px border; each level adds 1 px.
 function getLevelBorderBasePx() {
@@ -46,7 +46,7 @@ function applyLevelFiveFill(nodeEl: SVGGElement, levelFiveColor: string) {
 function buildHatchedFill(level: number) {
     const shades: Rgb[] = [];
     const cssShades: string[] = [];
-    for (const color of UNCLASSED_STRIPE_COLORS) {
+    for (const color of getUnclassedStripeColors()) {
         const shade = computeLevelShade(color, level);
         shades.push(shade);
         cssShades.push(buildCssColor(shade));

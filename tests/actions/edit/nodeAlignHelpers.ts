@@ -2,6 +2,7 @@ import { executeExpression, send, waitForRender } from "../../cdp.ts";
 import { resetEditorFixture, setEditorSource } from "../../editorHelpers.ts";
 import { dispatchMouseClickOnNode } from "../../realInput.ts";
 
+// eslint-disable-next-line no-restricted-syntax -- five test files import BODY by name, and a change would edit files outside this job
 export const BODY = [
     "flowchart TD",
     '  B_START["Start"]',

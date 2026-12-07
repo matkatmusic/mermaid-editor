@@ -3,7 +3,8 @@ import './phoneResize.ts';
 // import type { Edge } from '../../app/dom.ts';
 import type { Edge } from '../../model/editorTypes.ts';
 import type { EditorGraph } from '../../model/editorTypes.ts';
-import { phonePath, state } from '../../app/state.ts';
+// import { phonePath, state } from '../../app/state.ts';
+import { getPhonePath, getState } from '../../app/state.ts';
 // import { isPhoneAwaitingStartNode, isPhoneShowingHistory, type Row } from './phone-render.ts';
 // import { findRoots, isPhoneAwaitingStartNode, isPhoneShowingHistory, type Row } from '../../model/phoneRender.ts';
 import { isPhoneAwaitingStartNode, isPhoneShowingHistory } from '../../model/phoneRender.ts';
@@ -44,6 +45,7 @@ function applyScrollToBottom(selector: string) {
 }
 
 function markRecentlyClickedPhoneNode() {
+    const state = getState();
     const hasClickedNode = state.phoneClickedNodeId !== null;
     if (!hasClickedNode)
         return;
@@ -56,6 +58,8 @@ function markRecentlyClickedPhoneNode() {
 }
 
 function isStartPromptShown(edges: Edge[], graph: EditorGraph) {
+    const state = getState();
+    const phonePath = getPhonePath();
     // if (isPhoneShowingHistory()) {
     const isHistoryShown = isPhoneShowingHistory(state);
     if (!isHistoryShown)

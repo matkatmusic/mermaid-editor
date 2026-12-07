@@ -1,4 +1,5 @@
-import { state } from '../../app/state.ts';
+// import { state } from '../../app/state.ts';
+import { getState } from '../../app/state.ts';
 import { codeBox, diagramBox, isDiagramViewTarget, isTextBoxTarget, nextDecisionBtn, outputBox, previousDecisionBtn } from '../../app/dom.ts';
 import { parseEditorGraph } from '../../model/editorGraphParse.ts';
 import { blockMoveWhileNodeNameIsInvalid } from '../edit/editorRename.ts';
@@ -21,6 +22,7 @@ function getSelectedIdForArrowKey(event: KeyboardEvent): string | null {
     const isDiagramTarget = isDiagramViewTarget(event.target);
     if (!isDiagramTarget)
         return null;
+    const state = getState();
     const selectedId = state.selectedEditorNodeId;
     if (!selectedId)
         return null;

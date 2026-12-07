@@ -1,7 +1,8 @@
 import { validateTypedNodeName, renameNodeOrSubgraphToTypedName } from './editorRename.ts';
 import { isNodeNameBoxInvalid } from '../../views/inspector/nodeInspectorNameCheck.ts';
 import { nodeAlignRow, nodeNameInput } from '../../app/dom.ts';
-import { state } from '../../app/state.ts';
+// import { state } from '../../app/state.ts';
+import { getState } from '../../app/state.ts';
 import { setNodeAlignment, setNodeJustification } from './editorNodeAlign.ts';
 import type { Alignment, Justification } from '../../model/nodeAlign.ts';
 import { getIsPointerPressed } from './editorPointerPressed.ts';
@@ -10,6 +11,7 @@ function setNodeAlignOnButtonClick(event: MouseEvent) {
     const button = (event.target as HTMLElement).closest('button');
     if (!button)
         return;
+    const state = getState();
     const id = state.selectedEditorNodeId;
     if (!id)
         return;
@@ -42,7 +44,8 @@ function renameNodeOnChange() {
     if (isNameBoxInvalid)
         return;
     // const id = state.selectedEditorNodeId;
-    const id = state.selectedEditorNodeId ?? state.selectedSubgraphId;
+    const state = getState();
+    const id =state.selectedEditorNodeId ?? state.selectedSubgraphId;
     const text = nodeNameInput.value;
     const isPointerPressed = getIsPointerPressed();
     if (isPointerPressed) {

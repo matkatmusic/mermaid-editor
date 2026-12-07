@@ -26,7 +26,9 @@ function createFakeDomModuleFactory(calls: string[], drawerClosed: boolean) {
 
 function createFakeStateModuleFactory(options: { selectedNodeId?: string; selectedSubgraphId?: string }) {
     return function createFakeStateModule() {
-        return { state: { selectedEditorNodeId: options.selectedNodeId ?? null, selectedSubgraphId: options.selectedSubgraphId ?? null } };
+        // return { state: { selectedEditorNodeId: options.selectedNodeId ?? null, selectedSubgraphId: options.selectedSubgraphId ?? null } };
+        const state = { selectedEditorNodeId: options.selectedNodeId ?? null, selectedSubgraphId: options.selectedSubgraphId ?? null };
+        return { getState: () => state };
     };
 }
 
@@ -39,7 +41,7 @@ async function loadSourceLinesWithFakeDom(options: { drawerClosed: boolean; sele
 }
 
 async function assertSelectNodeSourceLineSelectsTheNodeLineAndScrollsWhenDrawerIsOpen() {
-    // Scenario: node "B" is on line 3 and the drawer is open.  load the module with a stand-in editor and an open drawer.
+    // Scenario: node "B" is on line 3 and the drawer is open.
     const { sourceLines, calls } = await loadSourceLinesWithFakeDom({ drawerClosed: false });
     // select the source line of node "B".
     sourceLines.selectNodeSourceLine("B");
@@ -49,7 +51,7 @@ async function assertSelectNodeSourceLineSelectsTheNodeLineAndScrollsWhenDrawerI
 }
 
 async function assertSelectNodeSourceLineDoesNotScrollWhenDrawerIsClosed() {
-    // Scenario: node "A" is on line 1 and the drawer is closed.  load the module with a stand-in editor and a closed drawer.
+    // Scenario: node "A" is on line 1 and the drawer is closed.
     const { sourceLines, calls } = await loadSourceLinesWithFakeDom({ drawerClosed: true });
     // select the source line of node "A".
     sourceLines.selectNodeSourceLine("A");
@@ -87,7 +89,7 @@ async function assertRenderSourceLinesMarksTheSelectedSubgraphLine() {
 }
 
 async function assertSelectMatchInSourceEditorOpensDrawerSelectsMatchAndScrolls() {
-    // Scenario: a search match covers "Beta" on line 3 and the drawer is closed.  load the module with a stand-in editor and a closed drawer.
+    // Scenario: a search match covers "Beta" on line 3 and the drawer is closed.
     const { sourceLines, calls } = await loadSourceLinesWithFakeDom({ drawerClosed: true });
     // show the match.
     const start = getSourceText().indexOf("Beta");

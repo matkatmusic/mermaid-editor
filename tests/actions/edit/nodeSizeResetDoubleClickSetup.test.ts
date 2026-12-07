@@ -1,4 +1,4 @@
-// No test, because the function starts tmux, claude, a network call or a live model: - loadSource No test, because the function calls code the script could not trace: - findClickPoint - dispatchDoubleClickWithMouse - readSourceLines
+// No test: loadSource, findClickPoint, dispatchDoubleClickWithMouse and readSourceLines need a live browser.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { getSourceText, containsLineIncluding } from "./nodeSizeResetDoubleClickSetup.ts";

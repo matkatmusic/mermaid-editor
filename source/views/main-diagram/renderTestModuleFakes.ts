@@ -1,4 +1,4 @@
-import { createModuleFactory, executeNothing, fakeElements, fakeGraphBehavior, fakeState, getEmptyArray, getFalse, reportedErrors } from "./renderTestFakes.ts";
+import { createModuleFactory, executeNothing, RenderTestFakes, getEmptyArray, getFalse } from "./renderTestFakes.ts";
 
 function getFirstArgument(text: string) {
     return text;
@@ -21,27 +21,37 @@ function getFakeViewBox() {
 }
 
 export function getFakeEditorGraph() {
-    if (fakeGraphBehavior.error !== null)
-        throw fakeGraphBehavior.error;
+    const graphError = RenderTestFakes.getInstance().fakeGraphBehavior.error;
+    if (graphError !== null)
+        throw graphError;
     return { nodes: new Map([["A", {}]]) };
 }
 
 function appendReportedError(error: unknown) {
-    reportedErrors.push(error);
+    RenderTestFakes.getInstance().reportedErrors.push(error);
 }
 
 function getCodeBoxValue() {
-    return fakeElements.codeBox.value;
+    return RenderTestFakes.getInstance().fakeElements.codeBox.value;
 }
 
 type FakeModuleEntry = [string, () => object];
 
 function getAppAndActionModuleEntries(): FakeModuleEntry[] {
+    const fakeState = RenderTestFakes.getInstance().fakeState;
+    const fakePhonePath: string[] = [];
+    function getState() {
+        return fakeState;
+    }
+    function getPhonePath() {
+        return fakePhonePath;
+    }
     return [
-        ["../../app/dom.ts", createModuleFactory(fakeElements)],
+        ["../../app/dom.ts", createModuleFactory(RenderTestFakes.getInstance().fakeElements)],
         ["../../actions/navigation/decisionNav.ts", createModuleFactory({ updateDecisionCounter: executeNothing })],
         ["../../actions/navigation/phonePathSelection.ts", createModuleFactory({ clearInvalidPhonePreview: executeNothing })],
-        ["../../app/state.ts", createModuleFactory({ state: fakeState, phonePath: [] })],
+        // ["../../app/state.ts", createModuleFactory({ state: RenderTestFakes.getInstance().fakeState, phonePath: [] })],
+        ["../../app/state.ts", createModuleFactory({ getState, getPhonePath })],
         ["../../actions/navigation/filteredRouteViewSource.ts", createModuleFactory({ buildMainViewSource: getCodeBoxValue })],
     ];
 }

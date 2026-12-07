@@ -1,4 +1,4 @@
-// No test, because the function starts tmux, claude, a network call or a live model: - loadFreshHarness - DiagramWatcherTestHarness.loadModulesOnce No test, because the function calls code the script could not trace: - DiagramWatcherTestHarness.resetFakes - DiagramWatcherTestHarness.createStartedWatcher
+// No test: these start live things or call untraced code: loadFreshHarness, loadModulesOnce, resetFakes, createStartedWatcher
 import { expect, test } from "bun:test";
 import { createFakeDomModule, createFakeEditorHistoryModule, createFakeRenderModule, createFakeStateModule, DiagramWatcherTestHarness } from "./diagramWatcherFakes.ts";
 
@@ -25,7 +25,8 @@ function assertFakeDomModuleExposesHarnessCodeBox() {
 function assertFakeStateModuleExposesHarnessState() {
     // Scenario: the fake state module holds the state object of the shared harness.
     const harness = DiagramWatcherTestHarness.getInstance();
-    expect(createFakeStateModule().state).toBe(harness.fakeState);
+    // expect(createFakeStateModule().state).toBe(harness.fakeState);
+    expect(createFakeStateModule().getState()).toBe(harness.fakeState);
 }
 
 function assertFakeRenderModuleRecordsEachRender() {

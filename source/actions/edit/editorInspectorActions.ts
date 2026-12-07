@@ -1,7 +1,8 @@
 import { destinationSelect, nodeInspectorActions } from '../../app/dom.ts';
 import { selectEditorNode, setEditorActionPromise } from './editorActions.ts';
 import { getEditorGraph } from '../../model/editorGraph.ts';
-import { NEW_DECISION_DESTINATION, NEW_STATIC_DESTINATION, state } from '../../app/state.ts';
+// import { NEW_DECISION_DESTINATION, NEW_STATIC_DESTINATION, state } from '../../app/state.ts';
+import { getNewDecisionDestination, getNewStaticDestination, getState } from '../../app/state.ts';
 import { addBlockAfter, addChoice, addQuestionAfter } from './editorAdd.ts';
 import { insertDecisionBefore, insertStaticBefore } from './editorInsertBefore.ts';
 import { removeBlock, removeChoice, removeChoices, removeNodesAndDisconnectChild } from './editorRemove.ts';
@@ -37,14 +38,17 @@ function dispatchInspectorAction(event: MouseEvent) {
     executeInspectorAction(button?.dataset.action);
 }
 function applyNewStaticDestinationAfterSelectedNode() {
+    const NEW_STATIC_DESTINATION = getNewStaticDestination();
     applyDestination(NEW_STATIC_DESTINATION);
 }
 function insertStaticAfterSelectedNode() {
+    const state = getState();
     if (!state.selectedEditorNodeId)
         return;
     setEditorActionPromise(insertStaticAfterNode(state.selectedEditorNodeId, getEditorGraph()));
 }
 function insertDecisionAfterSelectedNode() {
+    const state = getState();
     if (!state.selectedEditorNodeId)
         return;
     setEditorActionPromise(insertDecisionAfterNode(state.selectedEditorNodeId, getEditorGraph()));
@@ -52,14 +56,17 @@ function insertDecisionAfterSelectedNode() {
 // applyDestination replaces the destination; a filtered route view keeps the end point, so the decision goes into the arrow.
 function addDecisionAfterSelectedNode() {
     // if (state.pathView) {
+    const state = getState();
     const isEditLimitedByView = isViewLimitingEdits(state.filteredRouteView);
     if (isEditLimitedByView) {
         insertDecisionAfterSelectedNode();
         return;
     }
+    const NEW_DECISION_DESTINATION = getNewDecisionDestination();
     applyDestination(NEW_DECISION_DESTINATION);
 }
 function removeSelectedQuestionOrBlock() {
+    const state = getState();
     const kind = getEditorGraph().nodes.get(state.selectedEditorNodeId ?? '')?.kind;
     if (kind === 'question')
         removeQuestion();
@@ -69,6 +76,7 @@ function removeSelectedQuestionOrBlock() {
     //   removeChoice();
 }
 function removeSelectedNodeAndDisconnectChild() {
+    const state = getState();
     removeNodesAndDisconnectChild([state.selectedEditorNodeId!]);
 }
 function getInspectorActionHandlers(): Map<string, () => void> {

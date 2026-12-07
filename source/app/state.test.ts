@@ -32,16 +32,18 @@ function getFakeSourceEditorModule(): object {
 }
 
 async function executeStartsWithDefaultsTest(): Promise<void> {
-    // Scenario: a fresh state has the default zoom and shows the phone view.  Step: load the module with a fake page.
-    const { state } = await loadStateModule();
+    // Scenario: a fresh state has default zoom and the phone view. Step: load the module.
+    const { getState } = await loadStateModule();
+    const state = getState();
     // Step: check the default values.
     assert.equal(state.mainZoomPercent, 100);
     assert.equal(state.phoneViewShown, true);
 }
 
 async function executeGlobalNameReadTest(): Promise<void> {
-    // Scenario: old test code reads a state field as a bare global name.  Step: load the module with a fake page.
-    const { state } = await loadStateModule();
+    // Scenario: old test code reads a state field as a bare global name. Step: load the module.
+    const { getState } = await loadStateModule();
+    const state = getState();
     // Step: change a field on the state object.
     state.mainZoomPercent = 150;
     // Step: check the global name shows the new value.
@@ -50,8 +52,9 @@ async function executeGlobalNameReadTest(): Promise<void> {
 }
 
 async function executeGlobalNameWriteTest(): Promise<void> {
-    // Scenario: old test code sets a state field through a bare global name.  Step: load the module with a fake page.
-    const { state } = await loadStateModule();
+    // Scenario: old test code sets a state field through a bare global name. Step: load the module.
+    const { getState } = await loadStateModule();
+    const state = getState();
     // Step: set the global name.
     (globalThis as unknown as ZoomGlobal).mainZoomPercent = 200;
     // Step: check the state object shows the new value.

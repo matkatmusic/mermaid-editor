@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { NodeInspectorClassFakes, findInsidePickerTarget, findNoPickerTarget, loadNodeInspectorClass, createFakeDomModule, setWindowInnerHeight } from "./nodeInspectorClassFakes.ts";
 
 async function assertClassPickerRowsListEachClassThenTheNoneRow() {
-    // Scenario: the rows hold one row per class and a last "(none)" row.  Step: build the rows from a source with one class.
+    // Scenario: the rows hold one row per class and a last "(none)" row.
     const nodeInspectorClass = await loadNodeInspectorClass();
     const rows = nodeInspectorClass.buildClassPickerRows(NodeInspectorClassFakes.getInstance().fakeCodeBox.value);
     // Step: there are two rows.
@@ -52,7 +52,7 @@ async function assertRenderAddsAButtonClickListenerAndADocumentClickListener() {
 }
 
 async function assertToggleOpensTheHiddenListAndAClickOutsideClosesIt() {
-    // Scenario: the button click opens the list and a click outside closes it.  Step: render so the list is hidden, then take the listeners.
+    // Scenario: the button click opens the list and a click outside closes it.
     const nodeInspectorClass = await loadNodeInspectorClass();
     const fakes = NodeInspectorClassFakes.getInstance();
     nodeInspectorClass.renderClassPicker({ id: "a" });

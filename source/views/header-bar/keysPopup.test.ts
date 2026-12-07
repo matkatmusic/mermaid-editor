@@ -32,11 +32,11 @@ function installFakeGlobals(fakeKeysMenu: { open: boolean }, documentListeners: 
     const savedWindow = globals.window;
     globals.document = createFakeDocument(fakeKeysMenu, documentListeners);
     globals.window = createFakeWindow(windowListeners);
-    function restoreGlobals() {
+    function resetGlobals() {
         globals.document = savedDocument;
         globals.window = savedWindow;
     }
-    return restoreGlobals;
+    return resetGlobals;
 }
 
 function createKeysPopupFixture(): KeysPopupFixture {

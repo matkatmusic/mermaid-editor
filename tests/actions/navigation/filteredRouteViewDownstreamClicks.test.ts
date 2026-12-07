@@ -5,25 +5,25 @@ import { executeExpression } from '../../cdp.ts';
 import { openEditorDrawer } from '../../editorHelpers.ts';
 import { readShownNodeIds } from '../../filteredRouteViewHelpers.ts';
 import { Modifier, dispatchMouseClickOnNode } from '../../realInput.ts';
-import { ALL_NODE_IDS, NO_NODE_IDS, YES_NODE_IDS, assertShown, dispatchMouseClickOnFilterNode, loadFullDiagram, readJson, readTogglePressed, loadFullDiagramAndSelectDownstreamView } from './filteredRouteViewDownstreamHelpers.ts';
+import { getAllNodeIds, getNoNodeIds, getYesNodeIds, assertShown, dispatchMouseClickOnFilterNode, loadFullDiagram, readJson, readTogglePressed, loadFullDiagramAndSelectDownstreamView } from './filteredRouteViewDownstreamHelpers.ts';
 
 async function assertBlockClickWithTheDownstreamToggleOffOnlySelectsTheBlock() {
     await loadFullDiagram();
     await dispatchMouseClickOnFilterNode('B_YES');
-    await assertShown(ALL_NODE_IDS);
+    await assertShown(getAllNodeIds());
     assert.equal(await executeExpression('selectedEditorNodeId'), 'B_YES');
 }
 
 async function assertDownstreamToggleAloneDrawsTheFullDiagram() {
     await loadFullDiagramAndSelectDownstreamView();
     assert.equal(await readTogglePressed(), 'true');
-    await assertShown(ALL_NODE_IDS);
+    await assertShown(getAllNodeIds());
 }
 
 async function assertFirstClickDrawsTheRouteFromStartAndAllLaterBlocks() {
     await loadFullDiagramAndSelectDownstreamView();
     await dispatchMouseClickOnFilterNode('B_YES');
-    await assertShown(YES_NODE_IDS);
+    await assertShown(getYesNodeIds());
 }
 
 async function assertDownstreamViewLeavesOutTheOtherBranchBeforeTheClickedBlock() {
@@ -37,21 +37,21 @@ async function assertDownstreamViewLeavesOutTheOtherBranchBeforeTheClickedBlock(
 async function assertDownstreamViewDrawsEveryBranchAfterADecision() {
     await loadFullDiagramAndSelectDownstreamView();
     await dispatchMouseClickOnFilterNode('Q_ASK');
-    await assertShown(ALL_NODE_IDS);
+    await assertShown(getAllNodeIds());
 }
 
 async function assertDeeperClickNarrowsTheView() {
     await loadFullDiagramAndSelectDownstreamView();
     await dispatchMouseClickOnFilterNode('Q_ASK');
     await dispatchMouseClickOnFilterNode('B_NO');
-    await assertShown(NO_NODE_IDS);
+    await assertShown(getNoNodeIds());
 }
 
 async function assertClickOnARouteBlockWidensTheViewToThatBlock() {
     await loadFullDiagramAndSelectDownstreamView();
     await dispatchMouseClickOnFilterNode('B_YES');
     await dispatchMouseClickOnFilterNode('Q_ASK');
-    await assertShown(ALL_NODE_IDS);
+    await assertShown(getAllNodeIds());
 }
 
 async function assertDownstreamViewShowsNoPathButtons() {
@@ -74,7 +74,7 @@ async function assertCommandClickSelectsTheBlockAndDoesNotFilter() {
     await dispatchMouseClickOnNode('B_YES', Modifier.Meta);
     // await waitMilliseconds(600);
     assert.deepEqual(await readJson('filteredRouteView.clickedIds'), []);
-    await assertShown(ALL_NODE_IDS);
+    await assertShown(getAllNodeIds());
     assert.equal(await executeExpression("document.querySelectorAll('#diagram .editor-selected').length"), 1);
 }
 

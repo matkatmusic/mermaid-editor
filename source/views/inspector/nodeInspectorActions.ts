@@ -1,5 +1,6 @@
 import type { EditorGraph } from '../../model/editorTypes.ts';
-import { state } from '../../app/state.ts';
+// import { state } from '../../app/state.ts';
+import { getState } from '../../app/state.ts';
 import { getActionIcons } from './actionIcons.ts';
 // import { disableRefusedButtons } from '../../actions/navigation/path-view.ts';
 // import { isViewLimitingEdits } from '../../model/path-view-model.ts';
@@ -42,6 +43,7 @@ export class VIEW_EDIT_BY_ACTION {
 }
 
 function disableRefusedButtons(buttons: HTMLButtonElement[], graph: EditorGraph, nodeId: string) {
+    const state = getState();
     for (const button of buttons) {
         const edit = VIEW_EDIT_BY_ACTION[button.dataset.action!];
         if (!edit)

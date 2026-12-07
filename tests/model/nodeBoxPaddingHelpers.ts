@@ -90,7 +90,7 @@ function buildReturnMeasurementScript(): string {
         };
     `;
 }
-// The text box is the label box. It is as wide as its longest line.  The box is the node shape.
+// The text box is the label box, as wide as its longest line. The box is the node shape.
 export async function measureNode(id: string, shapeTag: string): Promise<Measured> {
     const findShapeAndLabelScript = buildFindShapeAndLabelScript(id, shapeTag);
     const measureLineRangesScript = buildMeasureLineRangesScript();

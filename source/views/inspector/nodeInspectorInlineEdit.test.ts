@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import * as nodeInspectorInlineEdit from "./nodeInspectorInlineEdit.ts";
 
 function assertRetiredInlineEditModuleExportsNothing() {
-    // Scenario: the inline edit is retired, so the module has no exports.  Step: import the module and list its exports.
+    // Scenario: the inline edit is retired, so the module has no exports.
     assert.deepEqual(Object.keys(nodeInspectorInlineEdit), []);
 }
 

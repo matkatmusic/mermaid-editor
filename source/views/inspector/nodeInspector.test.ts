@@ -25,7 +25,7 @@ async function readInspectorState(): Promise<{ isHidden: boolean; title: string;
 }
 
 async function assertWalkBackIsEnabledOnlyForBlockWithParent() {
-    // Scenario: the Walk back button follows whether an arrow points to the selected block.  Steps: the block Q_D, which has a parent, is selected. The button is enabled.
+    // Scenario: the Walk back button is enabled when an arrow points to the selected block Q_D.
     await selectNodeInSource('Q_D');
     assert.equal((await readInspectorState()).isWalkBackDisabled, false);
     // the block B_A, which has no parent, is selected. The button is disabled.
@@ -35,7 +35,7 @@ async function assertWalkBackIsEnabledOnlyForBlockWithParent() {
 }
 
 async function assertInspectorIsHiddenWhenNoBlockIsSelected() {
-    // Scenario: clearing the selection hides the inspector and empties the text field.  Steps: a block is selected, then the selection is cleared.
+    // Scenario: clearing the selection hides the inspector and empties the text field.
     await selectNodeInSource('Q_D');
     await executeExpression('window.selectEditorNode(null)');
     // the inspector is hidden and the text field is empty.

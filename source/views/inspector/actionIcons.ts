@@ -1,4 +1,5 @@
 // The inspector action button pictures, drawn on a 48 x 40 field after the user's mockups.
+import { getInsertActionIcons } from './insertActionIcons.ts';
 
 // Blue: the selected block. Green: new. Red: removed. Black: kept. inspectorMarkup.ts holds the colors.
 
@@ -26,58 +27,6 @@ const RETURN_FROM_LEADING_CHOICE = `<path class="new" d="${RETURN_PATH_FROM_CHOI
 // A left footprint on a 5 x 10 field: three toes and a sole.
 function getFootprint(): string {
     return '<circle cx="3.9" cy="1.2" r="1.1"/><circle cx="2" cy="1.1" r="0.75"/><circle cx="0.7" cy="2.2" r="0.65"/><path d="M0.6 4.3C0.6 3 4.9 3 4.9 4.3C4.9 5.7 3.9 6.1 3.9 7.1C3.9 7.9 4.3 8.3 3.9 9.1C3.3 10.1 1.7 10.1 1.3 9.1C1 8.3 1.7 7.5 1.5 6.5C1.3 5.7 0.6 5.3 0.6 4.3Z"/>';
-}
-
-// One unit is one screen px: 1 px outlines lie on half units, 2 px outlines on whole units.
-function getSelectedTopBlock(): string {
-    return '<rect class="selected" x="2" y="2" width="13" height="9" rx="2"/><rect x="2.5" y="29.5" width="12" height="9" rx="2"/>';
-}
-
-function getSelectedBottomBlock(): string {
-    return '<rect x="2.5" y="2.5" width="12" height="9" rx="2"/><rect class="selected" x="2" y="29" width="13" height="10" rx="2"/>';
-}
-
-function getCrossedArrow(): string {
-    return '<path class="removed" d="M8.5 13.5V26.5M6.5 24.5l2 2 2-2"/><path class="cross" d="M5.5 17.5l6 6M11.5 17.5l-6 6"/>';
-}
-
-// const PLUS = '<path class="plus" d="M17.5 20.5h6M20.5 17.5v6"/>';
-// The plus keeps the same distance from the cross and from the line of the left choice.
-function getPlus(): string {
-    return '<path class="plus" d="M15.5 20.5h6M18.5 17.5v6"/>';
-}
-
-function getNewStaticBlock(): string {
-    return '<path class="new" d="M17.5 6.5H36.5V12.5M34.5 10.5l2 2 2-2"/><rect class="new" x="29.5" y="15.5" width="14" height="9" rx="2"/>';
-}
-
-function getReturnFromStaticBlock(): string {
-    return '<path class="new" d="M36.5 26.5V34.5H18.5M20.5 32.5l-2 2 2 2"/>';
-}
-
-function getDecisionAfterTopBlock(): string {
-    return '<path class="new" d="M17.5 6.5H35.5V9.5"/><path class="decision new" d="M35.5 10.5l7 6-7 6-7-6z"/>';
-}
-
-function getNewChoices(): string {
-    return `${getDecisionAfterTopBlock()}<path class="new" d="M28.5 16.5H25.5V24.5M42.5 16.5H43.5V24.5"/><rect class="new" x="21.5" y="25.5" width="8" height="6" rx="1.5"/><rect class="new" x="39.5" y="25.5" width="8" height="6" rx="1.5"/>`;
-}
-
-function getNewLeadingChoice(): string {
-    return `${getDecisionAfterTopBlock()}<path class="new" d="M28.5 16.5H25.5V23.5"/><rect class="new" x="21.5" y="24.5" width="8" height="7" rx="1.5"/>`;
-}
-
-function getReturnPathFromChoice(): string {
-    return 'M25.5 33V34.5H18.5M20.5 32.5l-2 2 2 2';
-}
-
-// The old destination hangs on the new choice.
-function getOldDestinationAfterChoice(): string {
-    return `<path class="joined new" d="${getReturnPathFromChoice()}"/>`;
-}
-
-function getReturnFromLeadingChoice(): string {
-    return `<path class="new" d="${getReturnPathFromChoice()}"/>`;
 }
 
 export function getActionIcons(): Record<string, string> {
@@ -114,17 +63,6 @@ function getChoiceActionIcons(): Record<string, string> {
         'remove-choices': '<path class="decision selected" d="M24 1l9 7-9 7-9-7z"/><path class="removed dashed" d="M13.5 8.5H9.5V15.5M34.5 8.5H38.5V15.5"/><rect class="removed dashed" x="3.5" y="17.5" width="12" height="8" rx="1.5"/><rect class="removed dashed" x="32.5" y="17.5" width="12" height="8" rx="1.5"/><rect x="3.5" y="31.5" width="12" height="7" rx="1.5"/><rect x="32.5" y="31.5" width="12" height="7" rx="1.5"/><path class="cross" d="M6.5 18.5l6 6M12.5 18.5l-6 6M35.5 18.5l6 6M41.5 18.5l-6 6"/>',
         // The user's picture "Remove choice": the left choice is crossed out, the block under it stays, no arrow in.
         'remove-choice': '<path class="decision joined" d="M24.5 1.5l7 5-7 5-7-5z"/><path class="removed dashed" d="M16.5 6.5H9.5V12.5M7.5 10.5l2 2 2-2"/><rect class="removed target" x="3" y="15" width="13" height="9" rx="2"/><path class="cross" d="M6.5 16.5l6 6M12.5 16.5l-6 6"/><rect x="3.5" y="31.5" width="12" height="7" rx="2"/><path d="M32.5 6.5H38.5V12.5M36.5 10.5l2 2 2-2M38.5 25.5V29.5M36.5 27.5l2 2 2-2"/><rect x="32.5" y="14.5" width="12" height="9" rx="2"/><rect x="32.5" y="31.5" width="12" height="7" rx="2"/>',
-    };
-}
-
-function getInsertActionIcons(): Record<string, string> {
-    return {
-        'add-static-after': `${getSelectedTopBlock()}${getCrossedArrow()}${getPlus()}${getNewStaticBlock()}`,
-        'insert-static-after': `${getSelectedTopBlock()}${getCrossedArrow()}${getPlus()}${getNewStaticBlock()}${getReturnFromStaticBlock()}`,
-        'insert-static-before': `${getSelectedBottomBlock()}${getCrossedArrow()}${getPlus()}${getNewStaticBlock()}${getReturnFromStaticBlock()}`,
-        'add-decision-after': `${getSelectedTopBlock()}${getCrossedArrow()}${getPlus()}${getNewChoices()}`,
-        'insert-decision-after': `${getSelectedTopBlock()}${getCrossedArrow()}${getPlus()}${getNewChoices()}${getOldDestinationAfterChoice()}`,
-        'insert-decision-before': `${getSelectedBottomBlock()}${getCrossedArrow()}${getPlus()}${getNewLeadingChoice()}${getReturnFromLeadingChoice()}`,
     };
 }
 

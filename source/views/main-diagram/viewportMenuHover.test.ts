@@ -11,11 +11,11 @@ function main() {
 }
 
 async function test_applyMenuHover_shows_the_item_picture_beside_the_menu() {
-    // Scenario: hovering a menu button shows its action picture right of the menu when there is room.  Step: hover a button whose action has a picture.
+    // Scenario: hovering a menu button shows its action picture right of the menu when there is room.
     const hover = await resetFakesAndLoadHover();
     const fakes = HoverFakes.getInstance();
     hover.applyMenuHover(createFakeHoverEvent("fakeAction"));
-    // Step: the picture is visible and holds the action picture.  Step: the picture sits 8 pixels right of the menu, at the height of the button.
+    // Step: the picture is visible, 8 pixels right of the menu, at the height of the button.
     assert.equal(fakes.actionMenuPicture.hidden, false);
     assert.equal(fakes.actionMenuPicture.innerHTML, "<svg>fake</svg>");
     assert.equal(fakes.actionMenuPicture.style.left, "208px");
@@ -23,7 +23,7 @@ async function test_applyMenuHover_shows_the_item_picture_beside_the_menu() {
 }
 
 async function test_applyMenuHover_dims_each_block_that_the_action_leaves_alone() {
-    // Scenario: blocks that are neither selected nor changed by the action get the dimmed class.  Step: block A is selected, block B is changed by the action, block C is neither.
+    // Scenario: blocks that are neither selected nor changed by the action get the dimmed class.
     const hover = await resetFakesAndLoadHover();
     const fakes = HoverFakes.getInstance();
     hover.setOpenMenuContext({ graph: {} as never, selectedIds: ["A"] });
@@ -55,7 +55,7 @@ async function test_applyMenuHover_clears_the_hover_when_the_pointer_is_not_on_a
 }
 
 async function test_applyMenuHover_throws_when_no_menu_item_has_the_hovered_action() {
-    // Scenario: a button with an unknown action is a bug, so the hover throws.  Step: hover a button with an action that no menu item has.
+    // Scenario: a button with an unknown action is a bug, so the hover throws.
     const hover = await resetFakesAndLoadHover();
     function applyUnknownActionHover() {
         hover.applyMenuHover(createFakeHoverEvent("unknownAction"));

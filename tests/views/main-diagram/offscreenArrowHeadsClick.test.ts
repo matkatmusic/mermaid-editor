@@ -10,7 +10,7 @@ async function sendMouseClickToUpwardArrowHead() {
 }
 
 async function assertClickingUpwardArrowHeadCentersEndBlock() {
-    // Step: make 24 blocks. The last block links back to B_N8.  B_N8 is far above the visible area at the bottom.
+    // Step: make 24 blocks. The last block links back to B_N8, far above the visible area.
     await loadChainWithBackEdge(24, 8);
     await setOutputScrollTop("max");
     assert.ok(findHead(await measureHeads(), "L_B_N23_B_N8_0"));
@@ -26,7 +26,7 @@ async function assertClickingDownwardArrowHeadCentersEndBlock() {
     await loadChainWithBackEdge(24, 8);
     await moveEdgeMiddleToBottomEdge("L_B_N3_B_N4_0");
     assert.ok(findHead(await measureHeads(), "L_B_N3_B_N4_0"));
-    // Step: click its extra arrow head with the real mouse.  The scrollbar over the bottom 16 px takes the click, so hide it.
+    // Step: click its extra arrow head with the real mouse. Hide the scrollbar: it takes the click.
     await executeExpression("document.getElementById('output').style.overflowX = 'hidden'");
     const distanceBeforeClick = await measureBlockDistanceFromCenter("B_N4");
     await dispatchMouseClickOnArrowHead("L_B_N3_B_N4_0");

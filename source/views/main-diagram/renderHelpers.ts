@@ -4,7 +4,8 @@ import { codeBox, diagramBox, errorBox, errorLog, multiSelectBadge } from '../..
 import { renderErrorMessageWithLineLinks } from '../editor-drawer/errorLineLinks.ts';
 // import type { Edge } from '../../app/dom.ts';
 import type { Edge } from '../../model/editorTypes.ts';
-import { chosenAnswers, state } from '../../app/state.ts';
+// import { chosenAnswers, state } from '../../app/state.ts';
+import { getChosenAnswers, getState } from '../../app/state.ts';
 import { parseEdges } from '../../model/diagramSource.ts';
 import { findTrail } from '../../model/decisionTrail.ts';
 
@@ -13,6 +14,7 @@ export function applyPathHighlight() {
     const svgEdges = diagramBox.querySelectorAll('path.flowchart-link');
     const edges = parseEdges(codeBox.value);
     // const bright = chosenAnswers.size ? findTrail(edges) : null;
+    const chosenAnswers = getChosenAnswers();
     const bright = chosenAnswers.size ? findTrail(edges, chosenAnswers) : null;
     const isDim = (id: string | undefined) => bright !== null && !bright.has(id!);
     for (const el of svgNodes)
@@ -102,12 +104,14 @@ function clearEditorSelectionClasses() {
 }
 
 function renderMultiSelectBadge() {
+    const state = getState();
     multiSelectBadge.hidden = state.multiSelectedNodeIds.length < 2;
     multiSelectBadge.textContent = `selected: ${state.multiSelectedNodeIds.length} nodes`;
     // linkNodesHint.hidden = state.multiSelectedNodeIds.length !== 2;
 }
 
 function renderSelectedNodes() {
+    const state = getState();
     const selectedIds = state.selectedEditorNodeId ? [state.selectedEditorNodeId] : state.multiSelectedNodeIds;
     for (const selectedId of selectedIds) {
         const el = diagramBox.querySelector('[id*="flowchart-' + selectedId + '-"]');
@@ -117,6 +121,7 @@ function renderSelectedNodes() {
 }
 
 function renderSelectedSubgraph() {
+    const state = getState();
     if (state.selectedSubgraphId) {
         const el = diagramBox.querySelector(`g.cluster[id$="-${state.selectedSubgraphId}"]`);
         if (el)
@@ -125,6 +130,7 @@ function renderSelectedSubgraph() {
 }
 
 function renderPendingRemovalPreview() {
+    const state = getState();
     if (state.pendingRemoval) {
         const target = state.pendingRemoval.choices[state.pendingRemoval.index];
         const el = diagramBox.querySelector('[id*="flowchart-' + target + '-"]');

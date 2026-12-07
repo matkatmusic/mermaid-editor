@@ -1,4 +1,5 @@
-import { state } from '../../app/state.ts';
+// import { state } from '../../app/state.ts';
+import { getState } from '../../app/state.ts';
 import { applyTypeMetadata, buildSourceInCurrentFileFormat, splitEditorMetadata } from '../../model/editorMetadata.ts';
 // import { codeBox, selectBox, statusBox } from '../../app/dom.ts';
 // import { codeBox, openFileBtn, selectBox, statusBox } from '../../app/dom.ts';
@@ -47,6 +48,7 @@ export function registerOpenFileListeners() {
 }
 
 function resetStateForOpenedFile(path: string) {
+    const state = getState();
     if (state.watcher) {
         state.watcher.close();
         state.watcher = null;
@@ -64,6 +66,7 @@ function resetStateForOpenedFile(path: string) {
 }
 
 function resetPhoneStateForOpenedFile() {
+    const state = getState();
     state.phoneFocusNodeId = null;
     state.phoneFocusUsesDecisionContext = false;
     state.phonePreviewChoiceId = null;
@@ -72,6 +75,7 @@ function resetPhoneStateForOpenedFile() {
 }
 
 function applyOpenedFileMetadata(metadata: ReturnType<typeof splitEditorMetadata>['metadata'], text: string) {
+    const state = getState();
     state.currentDecisionId = metadata?.lastSelectedNodeId ?? null;
     state.mainZoomPercent = metadata?.mainZoomPercent ?? 100;
     setViewChoicesFromMetadata(metadata);

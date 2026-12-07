@@ -7,7 +7,8 @@ import type { FilteredRouteView } from '../../model/filteredRouteViewModel.ts';
 import { isViewLimitingEdits } from '../../model/filteredRouteViewModel.ts';
 import { addFilterClick } from '../../model/filteredRouteViewModelFilterClick.ts';
 import { render } from '../../views/main-diagram/render.ts';
-import { phonePath, state } from '../../app/state.ts';
+// import { phonePath, state } from '../../app/state.ts';
+import { getPhonePath, getState } from '../../app/state.ts';
 import { findParentNodeId } from '../../model/graphSlice.ts';
 
 function getEditorGraphEdgePairs(): Edge[] {
@@ -28,6 +29,7 @@ function computeNextClickedIds(view: FilteredRouteView, nodeId: string): string[
 
 // A plain click on a block in the downstream view.
 export async function filterDownstreamView(nodeId: string) {
+    const state = getState();
     const view = state.filteredRouteView!;
     const nextClickedIds = computeNextClickedIds(view, nodeId);
     if (nextClickedIds !== view.clickedIds) {
@@ -41,6 +43,7 @@ export async function filterDownstreamView(nodeId: string) {
 }
 
 export async function removeLastFilterClick() {
+    const state = getState();
     const view = state.filteredRouteView!;
     view.clickedIds = view.clickHistory.pop()!;
     codeBox.readOnly = isViewLimitingEdits(view);
@@ -51,6 +54,7 @@ export async function removeLastFilterClick() {
 }
 
 export async function resetDownstreamFilter() {
+    const state = getState();
     const view = state.filteredRouteView!;
     view.clickedIds = [];
     view.clickHistory = [];
@@ -61,6 +65,7 @@ export async function resetDownstreamFilter() {
 }
 
 export function clearPhoneFocus() {
+    const state = getState();
     state.phoneFocusNodeId = null;
     state.phoneFocusUsesDecisionContext = false;
     state.phonePreviewChoiceId = null;
@@ -68,6 +73,8 @@ export function clearPhoneFocus() {
 
 // An empty filter shows the start in the phone, as the full diagram does.
 function clearPhoneAnswers() {
+    const state = getState();
+    const phonePath = getPhonePath();
     phonePath.length = 0;
     state.phoneStartNodeId = null;
     clearPhoneFocus();

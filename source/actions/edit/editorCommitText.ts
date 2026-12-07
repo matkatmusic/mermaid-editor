@@ -1,5 +1,6 @@
 import { applyEditorSource, appendEditorAction, selectEditorNode } from './editorActions.ts';
-import { state } from '../../app/state.ts';
+// import { state } from '../../app/state.ts';
+import { getState } from '../../app/state.ts';
 import { replaceDeclarationInLine } from '../../model/sourceEditIds.ts';
 import { encodeLabelLineBreaks, encodeLabelQuotes } from '../../model/editorLabelText.ts';
 import { setInspectorDestinationFocus } from '../../views/inspector/nodeInspectorFocus.ts';
@@ -20,7 +21,9 @@ async function applySubgraphTitle(graph: EditorGraph, id: string, text: string) 
 
 // export function updateNodeText(id = state.selectedEditorNodeId, text = nodeTextInput.value.trim()) {
 // export function updateNodeText(id = state.selectedEditorNodeId ?? state.selectedSubgraphId, text = nodeTextInput.value.trim()) {
-export function updateNodeText(id = state.selectedEditorNodeId ?? state.selectedSubgraphId, text = nodeTextInput.value) {
+// export function updateNodeText(id = state.selectedEditorNodeId ?? state.selectedSubgraphId, text = nodeTextInput.value) {
+export function updateNodeText(id = getState().selectedEditorNodeId ?? getState().selectedSubgraphId, text = nodeTextInput.value) {
+    const state = getState();
     if (!id)
         return;
     const advance = state.advanceAfterDecisionText?.decisionId === id ? state.advanceAfterDecisionText : null;

@@ -1,7 +1,8 @@
 // import { multiNodeIdList, multiNodeInspector, nodeInspector } from '../../app/dom.ts';
 // import { multiClassPickerBtn, multiClassPickerLabel, multiClassPickerList, multiClassPickerSwatch, multiDecisionShapeRow, multiDecisionShapeSwitch, multiLinkBtn, multiNodeAlignRow,multiNodeClassRow, multiNodeIdList, multiNodeInspector, multiNodeLevelSelect, multiSwapBtn, nodeAlignRow, nodeInspector, nodeLevelSelect } from '../../app/dom.ts';
 import { multiClassPickerBtn, multiClassPickerList, multiNodeAlignRow, multiNodeIdList, multiNodeInspector, multiNodeLevelSelect, nodeAlignRow, nodeInspector, nodeLevelSelect } from '../../app/dom.ts';
-import { state } from '../../app/state.ts';
+// import { state } from '../../app/state.ts';
+import { getState } from '../../app/state.ts';
 // import type { EditorGraph } from '../../model/editor-types.ts';
 import { CHOICE_REMOVAL_REFUSAL, type EditorGraph, type EditorNode } from '../../model/editorTypes.ts';
 import { multiNodeButtons } from '../../app/dom.ts';
@@ -34,6 +35,7 @@ function initMultiNodeInspector() {
 // An edit in the source drawer can remove a selected block.
 function findSelectedNodes(graph: EditorGraph) {
     const nodes: EditorNode[] = [];
+    const state = getState();
     for (const id of state.multiSelectedNodeIds) {
         const node = graph.nodes.get(id);
         if (node)
@@ -45,6 +47,7 @@ function findSelectedNodes(graph: EditorGraph) {
 function renderPanelVisibility(isMultiSelection: boolean) {
     nodeInspector.classList.toggle('multi', isMultiSelection);
     multiNodeInspector.hidden = !isMultiSelection;
+    const state = getState();
     multiNodeIdList.value = state.multiSelectedNodeIds.join('\n');
 }
 
@@ -52,6 +55,7 @@ function renderPanelVisibility(isMultiSelection: boolean) {
 // export function renderMultiNodeInspector(isMultiSelection: boolean) {
 export function renderMultiNodeInspector(graph: EditorGraph) {
     initMultiNodeInspector();
+    const state = getState();
     const isMultiSelection = state.multiSelectedNodeIds.length >= 2;
     renderPanelVisibility(isMultiSelection);
     if (!isMultiSelection)

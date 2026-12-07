@@ -1,5 +1,6 @@
 import type { Edge, EditorGraph } from '../../model/editorTypes.ts';
-import { phonePath, state } from '../../app/state.ts';
+// import { phonePath, state } from '../../app/state.ts';
+import { getPhonePath, getState } from '../../app/state.ts';
 import { findParentNodeId } from '../../model/graphSlice.ts';
 import { parseEdges } from '../../model/diagramSource.ts';
 import { findRoots } from '../../model/pathWalk.ts';
@@ -37,6 +38,7 @@ function findStartNodeAndAnswers(targetId: string, clickedNodeId: string, edges:
 }
 
 function setPhoneClickState(startNodeId: string, clickedNodeId: string) {
+    const state = getState();
     state.phoneStartNodeId = startNodeId;
     state.phoneClickedNodeId = clickedNodeId;
     state.phoneClickedAtMs = Date.now();
@@ -50,6 +52,7 @@ export function selectPhonePathToNode(nodeId: string, edges: Edge[], graph: Edit
     const isChoice = isChoiceWithDecisionAbove(nodeId, edges, graph);
     const targetId = isChoice ? findParentNodeId(nodeId, edges) : nodeId;
     const { startNodeId, answers } = findStartNodeAndAnswers(targetId, nodeId, edges, graph);
+    const phonePath = getPhonePath();
     phonePath.length = 0;
     phonePath.push(...answers);
     if (isChoice)
@@ -59,6 +62,7 @@ export function selectPhonePathToNode(nodeId: string, edges: Edge[], graph: Edit
 
 // A file load shows the selected block in the phone, as a click on that block does.
 export async function selectPhonePathToSelectedBlock(graph: EditorGraph) {
+    const state = getState();
     const nodeId = state.selectedEditorNodeId;
     if (!nodeId)
         return;
@@ -71,6 +75,7 @@ export async function selectPhonePathToSelectedBlock(graph: EditorGraph) {
 
 // Shortest answer list that buildHistoryRows walks from any start node to questionId.
 export function findAnswersLeadingTo(questionId: string, edges: Edge[], graph: EditorGraph): string[] {
+    const state = getState();
     for (const root of findRoots(edges)) {
         const answers = findAnswersFromRoot(root, questionId, edges, graph);
         if (answers) {
@@ -82,6 +87,7 @@ export function findAnswersLeadingTo(questionId: string, edges: Edge[], graph: E
 }
 
 function clearInvalidPhoneFocus(graph: EditorGraph) {
+    const state = getState();
     const hasFocus = !!state.phoneFocusNodeId;
     const isFocusNotQuestion = graph.nodes.get(state.phoneFocusNodeId ?? '')?.kind !== 'question';
     const isFocusInvalid = hasFocus && isFocusNotQuestion;
@@ -93,6 +99,7 @@ function clearInvalidPhoneFocus(graph: EditorGraph) {
 
 export function clearInvalidPhonePreview(graph: EditorGraph) {
     clearInvalidPhoneFocus(graph);
+    const state = getState();
     const hasPreview = !!state.phonePreviewChoiceId;
     if (!hasPreview)
         return;

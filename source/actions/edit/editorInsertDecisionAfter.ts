@@ -3,7 +3,8 @@ import type { EditorGraph } from '../../model/editorTypes.ts';
 import { buildDecisionInsertedAfterSource } from '../../model/sourceEditInsertAfter.ts';
 import { getNextEditorId } from '../../model/sourceEditIds.ts';
 import { applyEditorSource, selectEditorNode } from './editorActions.ts';
-import { state } from '../../app/state.ts';
+// import { state } from '../../app/state.ts';
+import { getState } from '../../app/state.ts';
 import { setInspectorTextFocus } from '../../views/inspector/nodeInspectorFocus.ts';
 import { diagramBox, outputBox } from '../../app/dom.ts';
 import { moveNodeToViewportCenter } from '../../views/main-diagram/zoom.ts';
@@ -62,6 +63,7 @@ import { isViewLimitingEdits } from '../../model/filteredRouteViewModel.ts';
 //   setInspectorTextFocus();
 // }
 export async function insertDecisionAfterNode(sourceId: string, graph: EditorGraph) {
+    const state = getState();
     const decisionId = getNextEditorId('Q_NEW', graph);
     const isViewOn = isViewLimitingEdits(state.filteredRouteView);
     await applyEditorSource(buildDecisionInsertedAfterSource(graph, sourceId, isViewOn));

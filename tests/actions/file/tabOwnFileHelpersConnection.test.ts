@@ -1,1 +1,1 @@
-// No test, because the function starts tmux, claude, a network call or a live model: - openSocket No test, because the function calls code the script could not trace: - receivePendingSend - sendToPage - executeInPage
+// No test: these helpers use a live socket and page, so only other tests cover them.

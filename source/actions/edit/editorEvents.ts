@@ -7,7 +7,8 @@ import { codeBox, multiCopyIdsBtn, nodeCopyIdBtn, outputBox } from '../../app/do
 import { getNodeId, getSubgraphId } from '../../views/main-diagram/renderHelpers.ts';
 import { selectEditorNode } from './editorActions.ts';
 import { getEditorGraph } from '../../model/editorGraph.ts';
-import { state } from '../../app/state.ts';
+// import { state } from '../../app/state.ts';
+import { getState } from '../../app/state.ts';
 import { render } from '../../views/main-diagram/render.ts';
 import { selectPhonePathToNode } from '../navigation/phonePathSelection.ts';
 import { parseEdges } from '../../model/diagramSource.ts';
@@ -46,6 +47,7 @@ function selectSubgraph(id: string) {
 function renderSelectedNode(id: string) {
     // selectPhonePathToNode(id, parseEdges(codeBox.value), getEditorGraph());
     // A view sets the phone path itself in render().
+    const state = getState();
     if (!state.filteredRouteView)
         selectPhonePathToNode(id, parseEdges(codeBox.value), getEditorGraph());
     render();
@@ -61,6 +63,7 @@ function selectPlainClickedNode(id: string | null, isRightClick: boolean) {
         return;
     // copyNodeIdsOnSelect(event, [id]);
     // In the downstream view a plain click filters; shift-click and command-click returned above.
+    const state = getState();
     const isDownstreamView = state.filteredRouteView?.kind === 'downstream';
     // A right-click selects the block for the menu and does not filter.
     const isFilteringClick = isDownstreamView && !isRightClick;

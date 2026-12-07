@@ -9,7 +9,7 @@ async function loadMenuItems() {
 }
 
 async function validateEachMenuItemHasUniqueAction() {
-    // Scenario: every menu item has its own action key.  The menu finds an item by its action.  Step: read the actions of all items.
+    // Scenario: every menu item has its own action key.  Step: read the actions of all items.
     const menuItems = await loadMenuItems();
     const actions: string[] = [];
     for (const menuItem of menuItems)
@@ -20,7 +20,7 @@ async function validateEachMenuItemHasUniqueAction() {
 }
 
 async function validateLastTwoMenuItemsAddStandaloneBlocks() {
-    // Scenario: the last two items add a standalone block.  Their action keys are the keys of their pictures.  Step: read the last two items.
+    // Scenario: the last two items add standalone blocks, with the keys of their pictures as actions.
     const menuItems = await loadMenuItems();
     const lastTwoMenuItems = menuItems.slice(-2);
     const lastTwoActions: string[] = [];

@@ -3,12 +3,12 @@ import assert from 'node:assert/strict';
 import { registerBrowserHooks } from '../../../tests/browserHarness.ts';
 import { openEditorDrawer } from '../../../tests/editorHelpers.ts';
 import { FilteredRouteViewChoice, selectFilteredRouteView, readShownNodeIds } from '../../../tests/filteredRouteViewHelpers.ts';
-import { ALL_NODE_IDS, YES_NODE_IDS, loadFullDiagram } from '../../../tests/actions/navigation/filteredRouteViewDownstreamHelpers.ts';
+import { getAllNodeIds, getYesNodeIds, loadFullDiagram } from '../../../tests/actions/navigation/filteredRouteViewDownstreamHelpers.ts';
 
 async function test_buildMainViewSource_draws_the_whole_file_when_no_view_is_chosen() {
     // Scenario: with no filtered route view, the main view draws every block.
     await loadFullDiagram();
-    assert.deepEqual(await readShownNodeIds(), ALL_NODE_IDS);
+    assert.deepEqual(await readShownNodeIds(), getAllNodeIds());
 }
 
 async function test_buildMainViewSource_draws_one_path_in_the_one_path_view() {
@@ -16,7 +16,7 @@ async function test_buildMainViewSource_draws_one_path_in_the_one_path_view() {
     await loadFullDiagram();
     await selectFilteredRouteView(FilteredRouteViewChoice.OnePath);
     const shownNodeIds = await readShownNodeIds();
-    assert.equal(shownNodeIds.length, YES_NODE_IDS.length);
+    assert.equal(shownNodeIds.length, getYesNodeIds().length);
 }
 
 function main(): void {

@@ -2,27 +2,41 @@ import { afterEach, expect, mock, test } from "bun:test";
 import type { Edge } from "./editorTypes.ts";
 
 function createFakeStateModule() {
-    return {
-        state: {
-            phoneFocusNodeId: null as string | null,
-            phoneFocusUsesDecisionContext: false,
-            phonePreviewChoiceId: null as string | null,
-            phoneStartNodeId: null as string | null,
-            functionsOnly: false,
-        },
-        phonePath: [],
+    // return {
+    //     state: {
+    const state = {
+        phoneFocusNodeId: null as string | null,
+        phoneFocusUsesDecisionContext: false,
+        phonePreviewChoiceId: null as string | null,
+        phoneStartNodeId: null as string | null,
+        functionsOnly: false,
     };
+    //     },
+    //     phonePath: [],
+    // };
+    const phonePath: string[] = [];
+    function getState() {
+        return state;
+    }
+    function getPhonePath() {
+        return phonePath;
+    }
+    return { getState, getPhonePath };
 }
 
 async function loadModulesAfterStateMock() {
-    const { state } = await import("../app/state.ts");
+    // const { state } = await import("../app/state.ts");
+    const { getState } = await import("../app/state.ts");
+    const state = getState();
     const { parseEditorGraph } = await import("./editorGraphParse.ts");
     const { buildRows } = await import("./phoneRows.ts");
     return { state, parseEditorGraph, buildRows };
 }
 
 async function resetFakeState() {
-    const { state } = await import("../app/state.ts");
+    // const { state } = await import("../app/state.ts");
+    const { getState } = await import("../app/state.ts");
+    const state = getState();
     state.phoneFocusNodeId = null;
     state.phoneFocusUsesDecisionContext = false;
     state.phonePreviewChoiceId = null;

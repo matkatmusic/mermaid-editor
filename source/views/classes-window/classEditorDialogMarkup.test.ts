@@ -24,7 +24,7 @@ function createRecordingDocument(appendedElements: unknown[]): Document {
 }
 
 function test_insertClassEditorDialog_addsItsElementsAndNoStyle(): void {
-    // Scenario: insertClassEditorDialog puts its own markup on the page.  The dialog has no style of its own.  Step: stand-ins record what the function adds to document.head and to the parent.
+    // Scenario: insertClassEditorDialog adds its own markup and no style.  Stand-ins record the head and parent additions.
     const appendedElements: unknown[] = [];
     const insertions: { position: string; markup: string }[] = [];
     const parent = createRecordingParent(insertions);

@@ -15,7 +15,7 @@ function copySettings(value: unknown, depth: number): unknown {
     return copy;
 }
 
-// Mermaid deep-copies its settings on each read, thousands of times per drawing.  A change to the live settings (Lne) makes a new object, which drops the kept copy.
+// Mermaid deep-copies settings thousands of times per drawing. A change makes a new Lne: copy again.
 export function replaceMermaidSettingsReader(librarySource: string) {
     const SETTINGS_READER = '()=>Kh({},Lne),"getConfig"';
     const parts = librarySource.split(SETTINGS_READER);

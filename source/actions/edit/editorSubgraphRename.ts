@@ -1,5 +1,6 @@
 import { codeBox, nodeNameInput } from '../../app/dom.ts';
-import { state } from '../../app/state.ts';
+// import { state } from '../../app/state.ts';
+import { getState } from '../../app/state.ts';
 import { applyEditorSource, appendEditorAction } from './editorActions.ts';
 import { getEditorGraph } from '../../model/editorGraph.ts';
 import { validateSubgraphId, getSubgraphNamePart, type NameCheck } from '../../model/nodeName.ts';
@@ -14,6 +15,7 @@ import { renameStateIds } from './editorRenameStateIds.ts';
 
 // Part of every save: a subgraph id with no SG_ prefix gets it before the text is written.
 export async function addSubgraphPrefixesToSaveText() {
+    const state = getState();
     const oldSource = codeBox.value;
     const renames = findSubgraphPrefixRenames(oldSource.split('\n'));
     if (renames.size === 0)
@@ -29,6 +31,7 @@ export async function addSubgraphPrefixesToSaveText() {
 }
 
 function resetSubgraphNameAfterError(oldId: string, check: NameCheck) {
+    const state = getState();
     const isStillSelected = state.selectedSubgraphId === oldId;
     if (isStillSelected) {
         // nodeNameInput.value = oldId;

@@ -1,4 +1,4 @@
-// Mermaid (neo look) draws a rectangle 16 px wider and 12 px higher per side.  It draws a hexagon 16 px wider and 35 px higher per side.  Each label gets a negative margin that takes it all back except the text padding.  Hexagon label margin: 11 px per side keeps a one-line label at 2 px or more.
+// Neo look, Mermaid pads per side: rectangle 16 px wide, 12 px high; hexagon 16 px wide, 35 px high.  Label margins take that back, not the text padding. Hexagon height: 11 px only, one line stays 2 px+.
 function getBlockPaddings() {
     return { textPadding: 4, mermaidPaddingX: 16, mermaidRectPaddingY: 12, mermaidHexagonPaddingY: 35, hexagonLabelMarginY: 11 };
 }
@@ -18,7 +18,7 @@ export function getNodePaddingWidth() {
 export function getNodePaddingHeight() {
     return 2 * getBlockPaddings().textPadding;
 }
-// A hexagon is drawn this much higher than its text box.  Its points add this fraction of the outer height to the width.
+// A hexagon is drawn this much higher than its text box. Its points add this fraction of the outer height to width.
 export function getHexagonPaddingHeight() {
     return 2 * (getBlockPaddings().mermaidHexagonPaddingY - getBlockPaddings().hexagonLabelMarginY);
 }

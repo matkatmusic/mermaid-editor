@@ -23,8 +23,13 @@ class FakeViewChoicesPage {
     }
 }
 
+function getFakeState() {
+    return FakeViewChoicesPage.getInstance().state;
+}
+
 function createFakeStateModule() {
-    return { state: FakeViewChoicesPage.getInstance().state };
+    // return { state: FakeViewChoicesPage.getInstance().state };
+    return { getState: getFakeState };
 }
 
 function createFakeElementsById(): Record<string, unknown> {

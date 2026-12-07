@@ -4,7 +4,8 @@ import { addLeadingStaticBlock, insertDecisionWithTwoChoicesBefore } from '../..
 import { buildSourceWithNodesLinked } from '../../actions/edit/editorConnect.ts';
 import { findDetachMove, findMergeMove } from '../../actions/edit/editorDetachMerge.ts';
 import { addArrowBetweenSelectedNodes,moveArrowOfSelectedNodes, applySwapToSelectedNodes } from '../../actions/edit/editorMultiNodeArrows.ts';
-import { state } from '../../app/state.ts';
+// import { state } from '../../app/state.ts';
+import { getState } from '../../app/state.ts';
 import { isViewLimitingEdits } from '../../model/filteredRouteViewModel.ts';
 import { buildChoiceRemovedSource } from '../../model/sourceEditRemoveBlock.ts';
 import { buildChoicesRemovedSource } from '../../model/sourceEditRemoveChoices.ts';
@@ -26,7 +27,11 @@ function getInsertAndChoiceMenuItems(): MenuItem[] {
     return [
         { text: 'Insert Decision Before', action: 'insert-decision-before-two-choices', isShown: isOneNodeOfKind('question', 'block'), run: insertDecisionWithTwoChoicesBefore, buildSourceAfter: buildSourceAfterOneBlock(buildDecisionWithTwoChoicesInsertedBeforeSource) },
         { text: 'Insert Decision & Leading Choice Before', action: 'insert-decision-before', isShown: isOneNodeOfKind('question', 'block'), run: () => executeInspectorAction('insert-decision-before'), buildSourceAfter: buildSourceAfterOneBlock(buildDecisionInsertedBeforeSource) },
-        { text: 'Insert Decision After', action: 'insert-decision-after', isShown: isOneNodeOfKind('block', 'choice'), run: () => executeInspectorAction('insert-decision-after'), buildSourceAfter: (context) => buildDecisionInsertedAfterSource(context.graph, context.selectedIds[0], isViewLimitingEdits(state.filteredRouteView)) },
+        // { text: 'Insert Decision After', action: 'insert-decision-after', isShown: isOneNodeOfKind('block', 'choice'), run: () => executeInspectorAction('insert-decision-after'), buildSourceAfter: (context) => buildDecisionInsertedAfterSource(context.graph, context.selectedIds[0], isViewLimitingEdits(state.filteredRouteView)) },
+        { text: 'Insert Decision After', action: 'insert-decision-after', isShown: isOneNodeOfKind('block', 'choice'), run: () => executeInspectorAction('insert-decision-after'), buildSourceAfter: (context) => {
+            const state = getState();
+            return buildDecisionInsertedAfterSource(context.graph, context.selectedIds[0], isViewLimitingEdits(state.filteredRouteView));
+        } },
         { text: 'Insert Block Before', action: 'insert-static-before', isShown: isOneNodeOfKind('question', 'block'), run: () => executeInspectorAction('insert-static-before'), buildSourceAfter: buildSourceAfterOneBlock(buildStaticInsertedBeforeSource) },
         { text: 'Add Leading Block', action: 'add-leading-static', isShown: isOneNodeOfKind('question', 'block'), run: addLeadingStaticBlock, buildSourceAfter: buildSourceAfterOneBlock(buildLeadingStaticAddedSource) },
         { text: 'Insert Block After', action: 'insert-static-after', isShown: isOneNodeOfKind('block', 'choice'), run: () => executeInspectorAction('insert-static-after'), buildSourceAfter: buildSourceAfterOneBlock(buildStaticInsertedAfterSource) },

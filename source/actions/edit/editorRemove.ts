@@ -1,4 +1,5 @@
-import { state } from '../../app/state.ts';
+// import { state } from '../../app/state.ts';
+import { getState } from '../../app/state.ts';
 import { getEditorGraph } from '../../model/editorGraph.ts';
 // import { setEditorActionPromise } from '../../model/editor-metadata.ts';
 // import { appendInlineDecl, buildSourceWithLinesReplaced } from '../../model/source-edit.ts';
@@ -19,6 +20,7 @@ import { applyRemovalAndSelectNeighbor } from './editorRemoveSelect.ts';
 
 // // "Remove choices" on the decision is the only way to remove a choice.
 export function removeChoice() {
+    const state = getState();
     if (!state.selectedEditorNodeId)
         return;
     const graph = getEditorGraph();
@@ -31,6 +33,7 @@ export function removeChoice() {
 }
 
 export function removeBlock() {
+    const state = getState();
     if (!state.selectedEditorNodeId)
         return;
     const graph = getEditorGraph();
@@ -90,6 +93,7 @@ export function removeNodesAndDisconnectChild(ids: string[]) {
 }
 
 export function removeChoices() {
+    const state = getState();
     if (!state.selectedEditorNodeId)
         return;
     const graph = getEditorGraph();

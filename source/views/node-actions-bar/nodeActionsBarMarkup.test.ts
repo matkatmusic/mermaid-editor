@@ -20,7 +20,7 @@ function createRecordingDocument(appendedElements: unknown[]): Document {
 }
 
 function assertInsertNodeActionsBarAddsItsStyleAndItsElements(): void {
-    // Scenario: insertNodeActionsBar puts its own style and markup on the page.  Step: stand-ins record what the function adds to document.head and to the parent.
+    // Scenario: insertNodeActionsBar adds its own style and markup.  Step: stand-ins record additions to document.head and the parent.
     const appendedElements: unknown[] = [];
     const insertions: { position: string; markup: string }[] = [];
     const parent = createRecordingParent(insertions);

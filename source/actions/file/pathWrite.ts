@@ -1,5 +1,6 @@
 import { setStatus } from '../../views/header-bar/diagramIo.ts';
-import { phonePath, state } from '../../app/state.ts';
+// import { phonePath, state } from '../../app/state.ts';
+import { getPhonePath, getState } from '../../app/state.ts';
 import { buildChosenPathSource, findNextPathFileName, getChosenPathIds } from '../../model/pathExport.ts';
 import { codeBox } from '../../app/dom.ts';
 import { parseEdges } from '../../model/diagramSource.ts';
@@ -26,6 +27,7 @@ export async function writeToServerDiagrams(diagramName: string, source: string)
 
 // Chrome hides the opened file's folder, so ask for it once per opened file. False when canceled.
 export async function selectPathFolder(): Promise<boolean> {
+    const state = getState();
     if (state.pathFolderHandle)
         return true;
     try {
@@ -55,6 +57,7 @@ export async function writeToOpenedFileFolder(openedFileName: string, source: st
         console.log('User canceled Write chosen path');
         return;
     }
+    const state = getState();
     const folder = state.pathFolderHandle!;
     const existingNames = await listFolderNames(folder);
     const fileName = findNextPathFileName(openedFileName.replace(/\.mmd$/, ''), existingNames);
@@ -67,6 +70,8 @@ export async function writeToOpenedFileFolder(openedFileName: string, source: st
 
 export async function writeChosenPath() {
     // const source = buildChosenPathSource(getChosenPathIds());
+    const state = getState();
+    const phonePath = getPhonePath();
     const graph = getEditorGraph();
     const ids = getChosenPathIds(parseEdges(codeBox.value), graph, phonePath, state.phoneStartNodeId);
     const source = buildChosenPathSource(ids, graph);

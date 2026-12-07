@@ -6,7 +6,8 @@ import { getChainLength, buildChainText,countDrawnShapes, resetEditorWithClosedM
 function countLinesThatInclude(lines: string[], marker: string): number {
     let lineCount = 0;
     for (const line of lines) {
-        if (line.includes(marker)) {
+        const lineIncludesMarker = line.includes(marker);
+        if (lineIncludesMarker) {
             lineCount += 1;
         }
     }

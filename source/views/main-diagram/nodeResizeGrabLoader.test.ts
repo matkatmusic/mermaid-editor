@@ -22,7 +22,7 @@ async function assertFakeDomModuleListsTheLoadedNodes() {
 }
 
 async function assertFakeDomModuleListsNoNodesForEmptyList() {
-    // Scenario: the loader stored an empty list, so the diagram box lists nothing.  Step: load the module with no nodes.
+    // Scenario: the loader stored an empty list, so the diagram box lists nothing.
     installFakeModules();
     await loadNodeResizeGrabWithNodes([]);
     // Step: ask the fake diagram box for nodes.
@@ -66,7 +66,7 @@ async function assertLoaderReturnsTheModuleWithFindGrabAt() {
 }
 
 async function assertFindGrabOnOneNodeGivesLeftGrabOnLeftOutline() {
-    // Scenario: the mouse is on the left outline of the one node.  Step: find the grab on a block node.
+    // Scenario: the mouse is on the left outline of the one block node.
     installFakeModules();
     const grab = await findGrabOnOneNode(createBlockNode(), 101, 125);
     // Step: the grab is a left grab.

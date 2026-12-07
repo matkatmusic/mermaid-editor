@@ -1,4 +1,5 @@
-import { state } from '../../app/state.ts';
+// import { state } from '../../app/state.ts';
+import { getState } from '../../app/state.ts';
 import { getEditorGraph } from '../../model/editorGraph.ts';
 import { getDeclarationSuffix } from '../../model/editorParse.ts';
 // import { setEditorActionPromise } from '../../model/editor-metadata.ts';
@@ -55,6 +56,7 @@ function buildNewQuestionLines(graph: EditorGraph, selected: string, qId: string
 }
 
 export function addQuestionAfter() {
+    const state = getState();
     if (!state.selectedEditorNodeId)
         return;
     const graph = getEditorGraph();
@@ -76,6 +78,7 @@ function buildNewBlockLines(graph: EditorGraph, selected: string, bId: string, o
 }
 
 export function addBlockAfter() {
+    const state = getState();
     if (!state.selectedEditorNodeId)
         return;
     const graph = getEditorGraph();
@@ -122,6 +125,7 @@ function buildNewChoiceLines(graph: EditorGraph, questionId: string): string[] {
 }
 
 export function addChoice() {
+    const state = getState();
     if (!state.selectedEditorNodeId)
         return;
     const graph = getEditorGraph();

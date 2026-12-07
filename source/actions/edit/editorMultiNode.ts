@@ -1,6 +1,7 @@
 // import { codeBox, multiClassPickerList, multiDecisionShapeSwitch, multiLinkBtn, multiNodeAlignRow, multiNodeButtons, multiNodeLevelSelect, multiSwapBtn } from '../../app/dom.ts';
 import { multiClassPickerList, multiDecisionShapeSwitch, multiNodeAlignRow, multiNodeLevelSelect } from '../../app/dom.ts';
-import { state } from '../../app/state.ts';
+// import { state } from '../../app/state.ts';
+import { getState } from '../../app/state.ts';
 import { getEditorGraph } from '../../model/editorGraph.ts';
 import type { Alignment, Justification } from '../../model/nodeAlign.ts';
 import { setNodeClass } from './classDefs.ts';
@@ -75,6 +76,7 @@ function writeClassOfSelectedNodes(event: MouseEvent) {
 }
 
 function removeSelectedNodes(event: MouseEvent) {
+    const state = getState();
     const action = (event.target as HTMLElement).closest('button')?.dataset.action;
     if (action === 'remove')
         removeNodesAndConnectParentsToChild([...state.multiSelectedNodeIds]);

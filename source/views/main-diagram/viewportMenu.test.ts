@@ -1,125 +1,8 @@
 import { test, mock, beforeAll, beforeEach } from "bun:test";
 import assert from "node:assert/strict";
 
-import { documentListeners, fakeDocument, fakeOutputBox, fakeViewportMenu, createFakeContextMenuEvent, createFakeMenuClickEvent, outputBoxListeners, viewportMenuListeners } from "./viewportMenuTestFakes.ts";
-
-class MenuTestMemory {
-    private static instance: MenuTestMemory | null = null;
-    public selectedNodeIds: string[] = [];
-    public clickedNodeSelections: string[] = [];
-    public ranActions: string[] = [];
-    public openMenuContexts: unknown[] = [];
-    public clearHoverCount = 0;
-    public readonly fakeGraph = { nodes: new Set(["A", "B"]) };
-
-    private constructor() {}
-
-    public static getInstance(): MenuTestMemory {
-        if (MenuTestMemory.instance === null) {
-            MenuTestMemory.instance = new MenuTestMemory();
-        }
-        return MenuTestMemory.instance;
-    }
-
-    public static resetInstance(): void {
-        MenuTestMemory.instance = null;
-    }
-}
-
-function createFakeDomModule() {
-    return { outputBox: fakeOutputBox, viewportMenu: fakeViewportMenu };
-}
-
-function createFakeStateModule() {
-    return { state: { filteredRouteView: null } };
-}
-
-function selectFakeClickedNode(event: { nodeId: string }) {
-    const memory = MenuTestMemory.getInstance();
-    memory.clickedNodeSelections.push(event.nodeId);
-    memory.selectedNodeIds = [event.nodeId];
-}
-
-function createFakeEditorEventsModule() {
-    return { selectClickedNode: selectFakeClickedNode };
-}
-
-function getFakeSelectedNodeIds() {
-    return MenuTestMemory.getInstance().selectedNodeIds;
-}
-
-function createFakeEditorMultiselectModule() {
-    return { getSelectedNodeIds: getFakeSelectedNodeIds };
-}
-
-function getFakeEditorGraph() {
-    return MenuTestMemory.getInstance().fakeGraph;
-}
-
-function createFakeEditorGraphModule() {
-    return { getEditorGraph: getFakeEditorGraph };
-}
-
-function findFakeViewEditRefusal() {
-    return "";
-}
-
-function createFakeFilteredRouteViewModelModule() {
-    return { findViewEditRefusal: findFakeViewEditRefusal };
-}
-
-function createFakeNodeInspectorActionsModule() {
-    return { VIEW_EDIT_BY_ACTION: {} };
-}
-
-function getFakeNodeId(nodeEl: { id: string }) {
-    return nodeEl.id;
-}
-
-function createFakeRenderHelpersModule() {
-    return { getNodeId: getFakeNodeId };
-}
-
-function clearFakeMenuHover() {
-    MenuTestMemory.getInstance().clearHoverCount++;
-}
-
-function setFakeOpenMenuContext(context: unknown) {
-    MenuTestMemory.getInstance().openMenuContexts.push(context);
-}
-
-function applyFakeMenuHover() {}
-
-function createFakeViewportMenuHoverModule() {
-    return { clearMenuHover: clearFakeMenuHover, setOpenMenuContext: setFakeOpenMenuContext, applyMenuHover: applyFakeMenuHover };
-}
-
-function isFakeItemShown() {
-    return true;
-}
-
-function isFakeItemHidden() {
-    return false;
-}
-
-function runShownFakeAction() {
-    MenuTestMemory.getInstance().ranActions.push("shownAction");
-}
-
-function runHiddenFakeAction() {
-    MenuTestMemory.getInstance().ranActions.push("hiddenAction");
-}
-
-function getFakeMenuItems() {
-    return [
-        { action: "shownAction", text: "Shown", isShown: isFakeItemShown, run: runShownFakeAction },
-        { action: "hiddenAction", text: "Hidden", isShown: isFakeItemHidden, run: runHiddenFakeAction },
-    ];
-}
-
-function createFakeViewportMenuItemsModule() {
-    return { getMenuItems: getFakeMenuItems };
-}
+import { documentListeners, fakeViewportMenu, createFakeContextMenuEvent, createFakeMenuClickEvent, outputBoxListeners, viewportMenuListeners } from "./viewportMenuTestFakes.ts";
+import { MenuTestMemory, registerMenuListenersWithFakes, resetMenuTestState, createFakeDomModule, createFakeStateModule, createFakeEditorEventsModule, createFakeEditorMultiselectModule, createFakeEditorGraphModule, createFakeFilteredRouteViewModelModule, createFakeNodeInspectorActionsModule, createFakeRenderHelpersModule, createFakeViewportMenuHoverModule, createFakeViewportMenuItemsModule } from "./viewportMenuModuleFakes.ts";
 
 function installFakeModules() {
     mock.module("../../app/dom.ts", createFakeDomModule);
@@ -134,19 +17,6 @@ function installFakeModules() {
     mock.module("./viewportMenuItems.ts", createFakeViewportMenuItemsModule);
 }
 
-async function registerMenuListenersWithFakes() {
-    const globalScope = globalThis as unknown as Record<string, unknown>;
-    globalScope.document = fakeDocument;
-    const { registerViewportMenuListeners } = await import("./viewportMenu.ts");
-    registerViewportMenuListeners();
-}
-
-function resetMenuTestState() {
-    fakeViewportMenu.hidden = true;
-    fakeViewportMenu.children = [];
-    MenuTestMemory.resetInstance();
-}
-
 function main() {
     installFakeModules();
     beforeAll(registerMenuListenersWithFakes);
@@ -154,7 +24,7 @@ function main() {
 }
 
 function assertRightClickOnEmptySpaceShowsAButtonForEachShownItemOnly() {
-    // Scenario: a right-click on empty space opens the menu with buttons for the shown items.  Step: right-click on empty space.
+    // Scenario: a right-click on empty space opens the menu with buttons for the shown items.
     outputBoxListeners.contextmenu(createFakeContextMenuEvent(null));
     // Step: the menu is visible.
     assert.equal(fakeViewportMenu.hidden, false);
@@ -173,7 +43,7 @@ function assertRightClickPutsTheMenuAtTheCursor() {
 }
 
 function assertRightClickOnAnUnselectedBlockSelectsThatBlock() {
-    // Scenario: a right-click on an unselected block selects it, then opens the menu with it in the context.  Step: no block is selected, then right-click block A.
+    // Scenario: a right-click on an unselected block selects it, then opens the menu with it in the context.
     const memory = MenuTestMemory.getInstance();
     outputBoxListeners.contextmenu(createFakeContextMenuEvent("A"));
     // Step: block A is selected.
@@ -183,7 +53,7 @@ function assertRightClickOnAnUnselectedBlockSelectsThatBlock() {
 }
 
 function assertRightClickOnASelectedBlockKeepsTheSelection() {
-    // Scenario: a right-click on a selected block does not select again.  Step: blocks A and B are selected, then right-click block A.
+    // Scenario: a right-click on a selected block does not select again.
     const memory = MenuTestMemory.getInstance();
     memory.selectedNodeIds = ["A", "B"];
     outputBoxListeners.contextmenu(createFakeContextMenuEvent("A"));
@@ -193,7 +63,7 @@ function assertRightClickOnASelectedBlockKeepsTheSelection() {
 }
 
 function assertSelectedSubgraphIsNotInTheMenuContext() {
-    // Scenario: a selected id with no node in the graph (a subgraph) stays out of the context.  Step: block A and a subgraph id are selected, then right-click empty space.
+    // Scenario: a selected id with no node in the graph (a subgraph) stays out of the context.
     const memory = MenuTestMemory.getInstance();
     memory.selectedNodeIds = ["A", "SUBGRAPH"];
     outputBoxListeners.contextmenu(createFakeContextMenuEvent(null));
@@ -202,26 +72,26 @@ function assertSelectedSubgraphIsNotInTheMenuContext() {
 }
 
 function assertClickOnAMenuButtonRunsTheItemWithThatAction() {
-    // Scenario: a click on a menu button runs the item of that button.  Step: click the button of the shown action.
+    // Scenario: a click on a menu button runs the item of that button.
     viewportMenuListeners.click(createFakeMenuClickEvent("shownAction"));
     // Step: only that item ran.
     assert.deepEqual(MenuTestMemory.getInstance().ranActions, ["shownAction"]);
 }
 
 function assertClickOutsideAMenuButtonRunsNothing() {
-    // Scenario: a click on the menu but not on a button runs no item.  Step: click with no button under the pointer.
+    // Scenario: a click on the menu but not on a button runs no item.
     viewportMenuListeners.click(createFakeMenuClickEvent(null));
     // Step: no item ran.
     assert.deepEqual(MenuTestMemory.getInstance().ranActions, []);
 }
 
-function clickButtonWithUnknownAction() {
+function triggerClickOnButtonWithUnknownAction() {
     viewportMenuListeners.click(createFakeMenuClickEvent("unknownAction"));
 }
 
 function assertClickOnAButtonWithAnUnknownActionThrows() {
-    // Scenario: a button whose action is in no item is a fault and throws.  Step: click a button with an unknown action; the click throws.
-    assert.throws(clickButtonWithUnknownAction, /No menu item has the action unknownAction/);
+    // Scenario: a button whose action is in no item is a fault and throws.
+    assert.throws(triggerClickOnButtonWithUnknownAction, /No menu item has the action unknownAction/);
 }
 
 function assertEscapeKeyHidesTheMenuAndClearsTheHover() {
@@ -234,7 +104,7 @@ function assertEscapeKeyHidesTheMenuAndClearsTheHover() {
 }
 
 function assertOtherKeyLeavesTheMenuOpen() {
-    // Scenario: a key other than Escape does not close the menu.  Step: the menu is shown, then the letter a is pressed.
+    // Scenario: a key other than Escape does not close the menu.
     fakeViewportMenu.hidden = false;
     documentListeners.keydown({ key: "a" });
     // Step: the menu stays shown.
@@ -242,7 +112,7 @@ function assertOtherKeyLeavesTheMenuOpen() {
 }
 
 function assertClickOnThePageHidesTheMenu() {
-    // Scenario: a click anywhere on the page closes the menu.  Step: the menu is shown, then the page is clicked.
+    // Scenario: a click anywhere on the page closes the menu.
     fakeViewportMenu.hidden = false;
     documentListeners.click({});
     // Step: the menu is hidden.

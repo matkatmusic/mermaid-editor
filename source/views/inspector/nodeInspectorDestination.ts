@@ -1,6 +1,7 @@
 import type { EditorGraph, EditorNode } from '../../model/editorTypes.ts';
 import { destinationRow, destinationSelect, nodeInspectorDismissBtn } from '../../app/dom.ts';
-import { NEW_DECISION_DESTINATION, NEW_STATIC_DESTINATION, state } from '../../app/state.ts';
+// import { NEW_DECISION_DESTINATION, NEW_STATIC_DESTINATION, state } from '../../app/state.ts';
+import { getNewDecisionDestination, getNewStaticDestination, getState } from '../../app/state.ts';
 import { findOutgoingDestination } from '../../model/sourceEditIds.ts';
 // import { decodeLabelLineBreaks, decodeLabelQuotes, getOneLineLabel } from '../../model/editorParse.ts';
 import { getOneLineLabel } from '../../model/editorLabelText.ts';
@@ -29,6 +30,8 @@ function addMissingDestinationOption(graph: EditorGraph, destination: string | n
 }
 
 function fillDestinationSelect(node: EditorNode, graph: EditorGraph) {
+    const NEW_STATIC_DESTINATION = getNewStaticDestination();
+    const NEW_DECISION_DESTINATION = getNewDecisionDestination();
     destinationSelect.add(new Option('Terminal', ''));
     destinationSelect.add(new Option('New static block', NEW_STATIC_DESTINATION));
     destinationSelect.add(new Option('New Decision block', NEW_DECISION_DESTINATION));
@@ -40,6 +43,7 @@ function fillDestinationSelect(node: EditorNode, graph: EditorGraph) {
 }
 
 export function renderNodeDestination(node: EditorNode, graph: EditorGraph) {
+    const state = getState();
     const hasDestination = node.kind !== 'question';
     destinationRow.hidden = !hasDestination;
     // A filtered route view does not allow a new destination.

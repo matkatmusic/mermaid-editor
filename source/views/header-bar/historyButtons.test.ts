@@ -22,8 +22,13 @@ function createFakeDomModule(fakes: FakeHistoryObjects) {
     };
 }
 
+function getFakeState(fakes: FakeHistoryObjects) {
+    return fakes.fakeState;
+}
+
 function createFakeStateModule(fakes: FakeHistoryObjects) {
-    return { state: fakes.fakeState };
+    // return { state: fakes.fakeState };
+    return { getState: getFakeState.bind(null, fakes) };
 }
 
 async function assertUpdateHistoryButtonsDisablesUndoAtFirstEntry(fakes: FakeHistoryObjects) {

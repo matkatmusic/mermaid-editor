@@ -1,7 +1,8 @@
 import { codeBox, diagramBox, outputBox, phoneDiagramBox } from '../../app/dom.ts';
 import { selectEditorNode } from './editorActions.ts';
 import { getEditorGraph } from '../../model/editorGraph.ts';
-import { state } from '../../app/state.ts';
+// import { state } from '../../app/state.ts';
+import { getState } from '../../app/state.ts';
 import { render } from '../../views/main-diagram/render.ts';
 import { selectPhonePathToNode } from '../navigation/phonePathSelection.ts';
 import { parseEdges } from '../../model/diagramSource.ts';
@@ -33,6 +34,7 @@ function selectNodeInEditor(nodeId: string) {
 
 // A tap on a side node acts like a click on it in the main view; true means done.
 async function applySidePathTap(nodeId: string): Promise<boolean> {
+    const state = getState();
     const isDownstreamView = state.filteredRouteView?.kind === 'downstream';
     if (isDownstreamView) {
         filterDownstreamView(nodeId);
@@ -92,6 +94,7 @@ function moveOpenedNoteIntoView(toggleSelector: string, toggleIndex: number) {
 }
 
 async function renderPhoneAndShowOpenedNote(button: HTMLButtonElement, key: string) {
+    const state = getState();
     // A node can be drawn twice, so the place of the tapped button tells which note was opened.
     const toggleSelector = `[data-open-toggle="${CSS.escape(key)}"]`;
     const toggleIndex = [...phoneDiagramBox.querySelectorAll(toggleSelector)].indexOf(button);
@@ -107,6 +110,7 @@ async function renderPhoneAndShowOpenedNote(button: HTMLButtonElement, key: stri
 
 // const togglePhoneSidePath = async (event: MouseEvent) => {
 async function togglePhoneOpenPart(event: MouseEvent) {
+    const state = getState();
     // const button = (event.target as HTMLElement).closest<HTMLButtonElement>('button[data-side-toggle]');
     const button = (event.target as HTMLElement).closest<HTMLButtonElement>('button[data-open-toggle]');
     if (!button)

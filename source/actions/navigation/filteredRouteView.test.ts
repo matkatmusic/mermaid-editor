@@ -2,13 +2,13 @@ import { test } from 'node:test';
 import { registerBrowserHooks } from '../../../tests/browserHarness.ts';
 import { openEditorDrawer } from '../../../tests/editorHelpers.ts';
 import { FilteredRouteViewChoice, selectFilteredRouteView, dispatchMouseClickAndWaitForRender } from '../../../tests/filteredRouteViewHelpers.ts';
-import { NO_NODE_IDS, YES_NODE_IDS, assertShown, loadFullDiagram } from '../../../tests/actions/navigation/filteredRouteViewDownstreamHelpers.ts';
+import { getNoNodeIds, getYesNodeIds, assertShown, loadFullDiagram } from '../../../tests/actions/navigation/filteredRouteViewDownstreamHelpers.ts';
 
 async function assertOnePathChoiceShowsTheFirstPath(): Promise<void> {
     // Scenario: choosing the one path view shows only the blocks of the first path.
     await loadFullDiagram();
     await selectFilteredRouteView(FilteredRouteViewChoice.OnePath);
-    await assertShown(YES_NODE_IDS);
+    await assertShown(getYesNodeIds());
 }
 
 async function assertNextButtonShowsTheSecondPath(): Promise<void> {
@@ -16,7 +16,7 @@ async function assertNextButtonShowsTheSecondPath(): Promise<void> {
     await loadFullDiagram();
     await selectFilteredRouteView(FilteredRouteViewChoice.OnePath);
     await dispatchMouseClickAndWaitForRender('#nextViewPathBtn');
-    await assertShown(NO_NODE_IDS);
+    await assertShown(getNoNodeIds());
 }
 
 async function assertPreviousButtonShowsTheFirstPathAgain(): Promise<void> {
@@ -25,7 +25,7 @@ async function assertPreviousButtonShowsTheFirstPathAgain(): Promise<void> {
     await selectFilteredRouteView(FilteredRouteViewChoice.OnePath);
     await dispatchMouseClickAndWaitForRender('#nextViewPathBtn');
     await dispatchMouseClickAndWaitForRender('#previousViewPathBtn');
-    await assertShown(YES_NODE_IDS);
+    await assertShown(getYesNodeIds());
 }
 
 function main(): void {

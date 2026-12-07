@@ -10,7 +10,7 @@ import { getMoodSource, openSourceAndSelect, dispatchNodeNameThenKeyPress } from
 async function test_rename_node_updates_phone_ids_held_in_state() {
     // Scenario: renaming a block also renames its id in the phone state fields.
     await openSourceAndSelect(getMoodSource(), "B_END");
-    // the phone start and clicked ids point at the block that will be renamed.  the focus id is not used here: a drawing clears a focus id that names a block.
+    // the phone start and clicked ids point at the block to rename.  No focus id here: a drawing clears a focus id that names a block.
     await executeExpression("(() => { state.phoneStartNodeId = 'B_END'; state.phoneClickedNodeId = 'B_END'; })()");
     // rename the block.
     await dispatchNodeNameThenKeyPress("FINISH", KeyName.Enter);

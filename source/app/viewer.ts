@@ -2,7 +2,8 @@
 // import { codeBox, errorLog, searchInput } from './dom.ts';
 import { codeBox, errorLog, openFileMessage, searchInput } from './dom.ts';
 import { loadList } from '../views/header-bar/diagramIo.ts';
-import { phonePath, state } from './state.ts';
+// import { phonePath, state } from './state.ts';
+import { getPhonePath, getState } from './state.ts';
 import { getEditorGraph } from '../model/editorGraph.ts';
 import { DiagramSaveState } from '../actions/file/diagramSaveState.ts';
 import { getNodeId } from '../views/main-diagram/renderHelpers.ts';
@@ -117,7 +118,9 @@ function main() {
     registerPageListeners();
     applyMainZoom(false);
     loadLastOpened();
-    Object.assign(window, { render, loadDiagram, renderOpenedFile, codeBox, getNodeId, selectEditorNode, addQuestionAfter, addBlockAfter, removeQuestion, removeBlock, addChoice, removeChoices, applyEditorUndo, applyEditorRedo, insertStaticBefore, insertDecisionBefore, insertDecisionWithTwoChoicesBefore, listAllPathIds, setNodeSize, findRouteIdsToNode, state, phonePath, errorLog, searchInput, getEditorGraph, readMainDrawnText, readPhoneDrawnText });
+    const state = getState();
+    const phonePath = getPhonePath();
+    Object.assign(window,{ render, loadDiagram, renderOpenedFile, codeBox, getNodeId, selectEditorNode, addQuestionAfter, addBlockAfter, removeQuestion, removeBlock, addChoice, removeChoices, applyEditorUndo, applyEditorRedo, insertStaticBefore, insertDecisionBefore, insertDecisionWithTwoChoicesBefore, listAllPathIds, setNodeSize, findRouteIdsToNode, state, phonePath, errorLog, searchInput, getEditorGraph, readMainDrawnText, readPhoneDrawnText });
     // A getter, because the count changes.
     Object.defineProperty(window, 'pendingSaveCount', { get: () => DiagramSaveState.getInstance().pendingSaveCount });
 }

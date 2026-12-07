@@ -4,7 +4,8 @@ import { renderPathNumber, renderFilteredRouteViewControls } from '../../views/h
 import { isViewLimitingEdits } from '../../model/filteredRouteViewModel.ts';
 import type { FilteredRouteView } from '../../model/filteredRouteViewModel.ts';
 import type { PathDiagram } from '../../model/pathDiagram.ts';
-import { state } from '../../app/state.ts';
+// import { state } from '../../app/state.ts';
+import { getState } from '../../app/state.ts';
 import { buildOnePathSource } from '../../model/subsetSource.ts';
 import type { EditorGraph } from '../../model/editorTypes.ts';
 import { closeViewWithRemovedBlock, setPhonePathFromRouteView } from './filteredRouteViewState.ts';
@@ -107,6 +108,7 @@ function buildOnePathViewSource(view: FilteredRouteView, graph: EditorGraph): st
 export function buildMainViewSource(graph: EditorGraph): string {
     closeViewWithRemovedBlock(graph);
     renderFilteredRouteViewControls();
+    const state = getState();
     const view = state.filteredRouteView;
     if (!view) {
         if (state.functionsOnly)

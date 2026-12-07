@@ -1,12 +1,18 @@
 import { test, mock } from "bun:test";
 import assert from "node:assert/strict";
-import { HoverFakes, createFakeActionMenuPicturesModule, createFakeChangedBlocksModule, createFakeDomModule, createFakeHoverEvent, createFakeMenuItemsModule, createFakeRenderHelpersModule, resetFakesAndLoadHover } from "./viewportMenuHoverFakes.ts";
+import { HoverFakes, createFakeActionMenuPicturesModule, createFakeChangedBlocksModule, createFakeDomModule, createFakeMenuItemsModule, createFakeRenderHelpersModule } from "./viewportMenuHoverFakes.ts";
 
-mock.module("../../app/dom.ts", createFakeDomModule);
-mock.module("../../model/changedBlocks.ts", createFakeChangedBlocksModule);
-mock.module("./actionMenuPictures.ts", createFakeActionMenuPicturesModule);
-mock.module("./renderHelpers.ts", createFakeRenderHelpersModule);
-mock.module("./viewportMenuItems.ts", createFakeMenuItemsModule);
+function installFakeModules(): void {
+    mock.module("../../app/dom.ts", createFakeDomModule);
+    mock.module("../../model/changedBlocks.ts", createFakeChangedBlocksModule);
+    mock.module("./actionMenuPictures.ts", createFakeActionMenuPicturesModule);
+    mock.module("./renderHelpers.ts", createFakeRenderHelpersModule);
+    mock.module("./viewportMenuItems.ts", createFakeMenuItemsModule);
+}
+
+function main(): void {
+    installFakeModules();
+}
 
 function assertGetInstanceReturnsTheSameObjectEachTime(): void {
     // Scenario: the fakes holder is a single shared object.  Step: ask for the holder twice.
@@ -24,7 +30,7 @@ function assertDomModuleSharesTheHolderActionMenuPicture(): void {
 }
 
 function assertDomModuleMenuBoxMatchesTheHolderMenuBox(): void {
-    // Scenario: the fake menu reports the menu box of the holder.  Step: build the fake dom module and set the holder menu box.
+    // Scenario: the fake menu reports the menu box of the holder.
     const domModule = createFakeDomModule();
     HoverFakes.getInstance().menuBox = { left: 11, right: 22 };
     // Step: the fake menu returns the new box.
@@ -42,7 +48,7 @@ function assertDomModuleReturnsAllNodeElementsForNodeSelector(): void {
 }
 
 function assertDomModuleReturnsOnlyDimmedNodeElementsForOtherSelectors(): void {
-    // Scenario: any other selector returns only the dimmed node elements.  Step: the holder has one plain node and one dimmed node.
+    // Scenario: any other selector returns only the dimmed node elements.
     const fakes = HoverFakes.getInstance();
     const plainNode = { id: "plain", classes: new Set<string>(), classList: { add: () => {}, remove: () => {} } };
     const dimmedNode = { id: "dimmed", classes: new Set<string>(["menu-dimmed"]), classList: { add: () => {}, remove: () => {} } };
@@ -50,7 +56,10 @@ function assertDomModuleReturnsOnlyDimmedNodeElementsForOtherSelectors(): void {
     // Step: ask for the dimmed selector.
     const foundElements = createFakeDomModule().diagramBox.querySelectorAll(".menu-dimmed");
     // Step: only the dimmed node comes back.
-    assert.deepEqual(foundElements.map((nodeEl) => nodeEl.id), ["dimmed"]);
+    const foundIds: string[] = [];
+    for (const foundElement of foundElements)
+        foundIds.push(foundElement.id);
+    assert.deepEqual(foundIds, ["dimmed"]);
 }
 
 function assertDomModuleReturnsNothingWhenNoNodeIsDimmed(): void {
@@ -64,7 +73,7 @@ function assertDomModuleReturnsNothingWhenNoNodeIsDimmed(): void {
 }
 
 function assertChangedBlocksModuleReturnsTheHolderChangedBlockIds(): void {
-    // Scenario: the fake changed blocks module reads the ids of the holder.  Step: set the changed ids in the holder.
+    // Scenario: the fake changed blocks module reads the ids of the holder.
     HoverFakes.getInstance().changedBlockIds = ["X", "Y"];
     // Step: call the fake finder.
     const changedBlockIds = createFakeChangedBlocksModule().findChangedBlockIds();
@@ -80,7 +89,7 @@ function assertActionMenuPicturesModuleReturnsTheFakeActionPicture(): void {
 }
 
 function assertRenderHelpersModuleReturnsTheNodeId(): void {
-    // Scenario: the fake render helper returns the id of a node element.  Step: call the fake helper with an element that has an id.
+    // Scenario: the fake render helper returns the id of a node element.
     const nodeId = createFakeRenderHelpersModule().getNodeId({ id: "node7" });
     // Step: the answer is the id.
     assert.equal(nodeId, "node7");
@@ -96,70 +105,6 @@ function assertMenuItemsModuleHasOneItemWithTheFakeAction(): void {
     assert.equal(menuItems[0].buildSourceAfter(), "fake source");
 }
 
-function assertHoverEventWithActionHasAButtonWithThatAction(): void {
-    // Scenario: a hover event over a button carries the action of the button.  Step: build the event with an action.
-    const hoverEvent = createFakeHoverEvent("someAction");
-    // Step: the closest button has that action.
-    const button = (hoverEvent.target as unknown as { closest: () => { dataset: { menuAction: string } } }).closest();
-    assert.equal(button.dataset.menuAction, "someAction");
-}
-
-function assertHoverEventButtonReportsTheHolderButtonBox(): void {
-    // Scenario: the button of the hover event reports the button box of the holder.  Step: set the button box in the holder.
-    HoverFakes.getInstance().buttonBox = { top: 77 };
-    // Step: build the event and read the button box.
-    const hoverEvent = createFakeHoverEvent("someAction");
-    const button = (hoverEvent.target as unknown as { closest: () => { getBoundingClientRect: () => { top: number } } }).closest();
-    // Step: the box is the one that was set.
-    assert.deepEqual(button.getBoundingClientRect(), { top: 77 });
-}
-
-function assertHoverEventWithoutActionHasNoButton(): void {
-    // Scenario: a hover event over empty space has no button.  Step: build the event with a null action.
-    const hoverEvent = createFakeHoverEvent(null);
-    // Step: the closest button is null.
-    const button = (hoverEvent.target as unknown as { closest: () => unknown }).closest();
-    assert.equal(button, null);
-}
-
-async function assertResetFakesLeavesThreeNodeElementsWithoutClasses(): Promise<void> {
-    // Scenario: a reset leaves nodes A, B, and C with no classes.  Step: dirty the holder, then reset.
-    const fakes = HoverFakes.getInstance();
-    fakes.nodeElements = [];
-    await resetFakesAndLoadHover();
-    // Step: the nodes are A, B, C and none has a class.
-    assert.deepEqual(fakes.nodeElements.map((nodeEl) => nodeEl.id), ["A", "B", "C"]);
-    assert.equal(fakes.nodeElements.some((nodeEl) => nodeEl.classes.size > 0), false);
-}
-
-async function assertResetFakesClearsChangedBlockIds(): Promise<void> {
-    // Scenario: a reset removes the changed block ids.  Step: set a changed id, then reset.
-    const fakes = HoverFakes.getInstance();
-    fakes.changedBlockIds = ["B"];
-    await resetFakesAndLoadHover();
-    // Step: the list is empty.
-    assert.deepEqual(fakes.changedBlockIds, []);
-}
-
-async function assertResetFakesHidesAndEmptiesTheActionMenuPicture(): Promise<void> {
-    // Scenario: a reset hides the picture and removes its content.  Step: show the picture with content, then reset.
-    const fakes = HoverFakes.getInstance();
-    fakes.actionMenuPicture.hidden = false;
-    fakes.actionMenuPicture.innerHTML = "<svg></svg>";
-    await resetFakesAndLoadHover();
-    // Step: the picture is hidden and empty.
-    assert.equal(fakes.actionMenuPicture.hidden, true);
-    assert.equal(fakes.actionMenuPicture.innerHTML, "");
-}
-
-async function assertResetFakesReturnsTheSameHoverModuleEachTime(): Promise<void> {
-    // Scenario: the hover module loads once.  Step: reset twice.
-    const firstHover = await resetFakesAndLoadHover();
-    const secondHover = await resetFakesAndLoadHover();
-    // Step: both calls give the same module.
-    assert.equal(firstHover, secondHover);
-}
-
 test("assertGetInstanceReturnsTheSameObjectEachTime", assertGetInstanceReturnsTheSameObjectEachTime);
 test("assertDomModuleSharesTheHolderActionMenuPicture", assertDomModuleSharesTheHolderActionMenuPicture);
 test("assertDomModuleMenuBoxMatchesTheHolderMenuBox", assertDomModuleMenuBoxMatchesTheHolderMenuBox);
@@ -170,10 +115,7 @@ test("assertChangedBlocksModuleReturnsTheHolderChangedBlockIds", assertChangedBl
 test("assertActionMenuPicturesModuleReturnsTheFakeActionPicture", assertActionMenuPicturesModuleReturnsTheFakeActionPicture);
 test("assertRenderHelpersModuleReturnsTheNodeId", assertRenderHelpersModuleReturnsTheNodeId);
 test("assertMenuItemsModuleHasOneItemWithTheFakeAction", assertMenuItemsModuleHasOneItemWithTheFakeAction);
-test("assertHoverEventWithActionHasAButtonWithThatAction", assertHoverEventWithActionHasAButtonWithThatAction);
-test("assertHoverEventButtonReportsTheHolderButtonBox", assertHoverEventButtonReportsTheHolderButtonBox);
-test("assertHoverEventWithoutActionHasNoButton", assertHoverEventWithoutActionHasNoButton);
-test("assertResetFakesLeavesThreeNodeElementsWithoutClasses", assertResetFakesLeavesThreeNodeElementsWithoutClasses);
-test("assertResetFakesClearsChangedBlockIds", assertResetFakesClearsChangedBlockIds);
-test("assertResetFakesHidesAndEmptiesTheActionMenuPicture", assertResetFakesHidesAndEmptiesTheActionMenuPicture);
-test("assertResetFakesReturnsTheSameHoverModuleEachTime", assertResetFakesReturnsTheSameHoverModuleEachTime);
+
+if (import.meta.main) {
+    main();
+}

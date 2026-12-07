@@ -7,9 +7,17 @@ import { KeyName, dispatchMouseClickOnNode, dispatchKeyPress } from '../../realI
 // import { PATH_VIEW_SOURCE, dispatchMouseClickAndWaitForRender, readErrorLog, readShownNodeIds } from '../../path-view-helpers.ts';
 import { getFilteredRouteViewSource,FilteredRouteViewChoice, selectFilteredRouteView, readErrorLog, readShownNodeIds } from '../../filteredRouteViewHelpers.ts';
 
-export const ALL_NODE_IDS = ['B_END', 'B_NO', 'B_START', 'B_YES', 'Q_ASK', 'Q_CHOICE_ASK_NO', 'Q_CHOICE_ASK_YES'];
-export const YES_NODE_IDS = ['B_END', 'B_START', 'B_YES', 'Q_ASK', 'Q_CHOICE_ASK_YES'];
-export const NO_NODE_IDS = ['B_END', 'B_NO', 'B_START', 'Q_ASK', 'Q_CHOICE_ASK_NO'];
+export function getAllNodeIds(): string[] {
+    return ['B_END', 'B_NO', 'B_START', 'B_YES', 'Q_ASK', 'Q_CHOICE_ASK_NO', 'Q_CHOICE_ASK_YES'];
+}
+
+export function getYesNodeIds(): string[] {
+    return ['B_END', 'B_START', 'B_YES', 'Q_ASK', 'Q_CHOICE_ASK_YES'];
+}
+
+export function getNoNodeIds(): string[] {
+    return ['B_END', 'B_NO', 'B_START', 'Q_ASK', 'Q_CHOICE_ASK_NO'];
+}
 
 export async function loadFullDiagram() {
     await resetEditorFixture();

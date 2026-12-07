@@ -4,7 +4,8 @@ import { replaceMermaidSettingsReader } from "./mermaidScript.ts";
 import { buildViewerBundle } from "./serverBuild.ts";
 import { dispatchDiagramRoutes } from "./serverDiagramRoutes.ts";
 import { dispatchOpenedFileRoutes } from "./serverOpenedFileRoutes.ts";
-import { EDITOR_DIR, VIEWER_BUNDLE_PATH } from "./serverPaths.ts";
+// import { EDITOR_DIR, VIEWER_BUNDLE_PATH } from "./serverPaths.ts";
+import { getEditorDir, getViewerBundlePath } from "./serverPaths.ts";
 
 function getFlagValue(flagName: string, defaultValue: string): string {
     const flagIndex = process.argv.indexOf(flagName);
@@ -21,6 +22,7 @@ function getStaticResponse(pathname: string, mermaidScript: string): Response | 
 
     if (pathname === "/viewer.js") {
         // return new Response(Bun.file(resolve(EDITOR_DIR, "viewer.js")), { headers: { "Content-Type": "text/javascript", "Cache-Control": "no-cache" } });
+        const VIEWER_BUNDLE_PATH = getViewerBundlePath();
         return new Response(Bun.file(VIEWER_BUNDLE_PATH), { headers: { "Content-Type": "text/javascript", "Cache-Control": "no-cache" } });
     }
 
@@ -52,7 +54,8 @@ export async function dispatchRequest(req: Request, mermaidScript: string): Prom
 
 function readPatchedMermaidScript(): string {
     // Patch the library text here; a version that no longer matches stops the start.
-    const mermaidLibraryPath = resolve(EDITOR_DIR, "..", "..", "node_modules/mermaid/dist/mermaid.min.js");
+    const EDITOR_DIR = getEditorDir();
+    const mermaidLibraryPath = resolve(EDITOR_DIR,"..", "..", "node_modules/mermaid/dist/mermaid.min.js");
     return replaceMermaidSettingsReader(readFileSync(mermaidLibraryPath, "utf8"));
 }
 

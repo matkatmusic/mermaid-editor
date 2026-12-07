@@ -1,5 +1,6 @@
 import type { EditorGraph, EditorNode } from '../../model/editorTypes.ts';
-import { chosenAnswers, phonePath, state } from '../../app/state.ts';
+// import { chosenAnswers, phonePath, state } from '../../app/state.ts';
+import { getChosenAnswers, getPhonePath, getState } from '../../app/state.ts';
 import { diagramBox, nextDecisionBtn, outputBox, phoneDiagramBox, previousDecisionBtn } from '../../app/dom.ts';
 import { applyPathHighlight } from '../../views/main-diagram/renderHelpers.ts';
 import { setStatus, writeDecisionCounter } from '../../views/header-bar/diagramIo.ts';
@@ -11,6 +12,7 @@ import { findDrawnDecisionToMoveTo, getGraphOrReportError } from './decisionStep
 import './decisionNavKeys.ts';
 
 function isCurrentDecisionListed(decisions: EditorNode[]): boolean {
+    const state = getState();
     for (const node of decisions) {
         const isCurrent = node.id === state.currentDecisionId;
         if (isCurrent)
@@ -20,6 +22,7 @@ function isCurrentDecisionListed(decisions: EditorNode[]): boolean {
 }
 
 function findSelectedDecisionId(decisions: EditorNode[]): string | undefined {
+    const state = getState();
     for (const node of decisions) {
         const isSelected = node.id === state.selectedEditorNodeId;
         if (isSelected)
@@ -29,6 +32,7 @@ function findSelectedDecisionId(decisions: EditorNode[]): string | undefined {
 }
 
 function selectCurrentDecisionIfMissing(decisions: EditorNode[]) {
+    const state = getState();
     const hasCurrentDecision = isCurrentDecisionListed(decisions);
     if (hasCurrentDecision)
         return;
@@ -37,6 +41,7 @@ function selectCurrentDecisionIfMissing(decisions: EditorNode[]) {
 }
 
 function findCurrentDecisionNumber(decisions: EditorNode[]): number {
+    const state = getState();
     for (let i = 0; i < decisions.length; i++) {
         const isCurrent = decisions[i].id === state.currentDecisionId;
         if (isCurrent)
@@ -46,6 +51,7 @@ function findCurrentDecisionNumber(decisions: EditorNode[]): number {
 }
 
 export function updateDecisionCounter(graph: EditorGraph) {
+    const state = getState();
     registerDecisionNavListenersOnce();
     const decisions = listDecisionNodes(graph);
     if (decisions.length === 0) {
@@ -62,6 +68,7 @@ export function updateDecisionCounter(graph: EditorGraph) {
 }
 
 async function selectDecisionInBothViews(decisionId: string, graph: EditorGraph) {
+    const state = getState();
     state.currentDecisionId = decisionId;
     state.phoneFocusNodeId = decisionId;
     state.phoneFocusUsesDecisionContext = true;
@@ -99,6 +106,9 @@ function selectNextDecision() {
 }
 
 function resetChosenPath() {
+    const state = getState();
+    const chosenAnswers = getChosenAnswers();
+    const phonePath = getPhonePath();
     chosenAnswers.clear();
     phonePath.length = 0;
     state.phoneFocusNodeId = null;

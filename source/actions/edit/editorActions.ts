@@ -1,6 +1,7 @@
 import { codeBox, nodeActions, phoneDiagramBox, selectedNodeBox } from '../../app/dom.ts';
 import { renderEditorSelection } from '../../views/main-diagram/renderHelpers.ts';
-import { state } from '../../app/state.ts';
+// import { state } from '../../app/state.ts';
+import { getState } from '../../app/state.ts';
 import { buildEditorSourceWithMetadata, getMermaidLibrary, writeEditorSourceAndRender } from './editorSourceWrite.ts';
 import { saveDiagram } from '../file/diagramSave.ts';
 // import { buildSourceWithHexagonDecisions } from './editor-parse.ts';
@@ -20,6 +21,7 @@ type EditorActionWindow = Window & { editorActionPromise: Promise<void> };
 export async function applyEditorSource(source: string, options?: { recordHistory?: boolean }) {
     // Text typed just before this edit is its own undo step.
     await saveTypingBurstToEditorHistory();
+    const state = getState();
     if (state.isCollectingEdits) {
         codeBox.value = source;
         return;
@@ -32,6 +34,7 @@ export async function applyEditorSource(source: string, options?: { recordHistor
 }
 
 async function saveAndReselectEditorNode() {
+    const state = getState();
     const hasSaveTarget = !!state.currentName || !!state.openedFileHandle || !!state.loadedPath;
     // if (!hasSaveTarget)
     //   throw new Error('No diagram file is loaded to auto-save into');
@@ -59,6 +62,7 @@ async function saveAndReselectEditorNode() {
 function clearFailedAction() {}
 
 export function appendEditorAction(action: () => Promise<void>) {
+    const state = getState();
     // A rejected action must not permanently block every action queued after it.
     setEditorActionPromise(state.editorActionPromise.catch(clearFailedAction).then(action));
 }
@@ -69,6 +73,7 @@ export function executeEditorAction(action: () => Promise<void>) {
 
 // export function selectEditorNode(id: string | null) {
 export function selectEditorNode(id: string | null, subgraphId: string | null = null) {
+    const state = getState();
     state.selectedEditorNodeId = id;
     state.selectedSubgraphId = subgraphId;
     // A selected subgraph has no phone path.
@@ -84,6 +89,7 @@ export function selectEditorNode(id: string | null, subgraphId: string | null = 
 }
 
 function clearStaleNodeFollowUps(id: string | null) {
+    const state = getState();
     if (state.advanceAfterDecisionText?.decisionId !== id)
         state.advanceAfterDecisionText = null;
     if (state.focusDestinationAfterTextId !== id)
@@ -96,6 +102,7 @@ export function renderRemovalPreview() {
 }
 
 export function setEditorActionPromise(promise: Promise<void>) {
+    const state = getState();
     state.editorActionPromise = promise;
     // (window as any).editorActionPromise = promise;
     // window.editorActionPromise = promise;

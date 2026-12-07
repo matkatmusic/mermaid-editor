@@ -3,7 +3,8 @@ import { getEditorGraph } from '../../model/editorGraph.ts';
 import { renderNodeInspector } from '../../views/inspector/nodeInspector.ts';
 import { findUndoDecisionId, isViewLimitingEdits, type FilteredRouteView } from '../../model/filteredRouteViewModel.ts';
 import { render } from '../../views/main-diagram/render.ts';
-import { state } from '../../app/state.ts';
+// import { state } from '../../app/state.ts';
+import { getState } from '../../app/state.ts';
 import { getChoicesOf, findParentNodeId } from '../../model/graphSlice.ts';
 import { saveEditorViewState } from '../file/editorViewState.ts';
 import { selectEditorNode } from '../edit/editorActions.ts';
@@ -13,6 +14,7 @@ import { clearPhoneFocus, filterDownstreamView, resetDownstreamFilter, removeLas
 // Draws the view the phone tap chose; a selected block that is no longer drawn loses the selection.
 async function renderAfterPhoneTap() {
     await render();
+    const state = getState();
     const isSelectionHidden = !!state.selectedEditorNodeId && !isNodeDrawn(state.selectedEditorNodeId);
     if (isSelectionHidden)
         selectEditorNode(null);
@@ -28,7 +30,7 @@ async function executeUndoTapInView(view: FilteredRouteView): Promise<boolean> {
         await removeLastFilterClick();
         return true;
     }
-    // One-path view: the last answered decision goes back to its first choice.  The button is enabled only when such a decision exists.
+    // One-path view: undo resets the last answered decision. The button is enabled only if one exists.
     view.decisionDigits[findUndoDecisionId(view, getEditorGraph())!] = 0;
     await renderAfterPhoneTap();
     return true;
@@ -96,6 +98,7 @@ async function executeChoiceTapInView(view: FilteredRouteView, button: HTMLButto
 
 // A phone button tap while a view is on. False means the button acts as without a view.
 export async function executePhoneTapInFilteredRouteView(button: HTMLButtonElement): Promise<boolean> {
+    const state = getState();
     const view = state.filteredRouteView;
     if (!view)
         return false;

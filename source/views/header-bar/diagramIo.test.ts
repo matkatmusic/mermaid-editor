@@ -21,12 +21,16 @@ function createFakeDomModule() {
 }
 
 function createFakeStateModule() {
-    return { state: { currentName: null as string | null, loadedPath: null as string | null } };
+    // return { state: { currentName: null as string | null, loadedPath: null as string | null } };
+    const state = { currentName: null as string | null, loadedPath: null as string | null };
+    return { getState: () => state };
 }
 
 async function loadFakesAndDiagramIo() {
     const fakeDom = await import("../../app/dom.ts") as unknown as ReturnType<typeof createFakeDomModule>;
-    const { state: fakeState } = await import("../../app/state.ts") as unknown as ReturnType<typeof createFakeStateModule>;
+    // const { state: fakeState } = await import("../../app/state.ts") as unknown as ReturnType<typeof createFakeStateModule>;
+    const { getState } = await import("../../app/state.ts") as unknown as ReturnType<typeof createFakeStateModule>;
+    const fakeState = getState();
     const diagramIo = await import("./diagramIo.ts");
     return { fakeDom, fakeState, diagramIo };
 }
@@ -56,7 +60,7 @@ async function assertSetStatusWritesTextThenClearsItAfterTwoSeconds() {
 
 async function assertOlderEqualMessageTimerDoesNotClearNewerMessage() {
     const { fakeDom, diagramIo } = await loadFakesAndDiagramIo();
-    // Scenario: a second setStatus call cancels the timer of the first call.  Step: set the same text, wait 1.5 seconds, set the same text again.
+    // Scenario: a second setStatus call cancels the timer of the first call.
     diagramIo.setStatus("Same");
     await waitMilliseconds(1500);
     diagramIo.setStatus("Same");
@@ -70,7 +74,7 @@ async function assertOlderEqualMessageTimerDoesNotClearNewerMessage() {
 
 async function assertLoadListShowsFileNameFromLoadedPathAndShowsCopyButton() {
     const { fakeDom, fakeState, diagramIo } = await loadFakesAndDiagramIo();
-    // Scenario: with no current name, the file name is the last part of the loaded path.  Step: set a loaded path and no name.
+    // Scenario: with no current name, the file name is the last part of the loaded path.
     fakeState.currentName = null;
     fakeState.loadedPath = "/a/b/diagram.mmd";
     // Step: load the list.

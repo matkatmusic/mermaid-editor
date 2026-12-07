@@ -20,7 +20,7 @@ export function getDiagramName() {
 //   group --> B_Other
 //   classDef red fill:#ff0000,stroke:#000000
 //   class group red`;
-export function getDiagram() {
+function getDiagramBlocksAndSubgraphs() {
     return `flowchart TD
   B_Start["Start"]
   subgraph SG_group [The group]
@@ -29,12 +29,19 @@ export function getDiagram() {
   end
   subgraph SG_other
     B_Other["Other"]
-  end
-  B_Start --> SG_group
+  end`;
+}
+
+function getDiagramArrowsAndStyle() {
+    return `  B_Start --> SG_group
   B_One --> B_Two
   SG_group --> B_Other
   classDef red fill:#ff0000,stroke:#000000
   class SG_group red`;
+}
+
+export function getDiagram() {
+    return `${getDiagramBlocksAndSubgraphs()}\n${getDiagramArrowsAndStyle()}`;
 }
 
 export async function loadSubgraphDiagram() {

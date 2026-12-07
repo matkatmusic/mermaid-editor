@@ -1,5 +1,6 @@
 import type { Edge, EditorGraph } from '../../model/editorTypes.ts';
-import { state } from '../../app/state.ts';
+// import { state } from '../../app/state.ts';
+import { getState } from '../../app/state.ts';
 import { findMainPathParentId, listParentIds, listSideParentIds, listSidePath } from '../../model/phoneSidePaths.ts';
 import { buildNodeNameHtml, encodeHtml, getLabelHtml } from './phoneTextHtml.ts';
 import { getPhoneNodeAppearance } from './phoneNodeAppearance.ts';
@@ -23,7 +24,7 @@ function getSideArrowHtml() {
     return '<div class="phone-side-arrow">&#8595;</div>';
 }
 
-// The side area goes after the arrow, so its button row stands directly above its node.  A side area draws its own arrow.  A choice sits right under its decision.
+// The side area goes after the arrow, so its button row sits above its node.  No arrow here: a merge area draws its own, and a choice sits right under its decision.
 function getSideArrowBeforeAreaHtml(sideAreaHtml: string, nodeId: string, previousId: string | undefined, graph: EditorGraph): string {
     const hasMergeArea = sideAreaHtml.includes('phone-merge-area');
     if (hasMergeArea)
@@ -58,6 +59,7 @@ function buildSideBadgeHtml(key: string, sidePathLength: number, isOpen: boolean
 function collectSidePathParts(nodeId: string, sideParentIds: string[], shownIds: Set<string>, edges: Edge[], graph: EditorGraph) {
     const paths: string[] = [];
     const buttons: string[] = [];
+    const state = getState();
     for (const parentId of sideParentIds) {
         const sidePath = listSidePath(parentId, edges, shownIds);
         if (sidePath.length === 0)

@@ -1,5 +1,6 @@
 import { codeBox } from '../../app/dom.ts';
-import { state } from '../../app/state.ts';
+// import { state } from '../../app/state.ts';
+import { getState } from '../../app/state.ts';
 import { renderNodeInspector } from '../../views/inspector/nodeInspector.ts';
 import { renderEditorSelection } from '../../views/main-diagram/renderHelpers.ts';
 import { isNodeDrawn } from '../navigation/filteredRouteViewState.ts';
@@ -26,6 +27,7 @@ export async function applySourceAndKeepSelection(source: string, ids: string[])
         selectEditorNode(drawnIds[0] ?? null);
         return;
     }
+    const state = getState();
     state.multiSelectedNodeIds = drawnIds;
     renderEditorSelection();
     renderNodeInspector();
@@ -35,9 +37,11 @@ function createEditCollectionActions(ids: string[]) {
     let sourceBefore = '';
     async function markEditCollectionStart() {
         sourceBefore = codeBox.value;
+        const state = getState();
         state.isCollectingEdits = true;
     }
     async function saveCollectedEdits() {
+        const state = getState();
         state.isCollectingEdits = false;
         if (codeBox.value === sourceBefore)
             return;
@@ -48,6 +52,7 @@ function createEditCollectionActions(ids: string[]) {
 
 // Single-node edits between the two queued steps change text only: one undo step, one save.
 export function applyNodeEditsAsOneStep(appendNodeEdit: (id: string) => void) {
+    const state = getState();
     const ids = [...state.multiSelectedNodeIds];
     const { markEditCollectionStart, saveCollectedEdits } = createEditCollectionActions(ids);
     appendEditorAction(markEditCollectionStart);

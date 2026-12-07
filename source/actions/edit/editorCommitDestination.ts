@@ -1,7 +1,8 @@
 import { findOutgoingDestination } from '../../model/sourceEditIds.ts';
 import { removeOutgoing, replaceOutgoing } from '../../model/sourceEditOutgoing.ts';
 import { applyEditorSource, appendEditorAction } from './editorActions.ts';
-import { NEW_DECISION_DESTINATION, NEW_STATIC_DESTINATION, state } from '../../app/state.ts';
+// import { NEW_DECISION_DESTINATION, NEW_STATIC_DESTINATION, state } from '../../app/state.ts';
+import { getNewDecisionDestination, getNewStaticDestination, getState } from '../../app/state.ts';
 import '../../views/inspector/nodeInspector.ts';
 import { encodeLabelLineBreaks, encodeLabelQuotes } from '../../model/editorLabelText.ts';
 import { getEditorGraph } from '../../model/editorGraph.ts';
@@ -56,6 +57,8 @@ import { updateNodeText } from './editorCommitText.ts';
 // }
 
 function isDestinationUnchanged(id: string, destination: string, graph: EditorGraph) {
+    const NEW_STATIC_DESTINATION = getNewStaticDestination();
+    const NEW_DECISION_DESTINATION = getNewDecisionDestination();
     const createsStatic = destination === NEW_STATIC_DESTINATION;
     const createsDecision = destination === NEW_DECISION_DESTINATION;
     const createsNothing = !createsStatic && !createsDecision;
@@ -80,6 +83,8 @@ function updateNodeTextWhenChanged(id: string, label: string) {
 }
 
 async function applyDestinationSource(id: string, destination: string, graph: EditorGraph) {
+    const NEW_STATIC_DESTINATION = getNewStaticDestination();
+    const NEW_DECISION_DESTINATION = getNewDecisionDestination();
     if (destination === NEW_STATIC_DESTINATION)
         await createStaticAfter(id, graph);
     else if (destination === NEW_DECISION_DESTINATION)
@@ -94,6 +99,8 @@ async function applyDestinationSource(id: string, destination: string, graph: Ed
 
 function createDestinationChangeAction(id: string, destination: string) {
     async function applyDestinationChange() {
+        const state = getState();
+        const NEW_DECISION_DESTINATION = getNewDecisionDestination();
         await applyDestinationSource(id, destination, getEditorGraph());
         const createsDecision = destination === NEW_DECISION_DESTINATION;
         const centeredId = createsDecision ? state.selectedEditorNodeId! : id;
@@ -103,6 +110,7 @@ function createDestinationChangeAction(id: string, destination: string) {
 }
 
 export function applyDestination(destination: string) {
+    const state = getState();
     const id = state.selectedEditorNodeId;
     if (!id)
         return;

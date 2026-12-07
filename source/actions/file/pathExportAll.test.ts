@@ -27,9 +27,7 @@ async function executeExportAllPathsOfTwoPathDiagram() {
     await waitForExpression("!document.getElementById('exportAllPathsBtn').disabled");
 }
 
-async function assertExportAllPathsWritesOneFilePerPathAndReportsTheCount() {
-    // Scenario: clicking Export all paths on a diagram with two paths writes two files.
-    await executeExportAllPathsOfTwoPathDiagram();
+async function getTwoPathDemoPathNames(): Promise<string[]> {
     const response = await fetch(`http://localhost:${SERVER_PORT}/api/diagrams`);
     const names = (await response.json()) as string[];
     const pathNames: string[] = [];
@@ -39,7 +37,14 @@ async function assertExportAllPathsWritesOneFilePerPathAndReportsTheCount() {
             pathNames.push(name);
         }
     }
-    assert.deepEqual(pathNames, ["two-path-demo-path-0.mmd", "two-path-demo-path-1.mmd"]);
+    return pathNames;
+}
+
+async function assertExportAllPathsWritesOneFilePerPathAndReportsTheCount() {
+    // Scenario: clicking Export all paths on a diagram with two paths writes two files.
+    await executeExportAllPathsOfTwoPathDiagram();
+    const pathNames = await getTwoPathDemoPathNames();
+    assert.deepEqual(pathNames,["two-path-demo-path-0.mmd", "two-path-demo-path-1.mmd"]);
     assert.equal(await executeExpression("document.getElementById('status').textContent"), "Wrote 2 paths");
     await executeExpression("loadDiagram('accountability.mmd')");
     await waitForRender();

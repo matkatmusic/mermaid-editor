@@ -1,1 +1,1 @@
-// startTestServer.ts has no active function, so this file has no test.  Task #128 disabled startTestServer, because no test starts its own server.  Add a test here when startTestServer is active again.
+// Task #128 disabled startTestServer (no test starts its own server). Add a test when it is active.

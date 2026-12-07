@@ -43,35 +43,43 @@ function createFakeElement() {
     return { ...createFakeElementFields(), ...createFakeElementMethods() };
 }
 
-export const fakeSvgElement = createFakeElement();
-function getFakeSvgElement() {
-    return fakeSvgElement;
-}
-
-export const fakeElements = {
-    codeBox: createFakeElement(),
-    decisionCounter: createFakeElement(),
-    diagramBox: createFakeElement(),
-    errorBox: createFakeElement(),
-    errorLog: createFakeElement(),
-    openFileMessage: createFakeElement(),
-    outputBox: createFakeElement(),
-};
-
-export const fakeState = { renderId: 0, diagramScale: null as number | null, mainZoomPercent: 100, functionsOnly: false, currentBottomQ: null as string | null, phoneFocusNodeId: null, currentDecisionId: "stale" as string | null };
-
-export const fakeGraphBehavior = { error: null as Error | null };
-
-export const reportedErrors: unknown[] = [];
-
 async function renderFakeSvg(id: string) {
     return { svg: `<svg id="${id}"></svg>` };
 }
 
-export const fakeMermaid = {
-    initialize: mock(executeNothing),
-    render: mock(renderFakeSvg),
-};
+export class RenderTestFakes {
+    private static instance: RenderTestFakes | null = null;
+    public readonly fakeSvgElement = createFakeElement();
+    public readonly fakeElements = {
+        codeBox: createFakeElement(),
+        decisionCounter: createFakeElement(),
+        diagramBox: createFakeElement(),
+        errorBox: createFakeElement(),
+        errorLog: createFakeElement(),
+        openFileMessage: createFakeElement(),
+        outputBox: createFakeElement(),
+    };
+    public readonly fakeState = { renderId: 0, diagramScale: null as number | null, mainZoomPercent: 100, functionsOnly: false, currentBottomQ: null as string | null, phoneFocusNodeId: null, currentDecisionId: "stale" as string | null };
+    public readonly fakeGraphBehavior = { error: null as Error | null };
+    public readonly reportedErrors: unknown[] = [];
+    public readonly fakeMermaid = {
+        initialize: mock(executeNothing),
+        render: mock(renderFakeSvg),
+    };
+
+    private constructor() {}
+
+    public static getInstance(): RenderTestFakes {
+        if (RenderTestFakes.instance === null) {
+            RenderTestFakes.instance = new RenderTestFakes();
+        }
+        return RenderTestFakes.instance;
+    }
+}
+
+function getFakeSvgElement() {
+    return RenderTestFakes.getInstance().fakeSvgElement;
+}
 
 export function createModuleFactory(moduleExports: object) {
     function createModule() {
@@ -82,6 +90,6 @@ export function createModuleFactory(moduleExports: object) {
 
 export function installFakeGlobals() {
     const globalScope = globalThis as unknown as Record<string, unknown>;
-    globalScope.mermaid = fakeMermaid;
+    globalScope.mermaid = RenderTestFakes.getInstance().fakeMermaid;
     globalScope.document = { body: { classList: { contains: getFalse } } };
 }

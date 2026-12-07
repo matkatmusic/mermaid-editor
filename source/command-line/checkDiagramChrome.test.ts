@@ -7,7 +7,8 @@ import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { waitMilliseconds } from "../../tests/cdp.ts";
-import { cli } from "./checkDiagramTestHelpers.ts";
+// import { cli } from "./checkDiagramTestHelpers.ts";
+import { getCheckDiagramScriptPath } from "./checkDiagramTestHelpers.ts";
 
 function findChromeStartedBy(starterId: number) {
     const listing = spawnSync("ps", ["-axo", "pid=,ppid=,command="], { encoding: "utf8" });
@@ -90,6 +91,7 @@ async function assertCheckDiagramUsesTheGivenChromeAndStartsNone(t: TestContext)
     // Step 3: start the command on a small valid diagram and collect its output.
     const file = join(mkdtempSync(join(tmpdir(), "check-diagram-")), "test.mmd");
     writeFileSync(file, 'flowchart TD\n  B_A["A"]\n');
+    const cli = getCheckDiagramScriptPath();
     const checker = spawn("bun", [cli, file]);
     t.after(checker.kill.bind(checker, "SIGKILL"));
     const checkerClose = once(checker, "close");

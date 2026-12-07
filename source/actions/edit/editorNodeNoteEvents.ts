@@ -1,10 +1,12 @@
 import { nodeLevelSelect, nodeNotesInput } from '../../app/dom.ts';
 import { selectEditorNode } from './editorActions.ts';
-import { state } from '../../app/state.ts';
+// import { state } from '../../app/state.ts';
+import { getState } from '../../app/state.ts';
 import { updateNodeLevel, updateNodeNote } from './editorCommit.ts';
 import { getIsPointerPressed } from './editorPointerPressed.ts';
 
 function writeNodeNoteOnChange() {
+    const state = getState();
     const id = state.selectedEditorNodeId;
     const text = nodeNotesInput.value.trim();
     const isPointerPressed = getIsPointerPressed();

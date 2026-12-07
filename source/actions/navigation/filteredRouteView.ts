@@ -14,11 +14,13 @@ import { findNeighbourDigits } from '../../model/pathNeighbourDigits.ts';
 import { listViewDigits } from '../../model/pathPrintedRoute.ts';
 import { render } from '../../views/main-diagram/render.ts';
 // import { state } from './state.ts';
-import { state } from '../../app/state.ts';
+// import { state } from '../../app/state.ts';
+import { getState } from '../../app/state.ts';
 import { selectEditorNode } from '../edit/editorActions.ts';
 import { storeViewDigits } from './filteredRouteViewSource.ts';
 
 async function closeFilteredRouteView() {
+    const state = getState();
     state.filteredRouteView = null;
     codeBox.readOnly = false;
     await render();
@@ -29,6 +31,7 @@ async function closeFilteredRouteView() {
 
 // async function toggleOnePathView() {
 async function openOnePathView() {
+    const state = getState();
     // if (state.pathView) {
     //     await closePathView();
     //     return;
@@ -54,6 +57,7 @@ async function openOnePathView() {
 
 // The button is disabled when no path lies in that direction.
 async function moveToViewPath(step: 1 | -1) {
+    const state = getState();
     const view = state.filteredRouteView!;
     const diagram = buildPathDiagram(getEditorGraph());
     storeViewDigits(view, diagram, findNeighbourDigits(diagram, listViewDigits(view, diagram), step)!);
@@ -78,6 +82,7 @@ function moveToNextViewPath() {
 
 // async function toggleDownstreamView() {
 async function openDownstreamView() {
+    const state = getState();
     // if (state.pathView) {
     //     await closePathView();
     //     return;
@@ -89,6 +94,7 @@ async function openDownstreamView() {
 
 // A change from one view to the other closes the first view, then opens the second.
 async function applyFilteredRouteViewChoice() {
+    const state = getState();
     // Read the choice first: closing a view draws the page, which sets the menu again.
     const choice = filteredRouteViewSelect.value;
     // The menu loses focus, so an arrow key does not change the view.

@@ -1,5 +1,6 @@
 import { applyEditorSource, appendEditorAction } from './editorActions.ts';
-import { state } from '../../app/state.ts';
+// import { state } from '../../app/state.ts';
+import { getState } from '../../app/state.ts';
 import { replaceDeclarationInLine } from '../../model/sourceEditIds.ts';
 import { decodeLabelLineBreaks, encodeLabelLineBreaks } from '../../model/editorLabelText.ts';
 import { getEditorGraph } from '../../model/editorGraph.ts';
@@ -25,7 +26,8 @@ export function updateDecisionShape(id: string | null, isHexagon: boolean) {
     appendEditorAction(applyDecisionShapeUpdate);
 }
 
-export function updateNodeNote(id = state.selectedEditorNodeId, text = nodeNotesInput.value.trim()) {
+// export function updateNodeNote(id = state.selectedEditorNodeId, text = nodeNotesInput.value.trim()) {
+export function updateNodeNote(id = getState().selectedEditorNodeId, text = nodeNotesInput.value.trim()) {
     if (!id)
         return;
     async function applyNodeNoteUpdate() {
@@ -57,7 +59,8 @@ export function updateNodeNote(id = state.selectedEditorNodeId, text = nodeNotes
 }
 
 // An empty choice is "none": the props line then has no level.
-export function updateNodeLevel(id = state.selectedEditorNodeId, choice = nodeLevelSelect.value) {
+// export function updateNodeLevel(id = state.selectedEditorNodeId, choice = nodeLevelSelect.value) {
+export function updateNodeLevel(id = getState().selectedEditorNodeId, choice = nodeLevelSelect.value) {
     if (!id)
         return;
     async function applyNodeLevelUpdate() {

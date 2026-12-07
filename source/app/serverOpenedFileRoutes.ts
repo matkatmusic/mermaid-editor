@@ -1,4 +1,5 @@
-import { LAST_OPENED_FILE } from "./serverPaths.ts";
+// import { LAST_OPENED_FILE } from "./serverPaths.ts";
+import { getLastOpenedFile } from "./serverPaths.ts";
 import { writeFileByRename } from "./serverSave.ts";
 import { getDeviceHeaders, readMountTable } from "./networkDevice.ts";
 import { createOpenedFileChangeStream } from "./serverOpenedFileWatch.ts";
@@ -65,6 +66,7 @@ async function openFileFromDialog(): Promise<Response> {
         return createOpenFileDialogFailureResponse(dialog.stderr);
     const path = dialog.stdout.trim();
     AllowedOpenedPaths.getInstance().add(path);
+    const LAST_OPENED_FILE = getLastOpenedFile();
     await writeFileByRename(LAST_OPENED_FILE, JSON.stringify({ path }));
     return Response.json({ path, text: await Bun.file(path).text() });
 }
@@ -76,6 +78,7 @@ async function openFileFromDialog(): Promise<Response> {
 // exists() keeps the size of the file it saw; a new file object reads the full file that is there now.
 // The page shows "Open a file" for a file that is gone.
 async function readLastOpenedFile(): Promise<Response> {
+    const LAST_OPENED_FILE = getLastOpenedFile();
     const lastOpenedExists = await Bun.file(LAST_OPENED_FILE).exists();
     if (!lastOpenedExists)
         return new Response(null, { status: 204 });

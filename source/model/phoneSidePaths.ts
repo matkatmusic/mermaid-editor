@@ -104,7 +104,7 @@ function isSideParentId(parentId: string, parentIds: string[], mainPathParentId:
     return true;
 }
 
-// Parents that start a side path share no ancestor with the main path.  With no main path, they share none with another parent.
+// A side path parent shares no ancestor with the main path; with no main path, none with another parent.
 export function listSideParentIds(nodeId: string, mainParentId: string | undefined, edges: Edge[]) {
     const parentIds = listParentIds(nodeId, edges);
     const mainPathParentId = findMainPathParentId(nodeId, mainParentId, edges);

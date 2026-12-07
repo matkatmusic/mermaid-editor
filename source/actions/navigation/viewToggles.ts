@@ -6,13 +6,15 @@
 // import { copyIdOnSelectToggle, drawer, drawerToggle, functionsOnlyToggle, lightDarkModeBtn } from '../../app/dom.ts';
 import { drawer, drawerToggle, functionsOnlyToggle, lightDarkModeBtn } from '../../app/dom.ts';
 import { setDrawerOpen } from '../../views/editor-drawer/drawerOpen.ts';
-import { state } from '../../app/state.ts';
+// import { state } from '../../app/state.ts';
+import { getState } from '../../app/state.ts';
 import { render } from '../../views/main-diagram/render.ts';
 import { getMermaidOptions } from '../../views/main-diagram/mermaidOptions.ts';
 import { renderViewChoices } from '../../views/header-bar/viewChoices.ts';
 import { saveEditorViewState } from '../file/editorViewState.ts';
 
 function applyFunctionsOnlyToggle() {
+    const state = getState();
     state.functionsOnly = functionsOnlyToggle.checked;
     render();
 }
@@ -72,6 +74,7 @@ function toggleDrawer() {
 // copyIdOnSelectToggle.addEventListener('change', storeCopyIdOnSelectToggle);
 
 function togglePhoneView() {
+    const state = getState();
     state.phoneViewShown = !state.phoneViewShown;
     renderViewChoices();
     saveEditorViewState();
@@ -79,6 +82,7 @@ function togglePhoneView() {
 
 function applyDrawerFontSize() {
     const drawerFontSizeSelect = document.getElementById('drawerFontSizeSelect') as HTMLSelectElement;
+    const state = getState();
     state.drawerFontSizePx = Number(drawerFontSizeSelect.value);
     renderViewChoices();
     saveEditorViewState();
@@ -86,6 +90,7 @@ function applyDrawerFontSize() {
 
 function applyInspectorFontSize() {
     const inspectorFontSizeSelect = document.getElementById('inspectorFontSizeSelect') as HTMLSelectElement;
+    const state = getState();
     state.inspectorFontSizePx = Number(inspectorFontSizeSelect.value);
     renderViewChoices();
     saveEditorViewState();

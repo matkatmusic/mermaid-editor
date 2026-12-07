@@ -24,7 +24,7 @@ import { registerFilteredRouteViewCopyCommandListeners } from '../actions/naviga
 import { registerSourceClickListeners } from '../actions/navigation/sourceClick.ts';
 
 // A module registers no listener from these functions by itself: the page entry calls each one once.
-function listPageListenerRegistrations() {
+function listFileAndInspectorRegistrations() {
     return [
         installOffscreenArrowHeads,
         registerNodeNameFormatListener,
@@ -32,6 +32,11 @@ function listPageListenerRegistrations() {
         registerDiagramLoadListeners,
         registerOpenFileListeners,
         registerInspectorPositionListeners,
+    ];
+}
+
+function listEditorRegistrations() {
+    return [
         registerWalkBackEvents,
         installNodeDoubleClickListeners,
         addNodeTextEventListeners,
@@ -42,6 +47,11 @@ function listPageListenerRegistrations() {
         initDecisionNavKeyListeners,
         registerEditorEvents,
         registerMultiNodeEvents,
+    ];
+}
+
+function listViewAndNavigationRegistrations() {
+    return [
         registerViewportMenuListeners,
         installPhoneResizeHandle,
         initKeysPopup,
@@ -50,6 +60,14 @@ function listPageListenerRegistrations() {
         registerFilteredRouteViewCopyCommandListeners,
         registerSourceClickListeners,
         registerExportAllPathsListeners,
+    ];
+}
+
+function listPageListenerRegistrations() {
+    return [
+        ...listFileAndInspectorRegistrations(),
+        ...listEditorRegistrations(),
+        ...listViewAndNavigationRegistrations(),
     ];
 }
 

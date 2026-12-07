@@ -1,4 +1,5 @@
-import { state } from '../../app/state.ts';
+// import { state } from '../../app/state.ts';
+import { getState } from '../../app/state.ts';
 import { applyEditorSource, executeEditorAction, selectEditorNode } from './editorActions.ts';
 import { codeBox } from '../../app/dom.ts';
 import { render } from '../../views/main-diagram/render.ts';
@@ -16,6 +17,7 @@ function isTextReadable(text: string) {
 }
 
 function applyHistoryEntry() {
+    const state = getState();
     return applyEditorSource(state.editorHistory[state.editorHistoryIndex], { recordHistory: false });
 }
 
@@ -32,6 +34,7 @@ export function applyEditorUndo() {
 }
 
 async function applyUndoOneStep() {
+    const state = getState();
     await saveTypingBurstToEditorHistory();
     if (state.editorHistoryIndex <= 0)
         return;
@@ -54,12 +57,14 @@ function getTypingBurstEndMilliseconds() {
 }
 
 function clearTypingBurst() {
+    const state = getState();
     clearTimeout(state.typingBurstTimer);
     state.typingBurstTimer = undefined;
 }
 
 // One undo step for all the keys of a burst, and only for text that Mermaid can read.
 export async function saveTypingBurstToEditorHistory() {
+    const state = getState();
     if (state.typingBurstTimer === undefined)
         return;
     clearTypingBurst();
@@ -78,6 +83,7 @@ export async function saveTypingBurstToEditorHistory() {
 }
 
 function appendTextToEditorHistory(text: string) {
+    const state = getState();
     state.editorHistory = state.editorHistory.slice(0, state.editorHistoryIndex + 1);
     state.editorHistory.push(text);
     state.editorHistoryIndex = state.editorHistory.length - 1;
@@ -89,6 +95,7 @@ function closeTypingBurst() {
 }
 
 function renderCodeBoxEdit() {
+    const state = getState();
     // resetEditorHistory(codeBox.value);
     clearTimeout(state.typingBurstTimer);
     state.typingBurstTimer = setTimeout(closeTypingBurst, getTypingBurstEndMilliseconds());
@@ -107,6 +114,7 @@ class EditorHistoryEvents {
 }
 
 export function resetEditorHistory(text: string) {
+    const state = getState();
     clearTypingBurst();
     state.editorHistory = [text];
     state.editorHistoryIndex = 0;
@@ -127,6 +135,7 @@ export function applyEditorRedo() {
 }
 
 async function applyRedoOneStep() {
+    const state = getState();
     await saveTypingBurstToEditorHistory();
     if (state.editorHistoryIndex >= state.editorHistory.length - 1)
         return;

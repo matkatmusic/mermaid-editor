@@ -1,5 +1,6 @@
 import type { EditorGraph } from '../../model/editorTypes.ts';
-import { state } from '../../app/state.ts';
+// import { state } from '../../app/state.ts';
+import { getState } from '../../app/state.ts';
 import { encodeHtml, getTextHtml } from './phoneTextHtml.ts';
 
 // The arrow at the left of a button points down at the node under the button.
@@ -15,6 +16,7 @@ export function buildNoteParts(nodeId: string, graph: EditorGraph) {
     if (!note)
     // return '';
         return undefined;
+    const state = getState();
     const key = `${state.loadedPath}|note:${nodeId}`;
     const isOpen = state.phoneOpenKeys.has(key);
     const text = isOpen ? 'hide' : 'note';

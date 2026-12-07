@@ -2,7 +2,8 @@
 import type { Edge } from './editorTypes.ts';
 import type { EditorGraph, EditorNodeKind } from './editorTypes.ts';
 // import { state } from '../app/state.ts';
-import { phonePath, state } from '../app/state.ts';
+// import { phonePath, state } from '../app/state.ts';
+import { getPhonePath, getState } from '../app/state.ts';
 import { findSiblingIds, getSliceIds } from './graphSlice.ts';
 import { buildHistoryRows, type Row } from './phoneHistoryRows.ts';
 
@@ -58,6 +59,8 @@ function findLastEarlierQuestionId(ids: string[], graph: EditorGraph): string | 
 
 // Previews a main-view-clicked decision on the phone: masked lead-in, open focus, nothing revert-clickable.
 function buildFocusRows(edges: Edge[], graph: EditorGraph, focusNodeId: string): Row[] {
+    const state = getState();
+    const phonePath = getPhonePath();
     // const ids = sliceIds(edges);
     // const siblings = siblingIds(ids, edges);
     const ids = getSliceIds(edges, state, phonePath);
@@ -66,6 +69,8 @@ function buildFocusRows(edges: Edge[], graph: EditorGraph, focusNodeId: string):
 }
 
 function buildPreviewRows(edges: Edge[], graph: EditorGraph): Row[] {
+    const state = getState();
+    const phonePath = getPhonePath();
     // const ids = sliceIds(edges);
     // const siblings = siblingIds(ids, edges);
     const ids = getSliceIds(edges, state, phonePath);
@@ -75,6 +80,8 @@ function buildPreviewRows(edges: Edge[], graph: EditorGraph): Row[] {
 }
 
 export function buildRows(edges: Edge[], graph: EditorGraph): Row[] {
+    const state = getState();
+    const phonePath = getPhonePath();
     const hasFocusedDecision = !state.functionsOnly && state.phoneFocusUsesDecisionContext && !!state.phoneFocusNodeId;
     if (hasFocusedDecision)
         return buildFocusRows(edges, graph, state.phoneFocusNodeId!);

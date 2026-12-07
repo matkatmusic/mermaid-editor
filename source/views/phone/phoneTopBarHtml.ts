@@ -1,11 +1,13 @@
 import type { Edge } from '../../model/editorTypes.ts';
 import type { EditorGraph } from '../../model/editorTypes.ts';
-import { phonePath, state } from '../../app/state.ts';
+// import { phonePath, state } from '../../app/state.ts';
+import { getPhonePath, getState } from '../../app/state.ts';
 import { listStartNodes } from '../../model/phoneRender.ts';
 import { findUndoDecisionId, isViewLimitingEdits } from '../../model/filteredRouteViewModel.ts';
 
 // With one start block, a chosen start changes nothing on screen.
 function computeHasChosenStart(edges: Edge[], graph: EditorGraph) {
+    const state = getState();
     const startNodes = listStartNodes(edges, graph, state.phoneStartNodeId);
     // if (findRoots(edges).length > 1)
     if (startNodes.length > 1)
@@ -14,6 +16,7 @@ function computeHasChosenStart(edges: Edge[], graph: EditorGraph) {
 }
 
 function computeFilteredViewButtons(graph: EditorGraph, fallback: { canUndo: boolean; canReset: boolean }) {
+    const state = getState();
     const view = state.filteredRouteView;
     if (view?.kind === 'onePath') {
         const canUndo = findUndoDecisionId(view, graph) !== undefined;
@@ -31,6 +34,8 @@ function computeFilteredViewButtons(graph: EditorGraph, fallback: { canUndo: boo
 // The one rule for the phone top bar: a button is enabled only when it has an action to take.
 // function buildTopBarHtml(graph: EditorGraph, rowCount: number) {
 export function buildTopBarHtml(edges: Edge[], graph: EditorGraph, rowCount: number) {
+    const state = getState();
+    const phonePath = getPhonePath();
     const canUndo = phonePath.length > 0;
     // let canReset = canUndo || state.phoneStartNodeId !== null || state.phoneFocusNodeId !== null;
     const canReset = canUndo || computeHasChosenStart(edges, graph) || state.phoneFocusNodeId !== null;

@@ -16,7 +16,7 @@ async function selectNodeInSource(id: string) {
 }
 
 async function assertUpdateNodeLevelWritesChosenLevelIntoPropsLine() {
-    // Scenario: choosing level 3 in the level box writes a props line with level 3.  Steps: a block is selected.
+    // Scenario: choosing level 3 in the level box writes a props line with level 3.
     await selectNodeInSource('B_A');
     // the level box changes to 3.
     await executeExpression("(() => { const select = document.getElementById('nodeLevelSelect'); select.value = '3'; select.dispatchEvent(new Event('change', { bubbles: true })); return window.editorActionPromise; })()");
@@ -26,7 +26,7 @@ async function assertUpdateNodeLevelWritesChosenLevelIntoPropsLine() {
 }
 
 async function assertUpdateNodeNoteWritesTypedNoteIntoPropsLine() {
-    // Scenario: a note typed in the notes box and confirmed with Enter is written as a props line.  Steps: a block is selected.
+    // Scenario: a note typed in the notes box and confirmed with Enter is written as a props line.
     await selectNodeInSource('B_A');
     // the notes box holds "Hello" and Enter is pressed.
     await executeExpression("(() => { const box = document.getElementById('nodeNotesInput'); box.value = 'Hello'; box.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })); return window.editorActionPromise; })()");

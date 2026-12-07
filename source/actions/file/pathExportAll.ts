@@ -10,7 +10,8 @@ import { isViewLimitingEdits } from '../../model/filteredRouteViewModel.ts';
 import { listAllPathIds } from '../../model/pathWalk.ts';
 import { getEditorGraph } from '../../model/editorGraph.ts';
 import { setStatus } from '../../views/header-bar/diagramIo.ts';
-import { state } from '../../app/state.ts';
+// import { state } from '../../app/state.ts';
+import { getState } from '../../app/state.ts';
 // import { findRoots } from '../../model/phoneRender.ts';
 import { buildChosenPathSource } from '../../model/pathExport.ts';
 import { selectPathFolder, writeToOpenedFileFolder, writeToServerDiagrams } from './pathWrite.ts';
@@ -39,6 +40,7 @@ async function writePathSourcesToServerDiagrams(diagramName: string, sources: st
 }
 
 function getOpenedFileNameOrThrow(): string {
+    const state = getState();
     const openedFileName = state.openedFileHandle?.name ?? state.loadedPath?.split('/').pop();
     if (!openedFileName)
         throw new Error('Save the diagram before exporting all paths');
@@ -61,6 +63,7 @@ async function writePathSourcesToOpenedFileFolder(sources: string[]): Promise<bo
 }
 
 export async function writeAllPaths() {
+    const state = getState();
     const sources = buildAllPathSources();
     if (state.currentName)
         await writePathSourcesToServerDiagrams(state.currentName, sources);
@@ -98,6 +101,7 @@ function disableDiagramEdits() {
 }
 
 function enableDiagramEdits() {
+    const state = getState();
     (document.getElementById('newBtn') as HTMLButtonElement).disabled = false;
     (openFileBtn as HTMLButtonElement).disabled = false;
     // selectBox.disabled = false;

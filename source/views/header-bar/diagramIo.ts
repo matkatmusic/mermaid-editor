@@ -1,6 +1,7 @@
 // import { currentFileName, decisionCounter, selectBox, statusBox } from '../../app/dom.ts';
 import { copyFilePathBtn, currentFileName, decisionCounter, statusBox } from '../../app/dom.ts';
-import { state } from '../../app/state.ts';
+// import { state } from '../../app/state.ts';
+import { getState } from '../../app/state.ts';
 
 export function writeDecisionCounter(current: number, total: number) {
     decisionCounter.textContent = `${current} / ${total}`;
@@ -34,6 +35,7 @@ export function setStatus(text: string) {
 }
 
 export async function loadList() {
+    const state = getState();
     // currentFileName.textContent = state.currentName ?? '';
     currentFileName.textContent = state.currentName ?? state.loadedPath?.split('/').pop() ?? '';
     currentFileName.title = state.loadedPath ?? '';

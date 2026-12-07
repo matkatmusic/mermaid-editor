@@ -1,6 +1,7 @@
 // import { codeBox, drawer, drawerToggle, sourceGutter } from '../../app/dom.ts';
 import { codeBox, drawer, drawerToggle } from '../../app/dom.ts';
-import { state } from '../../app/state.ts';
+// import { state } from '../../app/state.ts';
+import { getState } from '../../app/state.ts';
 import type { SearchMatch } from '../../model/sourceSearch.ts';
 import { findNodeLineIndex } from '../../model/editorParse.ts';
 import { findSubgraph } from '../../model/subgraph.ts';
@@ -55,6 +56,7 @@ export function renderSourceLines() {
     // const { tops, end } = measureSourceLines();
     // renderGutter(tops, end);
     // renderSelectedLineBand(tops, end);
+    const state = getState();
     const id = state.selectedEditorNodeId;
     // const lineIndex = id ? findNodeLineIndex(codeBox.value.split('\n'), id) : -1;
     let lineIndex = id ? findNodeLineIndex(codeBox.value.split('\n'), id) : -1;

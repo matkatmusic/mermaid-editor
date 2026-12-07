@@ -63,7 +63,7 @@ function collectUnreachedChoices(id: string, reachedIds: Set<string>, edges: Edg
     return unreachedChoices;
 }
 
-// A breadth-first search: the ids from one block to another, both included.  An array that grows during the loop is also visited, so a shorter route comes first.
+// Breadth-first, both ends included: for...of also visits routes pushed during the loop.
 export function findShortestRouteIds(fromId: string, toId: string, edges: Edge[]): string[] {
     const routes: string[][] = [[fromId]];
     const reachedIds = new Set([fromId]);

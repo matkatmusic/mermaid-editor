@@ -27,7 +27,7 @@ async function assertWalkBackButtonSelectsTheOnlyParent() {
 }
 
 async function assertWalkBackChoiceClickSelectsTheChosenParent() {
-    // Scenario: clicking a parent in the Walk back dialog selects it.  The dialog then closes.  Steps: a block is selected.
+    // Scenario: clicking a parent in the Walk back dialog selects it and closes the dialog.
     await selectNodeInSource('Q_D');
     // the Walk back dialog holds a button for the parent B_A and is open.
     await executeExpression("(() => { const choices = document.getElementById('walkBackChoices'); choices.innerHTML = '<button type=\"button\" data-node-id=\"B_A\"></button>'; document.getElementById('walkBackDialog').showModal(); })()");

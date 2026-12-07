@@ -8,7 +8,7 @@ function buildSelectedLineDecorations(editorState: EditorState, lineIndex: numbe
     return Decoration.set([Decoration.line({ class: 'cm-selectedNodeLine' }).range(line.from)]);
 }
 
-function mapDecorationsThroughChanges(decorations: DecorationSet, transaction: Transaction) {
+function computeDecorationsMappedThroughChanges(decorations: DecorationSet, transaction: Transaction) {
     const mappedRanges: Range<Decoration>[] = [];
     function pushMappedRange(from: number, _to: number, decoration: Decoration) {
         const mappedFrom = transaction.changes.mapPos(from, decoration.startSide, decoration.mapMode);
@@ -43,6 +43,6 @@ export class SelectedLineState {
             if (isSelectedLineEffect)
                 return buildSelectedLineDecorations(transaction.state, effect.value);
         }
-        return mapDecorationsThroughChanges(decorations, transaction);
+        return computeDecorationsMappedThroughChanges(decorations, transaction);
     }
 }

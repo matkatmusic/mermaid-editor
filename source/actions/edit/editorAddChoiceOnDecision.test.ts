@@ -6,7 +6,7 @@ import { dispatchNodeClick, openEditorDrawer, resetEditorFixture, setEditorSourc
 import { triggerInspectorAction, readInspectorFocus } from "../../../tests/inspectorHelpers.ts";
 
 async function test_add_choice_on_decision_adds_a_new_choice_and_selects_it(): Promise<void> {
-    // Scenario: a decision gets a second choice from the add-choice button.  Steps: the source holds one decision with one choice.
+    // Scenario: a decision gets a second choice from the add-choice button.
     const fixture = 'flowchart TD\n  Q_A{{"A?"}}\n  Q_CHOICE_A_Y["Yes"]\n  Q_A --> Q_CHOICE_A_Y';
     await resetEditorFixture();
     await setEditorSource(fixture);

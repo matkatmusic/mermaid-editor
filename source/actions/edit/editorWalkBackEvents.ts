@@ -1,7 +1,8 @@
 import { walkBackBtn, walkBackChoices, walkBackDialog } from '../../app/dom.ts';
 import { selectEditorNode } from './editorActions.ts';
 import { getEditorGraph } from '../../model/editorGraph.ts';
-import { state } from '../../app/state.ts';
+// import { state } from '../../app/state.ts';
+import { getState } from '../../app/state.ts';
 import { openWalkBackDialog } from '../../views/inspector/walkBackDialog.ts';
 import { isNodeDrawn } from '../navigation/filteredRouteViewState.ts';
 
@@ -9,6 +10,7 @@ function collectParentIdsOfSelectedNode(graph: ReturnType<typeof getEditorGraph>
     // const parentIds = [...new Set(graph.edges.filter((edge) => edge.to === state.selectedEditorNodeId).map((edge) => edge.from))];
     // const allParentIds = [...new Set(graph.edges.filter((edge) => edge.to === state.selectedEditorNodeId).map((edge) => edge.from))];
     const allParentIds: string[] = [];
+    const state = getState();
     for (const edge of graph.edges) {
         const pointsAtSelectedNode = edge.to === state.selectedEditorNodeId;
         if (!pointsAtSelectedNode)

@@ -48,7 +48,7 @@ function replaceQuotedTextWithCodeTags(quoted: string) {
     // const withLiteralNumberSigns = withBackticks.replace(/#(?!quot;|35;|92;)(?=\w+;)/g, '#35;');
     // And #60; as a less than sign.
     const withLiteralNumberSigns = withBackticks.replace(/#(?!quot;|35;|92;|60;)(?=\w+;)/g, '#35;');
-    // Mermaid reads "&", "<" and ">" as HTML, so they are coded.  Only a line break tag stays a tag.
+    // Mermaid reads "&", "<" and ">" as HTML, so they are coded. Only a line break tag stays.
     const withLiteralTags = withLiteralNumberSigns.replace(/<br\s*\/?>|[&<>]/gi, replaceLiteralTagWithCode);
     // const withCodeBlocks = withBackticks.replace(FENCED_CODE_BLOCK_PATTERN, (_block, codeText: string) => {
     // const withCodeBlocks = withLiteralNumberSigns.replace(FENCED_CODE_BLOCK_PATTERN, (_block, codeText: string) => {

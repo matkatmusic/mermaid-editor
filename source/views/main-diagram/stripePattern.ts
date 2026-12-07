@@ -1,7 +1,9 @@
 import type { Rgb } from '../../model/nodeLevel.ts';
 
 // The background color, then the stripe color: #fde8e8 and #f4b4b4.
-export const UNCLASSED_STRIPE_COLORS: Rgb[] = [[253, 232, 232], [244, 180, 180]];
+export function getUnclassedStripeColors(): Rgb[] {
+    return [[253, 232, 232], [244, 180, 180]];
+}
 
 // Adds the pattern once and returns the fill value that paints with it.
 export function addStripePattern(svg: SVGSVGElement, patternId: string, [backgroundColor, stripeColor]: string[]) {

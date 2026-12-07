@@ -1,4 +1,5 @@
-import { state } from '../../app/state.ts';
+// import { state } from '../../app/state.ts';
+import { getState } from '../../app/state.ts';
 import { getEditorGraph } from '../../model/editorGraph.ts';
 // import { getDeclarationSuffix } from '../../model/editorParse.ts';
 // import { setEditorActionPromise } from '../../model/editor-metadata.ts';
@@ -58,7 +59,8 @@ import { moveNodeToViewportCenter } from '../../views/main-diagram/zoom.ts';
 //   setEditorActionPromise(applyEditorSource(buildSourceWithLinesReplaced(graph, removedLineIndexes, newLines)));
 // }
 export function insertStaticBefore() {
-    if (!state.selectedEditorNodeId)
+    const state = getState();
+    if(!state.selectedEditorNodeId)
         return;
     const graph = getEditorGraph();
     setEditorActionPromise(applyEditorSource(buildStaticInsertedBeforeSource(graph, state.selectedEditorNodeId)));
@@ -98,7 +100,8 @@ export function insertStaticBefore() {
 //   setEditorActionPromise(appliedSource.then(() => moveNodeToViewportCenter(outputBox, diagramBox, decisionId)));
 // }
 export function insertDecisionBefore() {
-    if (!state.selectedEditorNodeId)
+    const state = getState();
+    if(!state.selectedEditorNodeId)
         return;
     const graph = getEditorGraph();
     const decisionId = getNextEditorId('Q_NEW', graph);
@@ -111,7 +114,8 @@ export function insertDecisionBefore() {
 }
 
 export function addLeadingStaticBlock() {
-    if (!state.selectedEditorNodeId)
+    const state = getState();
+    if(!state.selectedEditorNodeId)
         return;
     const graph = getEditorGraph();
     const staticId = getNextEditorId('B_NEW', graph);
@@ -129,7 +133,8 @@ export function addLeadingStaticBlock() {
 }
 
 export function insertDecisionWithTwoChoicesBefore() {
-    if (!state.selectedEditorNodeId)
+    const state = getState();
+    if(!state.selectedEditorNodeId)
         return;
     const graph = getEditorGraph();
     const decisionId = getNextEditorId('Q_NEW', graph);

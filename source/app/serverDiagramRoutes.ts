@@ -1,5 +1,6 @@
 import { resolve } from "node:path";
-import { DIAGRAMS_DIR, LAST_OPENED_FILE } from "./serverPaths.ts";
+// import { DIAGRAMS_DIR, LAST_OPENED_FILE } from "./serverPaths.ts";
+import { getDiagramsDir, getLastOpenedFile } from "./serverPaths.ts";
 import { writeFileByRename } from "./serverSave.ts";
 import { registerFileChangeReporter } from "./serverWatch.ts";
 
@@ -9,12 +10,15 @@ export function isValidName(name: string) {
 }
 
 async function listDiagramNames(): Promise<Response> {
+    const DIAGRAMS_DIR = getDiagramsDir();
     const glob = new Bun.Glob("*.mmd");
     const names = await Array.fromAsync(glob.scan({ cwd: DIAGRAMS_DIR }));
     return Response.json(names.sort());
 }
 
 async function readDiagram(name: string): Promise<Response> {
+    const DIAGRAMS_DIR = getDiagramsDir();
+    const LAST_OPENED_FILE = getLastOpenedFile();
     const file = Bun.file(resolve(DIAGRAMS_DIR, name));
     const fileExists = await file.exists();
     if (!fileExists)
@@ -31,6 +35,7 @@ async function readDiagram(name: string): Promise<Response> {
 }
 
 async function saveDiagram(req: Request, name: string): Promise<Response> {
+    const DIAGRAMS_DIR = getDiagramsDir();
     const text = await req.text();
     // await Bun.write(resolve(DIAGRAMS_DIR, name), text);
     await writeFileByRename(resolve(DIAGRAMS_DIR, name), text);
@@ -51,6 +56,7 @@ async function dispatchDiagramItemRoute(req: Request, name: string): Promise<Res
 }
 
 function createDiagramChangeStream(name: string): ReadableStream<Uint8Array> {
+    const DIAGRAMS_DIR = getDiagramsDir();
     const encoder = new TextEncoder();
     // let watcher;
     // let watcher: FSWatcher;
