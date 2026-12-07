@@ -1,11 +1,11 @@
 import { describe, test } from "node:test";
 import { registerBrowserHooks } from "../../browserHarness.ts";
 import { executeExpression, send, waitForExpression } from "../../cdp.ts";
-import { IS_VIEW_ON_PANE, isBlockCentered, readCenterOfMapBlock, sendMouse, resetEditorAndOpenMinimap } from "./minimapHelpers.ts";
+import { getIsViewOnPaneExpression,isBlockCentered, readCenterOfMapBlock, sendMouse, resetEditorAndOpenMinimap } from "./minimapHelpers.ts";
 
 async function assertTheViewRectangleCoversTheAreaThatTheMainViewShows() {
     await resetEditorAndOpenMinimap();
-    await waitForExpression(IS_VIEW_ON_PANE);
+    await waitForExpression(getIsViewOnPaneExpression());
 }
 
 async function assertTheViewRectangleFollowsAScroll() {
@@ -14,7 +14,7 @@ async function assertTheViewRectangleFollowsAScroll() {
     const topBefore = await executeExpression<number>(readViewTop);
     await executeExpression("document.getElementById('output').scrollTop += 600");
     await waitForExpression(`${readViewTop} > ${topBefore} + 100`);
-    await waitForExpression(IS_VIEW_ON_PANE);
+    await waitForExpression(getIsViewOnPaneExpression());
 }
 
 async function assertTheViewRectangleFollowsAZoom() {
@@ -23,13 +23,13 @@ async function assertTheViewRectangleFollowsAZoom() {
     const widthBefore = await executeExpression<number>(readViewWidth);
     await executeExpression("document.getElementById('zoomInBtn').click()");
     await waitForExpression(`${readViewWidth} < ${widthBefore}`);
-    await waitForExpression(IS_VIEW_ON_PANE);
+    await waitForExpression(getIsViewOnPaneExpression());
 }
 
 async function assertTheViewRectangleFollowsANewWindowSize() {
     await resetEditorAndOpenMinimap();
     await send("Emulation.setDeviceMetricsOverride", { width: 1200, height: 800, deviceScaleFactor: 1, mobile: false });
-    await waitForExpression(IS_VIEW_ON_PANE);
+    await waitForExpression(getIsViewOnPaneExpression());
 }
 
 async function assertAClickOnTheMinimapCentersTheMainViewOnThatPoint() {

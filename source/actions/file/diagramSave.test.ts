@@ -4,7 +4,7 @@ import { registerBrowserHooks } from "../../../tests/browserHarness.ts";
 import { executeExpression } from "../../../tests/cdp.ts";
 import { assertEditorSourceIsSavedAndValid, executeEditorAction, getNodeIds, openEditorDrawer, resetEditorFixture, selectEditorNode } from "../../../tests/editorHelpers.ts";
 
-async function test_an_edit_in_a_named_diagram_saves_the_code_box_text_to_the_server_file() {
+async function assertEditInANamedDiagramSavesTheCodeBoxTextToTheServerFile() {
     // Scenario: a named diagram saves its text to the server file of that name.
     await resetEditorFixture();
     const nodeIds = await getNodeIds();
@@ -15,7 +15,7 @@ async function test_an_edit_in_a_named_diagram_saves_the_code_box_text_to_the_se
     await assertEditorSourceIsSavedAndValid();
 }
 
-async function test_an_edit_with_an_opened_file_handle_writes_the_code_box_text_to_that_handle() {
+async function assertEditWithAnOpenedFileHandleWritesTheCodeBoxTextToThatHandle() {
     // Scenario: a diagram with an opened file handle saves its text into that handle with no dialog.
     await resetEditorFixture();
     const nodeIds = await getNodeIds();
@@ -35,8 +35,8 @@ async function test_an_edit_with_an_opened_file_handle_writes_the_code_box_text_
 
 function main(): void {
     registerBrowserHooks(import.meta.url, openEditorDrawer);
-    test("test_an_edit_in_a_named_diagram_saves_the_code_box_text_to_the_server_file", test_an_edit_in_a_named_diagram_saves_the_code_box_text_to_the_server_file);
-    test("test_an_edit_with_an_opened_file_handle_writes_the_code_box_text_to_that_handle", test_an_edit_with_an_opened_file_handle_writes_the_code_box_text_to_that_handle);
+    test("test_an_edit_in_a_named_diagram_saves_the_code_box_text_to_the_server_file", assertEditInANamedDiagramSavesTheCodeBoxTextToTheServerFile);
+    test("test_an_edit_with_an_opened_file_handle_writes_the_code_box_text_to_that_handle", assertEditWithAnOpenedFileHandleWritesTheCodeBoxTextToThatHandle);
 }
 
 if (import.meta.main) {

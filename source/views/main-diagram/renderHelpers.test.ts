@@ -2,8 +2,10 @@ import { test, mock } from "bun:test";
 import assert from "node:assert/strict";
 import { addFakeDiagramElement, createFakeDomModule, createFakeErrorLineLinksModule, loadRenderHelpersWithFakeDom, resetSelectionState } from "./renderHelpersFakes.ts";
 
-mock.module("../../app/dom.ts", createFakeDomModule);
-mock.module("../editor-drawer/errorLineLinks.ts", createFakeErrorLineLinksModule);
+function main() {
+    mock.module("../../app/dom.ts", createFakeDomModule);
+    mock.module("../editor-drawer/errorLineLinks.ts", createFakeErrorLineLinksModule);
+}
 
 async function assertRenderEditorSelectionMarksSelectedNode() {
     const { renderHelpers, state, harness } = await loadRenderHelpersWithFakeDom();
@@ -66,3 +68,7 @@ async function assertRenderEditorSelectionPreviewsNodeChosenForRemoval() {
     assert.equal(target.classNames.has("editor-preview"), true);
 }
 test("renderEditorSelection previews the node chosen for removal", assertRenderEditorSelectionPreviewsNodeChosenForRemoval);
+
+if (import.meta.main) {
+    main();
+}

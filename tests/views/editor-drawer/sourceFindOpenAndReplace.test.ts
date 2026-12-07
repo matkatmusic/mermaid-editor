@@ -4,14 +4,14 @@ import { registerBrowserHooks } from "../../browserHarness.ts";
 import { executeExpression, waitForExpression } from "../../cdp.ts";
 import { openEditorDrawer } from "../../editorHelpers.ts";
 import { KeyName, Modifier, dispatchKeyPress } from "../../realInput.ts";
-import { countFindPanels, FIND_PANEL, openFindPanelFromSource, resetEditorForFindTest, fillFindField } from "./sourceFindHelpers.ts";
+import { countFindPanels, getFindPanelSelector, openFindPanelFromSource, resetEditorForFindTest, fillFindField } from "./sourceFindHelpers.ts";
 
 async function assertCommandFInTheSourceEditorOpensTheFindPanel() {
     // Scenario: Cmd-F with the cursor in the drawer opens only the drawer find box.
     await resetEditorForFindTest();
     await openFindPanelFromSource();
     assert.equal(await countFindPanels(), 1);
-    assert.equal(await executeExpression(`document.activeElement === document.querySelector('${FIND_PANEL} input[name=search]')`), true);
+    assert.equal(await executeExpression(`document.activeElement === document.querySelector('${getFindPanelSelector()} input[name=search]')`), true);
 }
 
 async function assertCommandFOutsideTheSourceEditorFocusesTheHeaderSearchBox() {
@@ -29,7 +29,7 @@ async function assertReplaceAllInTheFindPanelChangesTheSourceAndRedrawsTheDiagra
     await openFindPanelFromSource();
     await fillFindField("search", "Old label");
     await fillFindField("replace", "New label");
-    await executeExpression(`document.querySelector('${FIND_PANEL} button[name=replaceAll]').click()`);
+    await executeExpression(`document.querySelector('${getFindPanelSelector()} button[name=replaceAll]').click()`);
     assert.equal(await executeExpression("codeBox.value.includes('New label') && !codeBox.value.includes('Old label')"), true);
     await waitForExpression("document.querySelector('#diagram').textContent.includes('New label')");
 }

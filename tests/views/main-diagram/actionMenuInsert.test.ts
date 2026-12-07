@@ -4,10 +4,10 @@ import { registerBrowserHooks } from "../../browserHarness.ts";
 import { executeExpression } from "../../cdp.ts";
 import { dispatchClickOnActionMenuItemByText, readActionMenuItemState, readActionMenuTexts, triggerRightClickOnNodeWithMouse } from "../../actionMenuHelpers.ts";
 import { getFilteredRouteViewSource,FilteredRouteViewChoice, selectFilteredRouteView, loadFilteredRouteViewSource } from "../../filteredRouteViewHelpers.ts";
-import { ACTION_MENU_SOURCE, readSelectedIds, loadSourceIntoEditor } from "./actionMenuSourceHelpers.ts";
+import { getActionMenuSource, readSelectedIds, loadSourceIntoEditor } from "./actionMenuSourceHelpers.ts";
 
 async function assertInsertBlockAfterItemAddsBlockAfterSelectedBlock() {
-    await loadSourceIntoEditor(ACTION_MENU_SOURCE);
+    await loadSourceIntoEditor(getActionMenuSource());
     await triggerRightClickOnNodeWithMouse("B_TWO");
     await dispatchClickOnActionMenuItemByText("Insert Block After");
     const source = await executeExpression<string>("codeBox.value");
@@ -29,7 +29,7 @@ function getArrowLinesMentioning(lines: string[], blockName: string): string[] {
 }
 
 async function assertAddLeadingBlockItemAddsOneBlockWithArrowAndSelectsIt() {
-    await loadSourceIntoEditor(ACTION_MENU_SOURCE);
+    await loadSourceIntoEditor(getActionMenuSource());
     await triggerRightClickOnNodeWithMouse("B_TWO");
     await dispatchClickOnActionMenuItemByText("Add Leading Block");
     const lines = (await executeExpression<string>("codeBox.value")).split("\n");
@@ -46,7 +46,7 @@ async function assertAddLeadingBlockItemIsGreyWithReasonInOnePathView() {
 }
 
 async function assertInsertDecisionBeforeItemAddsDecisionWithTwoChoicesBeforeSelectedBlock() {
-    await loadSourceIntoEditor(ACTION_MENU_SOURCE);
+    await loadSourceIntoEditor(getActionMenuSource());
     await triggerRightClickOnNodeWithMouse("B_TWO");
     await dispatchClickOnActionMenuItemByText("Insert Decision Before");
     const source = await executeExpression<string>("codeBox.value");

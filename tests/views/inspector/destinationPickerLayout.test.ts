@@ -4,7 +4,7 @@ import { registerBrowserHooks } from "../../browserHarness.ts";
 import { executeExpression } from "../../cdp.ts";
 import { openEditorDrawer, resetEditorFixture, setEditorSource } from "../../editorHelpers.ts";
 import { dispatchMouseClickOnNode } from "../../realInput.ts";
-import { dispatchMouseClickOnSelector, SOURCE } from "./destinationPickerHelpers.ts";
+import { dispatchMouseClickOnSelector, getDestinationPickerSource } from "./destinationPickerHelpers.ts";
 
 interface RowMeasure {
     top: number;
@@ -26,7 +26,7 @@ function buildLongSource(): string {
     const extraBlockLines: string[] = [];
     for (let index = 0; index < 30; index++)
         extraBlockLines.push(`  B_EXTRA_${index}["Extra ${index}"]`);
-    return SOURCE.replace('  B_CHERRY_PIE["Cherry"]', ['  B_CHERRY_PIE["Cherry"]', ...extraBlockLines].join("\n"));
+    return getDestinationPickerSource().replace('  B_CHERRY_PIE["Cherry"]', ['  B_CHERRY_PIE["Cherry"]', ...extraBlockLines].join("\n"));
 }
 
 async function readRowMeasures(): Promise<RowMeasure[]> {

@@ -38,7 +38,7 @@ export async function selectFilteredRouteView(choice: FilteredRouteViewChoice) {
 //     '  B_YES --> B_END',
 //     '  B_NO --> B_END',
 // ].join('\n');
-export function getFilteredRouteViewSource(): string {
+function getFilteredRouteViewNodeLines(): string[] {
     return [
         'flowchart TD',
         '  B_START["Start"]',
@@ -48,6 +48,11 @@ export function getFilteredRouteViewSource(): string {
         '  B_YES["Yes block"]',
         '  B_NO["No block"]',
         '  B_END["End"]',
+    ];
+}
+
+function getFilteredRouteViewEdgeLines(): string[] {
+    return [
         '  B_START --> Q_ASK',
         '  Q_ASK --> Q_CHOICE_ASK_YES',
         '  Q_ASK --> Q_CHOICE_ASK_NO',
@@ -55,7 +60,11 @@ export function getFilteredRouteViewSource(): string {
         '  Q_CHOICE_ASK_NO --> B_NO',
         '  B_YES --> B_END',
         '  B_NO --> B_END',
-    ].join('\n');
+    ];
+}
+
+export function getFilteredRouteViewSource(): string {
+    return [...getFilteredRouteViewNodeLines(), ...getFilteredRouteViewEdgeLines()].join('\n');
 }
 
 // export async function loadFilteredRouteViewSource(source: string = FILTERED_ROUTE_VIEW_SOURCE) {

@@ -1,4 +1,4 @@
-import { CLASS_LINE_RE, isCommented } from './classLines.ts';
+import { getClassLinePattern, isCommented } from './classLines.ts';
 import { findClassOfNode } from './classLookup.ts';
 import { buildSourceWithAssignedClass } from './classAssignment.ts';
 import { buildLineWithoutClassMarks, listClassMarks } from './classMarks.ts';
@@ -7,7 +7,7 @@ type ColorUse = ReturnType<typeof listClassMarks>[number];
 type NodeIdTest = (nodeId: string) => boolean;
 
 function listColorUsesOfLine(line: string) {
-    const classMatch = line.match(CLASS_LINE_RE);
+    const classMatch = line.match(getClassLinePattern());
     if (classMatch === null)
         return listClassMarks(line);
     const uses: ColorUse[] = [];

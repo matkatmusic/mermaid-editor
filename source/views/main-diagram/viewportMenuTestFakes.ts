@@ -28,12 +28,12 @@ export const fakeDocument = {
 
 interface FakeContextMenuEvent { preventDefault: () => void; target: unknown; clientX: number; clientY: number; nodeId: string }
 
-export function makeFakeContextMenuEvent(targetNodeId: string | null): FakeContextMenuEvent {
+export function createFakeContextMenuEvent(targetNodeId: string | null): FakeContextMenuEvent {
     const nodeEl = targetNodeId === null ? null : { id: targetNodeId };
     return { preventDefault: () => {}, target: { closest: () => nodeEl }, clientX: 40, clientY: 70, nodeId: targetNodeId ?? "" };
 }
 
-export function makeFakeMenuClickEvent(menuAction: string | null) {
+export function createFakeMenuClickEvent(menuAction: string | null) {
     const button = menuAction === null ? null : { dataset: { menuAction } };
     return { target: { closest: () => button } };
 }

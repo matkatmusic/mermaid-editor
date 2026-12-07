@@ -5,20 +5,28 @@ import { executeExpression } from "../../cdp.ts";
 import { resetEditorFixture } from "../../editorHelpers.ts";
 import { dispatchMouseClickOnNode } from "../../realInput.ts";
 
-export const TWO_START_NODES = readFileSync(join(import.meta.dirname, "..", "..", "puzzle-solver-rules-phone.fixture.mmd"), "utf8");
-export const START_PROMPT = "Select a starting node to walk a path through that diagram";
-export const ONE_START_NODE = [
-    "flowchart TD",
-    '  B_ONLY_START["Only start"]',
-    '  Q_ONLY_ASK{"Ask?"}',
-    '  Q_CHOICE_ONLY_ASK_YES["Yes"]',
-    '  Q_CHOICE_ONLY_ASK_NO["No"]',
-    '  B_ONLY_END["End"]',
-    "  B_ONLY_START --> Q_ONLY_ASK",
-    "  Q_ONLY_ASK --> Q_CHOICE_ONLY_ASK_YES --> B_ONLY_END",
-    "  Q_ONLY_ASK --> Q_CHOICE_ONLY_ASK_NO --> B_ONLY_END",
-    "",
-].join("\n");
+export function getTwoStartNodesText() {
+    return readFileSync(join(import.meta.dirname, "..", "..", "puzzle-solver-rules-phone.fixture.mmd"), "utf8");
+}
+
+export function getStartPrompt() {
+    return "Select a starting node to walk a path through that diagram";
+}
+
+export function getOneStartNodeText() {
+    return [
+        "flowchart TD",
+        '  B_ONLY_START["Only start"]',
+        '  Q_ONLY_ASK{"Ask?"}',
+        '  Q_CHOICE_ONLY_ASK_YES["Yes"]',
+        '  Q_CHOICE_ONLY_ASK_NO["No"]',
+        '  B_ONLY_END["End"]',
+        "  B_ONLY_START --> Q_ONLY_ASK",
+        "  Q_ONLY_ASK --> Q_CHOICE_ONLY_ASK_YES --> B_ONLY_END",
+        "  Q_ONLY_ASK --> Q_CHOICE_ONLY_ASK_NO --> B_ONLY_END",
+        "",
+    ].join("\n");
+}
 
 export async function openDiagramText(text: string) {
     await resetEditorFixture();

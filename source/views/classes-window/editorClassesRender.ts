@@ -1,5 +1,5 @@
 import { classesError, classesList, codeBox } from '../../app/dom.ts';
-import { LevelColorKey, parseClassDefs } from '../../model/classLines.ts';
+import { getLevelColorKeys, parseClassDefs } from '../../model/classLines.ts';
 import type { ClassDef } from '../../model/classLines.ts';
 import { computeLevelShade } from '../../model/nodeLevel.ts';
 import type { Rgb } from '../../model/nodeLevel.ts';
@@ -19,8 +19,8 @@ function buildClassRowMarkup(def: ClassDef, levelsCheckedAttribute: string, leve
       <input type="color" class="classes-fill" value="${def.fill}">
       <input type="color" class="classes-stroke" value="${def.stroke}">
       <span class="classes-levels"><input type="checkbox" aria-label="Levels" ${levelsCheckedAttribute}></span>
-      <input type="color" class="classes-level1" style="${levelPickerStyle}" aria-label="Level 1" data-level-key="${LevelColorKey.Lowest}" value="${levelOneColor}">
-      <input type="color" class="classes-level5" style="${levelPickerStyle}" aria-label="Level 5" data-level-key="${LevelColorKey.Highest}" value="${levelFiveColor}">
+      <input type="color" class="classes-level1" style="${levelPickerStyle}" aria-label="Level 1" data-level-key="${getLevelColorKeys().Lowest}" value="${levelOneColor}">
+      <input type="color" class="classes-level5" style="${levelPickerStyle}" aria-label="Level 5" data-level-key="${getLevelColorKeys().Highest}" value="${levelFiveColor}">
       <input type="text" class="classes-name" value="${def.name}">
       <button type="button" class="classes-delete">Delete</button>
     </div>

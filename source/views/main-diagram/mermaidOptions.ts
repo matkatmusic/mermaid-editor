@@ -1,4 +1,4 @@
-import { getLabelMarginX } from '../../model/nodeSize.ts';
+import { getLabelMarginX } from '../../model/nodeSizePaddings.ts';
 
 // A label wraps at 80 "0" characters of the Mermaid label font, as an IDE wraps its lines.
 function getLabelWrapWidthInPixels() {

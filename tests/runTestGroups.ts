@@ -71,7 +71,7 @@ async function main(): Promise<void> {
     const testGroupCount = 3;
     const { sharedTestFiles, isolatedTestFiles } = await sortTestFilesByIsolation();
     const groups = splitTestFilesIntoGroups(sharedTestFiles, testGroupCount);
-    // The isolated group runs alone first.  As a fourth group, it loads the computer until a browser gives no reply.  The other config has no preload: with --isolate, a preload starts one server and Chrome for each file.
+    // The isolated group runs alone first.  As a fourth group, it loads the computer until a browser gives no reply.  The other config has no preload.  With --isolate, a preload starts one server and Chrome for each file.
     const isolatedExitCode = await executeTestGroup(["--config=tests/bunfig.isolated.toml", "test", "--isolate", ...isolatedTestFiles], "isolated");
     const sharedExitCodes = await executeSharedTestGroups(groups);
     const exitCodes = [isolatedExitCode, ...sharedExitCodes];

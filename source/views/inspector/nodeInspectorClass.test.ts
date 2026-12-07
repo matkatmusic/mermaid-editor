@@ -1,8 +1,6 @@
 import { test, mock } from "bun:test";
 import assert from "node:assert/strict";
-import { NodeInspectorClassFakes, findInsidePickerTarget, findNoPickerTarget, loadNodeInspectorClass, makeFakeDomModule, setWindowInnerHeight } from "./nodeInspectorClassFakes.ts";
-
-mock.module("../../app/dom.ts", makeFakeDomModule);
+import { NodeInspectorClassFakes, findInsidePickerTarget, findNoPickerTarget, loadNodeInspectorClass, createFakeDomModule, setWindowInnerHeight } from "./nodeInspectorClassFakes.ts";
 
 async function assertClassPickerRowsListEachClassThenTheNoneRow() {
     // Scenario: the rows hold one row per class and a last "(none)" row.  Step: build the rows from a source with one class.
@@ -72,8 +70,15 @@ async function assertToggleOpensTheHiddenListAndAClickOutsideClosesIt() {
     assert.equal(fakes.fakeClassPickerList.hidden, true);
 }
 
-test("test_buildClassPickerRows_lists_each_class_then_the_none_row", assertClassPickerRowsListEachClassThenTheNoneRow);
-test("test_renderClassPicker_shows_the_class_of_the_node_and_hides_the_list", assertRenderShowsTheClassOfTheNodeAndHidesTheList);
-test("test_renderClassPicker_shows_none_for_a_node_without_a_class", assertRenderShowsNoneForANodeWithoutAClass);
-test("test_renderClassPicker_adds_a_button_click_listener_and_a_document_click_listener", assertRenderAddsAButtonClickListenerAndADocumentClickListener);
-test("test_toggleClassPickerList_opens_the_hidden_list_and_a_click_outside_closes_it", assertToggleOpensTheHiddenListAndAClickOutsideClosesIt);
+function main() {
+    mock.module("../../app/dom.ts", createFakeDomModule);
+    test("test_buildClassPickerRows_lists_each_class_then_the_none_row", assertClassPickerRowsListEachClassThenTheNoneRow);
+    test("test_renderClassPicker_shows_the_class_of_the_node_and_hides_the_list", assertRenderShowsTheClassOfTheNodeAndHidesTheList);
+    test("test_renderClassPicker_shows_none_for_a_node_without_a_class", assertRenderShowsNoneForANodeWithoutAClass);
+    test("test_renderClassPicker_adds_a_button_click_listener_and_a_document_click_listener", assertRenderAddsAButtonClickListenerAndADocumentClickListener);
+    test("test_toggleClassPickerList_opens_the_hidden_list_and_a_click_outside_closes_it", assertToggleOpensTheHiddenListAndAClickOutsideClosesIt);
+}
+
+if (import.meta.main) {
+    main();
+}

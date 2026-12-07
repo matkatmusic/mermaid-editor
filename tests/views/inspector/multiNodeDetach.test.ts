@@ -3,51 +3,51 @@ import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../../browserHarness.ts";
 import { executeExpression, send } from "../../cdp.ts";
 import { isActionMenuItemShown, openActionMenuOnSelection } from "../../actionMenuHelpers.ts";
-import { CHAIN, triggerClickAndWait, DETACHED, NODES, readBodyLines, readHistoryLength, loadLinesAndSelectNodes } from "./multiNodeDetachMergeHelpers.ts";
+import { getChain, triggerClickAndWait, getDetached, getNodes, readBodyLines, readHistoryLength, loadLinesAndSelectNodes } from "./multiNodeDetachMergeHelpers.ts";
 
 async function assertDetachTakesTheMiddleNodeOutOfTheChain(ids: readonly string[]): Promise<void> {
     const [firstId, ...moreIds] = ids;
-    await loadLinesAndSelectNodes(CHAIN, firstId, ...moreIds);
+    await loadLinesAndSelectNodes(getChain(),firstId, ...moreIds);
     const lengthBefore = await readHistoryLength();
     await triggerClickAndWait("#multiDetachBtn");
-    assert.deepEqual(await readBodyLines(), DETACHED);
+    assert.deepEqual(await readBodyLines(), getDetached());
     assert.equal(await readHistoryLength(), lengthBefore + 1);
     assert.equal(await executeExpression("document.getElementById('multiNodeIdList').value"), ids.join("\n"));
 }
 
 async function assertDetachWritesTheArrowsOfOneChainLineOnTwoLines(): Promise<void> {
-    await loadLinesAndSelectNodes([...NODES, "  B_A --> B_B --> B_C"], "B_A", "B_B", "B_C");
+    await loadLinesAndSelectNodes([...getNodes(), "  B_A --> B_B --> B_C"], "B_A", "B_B", "B_C");
     await triggerClickAndWait("#multiDetachBtn");
-    assert.deepEqual(await readBodyLines(), [...NODES, "  B_A --> B_C", "  B_B --> B_C"]);
+    assert.deepEqual(await readBodyLines(), [...getNodes(), "  B_A --> B_C", "  B_B --> B_C"]);
 }
 
 async function assertDetachKeepsTheOtherArrowsOfADecision(): Promise<void> {
-    const lines = [...NODES, '  Q_A{"A?"}', "  Q_A --> B_B", "  Q_A --> B_P", "  B_B --> B_C"];
+    const lines = [...getNodes(), '  Q_A{"A?"}', "  Q_A --> B_B", "  Q_A --> B_P", "  B_B --> B_C"];
     await loadLinesAndSelectNodes(lines, "Q_A", "B_B", "B_C");
     await triggerClickAndWait("#multiDetachBtn");
-    assert.deepEqual(await readBodyLines(), [...NODES, '  Q_A{"A?"}', "  Q_A --> B_C", "  Q_A --> B_P", "  B_B --> B_C"]);
+    assert.deepEqual(await readBodyLines(), [...getNodes(), '  Q_A{"A?"}', "  Q_A --> B_C", "  Q_A --> B_P", "  B_B --> B_C"]);
 }
 
 async function assertOneUndoTakesADetachBack(): Promise<void> {
-    await loadLinesAndSelectNodes(CHAIN, "B_A", "B_B", "B_C");
+    await loadLinesAndSelectNodes(getChain(),"B_A", "B_B", "B_C");
     await triggerClickAndWait("#multiDetachBtn");
-    assert.deepEqual(await readBodyLines(), DETACHED);
+    assert.deepEqual(await readBodyLines(), getDetached());
     await triggerClickAndWait("#editorUndoBtn");
-    assert.deepEqual(await readBodyLines(), CHAIN);
+    assert.deepEqual(await readBodyLines(), getChain());
 }
 
 async function assertTwoFastPushesOfTheDetachButtonAreOneStep(): Promise<void> {
-    await loadLinesAndSelectNodes(CHAIN, "B_A", "B_B", "B_C");
+    await loadLinesAndSelectNodes(getChain(),"B_A", "B_B", "B_C");
     const lengthBefore = await readHistoryLength();
     // await executeExpression("multiDetachBtn.click(); multiDetachBtn.click(); editorActionPromise");
     await openActionMenuOnSelection();
     await executeExpression("(() => { const item = document.querySelector('#viewportMenu button[data-menu-action=\"detach-node\"]'); item.click(); item.click(); })(); editorActionPromise");
-    assert.deepEqual(await readBodyLines(), DETACHED);
+    assert.deepEqual(await readBodyLines(), getDetached());
     assert.equal(await readHistoryLength(), lengthBefore + 1);
 }
 
 async function assertSecondClickAtTheDetachItemPlaceKeepsTheDetach(): Promise<void> {
-    await loadLinesAndSelectNodes(CHAIN, "B_A", "B_B", "B_C");
+    await loadLinesAndSelectNodes(getChain(),"B_A", "B_B", "B_C");
     const lengthBefore = await readHistoryLength();
     // const center = await executeExpression<{ x: number; y: number }>("(() => { const rect = multiDetachBtn.getBoundingClientRect(); return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }; })()");
     await openActionMenuOnSelection();
@@ -57,20 +57,20 @@ async function assertSecondClickAtTheDetachItemPlaceKeepsTheDetach(): Promise<vo
         await send("Input.dispatchMouseEvent", { type: "mouseReleased", x: center.x, y: center.y, button: "left", clickCount });
         await executeExpression("editorActionPromise");
     }
-    assert.deepEqual(await readBodyLines(), DETACHED);
+    assert.deepEqual(await readBodyLines(), getDetached());
     assert.equal(await readHistoryLength(), lengthBefore + 1);
 }
 
 async function assertSinglePushAtTheSamePlaceAfterADetachMergesAgain(): Promise<void> {
-    await loadLinesAndSelectNodes(CHAIN, "B_A", "B_B", "B_C");
+    await loadLinesAndSelectNodes(getChain(),"B_A", "B_B", "B_C");
     await triggerClickAndWait("#multiDetachBtn");
     await triggerClickAndWait("#multiMergeBtn");
-    assert.deepEqual(await readBodyLines(), CHAIN);
+    assert.deepEqual(await readBodyLines(), getChain());
 }
 
 // Disabled: the menu items have no tooltip (task 188).
 // test("test_the_detach_button_tells_which_node_it_takes_out", async () => {
-//     await loadLinesAndSelectNodes(CHAIN, "B_C", "B_B", "B_A");
+//     await loadLinesAndSelectNodes(getChain(),"B_C", "B_B", "B_A");
 //     assert.deepEqual(await readButton("multiDetachBtn"), [true, false, "Detach: take B_B out of the chain B_A --> B_B --> B_C"]);
 // });
 
@@ -85,10 +85,10 @@ async function assertDetachItemIsHiddenForRefusedSelection(lines: readonly strin
 function registerDetachRefusalTests() {
     const CHAIN_REFUSAL = "Detach needs 3 nodes in one chain: A --> B --> C";
     for (const [name, lines, ids, refusal] of [
-        ["two_nodes", CHAIN, ["B_A", "B_B"], "Detach needs exactly 3 selected nodes"],
-        ["three_nodes_with_no_chain", CHAIN, ["B_A", "B_B", "B_P"], CHAIN_REFUSAL],
-        ["a_chain_that_closes_to_a_ring", [...CHAIN, "  B_C --> B_A"], ["B_A", "B_B", "B_C"], CHAIN_REFUSAL],
-        ["a_choice", [...NODES, '  Q_CHOICE_A_YES["Yes"]', "  Q_CHOICE_A_YES --> B_B", "  B_B --> B_C"], ["Q_CHOICE_A_YES", "B_B", "B_C"], "Detach does not work with a choice"],
+        ["two_nodes", getChain(), ["B_A", "B_B"], "Detach needs exactly 3 selected nodes"],
+        ["three_nodes_with_no_chain", getChain(), ["B_A", "B_B", "B_P"], CHAIN_REFUSAL],
+        ["a_chain_that_closes_to_a_ring", [...getChain(), "  B_C --> B_A"], ["B_A", "B_B", "B_C"], CHAIN_REFUSAL],
+        ["a_choice", [...getNodes(), '  Q_CHOICE_A_YES["Yes"]', "  Q_CHOICE_A_YES --> B_B", "  B_B --> B_C"], ["Q_CHOICE_A_YES", "B_B", "B_C"], "Detach does not work with a choice"],
     ] as const) {
         // test(`test_the_detach_button_is_off_for_${name}`, async () => {
         test(`test_the_detach_item_is_hidden_for_${name}`, assertDetachItemIsHiddenForRefusedSelection.bind(null, lines, ids, refusal));

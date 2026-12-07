@@ -4,18 +4,18 @@ import { registerBrowserHooks } from "../../browserHarness.ts";
 import { executeExpression } from "../../cdp.ts";
 import { openEditorDrawer } from "../../editorHelpers.ts";
 import {
-    PINK_LINE, OFF_PINK_LINE,
+    getPinkLine, getOffPinkLine,
     openDiagram, toggleClassLevelsCheckbox, readPickerVisibility, selectBlock, readLevelList,
 } from "./classLevelsToggleHelpers.ts";
 
 async function assertLevelListIsDisabledForBlockOfOffClass() {
-    await openDiagram(OFF_PINK_LINE);
+    await openDiagram(getOffPinkLine());
     await selectBlock('B_PINK_THREE');
     assert.deepEqual(await readLevelList(), { disabled: true, value: '3' });
 }
 
 async function assertLevelListAndPickersFollowToggleWhileBlockIsSelected() {
-    await openDiagram(PINK_LINE);
+    await openDiagram(getPinkLine());
     await selectBlock('B_PINK_THREE');
     await executeExpression("document.getElementById('classesMenuBtn').click()");
     await toggleClassLevelsCheckbox('pink');
@@ -26,7 +26,7 @@ async function assertLevelListAndPickersFollowToggleWhileBlockIsSelected() {
 }
 
 async function assertLevelListIsEnabledForBlockOfOnClass() {
-    await openDiagram(OFF_PINK_LINE);
+    await openDiagram(getOffPinkLine());
     await selectBlock('B_PINK_THREE');
     await selectBlock('B_BLUE_THREE');
     assert.deepEqual(await readLevelList(), { disabled: false, value: '3' });

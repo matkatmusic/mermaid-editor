@@ -4,23 +4,23 @@ import { registerBrowserHooks } from "../../browserHarness.ts";
 import { executeExpression } from "../../cdp.ts";
 import { openEditorDrawer } from "../../editorHelpers.ts";
 import {
-    LEVEL_LINE, PINK_LINE, OFF_PINK_LINE, PICKED_OFF_PINK_LINE,
+    getLevelLine, getPinkLine, getOffPinkLine, getPickedOffPinkLine,
     openClassesWindow, toggleClassLevelsCheckbox, readToggle, readPickerVisibility, readPinkLine, readSavedLines,
 } from "./classLevelsToggleHelpers.ts";
 
 async function assertLevelsToggleStartsOnForAClassLineThatSaysNothing() {
-    await openClassesWindow(PINK_LINE);
+    await openClassesWindow(getPinkLine());
     assert.equal(await readToggle('pink'), true);
     assert.deepEqual(await readPickerVisibility('pink'), ['visible', 'visible']);
 }
 
 async function assertLevelsToggleHasANameForAScreenReader() {
-    await openClassesWindow(PINK_LINE);
+    await openClassesWindow(getPinkLine());
     assert.equal(await executeExpression("document.querySelector('#classesList .classes-levels input').getAttribute('aria-label')"), 'Levels');
 }
 
 async function assertToggleOffHidesOnlyTheTwoPickersOfItsRow() {
-    await openClassesWindow(PINK_LINE);
+    await openClassesWindow(getPinkLine());
     await toggleClassLevelsCheckbox('pink');
     assert.equal(await readToggle('pink'), false);
     assert.deepEqual(await readPickerVisibility('pink'), ['hidden', 'hidden']);
@@ -28,25 +28,25 @@ async function assertToggleOffHidesOnlyTheTwoPickersOfItsRow() {
 }
 
 async function assertToggleOffWritesTheKeyAndToggleOnRemovesIt() {
-    await openClassesWindow(PINK_LINE);
+    await openClassesWindow(getPinkLine());
     await toggleClassLevelsCheckbox('pink');
-    assert.equal(await readPinkLine(), OFF_PINK_LINE);
+    assert.equal(await readPinkLine(), getOffPinkLine());
     await toggleClassLevelsCheckbox('pink');
-    assert.equal(await readPinkLine(), PINK_LINE);
+    assert.equal(await readPinkLine(), getPinkLine());
 }
 
 async function assertHandWrittenLevelsOffLineSurvivesALoadAFillChangeAndASave() {
-    await openClassesWindow(PICKED_OFF_PINK_LINE);
+    await openClassesWindow(getPickedOffPinkLine());
     await executeExpression(`(() => { const input = document.querySelector('#classesList [data-class-name="pink"] .classes-fill'); input.value = '#ffeedd'; input.dispatchEvent(new Event('change', { bubbles: true })); return window.editorActionPromise; })()`);
-    assert.ok((await readSavedLines()).includes(PICKED_OFF_PINK_LINE.replace('#f8c8c8', '#ffeedd')));
+    assert.ok((await readSavedLines()).includes(getPickedOffPinkLine().replace('#f8c8c8', '#ffeedd')));
 }
 
 async function assertToggleOffKeepsTheSavedLevelOfABlock() {
-    await openClassesWindow(PINK_LINE);
+    await openClassesWindow(getPinkLine());
     await toggleClassLevelsCheckbox('pink');
     const lines = await readSavedLines();
-    assert.ok(lines.includes(OFF_PINK_LINE));
-    assert.ok(lines.includes(LEVEL_LINE));
+    assert.ok(lines.includes(getOffPinkLine()));
+    assert.ok(lines.includes(getLevelLine()));
 }
 
 function main() {

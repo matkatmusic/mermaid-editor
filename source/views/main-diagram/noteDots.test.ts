@@ -19,27 +19,31 @@ function createGraphWithNotes(notesByBlockId: Record<string, string>) {
     return { nodes } as never;
 }
 
+function createFakeDomModule(fakeNodeElements: FakeNodeElement[]) {
+    return { diagramBox: { querySelectorAll: () => fakeNodeElements } };
+}
+
+function createFakeRenderHelpersModule() {
+    return { getNodeId: (nodeEl: { id: string }) => nodeEl.id };
+}
+
+function createFakeDot(): FakeDot {
+    const dot: FakeDot = { attributes: {}, style: { fill: "" }, setAttribute: (name, value) => {
+        dot.attributes[name] = value;
+    } };
+    return dot;
+}
+
+function getFakeComputedStyle(fakeBlockFill: string) {
+    return { fill: fakeBlockFill };
+}
+
 async function loadNoteDotsWithFakeDom(fakeNodeElements: FakeNodeElement[], fakeBlockFill: string) {
-    function createFakeDomModule() {
-        return { diagramBox: { querySelectorAll: () => fakeNodeElements } };
-    }
-    function createFakeRenderHelpersModule() {
-        return { getNodeId: (nodeEl: { id: string }) => nodeEl.id };
-    }
-    function createFakeDot(): FakeDot {
-        const dot: FakeDot = { attributes: {}, style: { fill: "" }, setAttribute: (name, value) => {
-            dot.attributes[name] = value;
-        } };
-        return dot;
-    }
-    function getFakeComputedStyle() {
-        return { fill: fakeBlockFill };
-    }
-    mock.module("../../app/dom.ts", createFakeDomModule);
+    mock.module("../../app/dom.ts", createFakeDomModule.bind(null, fakeNodeElements));
     mock.module("./renderHelpers.ts", createFakeRenderHelpersModule);
     const globalScope = globalThis as unknown as Record<string, unknown>;
     globalScope.document = { createElementNS: createFakeDot };
-    globalScope.getComputedStyle = getFakeComputedStyle;
+    globalScope.getComputedStyle = getFakeComputedStyle.bind(null, fakeBlockFill);
     return await import("./noteDots.ts");
 }
 

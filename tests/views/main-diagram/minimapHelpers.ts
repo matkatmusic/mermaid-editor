@@ -2,7 +2,9 @@ import { executeExpression, send, waitForExpression } from "../../cdp.ts";
 import { resetEditorFixture, setEditorSource } from "../../editorHelpers.ts";
 import { dispatchClickWithMouse } from "../../filteredRouteViewHelpers.ts";
 
-export const CHAIN_LENGTH = 30;
+export function getChainLength() {
+    return 30;
+}
 
 function buildChainBlockLine(_unused: unknown, index: number) {
     return `  B_${index}["Step ${index}"]`;
@@ -12,9 +14,13 @@ function buildChainArrowLine(_unused: unknown, index: number) {
     return `  B_${index} --> B_${index + 1}`;
 }
 
-export const CHAIN_TEXT = ["flowchart TD", ...Array.from({ length: CHAIN_LENGTH }, buildChainBlockLine), ...Array.from({ length: CHAIN_LENGTH - 1 }, buildChainArrowLine)].join("\n");
+export function buildChainText() {
+    const chainLength = getChainLength();
+    return ["flowchart TD", ...Array.from({ length: chainLength }, buildChainBlockLine), ...Array.from({ length: chainLength - 1 }, buildChainArrowLine)].join("\n");
+}
 
-export const IS_VIEW_ON_PANE = `(() => {
+export function getIsViewOnPaneExpression() {
+    return `(() => {
     const toDiagram = document.querySelector('#diagram svg').getScreenCTM().inverse();
     const pane = document.getElementById('output');
     const paneRect = pane.getBoundingClientRect();
@@ -23,12 +29,13 @@ export const IS_VIEW_ON_PANE = `(() => {
     const expected = [corner.x, corner.y, pane.clientWidth * toDiagram.a, pane.clientHeight * toDiagram.d];
     return ['x', 'y', 'width', 'height'].every((name, index) => Math.abs(Number(view.getAttribute(name)) - expected[index]) < 1);
 })()`;
+}
 
 export async function resetEditorWithClosedMinimap() {
     await send("Emulation.setDeviceMetricsOverride", { width: 1500, height: 1000, deviceScaleFactor: 1, mobile: false });
     await resetEditorFixture();
     await executeExpression("if (!document.getElementById('minimap').hidden) document.getElementById('minimapBtn').click(); document.getElementById('zoomResetBtn').click()");
-    await setEditorSource(CHAIN_TEXT);
+    await setEditorSource(buildChainText());
 }
 
 export async function resetEditorAndOpenMinimap() {

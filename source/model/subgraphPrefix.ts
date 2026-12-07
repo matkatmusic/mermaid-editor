@@ -9,8 +9,7 @@ export function findSubgraphPrefixRenames(lines: string[]) {
     const renames = new Map<string, string>();
     for (const id of listSubgraphIds(lines)) {
         const subgraphPrefix = getSubgraphPrefix();
-        const hasPrefix = id.startsWith(subgraphPrefix);
-        if (hasPrefix)
+        if (id.startsWith(subgraphPrefix))
             continue;
         let newId = subgraphPrefix + id;
         for (let number = 2; usedIds.has(newId); number++)

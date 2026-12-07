@@ -10,7 +10,7 @@ import { getFilteredRouteViewSource } from '../../filteredRouteViewHelpers.ts';
 import { parseEditorGraph } from '../../../source/model/editorGraphParse.ts';
 
 // After B_A the walk must take choice B, so no path number draws the route that then takes Exit.
-export function getLoopSource(): string {
+function getLoopBlockLines(): string[] {
     return [
         'flowchart TD',
         '  B_START["Start"]',
@@ -21,6 +21,11 @@ export function getLoopSource(): string {
         '  B_A["A block"]',
         '  B_B["B block"]',
         '  B_END["End"]',
+    ];
+}
+
+function getLoopArrowLines(): string[] {
+    return [
         '  B_START --> Q_LOOP',
         '  Q_LOOP --> Q_CHOICE_LOOP_A',
         '  Q_LOOP --> Q_CHOICE_LOOP_B',
@@ -30,7 +35,11 @@ export function getLoopSource(): string {
         '  Q_CHOICE_LOOP_EXIT --> B_END',
         '  B_A --> Q_LOOP',
         '  B_B --> Q_LOOP',
-    ].join('\n');
+    ];
+}
+
+export function getLoopSource(): string {
+    return [...getLoopBlockLines(), ...getLoopArrowLines()].join('\n');
 }
 
 // The tool runs on a real file, so each test opens one; its folder name has a space.

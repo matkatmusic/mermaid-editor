@@ -1,7 +1,10 @@
 import { executeExpression, send, waitForExpression, waitForRender } from "../../cdp.ts";
 import { resetEditorFixture } from "../../editorHelpers.ts";
 
-export const LONG_NAME = "B_WRITE_STORED_STATE_TO_DOCKER_FOR_PRUNE_AND_THEN_FOR_EVERY_OTHER_VOLUME_OF_THE_HOST";
+export function getLongName() {
+    return "B_WRITE_STORED_STATE_TO_DOCKER_FOR_PRUNE_AND_THEN_FOR_EVERY_OTHER_VOLUME_OF_THE_HOST";
+}
+
 function getDiagramStyleLines(): string[] {
     return [
         "flowchart TD",
@@ -15,7 +18,7 @@ function getDiagramStyleLines(): string[] {
 function getDiagramNodeLines(): string[] {
     return [
         '  B_A["A"]',
-        `  ${LONG_NAME}["B"]`,
+        `  ${getLongName()}["B"]`,
         '  Q_ASK{"Ask?"}',
         '  Q_CHOICE_ASK_YES["Yes"]',
         '  Q_CHOICE_ASK_NO["No"]',
@@ -27,15 +30,15 @@ function getDiagramNodeLines(): string[] {
 function getDiagramClassLines(): string[] {
     return [
         "  class B_A white",
-        `  class ${LONG_NAME} magenta`,
+        `  class ${getLongName()} magenta`,
         "  class Q_ASK yellow",
     ];
 }
 
 function getDiagramEdgeLines(): string[] {
     return [
-        `  B_A --> ${LONG_NAME} --> Q_ASK`,
-        `  B_SIDE --> ${LONG_NAME}`,
+        `  B_A --> ${getLongName()} --> Q_ASK`,
+        `  B_SIDE --> ${getLongName()}`,
         "  Q_ASK --> Q_CHOICE_ASK_YES --> B_END",
         "  Q_ASK --> Q_CHOICE_ASK_NO --> B_END",
     ];
@@ -57,10 +60,18 @@ export async function openNodeNamesDiagram() {
 }
 
 // The lowest contrast that is easy to read, for normal text.
-export const READABLE_CONTRAST = 4.5;
-export const SHOWN_BLOCKS = "#phoneDiagram .phone-block, #phoneDiagram .phone-question";
+export function getReadableContrast() {
+    return 4.5;
+}
+
+export function getShownBlocksSelector() {
+    return "#phoneDiagram .phone-block, #phoneDiagram .phone-question";
+}
+
 // The heights measured in the test page before the node name was added.
-export const OLD_BLOCK_HEIGHTS: Record<string, number> = { B_A: 55.59, [LONG_NAME]: 55.59, Q_ASK: 64 };
+export function getOldBlockHeights(): Record<string, number> {
+    return { B_A: 55.59, [getLongName()]: 55.59, Q_ASK: 64 };
+}
 
 export async function openSidePath() {
     await executeExpression("document.querySelector('#phoneDiagram [data-open-toggle]').click()");

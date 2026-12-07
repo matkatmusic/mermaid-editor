@@ -31,7 +31,8 @@ export function getAllNodeIds(): string[] {
 export async function enableOnePathViewForSource(source: string = getHiddenDetailSource()) {
     await loadFilteredRouteViewSource(source);
     // B_NO is hidden on Path 1; the loop source has no B_NO.
-    if (source === getHiddenDetailSource())
+    const isHiddenDetailSource = source === getHiddenDetailSource();
+    if (isHiddenDetailSource)
         await executeExpression("selectEditorNode('B_NO')");
     await selectFilteredRouteView(FilteredRouteViewChoice.OnePath);
 }

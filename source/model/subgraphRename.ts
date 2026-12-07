@@ -1,6 +1,6 @@
 import type { EditorGraph } from './editorTypes.ts';
 import { getIdPattern } from './editorSubgraphLine.ts';
-import { CLASS_LINE_RE } from './classLines.ts';
+import { getClassLinePattern } from './classLines.ts';
 import { findSubgraph } from './subgraph.ts';
 
 // const INVISIBLE_LINK_LINE_RE = /^\s*[A-Za-z0-9_]+\s*~~~/;
@@ -70,7 +70,7 @@ function buildLineWithRenamedLinkEnds(line: string, oldId: string, newId: string
 }
 
 function buildClassLineWithRenamedId(line: string, oldId: string, newId: string): string {
-    const match = line.match(CLASS_LINE_RE);
+    const match = line.match(getClassLinePattern());
     if (!match)
         return line;
     const ids: string[] = [];

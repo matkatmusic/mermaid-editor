@@ -1,5 +1,8 @@
 import './pageShellOnLoad.ts';
 
+/*
+  eslint-disable no-restricted-syntax -- more than 100 files import these values by name
+*/
 export const nodeActions = document.getElementById('nodeActions')!;
 export const selectedNodeBox = document.getElementById('selectedNode')!;
 export const nodeInspector = document.getElementById('nodeInspector')!;
@@ -77,3 +80,6 @@ export const destinationList = document.getElementById('destinationList')!;
 export const nodeInspectorActions = document.getElementById('nodeInspectorActions')!;
 export const nodeInspectorControls = document.getElementById('nodeInspectorControls')!;
 export const nodeInspectorRemovalPreview = document.getElementById('nodeInspectorRemovalPreview')!;
+/*
+  eslint-enable no-restricted-syntax
+*/

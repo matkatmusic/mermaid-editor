@@ -100,6 +100,9 @@ function attachInspectorActionListeners() {
     destinationSelect.addEventListener('change', applyDestinationSelection);
     nodeInspectorActions.addEventListener('click', dispatchInspectorAction);
 }
-if (import.meta.main) {
+function main() {
     attachInspectorActionListeners();
+}
+if (import.meta.main) {
+    main();
 }

@@ -4,7 +4,7 @@ import { registerBrowserHooks } from "../../browserHarness.ts";
 import { executeExpression } from "../../cdp.ts";
 import { openEditorDrawer } from "../../editorHelpers.ts";
 import type { HeadMeasure, HeadReport } from "./offscreenArrowHeadsHelpers.ts";
-import { NEAR_EDGE_PX, TOLERANCE_PX, findHead, loadChain, measureHeads, moveEdgeMiddleToBottomEdge, setOutputScrollTop } from "./offscreenArrowHeadsHelpers.ts";
+import { getNearEdgePixels, getTolerancePixels, findHead, loadChain, measureHeads, moveEdgeMiddleToBottomEdge, setOutputScrollTop } from "./offscreenArrowHeadsHelpers.ts";
 
 describe("offscreen arrow heads", registerHooksAndTests);
 
@@ -33,8 +33,8 @@ async function test_assert_an_edge_that_goes_down_off_the_bottom_gets_an_arrow_h
     console.log(`MEASURED down head: ${JSON.stringify({ visibleBottom: report.visible.bottom, tip: head.tip, base: head.base, headRect: head.rect })}`);
     assert.ok(head.tip.y > head.base.y, `tip ${head.tip.y}, base ${head.base.y}`);
     assert.ok(Math.abs(head.tip.x - head.base.x) < Math.abs(head.tip.y - head.base.y), JSON.stringify(head));
-    assert.ok(head.rect.bottom <= report.visible.bottom + TOLERANCE_PX, `head bottom ${head.rect.bottom}, visible bottom ${report.visible.bottom}`);
-    assert.ok(head.rect.bottom >= report.visible.bottom - NEAR_EDGE_PX, `head bottom ${head.rect.bottom}, visible bottom ${report.visible.bottom}`);
+    assert.ok(head.rect.bottom <= report.visible.bottom + getTolerancePixels(), `head bottom ${head.rect.bottom}, visible bottom ${report.visible.bottom}`);
+    assert.ok(head.rect.bottom >= report.visible.bottom - getNearEdgePixels(), `head bottom ${head.rect.bottom}, visible bottom ${report.visible.bottom}`);
 }
 
 async function test_assert_an_edge_that_goes_up_off_the_top_gets_an_arrow_head_pointing_up_near_the_top_edge() {
@@ -45,8 +45,8 @@ async function test_assert_an_edge_that_goes_up_off_the_top_gets_an_arrow_head_p
     assert.ok(head, JSON.stringify(report.heads));
     assert.ok(head.tip.y < head.base.y, `tip ${head.tip.y}, base ${head.base.y}`);
     assert.ok(Math.abs(head.tip.x - head.base.x) < Math.abs(head.tip.y - head.base.y), JSON.stringify(head));
-    assert.ok(head.rect.top >= report.visible.top - TOLERANCE_PX, `head top ${head.rect.top}, visible top ${report.visible.top}`);
-    assert.ok(head.rect.top <= report.visible.top + NEAR_EDGE_PX, `head top ${head.rect.top}, visible top ${report.visible.top}`);
+    assert.ok(head.rect.top >= report.visible.top - getTolerancePixels(), `head top ${head.rect.top}, visible top ${report.visible.top}`);
+    assert.ok(head.rect.top <= report.visible.top + getNearEdgePixels(), `head top ${head.rect.top}, visible top ${report.visible.top}`);
 }
 
 async function test_assert_the_extra_arrow_head_is_gone_after_a_pan_that_brings_the_end_point_on_screen() {
@@ -79,12 +79,12 @@ async function test_assert_after_a_zoom_out_the_extra_arrow_head_tip_is_inside_t
 }
 
 function assertTipIsInsideVisibleArea(head: HeadMeasure, report: HeadReport) {
-    const tipIsBelowVisibleTop = head.tip.y >= report.visible.top - TOLERANCE_PX;
-    const tipIsAboveVisibleBottom = head.tip.y <= report.visible.bottom + TOLERANCE_PX;
+    const tipIsBelowVisibleTop = head.tip.y >= report.visible.top - getTolerancePixels();
+    const tipIsAboveVisibleBottom = head.tip.y <= report.visible.bottom + getTolerancePixels();
     const tipIsInsideVisibleRows = tipIsBelowVisibleTop && tipIsAboveVisibleBottom;
     assert.ok(tipIsInsideVisibleRows, JSON.stringify(head));
-    const tipIsRightOfVisibleLeft = head.tip.x >= report.visible.left - TOLERANCE_PX;
-    const tipIsLeftOfVisibleRight = head.tip.x <= report.visible.right + TOLERANCE_PX;
+    const tipIsRightOfVisibleLeft = head.tip.x >= report.visible.left - getTolerancePixels();
+    const tipIsLeftOfVisibleRight = head.tip.x <= report.visible.right + getTolerancePixels();
     const tipIsInsideVisibleColumns = tipIsRightOfVisibleLeft && tipIsLeftOfVisibleRight;
     assert.ok(tipIsInsideVisibleColumns, JSON.stringify(head));
 }

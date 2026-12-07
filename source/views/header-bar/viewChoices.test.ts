@@ -27,14 +27,19 @@ function createFakeStateModule() {
     return { state: FakeViewChoicesPage.getInstance().state };
 }
 
-function installFakeDocument(): void {
+function createFakeElementsById(): Record<string, unknown> {
     const fakePage = FakeViewChoicesPage.getInstance();
-    const fakeElementsById: Record<string, unknown> = {
+    return {
         phoneWorkspace: fakePage.phoneWorkspace,
         phoneViewBtn: fakePage.phoneViewButton,
         drawerFontSizeSelect: fakePage.drawerSelect,
         inspectorFontSizeSelect: fakePage.inspectorSelect,
     };
+}
+
+function installFakeDocument(): void {
+    const fakePage = FakeViewChoicesPage.getInstance();
+    const fakeElementsById = createFakeElementsById();
     function getFakeElementById(id: string) {
         return fakeElementsById[id];
     }

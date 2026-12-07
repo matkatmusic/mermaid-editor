@@ -19,7 +19,7 @@ function createFakeDocument(appendedElements: unknown[]): Document {
 }
 
 function assertInsertViewportMenuAddsItsStyleAndItsElements(): void {
-    // Scenario: insertViewportMenu puts its own style and its own markup on the page.  Step: stand-ins record what the function adds to document.head and to the parent.
+    // Scenario: insertViewportMenu puts its own style and markup on the page.  Step: stand-ins record what the function adds to document.head and to the parent.
     const appendedElements: unknown[] = [];
     const insertions: { position: string; markup: string }[] = [];
     const parent = createFakeParent(insertions);

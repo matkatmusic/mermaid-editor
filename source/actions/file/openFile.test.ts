@@ -7,7 +7,7 @@ function getOpenedSource(): string {
     return "flowchart TD\n  B_OPENED[Opened]";
 }
 
-async function test_show_opened_file_makes_the_path_the_loaded_path_and_remembers_it_for_the_tab() {
+async function assertShowOpenedFileMakesThePathTheLoadedPathAndRemembersItForTheTab() {
     // Scenario: showing an opened file makes its path the save target of the tab.
     await executeExpression(`renderOpenedFile('/tmp/open-file-probe.mmd', ${JSON.stringify(getOpenedSource())})`);
     await waitForRender();
@@ -17,7 +17,7 @@ async function test_show_opened_file_makes_the_path_the_loaded_path_and_remember
     assert.equal(await executeExpression("sessionStorage.getItem('tabOpenedFile')"), JSON.stringify({ path: "/tmp/open-file-probe.mmd" }));
 }
 
-async function test_show_opened_file_puts_the_text_in_an_editable_code_box_and_draws_the_diagram() {
+async function assertShowOpenedFilePutsTheTextInAnEditableCodeBoxAndDrawsTheDiagram() {
     // Scenario: showing an opened file shows its text and draws its diagram.
     await executeExpression(`renderOpenedFile('/tmp/open-file-probe.mmd', ${JSON.stringify(getOpenedSource())})`);
     await waitForExpression("!!document.querySelector('#diagram [id*=\"flowchart-B_OPENED-\"]')");
@@ -28,8 +28,8 @@ async function test_show_opened_file_puts_the_text_in_an_editable_code_box_and_d
 
 function main(): void {
     registerBrowserHooks(import.meta.url);
-    test("test_show_opened_file_makes_the_path_the_loaded_path_and_remembers_it_for_the_tab", test_show_opened_file_makes_the_path_the_loaded_path_and_remembers_it_for_the_tab);
-    test("test_show_opened_file_puts_the_text_in_an_editable_code_box_and_draws_the_diagram", test_show_opened_file_puts_the_text_in_an_editable_code_box_and_draws_the_diagram);
+    test("test_show_opened_file_makes_the_path_the_loaded_path_and_remembers_it_for_the_tab", assertShowOpenedFileMakesThePathTheLoadedPathAndRemembersItForTheTab);
+    test("test_show_opened_file_puts_the_text_in_an_editable_code_box_and_draws_the_diagram", assertShowOpenedFilePutsTheTextInAnEditableCodeBoxAndDrawsTheDiagram);
 }
 
 if (import.meta.main) {

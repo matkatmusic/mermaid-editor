@@ -1,4 +1,4 @@
-import { CLASSDEF_LINE_RE } from './classLines.ts';
+import { getClassDefLinePattern } from './classLines.ts';
 
 function getClassNameRegexes() {
     // Proven with Mermaid 12.0.0 by tests/model/class-name-rules-mermaid.test.ts.
@@ -80,7 +80,7 @@ function isStyleList(styleText: string): boolean {
 }
 
 export function findClassDefLineProblem(line: string): string | null {
-    const classDef = line.match(CLASSDEF_LINE_RE);
+    const classDef = line.match(getClassDefLinePattern());
     // Mermaid itself refuses a line with no style text.
     if (!classDef)
         return null;

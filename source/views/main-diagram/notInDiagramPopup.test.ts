@@ -25,7 +25,7 @@ async function loadPopupWithFakes() {
     return { fakePopup, popup };
 }
 
-function recordFakeTimeout(scheduled: ScheduledTimeouts, callback: () => void, delay: number) {
+function scheduleFakeTimeout(scheduled: ScheduledTimeouts, callback: () => void, delay: number) {
     scheduled.callbacks.push(callback);
     scheduled.delays.push(delay);
     return 0;
@@ -54,7 +54,7 @@ async function assertOpenHidesPopupAfterThreeSeconds() {
     const { fakePopup, popup } = await loadPopupWithFakes();
     const realSetTimeout = globalThis.setTimeout;
     const scheduled: ScheduledTimeouts = { delays: [], callbacks: [] };
-    globalThis.setTimeout = recordFakeTimeout.bind(null, scheduled) as unknown as typeof setTimeout;
+    globalThis.setTimeout = scheduleFakeTimeout.bind(null, scheduled) as unknown as typeof setTimeout;
     popup.openNotInDiagramPopup("comment");
     globalThis.setTimeout = realSetTimeout;
     assert.deepEqual(scheduled.delays, [3000]);

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { getMermaidOptions, isDarkTheme } from "./mermaidOptions.ts";
-import { getLabelMarginX } from "../../model/nodeSize.ts";
+import { getLabelMarginX } from "../../model/nodeSizePaddings.ts";
 
 function executeWithFakeDocument(isDark: boolean, run: () => void) {
     const previousDocument = globalThis.document;

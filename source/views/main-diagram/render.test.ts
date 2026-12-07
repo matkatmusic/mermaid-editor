@@ -1,6 +1,12 @@
-import { test } from "bun:test";
+import { test, mock } from "bun:test";
 import assert from "node:assert/strict";
-import { doNothing, fakeElements, fakeGraphBehavior, fakeMermaid, fakeState, fakeSvgElement, installFakeGlobals, installFakeModules, reportedErrors } from "./renderTestFakes.ts";
+import { executeNothing, fakeElements, fakeGraphBehavior, fakeMermaid, fakeState, fakeSvgElement, installFakeGlobals, reportedErrors } from "./renderTestFakes.ts";
+import { getFakeModuleEntries } from "./renderTestModuleFakes.ts";
+
+function installFakeModules(): void {
+    for (const [modulePath, createModule] of getFakeModuleEntries())
+        mock.module(modulePath, createModule);
+}
 
 // A bun module mock lasts for the whole test run and breaks the test files after it.  So the scenarios run in a child process: this file starts itself with RENDER_TEST_CHILD set.
 function isRenderTestChild() {
@@ -63,7 +69,7 @@ async function assertInvalidGraphIsReported() {
 }
 
 function createWaitingDraw() {
-    let resolveDraw: (result: { svg: string }) => void = doNothing;
+    let resolveDraw: (result: { svg: string }) => void = executeNothing;
     function createDrawPromise() {
         return new Promise<{ svg: string }>(storeResolver);
     }
@@ -97,7 +103,8 @@ async function assertStaleRenderWritesNothing() {
 }
 
 function main(): void {
-    if (isRenderTestChild()) {
+    const runsAsRenderTestChild = isRenderTestChild();
+    if (runsAsRenderTestChild) {
         installFakeGlobals();
         installFakeModules();
         test("test_render_starts_mermaid_and_the_pointerdown_hold_only_once", assertMermaidStartsOnlyOnce);

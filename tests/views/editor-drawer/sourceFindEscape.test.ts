@@ -4,7 +4,7 @@ import { registerBrowserHooks } from "../../browserHarness.ts";
 import { executeExpression } from "../../cdp.ts";
 import { dispatchNodeClick, openEditorDrawer } from "../../editorHelpers.ts";
 import { KeyName, dispatchKeyPress } from "../../realInput.ts";
-import { countFindPanels, FIND_PANEL, openFindPanelFromSource, resetEditorForFindTest, fillFindField } from "./sourceFindHelpers.ts";
+import { countFindPanels, getFindPanelSelector, openFindPanelFromSource, resetEditorForFindTest, fillFindField } from "./sourceFindHelpers.ts";
 
 async function assertEscapeInTheFindPanelClosesOnlyThePanel() {
     // Scenario: the first Escape closes the find box and keeps the selected block.
@@ -33,7 +33,7 @@ async function assertSecondEscapeClearsTheSelectedBlockWhenAFoundMatchIsSelected
     await dispatchNodeClick("B_A");
     await openFindPanelFromSource();
     await fillFindField("search", "Old label");
-    await executeExpression(`document.querySelector('${FIND_PANEL} input[name=search]').select()`);
+    await executeExpression(`document.querySelector('${getFindPanelSelector()} input[name=search]').select()`);
     await dispatchKeyPress(KeyName.Enter);
     // Step: the editor holds the found match as its text selection.
     assert.equal(await executeExpression("codeBox.value.slice(codeBox.selectionStart, codeBox.selectionEnd)"), "Old label");

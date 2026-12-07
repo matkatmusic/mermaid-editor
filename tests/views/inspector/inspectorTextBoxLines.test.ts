@@ -4,7 +4,7 @@ import { registerBrowserHooks } from "../../browserHarness.ts";
 import { executeExpression } from "../../cdp.ts";
 import { openEditorDrawer, resetEditorFixture, setEditorSource } from "../../editorHelpers.ts";
 import { dispatchMouseClickOnNode } from "../../realInput.ts";
-import { SOURCE } from "./inspectorLayoutHelpers.ts";
+import { getInspectorLayoutSource } from "./inspectorLayoutHelpers.ts";
 
 // Replaced by task 192: both text boxes show 6 lines.
 // test("test_node_text_box_shows_3_full_lines_of_text_at_its_default_height", async () => {
@@ -44,7 +44,7 @@ async function measureVisibleLines(inputId: string): Promise<number> {
 async function assertSixFullLinesAtDefaultHeight(inputId: string) {
     // Scenario: a block is selected and the user never dragged the inspector.
     await resetEditorFixture();
-    await setEditorSource(SOURCE);
+    await setEditorSource(getInspectorLayoutSource());
     await dispatchMouseClickOnNode("B_START");
     const visibleLines = await measureVisibleLines(inputId);
     // Step: at least 6 lines fit between the paddings, and a 7th line does not.

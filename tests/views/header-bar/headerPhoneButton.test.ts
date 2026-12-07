@@ -4,21 +4,21 @@ import { registerBrowserHooks } from "../../browserHarness.ts";
 import { executeExpression } from "../../cdp.ts";
 import { getEditorFixtureName } from "../../fixtures.ts";
 import { dispatchClickWithMouse } from "../../filteredRouteViewHelpers.ts";
-import { IS_PHONE_VISIBLE, READ_DIAGRAM_WIDTH, openFileWithViewChoices, readStyle, resetPageToDefaults, waitForTextInFile } from "./headerTweaksHelpers.ts";
+import { getIsPhoneVisibleExpression, getReadDiagramWidthExpression, openFileWithViewChoices, readStyle, resetPageToDefaults, waitForTextInFile } from "./headerTweaksHelpers.ts";
 
 async function assertClickOnPhoneButtonHidesPhoneViewAndWidensDiagramArea() {
     await resetPageToDefaults();
-    const widthBefore = await executeExpression<number>(READ_DIAGRAM_WIDTH);
+    const widthBefore = await executeExpression<number>(getReadDiagramWidthExpression());
     await dispatchClickWithMouse("#phoneViewBtn");
-    assert.equal(await executeExpression(IS_PHONE_VISIBLE), false);
-    assert.ok(await executeExpression<number>(READ_DIAGRAM_WIDTH) > widthBefore + 100);
+    assert.equal(await executeExpression(getIsPhoneVisibleExpression()), false);
+    assert.ok(await executeExpression<number>(getReadDiagramWidthExpression()) > widthBefore + 100);
 }
 
 async function assertSecondClickOnPhoneButtonShowsPhoneViewAgain() {
     await resetPageToDefaults();
     await dispatchClickWithMouse("#phoneViewBtn");
     await dispatchClickWithMouse("#phoneViewBtn");
-    assert.equal(await executeExpression(IS_PHONE_VISIBLE), true);
+    assert.equal(await executeExpression(getIsPhoneVisibleExpression()), true);
 }
 
 async function assertHiddenPhoneViewIsSavedInFileAndStaysHiddenAtNextOpen() {
@@ -27,7 +27,7 @@ async function assertHiddenPhoneViewIsSavedInFileAndStaysHiddenAtNextOpen() {
     await waitForTextInFile(getEditorFixtureName(), '"phoneViewShown":false');
     await executeExpression("loadDiagram('accountability.mmd')");
     await executeExpression(`loadDiagram('${getEditorFixtureName()}')`);
-    assert.equal(await executeExpression(IS_PHONE_VISIBLE), false);
+    assert.equal(await executeExpression(getIsPhoneVisibleExpression()), false);
 }
 
 async function assertPhoneViewShowsItsBlocksAfterFileOpensWithItHidden() {

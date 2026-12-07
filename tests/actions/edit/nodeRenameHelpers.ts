@@ -2,7 +2,7 @@ import { executeExpression, send } from "../../cdp.ts";
 import { resetEditorFixture, setEditorSource } from "../../editorHelpers.ts";
 import { dispatchMouseClickOnNode, KeyName, dispatchKeyPress } from "../../realInput.ts";
 
-export function getMoodSource() {
+function getMoodBlockLines() {
     return [
         "flowchart TD",
         '  B_START["Start"]',
@@ -13,6 +13,11 @@ export function getMoodSource() {
         '  Q_CHOICE_MOODY_YES["Yes"]',
         '  Q_CHOICE_MOODY_NO["No"]',
         '  B_END["End"]',
+    ];
+}
+
+function getMoodArrowAndStyleLines() {
+    return [
         "  B_START --> Q_MOOD",
         "  Q_MOOD --> Q_CHOICE_MOOD_GOOD --> Q_MOODY",
         "  Q_MOOD --> Q_CHOICE_MOOD_BAD --> B_END",
@@ -20,7 +25,11 @@ export function getMoodSource() {
         "  Q_MOODY --> Q_CHOICE_MOODY_NO --> B_END",
         "  classDef question fill:#fff",
         "  class Q_MOOD,Q_MOODY question",
-    ].join("\n");
+    ];
+}
+
+export function getMoodSource() {
+    return [...getMoodBlockLines(), ...getMoodArrowAndStyleLines()].join("\n");
 }
 
 export async function openSourceAndSelect(source: string, id: string) {

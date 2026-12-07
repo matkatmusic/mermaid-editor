@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../../browserHarness.ts";
 import { executeExpression } from "../../cdp.ts";
 import { openEditorDrawer } from "../../editorHelpers.ts";
-import { FIND_PANEL, openFindPanelFromSource, resetEditorForFindTest } from "./sourceFindHelpers.ts";
+import { getFindPanelSelector, openFindPanelFromSource, resetEditorForFindTest } from "./sourceFindHelpers.ts";
 
 async function setDarkMode(isDark: boolean) {
     await executeExpression(`(() => { if (document.body.classList.contains('dark') !== ${isDark}) document.getElementById('lightDarkModeBtn').click(); })()`);
@@ -29,15 +29,15 @@ async function assertFindPanelHasPageColors() {
     const text = await readVariableColor("--text");
     const line = await readVariableColor("--line");
     assert.equal(await readShownStyle("#code .cm-panels", "backgroundColor"), lightBackground);
-    assert.equal(await readShownStyle(`${FIND_PANEL} input[name=search]`, "backgroundColor"), background);
-    assert.equal(await readShownStyle(`${FIND_PANEL} input[name=search]`, "color"), text);
-    assert.equal(await readShownStyle(`${FIND_PANEL} button[name=replaceAll]`, "backgroundColor"), lightBackground);
-    assert.equal(await readShownStyle(`${FIND_PANEL} button[name=replaceAll]`, "color"), text);
-    assert.equal(await readShownStyle(`${FIND_PANEL} button[name=replaceAll]`, "borderTopColor"), line);
+    assert.equal(await readShownStyle(`${getFindPanelSelector()} input[name=search]`, "backgroundColor"), background);
+    assert.equal(await readShownStyle(`${getFindPanelSelector()} input[name=search]`, "color"), text);
+    assert.equal(await readShownStyle(`${getFindPanelSelector()} button[name=replaceAll]`, "backgroundColor"), lightBackground);
+    assert.equal(await readShownStyle(`${getFindPanelSelector()} button[name=replaceAll]`, "color"), text);
+    assert.equal(await readShownStyle(`${getFindPanelSelector()} button[name=replaceAll]`, "borderTopColor"), line);
     // Step: the close button is plain: no background and no border.
-    assert.equal(await readShownStyle(`${FIND_PANEL} button[name=close]`, "backgroundColor"), "rgba(0, 0, 0, 0)");
-    assert.equal(await readShownStyle(`${FIND_PANEL} button[name=close]`, "borderTopStyle"), "none");
-    assert.equal(await readShownStyle(`${FIND_PANEL} button[name=close]`, "color"), text);
+    assert.equal(await readShownStyle(`${getFindPanelSelector()} button[name=close]`, "backgroundColor"), "rgba(0, 0, 0, 0)");
+    assert.equal(await readShownStyle(`${getFindPanelSelector()} button[name=close]`, "borderTopStyle"), "none");
+    assert.equal(await readShownStyle(`${getFindPanelSelector()} button[name=close]`, "color"), text);
 }
 
 async function assertFindBoxColorsFollowLightAndDarkMode() {

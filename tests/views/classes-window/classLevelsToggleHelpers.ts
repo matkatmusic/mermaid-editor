@@ -3,16 +3,30 @@ import { executeExpression, waitForExpression } from "../../cdp.ts";
 import { getEditorFixtureName } from "../../fixtures.ts";
 import { dispatchNodeClick } from "../../editorHelpers.ts";
 
-export const LEVEL_LINE = '  %% ==props==: {"blockId":"B_PINK_THREE","level":3}';
-export const PINK_LINE = '  classDef pink fill:#f8c8c8,stroke:#c62828';
-export const BLUE_LINE = '  classDef blue fill:#c8c8f8,stroke:#2828c6';
-export const OFF_PINK_LINE = `${PINK_LINE},levels:off`;
-export const PICKED_OFF_PINK_LINE = `${PINK_LINE},level1:#ffffff,level5:#000000,levels:off`;
+export function getLevelLine(): string {
+    return '  %% ==props==: {"blockId":"B_PINK_THREE","level":3}';
+}
+
+export function getPinkLine(): string {
+    return '  classDef pink fill:#f8c8c8,stroke:#c62828';
+}
+
+export function getBlueLine(): string {
+    return '  classDef blue fill:#c8c8f8,stroke:#2828c6';
+}
+
+export function getOffPinkLine(): string {
+    return `${getPinkLine()},levels:off`;
+}
+
+export function getPickedOffPinkLine(): string {
+    return `${getPinkLine()},level1:#ffffff,level5:#000000,levels:off`;
+}
 
 function buildBody(pinkLine: string) {
     return [
         'flowchart TD',
-        LEVEL_LINE,
+        getLevelLine(),
         '  B_PINK_THREE["three"]',
         '  B_PINK_NONE["none"]',
         '  %% ==props==: {"blockId":"B_BLUE_THREE","level":3}',
@@ -20,7 +34,7 @@ function buildBody(pinkLine: string) {
         '  B_PINK_THREE --> B_PINK_NONE',
         '  B_PINK_NONE --> B_BLUE_THREE',
         pinkLine,
-        BLUE_LINE,
+        getBlueLine(),
         '  class B_PINK_THREE,B_PINK_NONE pink', '  class B_BLUE_THREE blue',
     ].join('\n');
 }

@@ -1,6 +1,6 @@
 import { parsePropsLine } from './nodeProps.ts';
 import type { EditorGraph } from './editorTypes.ts';
-import { CLASS_LINE_RE } from './classLines.ts';
+import { getClassLinePattern } from './classLines.ts';
 
 function collectRemovedNodeIds(graph: EditorGraph, removedLineIndexes: Set<number>) {
     const removedNodeIds = new Set<string>();
@@ -78,7 +78,7 @@ function filterIdsNotDeleted(ids: string[], deletedNodeIds: Set<string>) {
 }
 
 function appendClassLineWithoutDeletedIds(kept: string[], line: string, deletedNodeIds: Set<string>) {
-    const classMatch = line.match(CLASS_LINE_RE);
+    const classMatch = line.match(getClassLinePattern());
     if (!classMatch) {
         kept.push(line);
         return;

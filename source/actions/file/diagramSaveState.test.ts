@@ -9,7 +9,7 @@ function test_set_last_saved_diagram_text_stores_the_given_text() {
 }
 test("test_set_last_saved_diagram_text_stores_the_given_text", test_set_last_saved_diagram_text_stores_the_given_text);
 
-function test_begin_save_adds_one_pending_save_and_one_save_version() {
+function assertBeginSaveAddsOnePendingSaveAndOneSaveVersion() {
     const diagramSaveState = DiagramSaveState.getInstance();
     const pendingBefore = diagramSaveState.pendingSaveCount;
     const versionBefore = diagramSaveState.saveVersion;
@@ -18,9 +18,9 @@ function test_begin_save_adds_one_pending_save_and_one_save_version() {
     assert.equal(diagramSaveState.saveVersion, versionBefore + 1);
     removePendingSave();
 }
-test("test_begin_save_adds_one_pending_save_and_one_save_version", test_begin_save_adds_one_pending_save_and_one_save_version);
+test("test_begin_save_adds_one_pending_save_and_one_save_version", assertBeginSaveAddsOnePendingSaveAndOneSaveVersion);
 
-function test_end_save_removes_one_pending_save_and_keeps_the_save_version() {
+function assertEndSaveRemovesOnePendingSaveAndKeepsTheSaveVersion() {
     const diagramSaveState = DiagramSaveState.getInstance();
     addPendingSave();
     const pendingBefore = diagramSaveState.pendingSaveCount;
@@ -29,4 +29,4 @@ function test_end_save_removes_one_pending_save_and_keeps_the_save_version() {
     assert.equal(diagramSaveState.pendingSaveCount, pendingBefore - 1);
     assert.equal(diagramSaveState.saveVersion, versionBefore);
 }
-test("test_end_save_removes_one_pending_save_and_keeps_the_save_version", test_end_save_removes_one_pending_save_and_keeps_the_save_version);
+test("test_end_save_removes_one_pending_save_and_keeps_the_save_version", assertEndSaveRemovesOnePendingSaveAndKeepsTheSaveVersion);

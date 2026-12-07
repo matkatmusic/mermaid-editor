@@ -7,6 +7,7 @@ export class FakeDomPoint {
         this.x = x;
         this.y = y;
     }
+    // eslint-disable-next-line no-restricted-syntax -- mirrors the DOMPoint method name that nodeResizeGrabPolygon.ts calls
     public matrixTransform() {
         return this;
     }

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../../browserHarness.ts";
 import { executeExpression } from "../../cdp.ts";
 import { openEditorDrawer } from "../../editorHelpers.ts";
-import { LONG_NAME, selectYesAnswer, dispatchMouseClickOnElement, openNodeNamesDiagram, openSidePath } from "./phoneNodeNameHelpers.ts";
+import { getLongName, selectYesAnswer, dispatchMouseClickOnElement, openNodeNamesDiagram, openSidePath } from "./phoneNodeNameHelpers.ts";
 
 async function assertOpenNodeNamesDiagramShowsFirstBlockAndLongNameBlock() {
     // Open the node names diagram.
@@ -11,7 +11,7 @@ async function assertOpenNodeNamesDiagramShowsFirstBlockAndLongNameBlock() {
     // The first shown block is B_A.
     assert.equal(await executeExpression("document.querySelector('#phoneDiagram [data-node-id]').dataset.nodeId"), "B_A");
     // The long named block is in the page.
-    assert.equal(await executeExpression(`document.querySelector('#phoneDiagram [data-node-id="${LONG_NAME}"]') !== null`), true);
+    assert.equal(await executeExpression(`document.querySelector('#phoneDiagram [data-node-id="${getLongName()}"]') !== null`), true);
 }
 
 async function assertOpenSidePathShowsSidePath() {

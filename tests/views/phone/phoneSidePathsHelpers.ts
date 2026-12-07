@@ -2,51 +2,71 @@ import { executeExpression, waitForExpression } from "../../cdp.ts";
 import { resetEditorFixture } from "../../editorHelpers.ts";
 import { dispatchMouseClickOnNode } from "../../realInput.ts";
 
-export const ONE_SIDE_PATH = ["B_A --> B_B --> B_C", "B_SIDE1 --> B_SIDE2 --> B_B"];
-export const THREE_PARENTS = ["B_A --> B_B", "B_ONE --> B_B", "B_T1 --> B_T2 --> B_T3 --> B_B"];
-export const NESTED_SIDE_PATH = [...ONE_SIDE_PATH, "B_DEEP --> B_SIDE2"];
-export const DECISION_SIDE_PATH = [
-    "B_A --> B_B",
-    'Q_SIDE{"Ask?"}',
-    'Q_CHOICE_SIDE_YES["Yes"]',
-    'Q_CHOICE_SIDE_NO["No"]',
-    "B_START --> Q_SIDE",
-    "Q_SIDE --> Q_CHOICE_SIDE_YES --> B_B",
-    "Q_SIDE --> Q_CHOICE_SIDE_NO --> B_X",
-];
-export const DIAMOND = [
-    "B_A --> Q_ASK",
-    'Q_ASK{"Ask?"}',
-    'Q_CHOICE_ASK_YES["Yes"]',
-    'Q_CHOICE_ASK_NO["No"]',
-    "Q_ASK --> Q_CHOICE_ASK_YES --> B_END",
-    "Q_ASK --> Q_CHOICE_ASK_NO --> B_END",
-];
-export const LOOPING_SIDE_PATH = [
-    "B_A --> B_B",
-    'Q_LOOP{"Again?"}',
-    'Q_CHOICE_LOOP_AGAIN["Again"]',
-    'Q_CHOICE_LOOP_DONE["Done"]',
-    "B_LOOP --> Q_LOOP",
-    "Q_LOOP --> Q_CHOICE_LOOP_AGAIN --> B_LOOP",
-    "Q_LOOP --> Q_CHOICE_LOOP_DONE --> B_B",
-];
+export function getOneSidePath() {
+    return ["B_A --> B_B --> B_C", "B_SIDE1 --> B_SIDE2 --> B_B"];
+}
+export function getThreeParents() {
+    return ["B_A --> B_B", "B_ONE --> B_B", "B_T1 --> B_T2 --> B_T3 --> B_B"];
+}
+export function getNestedSidePath() {
+    return [...getOneSidePath(), "B_DEEP --> B_SIDE2"];
+}
+export function getDecisionSidePath() {
+    return [
+        "B_A --> B_B",
+        'Q_SIDE{"Ask?"}',
+        'Q_CHOICE_SIDE_YES["Yes"]',
+        'Q_CHOICE_SIDE_NO["No"]',
+        "B_START --> Q_SIDE",
+        "Q_SIDE --> Q_CHOICE_SIDE_YES --> B_B",
+        "Q_SIDE --> Q_CHOICE_SIDE_NO --> B_X",
+    ];
+}
+export function getDiamond() {
+    return [
+        "B_A --> Q_ASK",
+        'Q_ASK{"Ask?"}',
+        'Q_CHOICE_ASK_YES["Yes"]',
+        'Q_CHOICE_ASK_NO["No"]',
+        "Q_ASK --> Q_CHOICE_ASK_YES --> B_END",
+        "Q_ASK --> Q_CHOICE_ASK_NO --> B_END",
+    ];
+}
+export function getLoopingSidePath() {
+    return [
+        "B_A --> B_B",
+        'Q_LOOP{"Again?"}',
+        'Q_CHOICE_LOOP_AGAIN["Again"]',
+        'Q_CHOICE_LOOP_DONE["Done"]',
+        "B_LOOP --> Q_LOOP",
+        "Q_LOOP --> Q_CHOICE_LOOP_AGAIN --> B_LOOP",
+        "Q_LOOP --> Q_CHOICE_LOOP_DONE --> B_B",
+    ];
+}
 // Reads what a view change must not touch.
-export const READ_DIAGRAM_STATE = "JSON.stringify([codeBox.value, editorHistory.length])";
-export const LONG_WALK = [
-    "B_A --> B_1 --> B_2 --> B_3 --> B_4 --> B_5 --> B_6 --> B_7 --> B_8 --> B_9 --> B_10 --> B_11 --> B_12 --> B_13 --> B_14 --> B_15 --> B_16",
-    "B_SIDE --> B_1",
-];
+export function getReadDiagramState() {
+    return "JSON.stringify([codeBox.value, editorHistory.length])";
+}
+export function getLongWalk() {
+    return [
+        "B_A --> B_1 --> B_2 --> B_3 --> B_4 --> B_5 --> B_6 --> B_7 --> B_8 --> B_9 --> B_10 --> B_11 --> B_12 --> B_13 --> B_14 --> B_15 --> B_16",
+        "B_SIDE --> B_1",
+    ];
+}
 // The lowest contrast that is easy to read, for normal text.
-export const READABLE_CONTRAST = 4.5;
-export const LONG_BRANCHES = [
-    "B_A --> Q_ASK",
-    'Q_ASK{"Ask?"}',
-    'Q_CHOICE_ASK_YES["Yes"]',
-    'Q_CHOICE_ASK_NO["No"]',
-    "Q_ASK --> Q_CHOICE_ASK_YES --> B_Y1 --> B_Y2 --> B_END",
-    "Q_ASK --> Q_CHOICE_ASK_NO --> B_N1 --> B_N2 --> B_END",
-];
+export function getReadableContrast() {
+    return 4.5;
+}
+export function getLongBranches() {
+    return [
+        "B_A --> Q_ASK",
+        'Q_ASK{"Ask?"}',
+        'Q_CHOICE_ASK_YES["Yes"]',
+        'Q_CHOICE_ASK_NO["No"]',
+        "Q_ASK --> Q_CHOICE_ASK_YES --> B_Y1 --> B_Y2 --> B_END",
+        "Q_ASK --> Q_CHOICE_ASK_NO --> B_N1 --> B_N2 --> B_END",
+    ];
+}
 
 function containsNodeDeclaration(lines: string[], id: string): boolean {
     for (const line of lines) {

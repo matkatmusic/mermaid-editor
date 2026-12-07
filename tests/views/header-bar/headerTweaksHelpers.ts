@@ -3,18 +3,34 @@ import { executeExpression, send, waitForExpression, waitForFunction } from "../
 import { openEditorDrawer, resetEditorFixture } from "../../editorHelpers.ts";
 import { loadEditorFixtureSource } from "../../fixtures.ts";
 
-export const IS_PHONE_VISIBLE = "document.getElementById('phoneWorkspace').checkVisibility()";
-export const READ_DIAGRAM_WIDTH = "document.getElementById('output').getBoundingClientRect().width";
-export const READ_INSPECTOR_SIZES = "JSON.stringify([...new Set([...document.querySelectorAll('#nodeInspector label, #nodeInspector span, #nodeInspector input, #nodeInspector textarea, #nodeInspector select, #nodeInspector #classPickerBtn')].filter((each) => each.checkVisibility() && !each.classList.contains('inspector-hint')).map((each) => getComputedStyle(each).fontSize))])";
-export const READ_DRAWER_SIZES = "JSON.stringify([...new Set([...document.querySelectorAll('#code .cm-line, #code .cm-lineNumbers .cm-gutterElement')].map((each) => getComputedStyle(each).fontSize))])";
+export function getIsPhoneVisibleExpression(): string {
+    return "document.getElementById('phoneWorkspace').checkVisibility()";
+}
+
+export function getReadDiagramWidthExpression(): string {
+    return "document.getElementById('output').getBoundingClientRect().width";
+}
+
+export function getReadInspectorSizesExpression(): string {
+    return "JSON.stringify([...new Set([...document.querySelectorAll('#nodeInspector label, #nodeInspector span, #nodeInspector input, #nodeInspector textarea, #nodeInspector select, #nodeInspector #classPickerBtn')].filter((each) => each.checkVisibility() && !each.classList.contains('inspector-hint')).map((each) => getComputedStyle(each).fontSize))])";
+}
+
+export function getReadDrawerSizesExpression(): string {
+    return "JSON.stringify([...new Set([...document.querySelectorAll('#code .cm-line, #code .cm-lineNumbers .cm-gutterElement')].map((each) => getComputedStyle(each).fontSize))])";
+}
+
 // The largest distance between the top of a shown line number and the top of its line.
-export const READ_LINE_NUMBER_OFFSET = `(() => {
+export function getReadLineNumberOffsetExpression(): string {
+    return `(() => {
     const numberTops = [...document.querySelectorAll('#code .cm-lineNumbers .cm-gutterElement')].filter((each) => each.style.visibility !== 'hidden').map((each) => each.getBoundingClientRect().top);
     const lineTops = [...document.querySelectorAll('#code .cm-line')].map((each) => each.getBoundingClientRect().top);
     return Math.max(...lineTops.map((top, index) => Math.abs(top - numberTops[index])));
 })()`;
+}
 
-export const FIRST_VIEW_CHOICES = "true 12px 11px 12 11";
+export function getFirstViewChoices(): string {
+    return "true 12px 11px 12 11";
+}
 
 async function refreshPage() {
     await send("Page.navigate", { url: `http://localhost:${SERVER_PORT}` });
@@ -45,7 +61,7 @@ export async function openFileWithViewChoices(name: string, choices: object) {
 }
 
 export function readShownViewChoices() {
-    return executeExpression<string>(`[${IS_PHONE_VISIBLE}, getComputedStyle(document.querySelector('#code .cm-line')).fontSize, getComputedStyle(document.getElementById('nodeInspector')).fontSize, document.getElementById('drawerFontSizeSelect').value, document.getElementById('inspectorFontSizeSelect').value].join(' ')`);
+    return executeExpression<string>(`[${getIsPhoneVisibleExpression()}, getComputedStyle(document.querySelector('#code .cm-line')).fontSize, getComputedStyle(document.getElementById('nodeInspector')).fontSize, document.getElementById('drawerFontSizeSelect').value, document.getElementById('inspectorFontSizeSelect').value].join(' ')`);
 }
 
 export function setFontSizeSelectValue(selectId: string, size: number) {

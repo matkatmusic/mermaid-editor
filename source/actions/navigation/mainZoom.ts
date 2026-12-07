@@ -66,4 +66,4 @@ export function initMainZoomListeners() {
     document.getElementById('zoomMenuItems')!.addEventListener('click', closeZoomMenu);
     document.addEventListener('keydown', applyZoomOnCmdPlusMinus);
 }
-initMainZoomListeners();
+// initMainZoomListeners();

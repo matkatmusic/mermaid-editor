@@ -2,7 +2,7 @@
 import { outputBox } from '../../app/dom.ts';
 // import { getNodeId } from '../../views/main-diagram/renderHelpers.ts';
 import { findGrabAt, getResizeCursor, measureMinimumTextArea, type Grab } from '../../views/main-diagram/nodeResizeGrab.ts';
-import { getHexagonPaddingHeight, getHexagonPointsWidthRatio, getNodePaddingHeight, getNodePaddingWidth } from '../../model/nodeSize.ts';
+import { getHexagonPaddingHeight, getHexagonPointsWidthRatio, getNodePaddingHeight, getNodePaddingWidth } from '../../model/nodeSizePaddings.ts';
 import { setNodeSize } from './editorNodeSize.ts';
 
 class NodeResizeState {

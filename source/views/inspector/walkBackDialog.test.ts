@@ -8,6 +8,15 @@ interface FakeButton {
     textContent: string;
 }
 
+function createFakeCancelButton() {
+    const fakeCancelButton = { listeners: [] as (() => void)[], addEventListener: (_name: string, listener: () => void) => {
+        const alreadyListening = fakeCancelButton.listeners.includes(listener);
+        if (!alreadyListening)
+            fakeCancelButton.listeners.push(listener);
+    } };
+    return fakeCancelButton;
+}
+
 function createFakeDom() {
     const fakeChoices = { children: [] as FakeButton[], replaceChildren: (...buttons: FakeButton[]) => {
         fakeChoices.children = buttons;
@@ -17,11 +26,7 @@ function createFakeDom() {
     }, close: () => {
         fakeDialog.opened = false;
     } };
-    const fakeCancelButton = { listeners: [] as (() => void)[], addEventListener: (_name: string, listener: () => void) => {
-        const alreadyListening = fakeCancelButton.listeners.includes(listener);
-        if (!alreadyListening)
-            fakeCancelButton.listeners.push(listener);
-    } };
+    const fakeCancelButton = createFakeCancelButton();
     return { fakeChoices, fakeDialog, fakeCancelButton };
 }
 

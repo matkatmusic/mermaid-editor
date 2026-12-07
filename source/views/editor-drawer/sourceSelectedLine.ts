@@ -1,7 +1,5 @@
-import { EditorState, StateEffect, StateField, Transaction } from '@codemirror/state';
+import { EditorState, StateEffect, StateField, Transaction, type Range } from '@codemirror/state';
 import { Decoration, EditorView, type DecorationSet } from '@codemirror/view';
-
-export const selectedLineEffect = StateEffect.define<number>();
 
 function buildSelectedLineDecorations(editorState: EditorState, lineIndex: number) {
     if (lineIndex === -1)
@@ -10,18 +8,41 @@ function buildSelectedLineDecorations(editorState: EditorState, lineIndex: numbe
     return Decoration.set([Decoration.line({ class: 'cm-selectedNodeLine' }).range(line.from)]);
 }
 
-function updateSelectedLineDecorations(decorations: DecorationSet, transaction: Transaction) {
-    for (const effect of transaction.effects) {
-        const isSelectedLineEffect = effect.is(selectedLineEffect);
-        if (isSelectedLineEffect)
-            return buildSelectedLineDecorations(transaction.state, effect.value);
+function mapDecorationsThroughChanges(decorations: DecorationSet, transaction: Transaction) {
+    const mappedRanges: Range<Decoration>[] = [];
+    function pushMappedRange(from: number, _to: number, decoration: Decoration) {
+        const mappedFrom = transaction.changes.mapPos(from, decoration.startSide, decoration.mapMode);
+        if (mappedFrom !== null)
+            mappedRanges.push(decoration.range(mappedFrom));
     }
-    const mappedDecorations = decorations.map(transaction.changes);
-    return mappedDecorations;
+    decorations.between(0, transaction.startState.doc.length, pushMappedRange);
+    return Decoration.set(mappedRanges);
 }
 
-export const selectedLineField = StateField.define<DecorationSet>({
-    create: () => Decoration.none,
-    update: updateSelectedLineDecorations,
-    provide: (field) => EditorView.decorations.from(field),
-});
+export class SelectedLineState {
+    private static instance: SelectedLineState | null = null;
+    public readonly effect = StateEffect.define<number>();
+    public readonly field = StateField.define<DecorationSet>({
+        create: () => Decoration.none,
+        update: (decorations, transaction) => this.updateDecorations(decorations, transaction),
+        provide: (field) => EditorView.decorations.from(field),
+    });
+
+    private constructor() {}
+
+    public static getInstance(): SelectedLineState {
+        if (SelectedLineState.instance === null) {
+            SelectedLineState.instance = new SelectedLineState();
+        }
+        return SelectedLineState.instance;
+    }
+
+    private updateDecorations(decorations: DecorationSet, transaction: Transaction) {
+        for (const effect of transaction.effects) {
+            const isSelectedLineEffect = effect.is(this.effect);
+            if (isSelectedLineEffect)
+                return buildSelectedLineDecorations(transaction.state, effect.value);
+        }
+        return mapDecorationsThroughChanges(decorations, transaction);
+    }
+}

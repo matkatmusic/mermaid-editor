@@ -1,4 +1,5 @@
-import { CLASSDEF_LINE_RE, LEVELS_OFF_VALUE, LEVELS_TOGGLE_KEY, LevelColorKey, buildStyleText, isCommented, parseStyleProps } from './classLines.ts';
+import { getClassDefLinePattern, getLevelsOffValue, getLevelsToggleKey, getLevelColorKeys, buildStyleText, isCommented, parseStyleProps } from './classLines.ts';
+import type { LevelColorKey } from './classLines.ts';
 
 function filterOrderWithoutKeys(order: string[], excludedKeys: string[]): string[] {
     const keptKeys: string[] = [];
@@ -27,7 +28,7 @@ function buildClassColorsLine(line: string, name: string, fill: string, stroke: 
     const isLineCommented = isCommented(line);
     if (isLineCommented)
         return line;
-    const match = line.match(CLASSDEF_LINE_RE);
+    const match = line.match(getClassDefLinePattern());
     if (match?.[2] !== name)
         return line;
     return buildClassDefLineWithColors(match, name, fill, stroke);
@@ -43,7 +44,7 @@ export function buildSourceWithClassColors(source: string, name: string, fill: s
 }
 
 function buildClassLevelColorLine(line: string, name: string, key: LevelColorKey, color: string): string {
-    const match = line.match(CLASSDEF_LINE_RE);
+    const match = line.match(getClassDefLinePattern());
     if (match?.[2] !== name)
         return line;
     const { order, props } = parseStyleProps(match[3]);
@@ -64,14 +65,14 @@ export function buildSourceWithClassLevelColor(source: string, name: string, key
 }
 
 function buildClassLevelsToggleLine(line: string, name: string, isOn: boolean): string {
-    const match = line.match(CLASSDEF_LINE_RE);
+    const match = line.match(getClassDefLinePattern());
     if (match?.[2] !== name)
         return line;
     const { order, props } = parseStyleProps(match[3]);
-    const keys = filterOrderWithoutKeys(order, [LEVELS_TOGGLE_KEY]);
+    const keys = filterOrderWithoutKeys(order, [getLevelsToggleKey()]);
     if (!isOn) {
-        keys.push(LEVELS_TOGGLE_KEY);
-        props[LEVELS_TOGGLE_KEY] = LEVELS_OFF_VALUE;
+        keys.push(getLevelsToggleKey());
+        props[getLevelsToggleKey()] = getLevelsOffValue();
     }
     return `${match[1]}classDef ${name} ${buildStyleText(keys, props)}`;
 }
@@ -86,7 +87,7 @@ export function buildSourceWithClassLevelsToggle(source: string, name: string, i
 }
 
 function buildLineWithoutLevelKeys(line: string, levelKeys: string[]): string {
-    const match = line.match(CLASSDEF_LINE_RE);
+    const match = line.match(getClassDefLinePattern());
     if (!match)
         return line;
     const { order, props } = parseStyleProps(match[3]);
@@ -98,7 +99,7 @@ function buildLineWithoutLevelKeys(line: string, levelKeys: string[]): string {
 
 // Only the render path uses this text.  Mermaid would put the unknown keys into the drawn block style.
 export function buildSourceWithoutClassLevelKeys(source: string) {
-    const levelKeys: string[] = [...Object.values(LevelColorKey), LEVELS_TOGGLE_KEY];
+    const levelKeys: string[] = [...Object.values(getLevelColorKeys()), getLevelsToggleKey()];
     const result: string[] = [];
     for (const line of source.split('\n')) {
         const rewrittenLine = buildLineWithoutLevelKeys(line, levelKeys);

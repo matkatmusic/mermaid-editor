@@ -2,7 +2,9 @@ import { executeExpression } from "../../cdp.ts";
 import { resetEditorFixture, setEditorSource } from "../../editorHelpers.ts";
 import { dispatchMouseClickOnNode } from "../../realInput.ts";
 
-export const SOURCE = ["flowchart TD", '  B_START["Start"]', '  Q_ASK{"Ask?"}', '  Q_CHOICE_ASK_YES["Yes"]', '  B_END["End"]', "  B_START --> Q_ASK", "  Q_ASK --> Q_CHOICE_ASK_YES --> B_END"].join("\n");
+export function getInspectorLayoutSource(): string {
+    return ["flowchart TD", '  B_START["Start"]', '  Q_ASK{"Ask?"}', '  Q_CHOICE_ASK_YES["Yes"]', '  B_END["End"]', "  B_START --> Q_ASK", "  Q_ASK --> Q_CHOICE_ASK_YES --> B_END"].join("\n");
+}
 
 export interface ItemBox { left: number; right: number; top: number; bottom: number }
 
@@ -40,7 +42,7 @@ async function measureInspector(): Promise<InspectorMeasurement> {
 
 export async function selectChoiceAndMeasure() {
     await resetEditorFixture();
-    await setEditorSource(SOURCE);
+    await setEditorSource(getInspectorLayoutSource());
     // await waitMilliseconds(500);
     await dispatchMouseClickOnNode("Q_CHOICE_ASK_YES");
     // await waitMilliseconds(300);
@@ -55,7 +57,7 @@ interface KindRowMeasurement {
 
 export async function selectNodeAndMeasureKindRow(id: string): Promise<KindRowMeasurement> {
     await resetEditorFixture();
-    await setEditorSource(SOURCE);
+    await setEditorSource(getInspectorLayoutSource());
     // await waitMilliseconds(500);
     await dispatchMouseClickOnNode(id);
     // await waitMilliseconds(300);

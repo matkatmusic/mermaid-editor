@@ -8,7 +8,7 @@ import {
     createRemoveChoicesPicture,
 } from "./actionMenuPicturesRemove.ts";
 
-function test_every_remove_picture_is_a_complete_svg_element() {
+function assertEveryRemovePictureIsACompleteSvgElement() {
     const pictureFunctions = [
         createRemoveChoicesPicture,
         createRemoveChoicePicture,
@@ -24,7 +24,7 @@ function test_every_remove_picture_is_a_complete_svg_element() {
         assert.match(markup, /<\/svg>$/);
     }
 }
-test("test_every_remove_picture_is_a_complete_svg_element", test_every_remove_picture_is_a_complete_svg_element);
+test("test_every_remove_picture_is_a_complete_svg_element", assertEveryRemovePictureIsACompleteSvgElement);
 
 function test_createRemoveAndDisconnectPicture_has_five_blocks() {
     // Step: make the picture.

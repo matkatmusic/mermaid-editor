@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../../browserHarness.ts";
 import { executeAndWaitForScrollEnd, executeExpression, waitForTwoFrames } from "../../cdp.ts";
 import { openEditorDrawer } from "../../editorHelpers.ts";
-import { CENTERED_WITHIN_PX, dispatchCommandClickWithMouse, loadChainWithBackEdge, measureBlockDistanceFromCenter, moveEdgeMiddleToBottomEdge } from "./offscreenArrowHeadsHelpers.ts";
+import { getCenteredWithinPixels, dispatchCommandClickWithMouse, loadChainWithBackEdge, measureBlockDistanceFromCenter, moveEdgeMiddleToBottomEdge } from "./offscreenArrowHeadsHelpers.ts";
 
 async function setScrollSoStartBlockIsAboveWithLowerLineVisible(): Promise<void> {
     await executeExpression(`(() => {
@@ -38,7 +38,7 @@ async function assertCommandClickingTheVisiblePartOfALineCentersTheStartBlock():
     // Step: Command-click that point; the start block B_N8 is in the middle of the visible area.
     await executeAndWaitForScrollEnd('#output', dispatchCommandClickWithMouse.bind(null, point.x, point.y));
     const distance = await measureBlockDistanceFromCenter("B_N8");
-    assert.ok(distance <= CENTERED_WITHIN_PX, `B_N8 is ${distance}px from the middle`);
+    assert.ok(distance <= getCenteredWithinPixels(), `B_N8 is ${distance}px from the middle`);
 }
 
 async function findExtraArrowHeadCenter(): Promise<{ x: number; y: number }> {
@@ -58,7 +58,7 @@ async function assertCommandClickingAnExtraArrowHeadCentersTheStartBlock(): Prom
     // Step: Command-click the extra arrow head; the start block B_N3 is in the middle of the visible area.
     await executeAndWaitForScrollEnd('#output', dispatchCommandClickWithMouse.bind(null, center.x, center.y));
     const distance = await measureBlockDistanceFromCenter("B_N3");
-    assert.ok(distance <= CENTERED_WITHIN_PX, `B_N3 is ${distance}px from the middle`);
+    assert.ok(distance <= getCenteredWithinPixels(), `B_N3 is ${distance}px from the middle`);
 }
 
 function registerOffscreenArrowHeadsCommandClickTests(): void {

@@ -112,9 +112,17 @@ export function findHead(report: HeadReport, edgeDataId: string) {
     return undefined;
 }
 
-export const TOLERANCE_PX = 1;
-export const NEAR_EDGE_PX = 40;
-export const CENTERED_WITHIN_PX = 20;
+export function getTolerancePixels() {
+    return 1;
+}
+
+export function getNearEdgePixels() {
+    return 40;
+}
+
+export function getCenteredWithinPixels() {
+    return 20;
+}
 
 export async function loadChainWithBackEdge(blockCount: number, backEdgeTargetIndex: number) {
     await resetEditorFixture();

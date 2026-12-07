@@ -1,8 +1,6 @@
 import { test, mock } from "bun:test";
 import assert from "node:assert/strict";
-import { loadNodeInspectorClass, makeFakeDomModule, setWindowInnerHeight } from "./nodeInspectorClassFakes.ts";
-
-mock.module("../../app/dom.ts", makeFakeDomModule);
+import { loadNodeInspectorClass, createFakeDomModule, setWindowInnerHeight } from "./nodeInspectorClassFakes.ts";
 
 async function assertPositionOpensUpwardWhenTheListFitsAbove() {
     // Scenario: there is more room above the button than below.  Step: set a window of 600 high and a button at top 300, bottom 330.
@@ -32,5 +30,12 @@ async function assertPositionOpensDownwardWhenThereIsMoreRoomBelow() {
     assert.equal(list.style.maxHeight, "542px");
 }
 
-test("test_setClassPickerListPositionInsideWindow_opens_upward_when_the_list_fits_above", assertPositionOpensUpwardWhenTheListFitsAbove);
-test("test_setClassPickerListPositionInsideWindow_opens_downward_when_there_is_more_room_below", assertPositionOpensDownwardWhenThereIsMoreRoomBelow);
+function main() {
+    mock.module("../../app/dom.ts", createFakeDomModule);
+    test("test_setClassPickerListPositionInsideWindow_opens_upward_when_the_list_fits_above", assertPositionOpensUpwardWhenTheListFitsAbove);
+    test("test_setClassPickerListPositionInsideWindow_opens_downward_when_there_is_more_room_below", assertPositionOpensDownwardWhenThereIsMoreRoomBelow);
+}
+
+if (import.meta.main) {
+    main();
+}

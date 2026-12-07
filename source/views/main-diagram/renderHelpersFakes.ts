@@ -2,12 +2,12 @@ interface FakeElement { id: string; classNames: Set<string>; classList: { add: (
 
 class FakeDomHarness {
     private static instance: FakeDomHarness | null = null;
-    readonly diagramElements: FakeElement[] = [];
-    readonly multiSelectBadge = { hidden: true, textContent: "" };
+    public readonly diagramElements: FakeElement[] = [];
+    public readonly multiSelectBadge = { hidden: true, textContent: "" };
 
     private constructor() {}
 
-    static getInstance(): FakeDomHarness {
+    public static getInstance(): FakeDomHarness {
         if (FakeDomHarness.instance === null) {
             FakeDomHarness.instance = new FakeDomHarness();
         }
@@ -25,27 +25,31 @@ function isFakeElementMatchingSelector(el: FakeElement, selector: string): boole
     return el.classNames.has(selector.replace(/^\./, ""));
 }
 
+function collectMatchingElements(selector: string): FakeElement[] {
+    const harness = FakeDomHarness.getInstance();
+    const matchingElements: FakeElement[] = [];
+    for (const el of harness.diagramElements) {
+        const isMatching = isFakeElementMatchingSelector(el, selector);
+        if (isMatching) {
+            matchingElements.push(el);
+        }
+    }
+    return matchingElements;
+}
+
+function findFirstMatchingElement(selector: string): FakeElement | null {
+    const harness = FakeDomHarness.getInstance();
+    for (const el of harness.diagramElements) {
+        const isMatching = isFakeElementMatchingSelector(el, selector);
+        if (isMatching) {
+            return el;
+        }
+    }
+    return null;
+}
+
 export function createFakeDomModule() {
     const harness = FakeDomHarness.getInstance();
-    function collectMatchingElements(selector: string): FakeElement[] {
-        const matchingElements: FakeElement[] = [];
-        for (const el of harness.diagramElements) {
-            const isMatching = isFakeElementMatchingSelector(el, selector);
-            if (isMatching) {
-                matchingElements.push(el);
-            }
-        }
-        return matchingElements;
-    }
-    function findFirstMatchingElement(selector: string): FakeElement | null {
-        for (const el of harness.diagramElements) {
-            const isMatching = isFakeElementMatchingSelector(el, selector);
-            if (isMatching) {
-                return el;
-            }
-        }
-        return null;
-    }
     return {
         codeBox: { value: "" },
         errorBox: {},

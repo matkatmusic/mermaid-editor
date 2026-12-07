@@ -2,15 +2,17 @@ import { executeExpression, send } from "../../cdp.ts";
 import { resetEditorFixture, setEditorSource } from "../../editorHelpers.ts";
 import { dispatchMouseClickOnNode } from "../../realInput.ts";
 
-export const SOURCE = [
-    "flowchart TD", '  B_START["Start"]', '  Q_ASK{"Ask?"}', '  Q_CHOICE_ASK_YES["Yes"]', '  B_END["End"]',
-    '  B_BANANA["Banana split"]', '  B_CHERRY_PIE["Cherry"]',
-    "  B_START --> Q_ASK", "  Q_ASK --> Q_CHOICE_ASK_YES --> B_END",
-].join("\n");
+export function getDestinationPickerSource(): string {
+    return [
+        "flowchart TD", '  B_START["Start"]', '  Q_ASK{"Ask?"}', '  Q_CHOICE_ASK_YES["Yes"]', '  B_END["End"]',
+        '  B_BANANA["Banana split"]', '  B_CHERRY_PIE["Cherry"]',
+        "  B_START --> Q_ASK", "  Q_ASK --> Q_CHOICE_ASK_YES --> B_END",
+    ].join("\n");
+}
 
 export async function selectChoiceWithDestinationPicker() {
     await resetEditorFixture();
-    await setEditorSource(SOURCE);
+    await setEditorSource(getDestinationPickerSource());
     await dispatchMouseClickOnNode("Q_CHOICE_ASK_YES");
 }
 

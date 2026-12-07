@@ -1,31 +1,37 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../../browserHarness.ts";
-import { CHAIN_LENGTH, CHAIN_TEXT, countDrawnShapes, resetEditorWithClosedMinimap } from "./minimapHelpers.ts";
+import { getChainLength, buildChainText,countDrawnShapes, resetEditorWithClosedMinimap } from "./minimapHelpers.ts";
 
-registerBrowserHooks(import.meta.url);
-
-test("test_chain_text_has_one_block_line_per_step_and_one_arrow_between_steps", () => {
-    // Count the block lines and the arrow lines of the chain text.
-    const lines = CHAIN_TEXT.split("\n");
-    let blockLineCount = 0;
-    let arrowLineCount = 0;
+function countLinesThatInclude(lines: string[], marker: string): number {
+    let lineCount = 0;
     for (const line of lines) {
-        const isBlockLine = line.includes('["Step ');
-        const isArrowLine = line.includes(" --> ");
-        if (isBlockLine) {
-            blockLineCount += 1;
-        }
-        if (isArrowLine) {
-            arrowLineCount += 1;
+        if (line.includes(marker)) {
+            lineCount += 1;
         }
     }
-    assert.equal(blockLineCount, CHAIN_LENGTH);
-    assert.equal(arrowLineCount, CHAIN_LENGTH - 1);
-});
+    return lineCount;
+}
 
-test("test_start_with_closed_minimap_draws_every_chain_block", async () => {
+function assertChainTextHasOneBlockLinePerStepAndOneArrowBetweenSteps() {
+    // Count the block lines and the arrow lines of the chain text.
+    const lines = buildChainText().split("\n");
+    assert.equal(countLinesThatInclude(lines, '["Step '), getChainLength());
+    assert.equal(countLinesThatInclude(lines, " --> "), getChainLength() - 1);
+}
+
+async function assertClosedMinimapDrawsEveryChainBlock() {
     // Start with the closed minimap, then count the drawn blocks.
     await resetEditorWithClosedMinimap();
-    assert.equal(await countDrawnShapes("#diagram g.node"), CHAIN_LENGTH);
-});
+    assert.equal(await countDrawnShapes("#diagram g.node"), getChainLength());
+}
+
+function main(): void {
+    registerBrowserHooks(import.meta.url);
+    test("test_chain_text_has_one_block_line_per_step_and_one_arrow_between_steps", assertChainTextHasOneBlockLinePerStepAndOneArrowBetweenSteps);
+    test("test_start_with_closed_minimap_draws_every_chain_block", assertClosedMinimapDrawsEveryChainBlock);
+}
+
+if (import.meta.main) {
+    main();
+}

@@ -14,7 +14,7 @@ function test_computeBaseId_keepsReturnOfAndStringValue(): void {
 }
 test("test_computeBaseId_keepsReturnOfAndStringValue", test_computeBaseId_keepsReturnOfAndStringValue);
 
-function test_escapeLabel_escapesQuotesAndBackslashesAndCollapsesWhitespace(): void {
+function test_convertLabelToEscapedText_escapesQuotesAndBackslashesAndCollapsesWhitespace(): void {
     assert.equal(convertLabelToEscapedText('say "hi"\\\n  now'), "say #quot;hi#quot;#92; now");
 }
-test("test_escapeLabel_escapesQuotesAndBackslashesAndCollapsesWhitespace", test_escapeLabel_escapesQuotesAndBackslashesAndCollapsesWhitespace);
+test("test_convertLabelToEscapedText_escapesQuotesAndBackslashesAndCollapsesWhitespace", test_convertLabelToEscapedText_escapesQuotesAndBackslashesAndCollapsesWhitespace);

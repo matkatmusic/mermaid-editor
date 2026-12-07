@@ -4,7 +4,7 @@ import { registerBrowserHooks } from "../../browserHarness.ts";
 import { executeExpression } from "../../cdp.ts";
 import { openEditorDrawer, resetEditorFixture, setEditorSource } from "../../editorHelpers.ts";
 import { dispatchMouseClickOnNode } from "../../realInput.ts";
-import { SOURCE, type ItemBox } from "./inspectorLayoutHelpers.ts";
+import { getInspectorLayoutSource, type ItemBox } from "./inspectorLayoutHelpers.ts";
 
 interface NodeNameCheckMeasurement { input: ItemBox; result: ItemBox; inspector: ItemBox; text: string }
 
@@ -30,7 +30,7 @@ function createAssertNodeNameInputAndResultTextShareOneLine(nodeId: string) {
     return async function assertNodeNameInputAndResultTextShareOneLine() {
         // Step: select a block (a short id, then a very long id).
         await resetEditorFixture();
-        await setEditorSource(SOURCE.replaceAll("B_END", nodeId.startsWith("B_") ? nodeId : "B_END"));
+        await setEditorSource(getInspectorLayoutSource().replaceAll("B_END", nodeId.startsWith("B_") ? nodeId : "B_END"));
         // await waitMilliseconds(500);
         await dispatchMouseClickOnNode(nodeId);
         // await waitMilliseconds(300);

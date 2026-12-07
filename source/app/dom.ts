@@ -6,6 +6,9 @@ import { SourceEditor } from '../views/editor-drawer/sourceEditor.ts';
 
 export * from './domInspectorElements.ts';
 
+/*
+  eslint-disable no-restricted-syntax -- more than 100 files import these values by name
+*/
 // export const darkModeToggle = document.getElementById('darkModeToggle') as HTMLInputElement;
 export const lightDarkModeBtn = document.getElementById('lightDarkModeBtn') as HTMLButtonElement;
 export const editorUndoBtn = document.getElementById('editorUndoBtn') as HTMLButtonElement;
@@ -63,6 +66,9 @@ export const viewportMenu = document.getElementById('viewportMenu')!;
 export const actionMenuPicture = document.getElementById('actionMenuPicture')!;
 // export const addDecisionBlockMenuBtn = document.getElementById('addDecisionBlockMenuBtn') as HTMLButtonElement;
 // export const addStaticBlockMenuBtn = document.getElementById('addStaticBlockMenuBtn') as HTMLButtonElement;
+/*
+  eslint-enable no-restricted-syntax
+*/
 
 export function isTextBoxTarget(target: EventTarget | null) {
     const element = target as HTMLElement;

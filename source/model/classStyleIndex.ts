@@ -1,5 +1,5 @@
 import type { ClassDef } from './classLines.ts';
-import { CLASS_LINE_RE, isCommented, parseClassDefs } from './classLines.ts';
+import { getClassLinePattern, isCommented, parseClassDefs } from './classLines.ts';
 
 export interface ClassStyleIndex {
     assignments: Map<string, string>;
@@ -12,7 +12,7 @@ function parseClassAssignments(source: string): Map<string, string> {
         const isLineCommented = isCommented(line);
         if (isLineCommented)
             continue;
-        const match = line.match(CLASS_LINE_RE);
+        const match = line.match(getClassLinePattern());
         if (!match)
             continue;
         for (const id of match[2].split(','))

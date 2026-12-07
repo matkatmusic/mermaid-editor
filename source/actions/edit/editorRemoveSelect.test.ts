@@ -12,7 +12,7 @@ function getSingleBlock() {
     return 'flowchart TD\n  B_1["One"]';
 }
 
-async function clickRemoveBlockButton() {
+async function triggerRemoveBlockButtonClick() {
     await executeExpression("document.getElementById('removeBlockBtn').click()");
     await waitForEditorAction();
 }
@@ -23,7 +23,7 @@ async function assertRemoveBlockSelectsTheParentBlock() {
     await setEditorSource(getThreeBlockChain());
     // select the middle block, then click Remove block.
     await selectEditorNode('B_2');
-    await clickRemoveBlockButton();
+    await triggerRemoveBlockButtonClick();
     // the parent block is selected.
     assert.equal(await executeExpression('state.selectedEditorNodeId'), 'B_1');
 }
@@ -34,7 +34,7 @@ async function assertRemoveOnlyBlockLeavesNothingSelected() {
     await setEditorSource(getSingleBlock());
     // select the only block, then click Remove block.
     await selectEditorNode('B_1');
-    await clickRemoveBlockButton();
+    await triggerRemoveBlockButtonClick();
     // no block is selected.
     assert.ok(!(await executeExpression('state.selectedEditorNodeId')));
 }

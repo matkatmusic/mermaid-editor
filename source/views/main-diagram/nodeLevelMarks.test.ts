@@ -1,19 +1,19 @@
 import { expect, mock, test } from "bun:test";
 
-function ignoreShapeStyleCall(_name: string, _value: string, _priority: string) {
+function denyShapeStyleCall(_name: string, _value: string, _priority: string) {
     return undefined;
 }
 
-function ignoreNodeStyleCall(_name: string, _value: string) {
+function denyNodeStyleCall(_name: string, _value: string) {
     return undefined;
 }
 
 function createFakeNode() {
-    const shape = { style: { setProperty: mock(ignoreShapeStyleCall) } };
+    const shape = { style: { setProperty: mock(denyShapeStyleCall) } };
     const nodeEl = {
         id: "flowchart-A-0",
         dataset: {} as Record<string, string>,
-        style: { setProperty: mock(ignoreNodeStyleCall) },
+        style: { setProperty: mock(denyNodeStyleCall) },
         querySelectorAll: () => [shape],
     };
     return { nodeEl, shape };

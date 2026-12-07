@@ -6,6 +6,7 @@ import { basename, join } from "node:path";
 import { closeCdp, closeCdpPage, openCdp, executeExpression, send, waitMilliseconds, waitForFunction, waitForExpression } from "./cdp.ts";
 // import { EDITOR_FIXTURE_NAME, editorFixtureSource } from "./fixtures.ts";
 
+// eslint-disable-next-line no-restricted-syntax -- 61 files import SERVER_PORT by name and are outside this job
 export let SERVER_PORT: number = Number(process.env.SHARED_SERVER_PORT);
 // let CDP_PORT: number;
 

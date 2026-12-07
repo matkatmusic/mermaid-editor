@@ -2,7 +2,7 @@ export class NodeInspectorClassFakes {
     private static instance = new NodeInspectorClassFakes();
     public buttonListenerCalls: unknown[][] = [];
     public documentListenerCalls: unknown[][] = [];
-    public fakeClassPickerBtn = { dataset: {} as Record<string, string>, addEventListener: recordButtonListenerCall, getBoundingClientRect: getTopOfWindowButtonRect };
+    public fakeClassPickerBtn = { dataset: {} as Record<string, string>, addEventListener: storeButtonListenerCall, getBoundingClientRect: getTopOfWindowButtonRect };
     public fakeClassPickerLabel = { textContent: "" };
     public fakeClassPickerSwatch = { style: { background: "", borderColor: "" } };
     public fakeClassPickerList = { innerHTML: "", hidden: false, scrollHeight: 10, style: {} };
@@ -13,11 +13,11 @@ export class NodeInspectorClassFakes {
     }
 }
 
-function recordButtonListenerCall(...args: unknown[]) {
+function storeButtonListenerCall(...args: unknown[]) {
     return NodeInspectorClassFakes.getInstance().buttonListenerCalls.push(args);
 }
 
-function recordDocumentListenerCall(...args: unknown[]) {
+function storeDocumentListenerCall(...args: unknown[]) {
     return NodeInspectorClassFakes.getInstance().documentListenerCalls.push(args);
 }
 
@@ -25,7 +25,7 @@ function getTopOfWindowButtonRect() {
     return { top: 100, bottom: 130 };
 }
 
-export function makeFakeDomModule() {
+export function createFakeDomModule() {
     const fakes = NodeInspectorClassFakes.getInstance();
     return {
         classPickerBtn: fakes.fakeClassPickerBtn,
@@ -41,7 +41,7 @@ export function setWindowInnerHeight(innerHeight: number) {
 }
 
 export async function loadNodeInspectorClass() {
-    Object.assign(globalThis, { document: { addEventListener: recordDocumentListenerCall } });
+    Object.assign(globalThis, { document: { addEventListener: storeDocumentListenerCall } });
     return await import("./nodeInspectorClass.ts");
 }
 

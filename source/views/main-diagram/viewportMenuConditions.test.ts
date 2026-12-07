@@ -12,44 +12,44 @@ function createContext(kindsById: Record<string, EditorNodeKind>, selectedIds: s
     return { graph, selectedIds };
 }
 
-function checkIsOneNodeOfKindIsTrueForOneSelectedNodeOfAListedKind() {
+function assertIsOneNodeOfKindIsTrueForOneSelectedNodeOfAListedKind() {
     // Scenario: one selected question passes a question-or-block check.
     const context = createContext({ A: "question" }, ["A"]);
     assert.equal(isOneNodeOfKind("question", "block")(context), true);
 }
 
-function checkIsOneNodeOfKindIsFalseForTwoSelectedNodes() {
+function assertIsOneNodeOfKindIsFalseForTwoSelectedNodes() {
     // Scenario: two selected nodes never pass a one-node check.
     const context = createContext({ A: "block", B: "block" }, ["A", "B"]);
     assert.equal(isOneNodeOfKind("block")(context), false);
 }
 
-function checkIsRemovableSelectionIsFalseForAnEmptySelection() {
+function assertIsRemovableSelectionIsFalseForAnEmptySelection() {
     // Scenario: nothing selected means nothing to remove.
     assert.equal(isRemovableSelection(createContext({}, [])), false);
 }
 
-function checkIsRemovableSelectionIsTrueWhenNoSelectedNodeIsAChoice() {
+function assertIsRemovableSelectionIsTrueWhenNoSelectedNodeIsAChoice() {
     // Scenario: a block and a question can both be removed.
     const context = createContext({ A: "block", B: "question" }, ["A", "B"]);
     assert.equal(isRemovableSelection(context), true);
 }
 
-function checkIsRemovableSelectionIsFalseWhenOneSelectedNodeIsAChoice() {
+function assertIsRemovableSelectionIsFalseWhenOneSelectedNodeIsAChoice() {
     // Scenario: one choice in the selection blocks the removal.
     const context = createContext({ A: "block", B: "choice" }, ["A", "B"]);
     assert.equal(isRemovableSelection(context), false);
 }
 
-function checkIsPairOfBlocksThatSwapChangesTextIsFalseWhenOneSelectedNodeIsNotABlock() {
+function assertIsPairOfBlocksThatSwapChangesTextIsFalseWhenOneSelectedNodeIsNotABlock() {
     // Scenario: a swap needs two blocks; a question in the pair makes it false.
     const context = createContext({ A: "block", B: "question" }, ["A", "B"]);
     assert.equal(isPairOfBlocksThatSwapChangesText(context), false);
 }
 
-test("test_isOneNodeOfKind_is_true_for_one_selected_node_of_a_listed_kind", checkIsOneNodeOfKindIsTrueForOneSelectedNodeOfAListedKind);
-test("test_isOneNodeOfKind_is_false_for_two_selected_nodes", checkIsOneNodeOfKindIsFalseForTwoSelectedNodes);
-test("test_isRemovableSelection_is_false_for_an_empty_selection", checkIsRemovableSelectionIsFalseForAnEmptySelection);
-test("test_isRemovableSelection_is_true_when_no_selected_node_is_a_choice", checkIsRemovableSelectionIsTrueWhenNoSelectedNodeIsAChoice);
-test("test_isRemovableSelection_is_false_when_one_selected_node_is_a_choice", checkIsRemovableSelectionIsFalseWhenOneSelectedNodeIsAChoice);
-test("test_isPairOfBlocksThatSwapChangesText_is_false_when_one_selected_node_is_not_a_block", checkIsPairOfBlocksThatSwapChangesTextIsFalseWhenOneSelectedNodeIsNotABlock);
+test("test_isOneNodeOfKind_is_true_for_one_selected_node_of_a_listed_kind", assertIsOneNodeOfKindIsTrueForOneSelectedNodeOfAListedKind);
+test("test_isOneNodeOfKind_is_false_for_two_selected_nodes", assertIsOneNodeOfKindIsFalseForTwoSelectedNodes);
+test("test_isRemovableSelection_is_false_for_an_empty_selection", assertIsRemovableSelectionIsFalseForAnEmptySelection);
+test("test_isRemovableSelection_is_true_when_no_selected_node_is_a_choice", assertIsRemovableSelectionIsTrueWhenNoSelectedNodeIsAChoice);
+test("test_isRemovableSelection_is_false_when_one_selected_node_is_a_choice", assertIsRemovableSelectionIsFalseWhenOneSelectedNodeIsAChoice);
+test("test_isPairOfBlocksThatSwapChangesText_is_false_when_one_selected_node_is_not_a_block", assertIsPairOfBlocksThatSwapChangesTextIsFalseWhenOneSelectedNodeIsNotABlock);

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../../../tests/browserHarness.ts";
 import { executeExpression, waitForExpression, waitForRender } from "../../../tests/cdp.ts";
 
-async function test_canceling_the_folder_picker_writes_nothing_and_keeps_no_folder() {
+async function assertCancelingTheFolderPickerWritesNothingAndKeepsNoFolder() {
     // Scenario: Write chosen path on an opened file asks for the folder, and a cancel writes nothing.
     await executeExpression("document.getElementById('resetBtn').click()");
     await waitForRender();
@@ -24,7 +24,7 @@ async function test_canceling_the_folder_picker_writes_nothing_and_keeps_no_fold
 
 function main(): void {
     registerBrowserHooks(import.meta.url);
-    test("test_canceling_the_folder_picker_writes_nothing_and_keeps_no_folder", test_canceling_the_folder_picker_writes_nothing_and_keeps_no_folder);
+    test("test_canceling_the_folder_picker_writes_nothing_and_keeps_no_folder", assertCancelingTheFolderPickerWritesNothingAndKeepsNoFolder);
 }
 
 if (import.meta.main) {

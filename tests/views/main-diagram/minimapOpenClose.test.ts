@@ -4,7 +4,7 @@ import { registerBrowserHooks } from "../../browserHarness.ts";
 import { executeExpression } from "../../cdp.ts";
 import { setEditorSource } from "../../editorHelpers.ts";
 import { dispatchClickWithMouse } from "../../filteredRouteViewHelpers.ts";
-import { CHAIN_LENGTH, CHAIN_TEXT, countDrawnShapes, resetEditorWithClosedMinimap, resetEditorAndOpenMinimap } from "./minimapHelpers.ts";
+import { getChainLength, buildChainText,countDrawnShapes, resetEditorWithClosedMinimap, resetEditorAndOpenMinimap } from "./minimapHelpers.ts";
 
 async function assertTheMinimapIsClosedUntilItsButtonIsClicked() {
     await resetEditorWithClosedMinimap();
@@ -34,20 +34,20 @@ async function assertASecondClickOnTheMinimapButtonClosesTheMap() {
 
 async function assertTheOpenMinimapHasOneRectangleForEachBlockAndOneLineForEachArrow() {
     await resetEditorAndOpenMinimap();
-    assert.equal(await countDrawnShapes("#minimapShapes rect"), CHAIN_LENGTH);
-    assert.equal(await countDrawnShapes("#minimapShapes path"), CHAIN_LENGTH - 1);
+    assert.equal(await countDrawnShapes("#minimapShapes rect"), getChainLength());
+    assert.equal(await countDrawnShapes("#minimapShapes path"), getChainLength() - 1);
 }
 
 async function assertAClosedMinimapDrawsNothingOnANewDrawing() {
     await resetEditorWithClosedMinimap();
-    await setEditorSource(CHAIN_TEXT + '\n  B_EXTRA["Extra"]');
+    await setEditorSource(buildChainText() +'\n  B_EXTRA["Extra"]');
     assert.equal(await countDrawnShapes("#minimapShapes *"), 0);
 }
 
 async function assertTheOpenMinimapDrawsANewBlock() {
     await resetEditorAndOpenMinimap();
-    await setEditorSource(CHAIN_TEXT + '\n  B_EXTRA["Extra"]');
-    assert.equal(await countDrawnShapes("#minimapShapes rect"), CHAIN_LENGTH + 1);
+    await setEditorSource(buildChainText() +'\n  B_EXTRA["Extra"]');
+    assert.equal(await countDrawnShapes("#minimapShapes rect"), getChainLength() + 1);
 }
 
 function registerMinimapOpenCloseTests() {

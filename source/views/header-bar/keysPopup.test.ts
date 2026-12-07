@@ -9,34 +9,43 @@ interface KeysPopupFixture {
     [Symbol.dispose](): void;
 }
 
-function createKeysPopupFixture(): KeysPopupFixture {
-    const fakeKeysMenu = { open: true };
-    const documentListeners: Record<string, Function> = {};
-    const windowListeners: Record<string, Function> = {};
-    const globals = globalThis as unknown as Record<string, unknown>;
-    const savedDocument = globals.document;
-    const savedWindow = globals.window;
-    globals.document = {
+function createFakeDocument(fakeKeysMenu: { open: boolean }, documentListeners: Record<string, Function>) {
+    return {
         getElementById: () => fakeKeysMenu,
         addEventListener: (name: string, handler: Function) => {
             documentListeners[name] = handler;
         },
     };
-    globals.window = {
+}
+
+function createFakeWindow(windowListeners: Record<string, Function>) {
+    return {
         addEventListener: (name: string, handler: Function) => {
             windowListeners[name] = handler;
         },
     };
+}
+
+function installFakeGlobals(fakeKeysMenu: { open: boolean }, documentListeners: Record<string, Function>, windowListeners: Record<string, Function>): () => void {
+    const globals = globalThis as unknown as Record<string, unknown>;
+    const savedDocument = globals.document;
+    const savedWindow = globals.window;
+    globals.document = createFakeDocument(fakeKeysMenu, documentListeners);
+    globals.window = createFakeWindow(windowListeners);
+    function restoreGlobals() {
+        globals.document = savedDocument;
+        globals.window = savedWindow;
+    }
+    return restoreGlobals;
+}
+
+function createKeysPopupFixture(): KeysPopupFixture {
+    const fakeKeysMenu = { open: true };
+    const documentListeners: Record<string, Function> = {};
+    const windowListeners: Record<string, Function> = {};
+    const restoreGlobals = installFakeGlobals(fakeKeysMenu, documentListeners, windowListeners);
     initKeysPopup();
-    return {
-        fakeKeysMenu,
-        documentListeners,
-        windowListeners,
-        [Symbol.dispose]() {
-            globals.document = savedDocument;
-            globals.window = savedWindow;
-        },
-    };
+    return { fakeKeysMenu, documentListeners, windowListeners, [Symbol.dispose]: restoreGlobals };
 }
 
 function createFakeEscapeEvent(key: string) {

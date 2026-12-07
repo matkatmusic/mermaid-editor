@@ -2,13 +2,13 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../../browserHarness.ts";
 import { openEditorDrawer } from "../../editorHelpers.ts";
-import { dispatchMouseClickOnSubgraph, DIAGRAM, getInspectorFields, getSavedDiagram, loadSubgraphDiagram } from "./subgraphInspectorHelpers.ts";
+import { dispatchMouseClickOnSubgraph, getDiagram, getInspectorFields, getSavedDiagram, loadSubgraphDiagram } from "./subgraphInspectorHelpers.ts";
 
 async function assertLoadedDiagramIsSavedWithoutMetadata() {
     // Step: load the subgraph diagram.
     await loadSubgraphDiagram();
     // Step: the saved text equals the diagram text.
-    assert.equal(await getSavedDiagram(), DIAGRAM);
+    assert.equal(await getSavedDiagram(), getDiagram());
 }
 
 async function assertClickingSubgraphShowsItsNameInTheInspector() {

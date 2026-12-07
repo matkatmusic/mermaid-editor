@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../../../tests/browserHarness.ts";
 import { triggerInspectorAction } from "../../../tests/inspectorHelpers.ts";
 import { readArrows, readSource, selectNodesAfterLoadingFixtureDiagram } from "../../../tests/views/inspector/multiNodeActionsHelpers.ts";
-import { CHAIN, DETACHED, readBodyLines, loadLinesAndSelectNodes as startWithChainSelection } from "../../../tests/views/inspector/multiNodeDetachMergeHelpers.ts";
+import { getChain, getDetached, readBodyLines, loadLinesAndSelectNodes as startWithChainSelection } from "../../../tests/views/inspector/multiNodeDetachMergeHelpers.ts";
 
 async function test_assertSwapSelectedNodesChangesTheSource(): Promise<void> {
     // Scenario: the swap item changes the text of the diagram.
@@ -22,16 +22,16 @@ async function test_assertLinkSelectedNodesAddsOneArrowFromFirstToSecond(): Prom
 
 async function test_assertMoveArrowOfSelectedNodesDetachTurnsAChainIntoADetachedNode(): Promise<void> {
     // Scenario: the split off item moves the arrow of the middle block.
-    await startWithChainSelection(CHAIN, "B_A", "B_B", "B_C");
+    await startWithChainSelection(getChain(),"B_A", "B_B", "B_C");
     await triggerInspectorAction("detach-node");
-    assert.deepEqual(await readBodyLines(), DETACHED);
+    assert.deepEqual(await readBodyLines(), getDetached());
 }
 
 async function test_assertMoveArrowOfSelectedNodesMergeTurnsADetachedNodeIntoAChain(): Promise<void> {
     // Scenario: the splice between item moves the arrow into the middle.
-    await startWithChainSelection(DETACHED, "B_A", "B_B", "B_C");
+    await startWithChainSelection(getDetached(),"B_A", "B_B", "B_C");
     await triggerInspectorAction("merge-node");
-    assert.deepEqual(await readBodyLines(), CHAIN);
+    assert.deepEqual(await readBodyLines(), getChain());
 }
 
 function main(): void {

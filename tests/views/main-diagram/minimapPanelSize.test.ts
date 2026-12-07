@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../../browserHarness.ts";
 import { executeExpression } from "../../cdp.ts";
 import { setEditorSource } from "../../editorHelpers.ts";
-import { CHAIN_TEXT, readMinimapSizes, resetEditorAndOpenMinimap } from "./minimapHelpers.ts";
+import { buildChainText,readMinimapSizes, resetEditorAndOpenMinimap } from "./minimapHelpers.ts";
 
 async function assertATallDiagramGivesAPanelNarrowerThanHigh() {
     await resetEditorAndOpenMinimap();
@@ -13,7 +13,7 @@ async function assertATallDiagramGivesAPanelNarrowerThanHigh() {
 
 async function assertAWideDiagramGivesAPanelWiderThanHigh() {
     await resetEditorAndOpenMinimap();
-    await setEditorSource(CHAIN_TEXT.replace("flowchart TD", "flowchart LR"));
+    await setEditorSource(buildChainText().replace("flowchart TD", "flowchart LR"));
     const sizes = await readMinimapSizes();
     assert.ok(sizes.panelWidth > sizes.panelHeight, JSON.stringify(sizes));
 }
@@ -21,7 +21,7 @@ async function assertAWideDiagramGivesAPanelWiderThanHigh() {
 function createScaledPanelTestBody(direction: string) {
     return async function assertThePanelIsTheScaledDiagramWithSixPixelsAround() {
         await resetEditorAndOpenMinimap();
-        await setEditorSource(CHAIN_TEXT.replace("flowchart TD", `flowchart ${direction}`));
+        await setEditorSource(buildChainText().replace("flowchart TD", `flowchart ${direction}`));
         const sizes = await readMinimapSizes();
         const scale = Math.min(320 / sizes.diagramWidth, 224 / sizes.diagramHeight);
         assert.ok(Math.abs(sizes.mapWidth - sizes.diagramWidth * scale) <= 1, JSON.stringify(sizes));

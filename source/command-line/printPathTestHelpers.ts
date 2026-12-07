@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { parseEditorGraph } from '../model/editorGraphParse.ts';
 
 // Path 0x00 takes Yes; path 0x01 takes No.
-export function getSource() {
+function getSourceNodeLines() {
     return [
         'flowchart LR',
         '  %% ==props==: {"blockId":"B_START","note":"kept note"}',
@@ -17,6 +17,11 @@ export function getSource() {
         '  B_YES["Yes block"]',
         '  B_NO["No block"]',
         '  B_END["End"]',
+    ];
+}
+
+function getSourceArrowLines() {
+    return [
         '  B_START --> Q_ASK',
         '  Q_ASK --> Q_CHOICE_ASK_YES',
         '  Q_ASK --> Q_CHOICE_ASK_NO',
@@ -24,7 +29,11 @@ export function getSource() {
         '  Q_CHOICE_ASK_NO --> B_NO',
         '  B_YES --> B_END',
         '  B_NO --> B_END',
-    ].join('\n');
+    ];
+}
+
+export function getSource() {
+    return [...getSourceNodeLines(), ...getSourceArrowLines()].join('\n');
 }
 
 export function getAllIds() {

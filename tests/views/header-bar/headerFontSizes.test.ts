@@ -5,12 +5,12 @@ import { executeExpression, waitForExpression } from "../../cdp.ts";
 import { dispatchNodeClick } from "../../editorHelpers.ts";
 import { getEditorFixtureName } from "../../fixtures.ts";
 import { dispatchClickWithMouse } from "../../filteredRouteViewHelpers.ts";
-import { READ_DRAWER_SIZES, READ_INSPECTOR_SIZES, READ_LINE_NUMBER_OFFSET, setFontSizeSelectValue, readList, resetPageToDefaults, waitForTextInFile } from "./headerTweaksHelpers.ts";
+import { getReadDrawerSizesExpression, getReadInspectorSizesExpression, getReadLineNumberOffsetExpression, setFontSizeSelectValue, readList, resetPageToDefaults, waitForTextInFile } from "./headerTweaksHelpers.ts";
 
 async function assertNodeInspectorUsesHeaderButtonFontSize() {
     await resetPageToDefaults();
     await dispatchNodeClick("Q_Q1");
-    assert.deepEqual(await readList(READ_INSPECTOR_SIZES), ["11px"]);
+    assert.deepEqual(await readList(getReadInspectorSizesExpression()), ["11px"]);
 }
 
 async function assertFontSizeSelectOffersElevenToEighteenPixels(selectId: string, defaultSize: string) {
@@ -31,7 +31,7 @@ async function assertOptionsMenuStaysOpenWhileFontSizeChanges(selectId: string) 
 async function assertDrawerFontSizePickerChangesTextAndLineNumbers() {
     await resetPageToDefaults();
     await setFontSizeSelectValue("drawerFontSizeSelect", 16);
-    assert.deepEqual(await readList(READ_DRAWER_SIZES), ["16px"]);
+    assert.deepEqual(await readList(getReadDrawerSizesExpression()), ["16px"]);
 }
 
 async function assertDrawerFontSizeIsSavedInFile() {
@@ -40,15 +40,15 @@ async function assertDrawerFontSizeIsSavedInFile() {
     await waitForTextInFile(getEditorFixtureName(),'"drawerFontSizePx":16');
     await executeExpression("loadDiagram('accountability.mmd')");
     await executeExpression(`loadDiagram('${getEditorFixtureName()}')`);
-    assert.deepEqual(await readList(READ_DRAWER_SIZES), ["16px"]);
+    assert.deepEqual(await readList(getReadDrawerSizesExpression()), ["16px"]);
     assert.equal(await executeExpression("document.getElementById('drawerFontSizeSelect').value"), "16");
 }
 
 async function assertLineNumberStaysOnHeightOfItsLine(size: number) {
     await resetPageToDefaults();
     await setFontSizeSelectValue("drawerFontSizeSelect", size);
-    assert.deepEqual(await readList(READ_DRAWER_SIZES), [`${size}px`]);
-    await waitForExpression(`${READ_LINE_NUMBER_OFFSET} <= 1`);
+    assert.deepEqual(await readList(getReadDrawerSizesExpression()), [`${size}px`]);
+    await waitForExpression(`${getReadLineNumberOffsetExpression()} <= 1`);
 }
 
 async function assertNodeInspectorUsesFontFamilyOfHeaderButtons() {

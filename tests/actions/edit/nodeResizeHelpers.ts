@@ -4,7 +4,7 @@ import { executeExpression, send, waitForRender } from "../../cdp.ts";
 import { resetEditorFixture, setEditorSource } from "../../editorHelpers.ts";
 import { Modifier } from "../../realInput.ts";
 
-export function getSource(): string {
+function getBlockAndArrowLines(): string[] {
     return [
         "flowchart TD",
         '  B_START["Start"]',
@@ -17,10 +17,19 @@ export function getSource(): string {
         "  Q_A --> Q_CHOICE_A_Y --> Q_D",
         "  Q_A --> Q_CHOICE_A_N --> B_END",
         "  Q_D --> B_END",
-        // Both sized blocks start above the minimum, so a drag changes only the dragged dimension.
+    ];
+}
+
+// Both sized blocks start above the minimum, so a drag changes only the dragged dimension.
+function getSizeLines(): string[] {
+    return [
         '%% ==props==: {"blockId":"B_START","width":300,"height":100}',
         '%% ==props==: {"blockId":"Q_CHOICE_A_Y","width":280,"height":90}',
-    ].join("\n");
+    ];
+}
+
+export function getSource(): string {
+    return [...getBlockAndArrowLines(), ...getSizeLines()].join("\n");
 }
 
 // 25 "0" characters in the page font measure 209.77 px, plus 8 px of padding.

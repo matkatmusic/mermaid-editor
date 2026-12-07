@@ -4,7 +4,7 @@ import { registerBrowserHooks } from "../../browserHarness.ts";
 import { executeExpression } from "../../cdp.ts";
 import { openEditorDrawer, resetEditorFixture } from "../../editorHelpers.ts";
 import { getActionMenuPictures } from "../../../source/views/main-diagram/actionMenuPictures.ts";
-import { MENU_ACTION_KEYS } from "./actionMenuPicturesHelpers.ts";
+import { getMenuActionKeys } from "./actionMenuPicturesHelpers.ts";
 
 interface ShownPicture {
     key: string;
@@ -34,7 +34,7 @@ function buildPictureReadingScript(): string {
         host.style.cssText = 'position: fixed; left: 0; top: 0; width: 400px; height: 220px';
         document.body.append(host);
         const readOnePicture = ${readOnePictureScript};
-        const shown = ${JSON.stringify(MENU_ACTION_KEYS)}.map((key) => readOnePicture(host, key));
+        const shown = ${JSON.stringify(getMenuActionKeys())}.map((key) => readOnePicture(host, key));
         host.remove();
         return JSON.stringify(shown);
     })()`;

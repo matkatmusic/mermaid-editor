@@ -43,7 +43,7 @@ function assertDecisionInsertedAfterInAViewAddsOnlyTheYesChoice(): void {
 }
 
 function assertStaticAddedAfterLeavesTheOldBlockBelowApart(): void {
-    // Step: add a static block after B_B. Check the new block has no arrow out.  Check B_C stays unlinked from the new block.
+    // Step: add a static block after B_B. Check it has no arrow out. Check B_C stays unlinked from it.
     const source = buildStaticAddedAfterSource(parseLines(getThreeBlocksInARow()), "B_B");
     assert.deepEqual(source.split("\n"), ["flowchart TD", '  B_A["A"]', '  B_B["B"]', '  B_C["C"]', "  B_A --> B_B", "  B_B --> B_NEW_1", '  B_NEW_1["New static block"]']);
 }

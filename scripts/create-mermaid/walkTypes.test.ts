@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { CallSite, WalkOutcome } from "./walkTypes.ts";
 
-function test_walkOutcome_holdsCallSitesAndExitIds(): void {
+function test_buildWalkOutcome_holdsCallSitesAndExitIds(): void {
     // Scenario: a WalkOutcome built from the declared fields keeps each value as written.
     const callSite: CallSite = { callSiteId: "call_1", callee: "readFile" };
     const outcome: WalkOutcome = {
@@ -17,4 +17,4 @@ function test_walkOutcome_holdsCallSitesAndExitIds(): void {
     assert.equal(outcome.callSites[0].callee, "readFile");
     assert.deepEqual(outcome.exitIds, ["box_1"]);
 }
-test("test_walkOutcome_holdsCallSitesAndExitIds", test_walkOutcome_holdsCallSitesAndExitIds);
+test("test_buildWalkOutcome_holdsCallSitesAndExitIds", test_buildWalkOutcome_holdsCallSitesAndExitIds);

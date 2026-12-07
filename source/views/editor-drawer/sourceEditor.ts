@@ -9,7 +9,7 @@ import { SourceEditorAccessors } from './sourceEditorAccessors.ts';
 import { removeTextSelectionAndPassKey } from './sourceEscapeKey.ts';
 import { getFirstMatchOfChangedQuery } from './sourceFindMatch.ts';
 import { sourceHighlighting } from './sourceHighlight.ts';
-import { selectedLineEffect, selectedLineField } from './sourceSelectedLine.ts';
+import { SelectedLineState } from './sourceSelectedLine.ts';
 import { getChangedMiddleReplacement } from './sourceTextReplacement.ts';
 
 // viewer.js is a plain script: the library's function getSelection(root) and window.getSelection are one global. This line replaces both.
@@ -45,7 +45,7 @@ export class SourceEditor extends SourceEditorAccessors {
             Prec.highest(keymap.of([{ key: 'Escape', run: removeTextSelectionAndPassKey }])),
             EditorView.lineWrapping,
             sourceHighlighting,
-            selectedLineField,
+            SelectedLineState.getInstance().field,
             this.readOnlyCompartment.of(EditorState.readOnly.of(false)),
             ...this.getUpdateListenerExtensions(),
             // lineNumbers({ domEventHandlers: { click: (_view, line) => this.dispatchLineNumberClick(line) } }),
@@ -82,7 +82,7 @@ export class SourceEditor extends SourceEditorAccessors {
     }
 
     public markSelectedLine(lineIndex: number) {
-        this.view.dispatch({ effects: selectedLineEffect.of(lineIndex) });
+        this.view.dispatch({ effects: SelectedLineState.getInstance().effect.of(lineIndex) });
     }
 
     private dispatchLineNumberClick(line: BlockInfo) {

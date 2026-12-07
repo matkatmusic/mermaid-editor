@@ -4,7 +4,7 @@ import { registerBrowserHooks } from "../../browserHarness.ts";
 import { executeExpression } from "../../cdp.ts";
 import { dispatchNodeClick } from "../../editorHelpers.ts";
 import { getEditorFixtureName } from "../../fixtures.ts";
-import { READ_INSPECTOR_SIZES, setFontSizeSelectValue, readList, resetPageToDefaults, waitForTextInFile } from "./headerTweaksHelpers.ts";
+import { getReadInspectorSizesExpression, setFontSizeSelectValue, readList, resetPageToDefaults, waitForTextInFile } from "./headerTweaksHelpers.ts";
 
 function getInspectorTextCutOffExpression() {
     return `JSON.stringify((() => {
@@ -21,7 +21,7 @@ async function assertPickerChangesLabelsAndFields() {
     await resetPageToDefaults();
     await dispatchNodeClick("Q_Q1");
     await setFontSizeSelectValue("inspectorFontSizeSelect", 16);
-    assert.deepEqual(await readList(READ_INSPECTOR_SIZES), ["16px"]);
+    assert.deepEqual(await readList(getReadInspectorSizesExpression()), ["16px"]);
 }
 
 async function assertFontSizeIsSavedAndStaysAtNextOpen() {
@@ -31,7 +31,7 @@ async function assertFontSizeIsSavedAndStaysAtNextOpen() {
     await executeExpression("loadDiagram('accountability.mmd')");
     await executeExpression(`loadDiagram('${getEditorFixtureName()}')`);
     await dispatchNodeClick("Q_Q1");
-    assert.deepEqual(await readList(READ_INSPECTOR_SIZES), ["16px"]);
+    assert.deepEqual(await readList(getReadInspectorSizesExpression()), ["16px"]);
     assert.equal(await executeExpression("document.getElementById('inspectorFontSizeSelect').value"), "16");
 }
 
@@ -39,7 +39,7 @@ async function assertInspectorCutsNoTextAt18Pixels() {
     await resetPageToDefaults();
     await setFontSizeSelectValue("inspectorFontSizeSelect", 18);
     await dispatchNodeClick("Q_Q1");
-    assert.deepEqual(await readList(READ_INSPECTOR_SIZES), ["18px"]);
+    assert.deepEqual(await readList(getReadInspectorSizesExpression()), ["18px"]);
     const cut = await readList(getInspectorTextCutOffExpression());
     assert.deepEqual(cut, []);
 }

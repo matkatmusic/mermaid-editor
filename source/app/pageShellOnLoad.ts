@@ -1,3 +1,9 @@
 import { insertPageShell } from './pageShell.ts';
 
-insertPageShell();
+function main() {
+    insertPageShell();
+}
+
+if (import.meta.main) {
+    main();
+}

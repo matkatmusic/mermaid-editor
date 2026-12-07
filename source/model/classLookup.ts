@@ -1,4 +1,4 @@
-import { CLASS_LINE_RE, isCommented, parseClassDefs } from './classLines.ts';
+import { getClassLinePattern, isCommented, parseClassDefs } from './classLines.ts';
 
 export function findClassDef(source: string, name: string) {
     for (const def of parseClassDefs(source)) {
@@ -15,7 +15,7 @@ export function findClassOfNode(source: string, nodeId: string): string | null {
         const isLineCommented = isCommented(line);
         if (isLineCommented)
             continue;
-        const match = line.match(CLASS_LINE_RE);
+        const match = line.match(getClassLinePattern());
         if (!match)
             continue;
         const ids = match[2].split(',');

@@ -3,28 +3,28 @@ import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../../browserHarness.ts";
 import { executeExpression, waitForExpression } from "../../cdp.ts";
 import { openEditorDrawer } from "../../editorHelpers.ts";
-import { DECISION_SIDE_PATH, DIAMOND, LONG_BRANCHES, listPhoneItems, listSideButtonTexts, openWalk, dispatchClickOnSideButtonAndWaitForRemoval, openWalkAndAnswerYesToTheEnd } from "./phoneSidePathsHelpers.ts";
+import { getDecisionSidePath, getDiamond, getLongBranches, listPhoneItems, listSideButtonTexts, openWalk, dispatchClickOnSideButtonAndWaitForRemoval, openWalkAndAnswerYesToTheEnd } from "./phoneSidePathsHelpers.ts";
 
 async function test_assertSidePathWithDecisionShowsOnlyTheChoiceThatLeadsHere(): Promise<void> {
-    await openWalk(DECISION_SIDE_PATH);
+    await openWalk(getDecisionSidePath());
     await dispatchClickOnSideButtonAndWaitForRemoval("(3)");
     assert.deepEqual(await listPhoneItems(), ["B_A", "B_START", "Q_SIDE", "Q_CHOICE_SIDE_YES", "hide", "B_B"]);
 }
 
 async function test_assertChoiceAlreadyOnThePhoneGivesNoBadge(): Promise<void> {
-    await openWalk(DIAMOND);
+    await openWalk(getDiamond());
     await executeExpression("document.querySelector('#phoneDiagram [data-choose=Q_CHOICE_ASK_YES]').click()");
     await waitForExpression("document.querySelector('#phoneDiagram [data-node-id=B_END]') !== null");
     assert.equal(await executeExpression("document.querySelectorAll('#phoneDiagram [data-open-toggle]').length"), 0);
 }
 
 async function test_assertLongBranchesThatJoinAgainGiveNoBadge(): Promise<void> {
-    await openWalkAndAnswerYesToTheEnd(LONG_BRANCHES);
+    await openWalkAndAnswerYesToTheEnd(getLongBranches());
     assert.deepEqual(await listSideButtonTexts(), []);
 }
 
 async function test_assertOnlyParentWithNoCommonAncestorWithMainPathGetsBadge(): Promise<void> {
-    await openWalkAndAnswerYesToTheEnd([...LONG_BRANCHES, "B_OTHER --> B_END"]);
+    await openWalkAndAnswerYesToTheEnd([...getLongBranches(),"B_OTHER --> B_END"]);
     assert.deepEqual(await listSideButtonTexts(), ["(1)"]);
 }
 

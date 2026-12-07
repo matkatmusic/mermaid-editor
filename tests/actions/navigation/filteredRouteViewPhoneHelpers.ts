@@ -7,7 +7,7 @@ import { dispatchMouseClickOnNode } from '../../realInput.ts';
 // import { PATH_VIEW_SOURCE, dispatchMouseClickAndWaitForRender, readErrorLog, readShownNodeIds } from '../../path-view-helpers.ts';
 import { getFilteredRouteViewSource,FilteredRouteViewChoice, selectFilteredRouteView, dispatchMouseClickAndWaitForRender } from '../../filteredRouteViewHelpers.ts';
 
-export function getLoopSource(): string {
+function getLoopBlockLines(): string[] {
     return [
         'flowchart TD',
         '  B_START["Start"]',
@@ -18,6 +18,11 @@ export function getLoopSource(): string {
         '  B_A["A block"]',
         '  B_B["B block"]',
         '  B_END["End"]',
+    ];
+}
+
+function getLoopArrowLines(): string[] {
+    return [
         '  B_START --> Q_LOOP',
         '  Q_LOOP --> Q_CHOICE_LOOP_A',
         '  Q_LOOP --> Q_CHOICE_LOOP_B',
@@ -27,7 +32,11 @@ export function getLoopSource(): string {
         '  Q_CHOICE_LOOP_EXIT --> B_END',
         '  B_A --> Q_LOOP',
         '  B_B --> Q_LOOP',
-    ].join('\n');
+    ];
+}
+
+export function getLoopSource(): string {
+    return [...getLoopBlockLines(), ...getLoopArrowLines()].join('\n');
 }
 
 export async function loadFullDiagram(source: string = getFilteredRouteViewSource()) {

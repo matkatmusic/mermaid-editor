@@ -5,6 +5,16 @@ import * as renderHelpers from "./renderHelpersLabelText.ts";
 interface FakeRect { width: number; left: number; right: number; top: number; bottom: number }
 interface FakeTextNode { rects: FakeRect[] }
 
+function createFakeRange() {
+    let selectedNode: FakeTextNode = { rects: [] };
+    return {
+        selectNodeContents: (node: FakeTextNode) => {
+            selectedNode = node;
+        },
+        getClientRects: () => selectedNode.rects,
+    };
+}
+
 function installFakeDocument(fakeLabelTextNodes: FakeTextNode[]): void {
     const globalScope = globalThis as unknown as Record<string, unknown>;
     globalScope.NodeFilter = { SHOW_TEXT: 4 };
@@ -13,15 +23,7 @@ function installFakeDocument(fakeLabelTextNodes: FakeTextNode[]): void {
             let index = 0;
             return { nextNode: () => fakeLabelTextNodes[index++] ?? null };
         },
-        createRange: () => {
-            let selectedNode: FakeTextNode = { rects: [] };
-            return {
-                selectNodeContents: (node: FakeTextNode) => {
-                    selectedNode = node;
-                },
-                getClientRects: () => selectedNode.rects,
-            };
-        },
+        createRange: createFakeRange,
     };
 }
 

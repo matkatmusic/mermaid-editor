@@ -22,44 +22,44 @@ function getChangedBlockIdsSorted(linesBefore: string[], linesAfter: string[]): 
     return findChangedBlockIds(graphBefore, linesAfter.join("\n")).sort();
 }
 
-function verifyANewBlockBetweenTwoBlocksChangesTheNewBlockAndItsTwoNeighbors(): void {
+function assertANewBlockBetweenTwoBlocksChangesTheNewBlockAndItsTwoNeighbors(): void {
     const linesBefore = getThreeBlocksInARow();
     const linesAfter = [...getLinesWithout(linesBefore, "B_B --> B_C"), '  B_NEW_1["New static block"]', "  B_B --> B_NEW_1", "  B_NEW_1 --> B_C"];
     assert.deepEqual(getChangedBlockIdsSorted(linesBefore, linesAfter), ["B_B", "B_C", "B_NEW_1"]);
 }
 
-function verifyABlockThatGetsAnArrowIsAChangedBlock(): void {
+function assertABlockThatGetsAnArrowIsAChangedBlock(): void {
     const linesBefore = getThreeBlocksInARow();
     const linesAfter = [...linesBefore, "  B_C --> B_D"];
     assert.deepEqual(getChangedBlockIdsSorted(linesBefore, linesAfter), ["B_C", "B_D"]);
 }
 
-function verifyABlockThatLosesAnArrowIsAChangedBlock(): void {
+function assertABlockThatLosesAnArrowIsAChangedBlock(): void {
     const linesBefore = getThreeBlocksInARow();
     const linesAfter = getLinesWithout(linesBefore, "B_B --> B_C");
     assert.deepEqual(getChangedBlockIdsSorted(linesBefore, linesAfter), ["B_B", "B_C"]);
 }
 
-function verifyABlockThatTheActionRemovesIsAChangedBlock(): void {
+function assertABlockThatTheActionRemovesIsAChangedBlock(): void {
     const linesBefore = getThreeBlocksInARow();
     const linesAfter = getLinesWithout(linesBefore, "B_D");
     assert.deepEqual(getChangedBlockIdsSorted(linesBefore, linesAfter), ["B_D"]);
 }
 
-function verifyAnActionThatChangesNoArrowAndNoBlockChangesNoBlock(): void {
+function assertAnActionThatChangesNoArrowAndNoBlockChangesNoBlock(): void {
     const linesBefore = getThreeBlocksInARow();
     assert.deepEqual(getChangedBlockIdsSorted(linesBefore, linesBefore), []);
 }
 
-function verifyAnArrowThatChangesOnlyItsTextKeepsItsTwoBlocksUnchanged(): void {
+function assertAnArrowThatChangesOnlyItsTextKeepsItsTwoBlocksUnchanged(): void {
     const linesBefore = getThreeBlocksInARow();
     const linesAfter = [...getLinesWithout(linesBefore, "B_A --> B_B"), '  B_A -- "go" --> B_B'];
     assert.deepEqual(getChangedBlockIdsSorted(linesBefore, linesAfter), []);
 }
 
-test("test_a_new_block_between_two_blocks_changes_the_new_block_and_its_two_neighbors", verifyANewBlockBetweenTwoBlocksChangesTheNewBlockAndItsTwoNeighbors);
-test("test_a_block_that_gets_an_arrow_is_a_changed_block", verifyABlockThatGetsAnArrowIsAChangedBlock);
-test("test_a_block_that_loses_an_arrow_is_a_changed_block", verifyABlockThatLosesAnArrowIsAChangedBlock);
-test("test_a_block_that_the_action_removes_is_a_changed_block", verifyABlockThatTheActionRemovesIsAChangedBlock);
-test("test_an_action_that_changes_no_arrow_and_no_block_changes_no_block", verifyAnActionThatChangesNoArrowAndNoBlockChangesNoBlock);
-test("test_an_arrow_that_changes_only_its_text_keeps_its_two_blocks_unchanged", verifyAnArrowThatChangesOnlyItsTextKeepsItsTwoBlocksUnchanged);
+test("test_a_new_block_between_two_blocks_changes_the_new_block_and_its_two_neighbors", assertANewBlockBetweenTwoBlocksChangesTheNewBlockAndItsTwoNeighbors);
+test("test_a_block_that_gets_an_arrow_is_a_changed_block", assertABlockThatGetsAnArrowIsAChangedBlock);
+test("test_a_block_that_loses_an_arrow_is_a_changed_block", assertABlockThatLosesAnArrowIsAChangedBlock);
+test("test_a_block_that_the_action_removes_is_a_changed_block", assertABlockThatTheActionRemovesIsAChangedBlock);
+test("test_an_action_that_changes_no_arrow_and_no_block_changes_no_block", assertAnActionThatChangesNoArrowAndNoBlockChangesNoBlock);
+test("test_an_arrow_that_changes_only_its_text_keeps_its_two_blocks_unchanged", assertAnArrowThatChangesOnlyItsTextKeepsItsTwoBlocksUnchanged);

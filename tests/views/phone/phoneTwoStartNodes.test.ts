@@ -32,7 +32,7 @@ function dispatchChoiceButtonClick(buttonId: string) {
 }
 
 async function assertNoPhoneErrorsAndPathIs(expectedPath: string[]) {
-    // The fake file path /tmp/... is not the server's opened file, so its autosave error ("No file opened") is expected and ignored.
+    // The fake path /tmp/... is not the opened file, so its "No file opened" autosave error is ignored.
     const phoneErrors: string[] = await executeExpression<string>("JSON.stringify(window.capturedErrors.filter(message => !message.includes('No file opened')))").then(JSON.parse);
     assert.deepEqual(phoneErrors, []);
     const phonePathJson = await executeExpression<string>("JSON.stringify(phonePath)");
@@ -42,7 +42,7 @@ async function assertNoPhoneErrorsAndPathIs(expectedPath: string[]) {
 async function assertChoiceButtonWalksDecisionUnderSecondStartNode() {
     // Scenario: the file has two start nodes (Q_INSIDE_REPO_AT_START and B_LAUNCH); the phone shows a decision under B_LAUNCH.
     await openPuzzleSolverRulesWithErrorCapture();
-    // Step: pick the decision that follows B_LAUNCH in the main view; the phone shows the B_LAUNCH slice with its choice buttons.
+    // Step: click the decision after B_LAUNCH in the main view; the phone shows its choice buttons.
     await executeAndWaitForRender(dispatchNodeClick.bind(null, 'Q_JSONLS_GIVEN'));
     assert.ok((await listPhoneNodeIds()).includes('B_LAUNCH'));
     const buttonIds = await listPhoneChoiceButtonIds();

@@ -13,34 +13,62 @@ export interface ClassDef {
 }
 
 // The third key that Mermaid does not know. A classDef line with no such key has its levels on.
-export const LEVELS_TOGGLE_KEY = 'levels';
-export const LEVELS_OFF_VALUE = 'off';
+// export const LEVELS_TOGGLE_KEY = 'levels';
+// export const LEVELS_OFF_VALUE = 'off';
+export function getLevelsToggleKey() {
+    return 'levels';
+}
+export function getLevelsOffValue() {
+    return 'off';
+}
 
 // The two keys of a classDef line that Mermaid does not know. An object, not an enum (erasableSyntaxOnly).
-export const LevelColorKey = { Lowest: 'level1', Highest: 'level5' } as const;
-export type LevelColorKey = (typeof LevelColorKey)[keyof typeof LevelColorKey];
+// export const LevelColorKey = { Lowest: 'level1', Highest: 'level5' } as const;
+// export type LevelColorKey = (typeof LevelColorKey)[keyof typeof LevelColorKey];
+export function getLevelColorKeys() {
+    return { Lowest: 'level1', Highest: 'level5' } as const;
+}
+export type LevelColorKey = ReturnType<typeof getLevelColorKeys>[keyof ReturnType<typeof getLevelColorKeys>];
 
-export const CLASSDEF_LINE_RE = /^(\s*)classDef\s+(\S+)\s+(.+?)\s*$/;
-export const CLASS_LINE_RE = /^(\s*)class\s+(\S+)\s+(\S+)\s*$/;
+// export const CLASSDEF_LINE_RE = /^(\s*)classDef\s+(\S+)\s+(.+?)\s*$/;
+// export const CLASS_LINE_RE = /^(\s*)class\s+(\S+)\s+(\S+)\s*$/;
+export function getClassDefLinePattern() {
+    return /^(\s*)classDef\s+(\S+)\s+(.+?)\s*$/;
+}
+export function getClassLinePattern() {
+    return /^(\s*)class\s+(\S+)\s+(\S+)\s*$/;
+}
 
 // The classes every new document starts with.
-export const DEFAULT_CLASS_LINES = [
-    '  classDef information fill:#ffffff,stroke:#000000',
-    '  classDef Decision fill:#ffff00,stroke:#000000',
-    '  classDef Yes-path fill:#00ff00,stroke:#000000',
-    '  classDef No-path fill:#ff0000,stroke:#000000',
-    '  classDef Checkpoint fill:#ff8000,stroke:#000000',
-    '  classDef Action fill:#fc00ff,stroke:#000000',
-    '  classDef Question fill:#79d4fb,stroke:#000000',
-    '  classDef Answer fill:#5df9b5,stroke:#000000',
-];
+// export const DEFAULT_CLASS_LINES = [
+//     '  classDef information fill:#ffffff,stroke:#000000',
+//     '  classDef Decision fill:#ffff00,stroke:#000000',
+//     '  classDef Yes-path fill:#00ff00,stroke:#000000',
+//     '  classDef No-path fill:#ff0000,stroke:#000000',
+//     '  classDef Checkpoint fill:#ff8000,stroke:#000000',
+//     '  classDef Action fill:#fc00ff,stroke:#000000',
+//     '  classDef Question fill:#79d4fb,stroke:#000000',
+//     '  classDef Answer fill:#5df9b5,stroke:#000000',
+// ];
+export function getDefaultClassLines() {
+    return [
+        '  classDef information fill:#ffffff,stroke:#000000',
+        '  classDef Decision fill:#ffff00,stroke:#000000',
+        '  classDef Yes-path fill:#00ff00,stroke:#000000',
+        '  classDef No-path fill:#ff0000,stroke:#000000',
+        '  classDef Checkpoint fill:#ff8000,stroke:#000000',
+        '  classDef Action fill:#fc00ff,stroke:#000000',
+        '  classDef Question fill:#79d4fb,stroke:#000000',
+        '  classDef Answer fill:#5df9b5,stroke:#000000',
+    ];
+}
 
 // Mermaid drops a class whose class line comes before its node, so class lines go last.
 export function moveClassLinesToEnd(source: string): string {
     const otherLines: string[] = [];
     const classLines: string[] = [];
     for (const line of source.split('\n')) {
-        const isClassLine = CLASS_LINE_RE.test(line);
+        const isClassLine = getClassLinePattern().test(line);
         if (isClassLine)
             classLines.push(line);
         else
@@ -95,7 +123,7 @@ export function parseClassDefs(source: string): ClassDef[] {
         const isLineCommented = isCommented(lines[i]);
         if (isLineCommented)
             continue;
-        const match = lines[i].match(CLASSDEF_LINE_RE);
+        const match = lines[i].match(getClassDefLinePattern());
         if (!match)
             continue;
         defs.push(buildClassDef(match, i));
@@ -106,11 +134,11 @@ export function parseClassDefs(source: string): ClassDef[] {
 function buildClassDef(match: RegExpMatchArray, lineIndex: number): ClassDef {
     const { props } = parseStyleProps(match[3]);
     const def: ClassDef = { name: match[2], fill: props.fill ?? '', stroke: props.stroke ?? '', lineIndex };
-    for (const key of Object.values(LevelColorKey)) {
+    for (const key of Object.values(getLevelColorKeys())) {
         if (props[key])
             def[key] = props[key];
     }
-    if (props[LEVELS_TOGGLE_KEY] === LEVELS_OFF_VALUE)
+    if (props[getLevelsToggleKey()] === getLevelsOffValue())
         def.isLevelsOff = true;
     return def;
 }

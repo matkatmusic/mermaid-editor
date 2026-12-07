@@ -6,17 +6,17 @@ class FakeCodeBox {
 
     private constructor() {}
 
-    static getInstance(): FakeCodeBox {
+    public static getInstance(): FakeCodeBox {
         FakeCodeBox.instance ??= new FakeCodeBox();
         return FakeCodeBox.instance;
     }
 }
 
 async function loadBuildChunkSource() {
-    function makeFakeDomModule() {
+    function createFakeDomModule() {
         return { codeBox: FakeCodeBox.getInstance() };
     }
-    mock.module("../app/dom.ts", makeFakeDomModule);
+    mock.module("../app/dom.ts", createFakeDomModule);
     const chunkSourceModule = await import("./chunkSource.ts");
     return chunkSourceModule.buildChunkSource;
 }

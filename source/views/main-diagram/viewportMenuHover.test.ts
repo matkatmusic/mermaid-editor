@@ -2,11 +2,13 @@ import { test, mock } from "bun:test";
 import assert from "node:assert/strict";
 import { HoverFakes, createFakeActionMenuPicturesModule, createFakeChangedBlocksModule, createFakeDomModule, createFakeHoverEvent, createFakeMenuItemsModule, createFakeRenderHelpersModule, resetFakesAndLoadHover } from "./viewportMenuHoverFakes.ts";
 
-mock.module("../../app/dom.ts", createFakeDomModule);
-mock.module("../../model/changedBlocks.ts", createFakeChangedBlocksModule);
-mock.module("./actionMenuPictures.ts", createFakeActionMenuPicturesModule);
-mock.module("./renderHelpers.ts", createFakeRenderHelpersModule);
-mock.module("./viewportMenuItems.ts", createFakeMenuItemsModule);
+function main() {
+    mock.module("../../app/dom.ts", createFakeDomModule);
+    mock.module("../../model/changedBlocks.ts", createFakeChangedBlocksModule);
+    mock.module("./actionMenuPictures.ts", createFakeActionMenuPicturesModule);
+    mock.module("./renderHelpers.ts", createFakeRenderHelpersModule);
+    mock.module("./viewportMenuItems.ts", createFakeMenuItemsModule);
+}
 
 async function test_applyMenuHover_shows_the_item_picture_beside_the_menu() {
     // Scenario: hovering a menu button shows its action picture right of the menu when there is room.  Step: hover a button whose action has a picture.
@@ -31,7 +33,8 @@ async function test_applyMenuHover_dims_each_block_that_the_action_leaves_alone(
     // Step: only block C is dimmed.
     const dimmedIds: string[] = [];
     for (const nodeEl of fakes.nodeElements) {
-        if (nodeEl.classes.has("menu-dimmed")) {
+        const isDimmed = nodeEl.classes.has("menu-dimmed");
+        if (isDimmed) {
             dimmedIds.push(nodeEl.id);
         }
     }
@@ -65,3 +68,7 @@ test("test_applyMenuHover_shows_the_item_picture_beside_the_menu", test_applyMen
 test("test_applyMenuHover_dims_each_block_that_the_action_leaves_alone", test_applyMenuHover_dims_each_block_that_the_action_leaves_alone);
 test("test_applyMenuHover_clears_the_hover_when_the_pointer_is_not_on_a_menu_button", test_applyMenuHover_clears_the_hover_when_the_pointer_is_not_on_a_menu_button);
 test("test_applyMenuHover_throws_when_no_menu_item_has_the_hovered_action", test_applyMenuHover_throws_when_no_menu_item_has_the_hovered_action);
+
+if (import.meta.main) {
+    main();
+}

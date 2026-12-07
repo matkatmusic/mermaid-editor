@@ -6,7 +6,7 @@ import { openEditorDrawer } from '../../../tests/editorHelpers.ts';
 import { FilteredRouteViewChoice, selectFilteredRouteView, dispatchMouseClickAndWaitForRender, dispatchClickWithMouse } from '../../../tests/filteredRouteViewHelpers.ts';
 import { openDiagramFile, readCopiedTexts } from '../../../tests/actions/navigation/filteredRouteViewCopyHelpers.ts';
 
-async function test_one_path_copy_button_copies_the_print_path_command(): Promise<void> {
+async function assertOnePathCopyButtonCopiesThePrintPathCommand(): Promise<void> {
     // Scenario: the one path copy button copies the command that prints the shown path.  Steps: a file is open and the one path view shows its second path.
     const file = await openDiagramFile();
     await selectFilteredRouteView(FilteredRouteViewChoice.OnePath);
@@ -20,7 +20,7 @@ async function test_one_path_copy_button_copies_the_print_path_command(): Promis
 
 function main(): void {
     registerBrowserHooks(import.meta.url, openEditorDrawer);
-    test('test_one_path_copy_button_copies_the_print_path_command', test_one_path_copy_button_copies_the_print_path_command);
+    test('test_one_path_copy_button_copies_the_print_path_command', assertOnePathCopyButtonCopiesThePrintPathCommand);
 }
 
 if (import.meta.main) {

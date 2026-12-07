@@ -16,8 +16,7 @@ function getTwoPathSource(): string {
         "  Q_CHOICE_ASK_YES --> B_END",
         "  Q_ASK --> Q_CHOICE_ASK_NO",
         "  Q_CHOICE_ASK_NO --> B_END",
-        "",
-    ].join("\n");
+    ].join("\n") + "\n";
 }
 
 async function executeExportAllPathsOfTwoPathDiagram() {
@@ -35,7 +34,8 @@ async function assertExportAllPathsWritesOneFilePerPathAndReportsTheCount() {
     const names = (await response.json()) as string[];
     const pathNames: string[] = [];
     for (const name of names) {
-        if (name.startsWith("two-path-demo-path-")) {
+        const isTwoPathDemoPath = name.startsWith("two-path-demo-path-");
+        if (isTwoPathDemoPath) {
             pathNames.push(name);
         }
     }

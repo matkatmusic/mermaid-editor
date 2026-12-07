@@ -29,7 +29,8 @@ import '../actions/edit/editorMultiNode.ts';
 import './mainEvents.ts';
 // import '../actions/navigation/viewToggles.ts';
 import { initViewToggleListeners } from '../actions/navigation/viewToggles.ts';
-import '../actions/navigation/mainZoom.ts';
+// import '../actions/navigation/mainZoom.ts';
+import { initMainZoomListeners } from '../actions/navigation/mainZoom.ts';
 import '../actions/edit/nodeResize.ts';
 import '../views/main-diagram/viewportMenu.ts';
 import '../views/header-bar/keysPopup.ts';
@@ -112,6 +113,7 @@ async function loadLastOpened() {
 // Object.defineProperty(window, 'pendingSaveCount', { get: () => pendingSaveCount });
 function main() {
     initViewToggleListeners();
+    initMainZoomListeners();
     registerPageListeners();
     applyMainZoom(false);
     loadLastOpened();

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../../browserHarness.ts";
 import { executeExpression, send, waitForTwoFrames } from "../../cdp.ts";
 import { openEditorDrawer, setEditorSource } from "../../editorHelpers.ts";
-import { FIND_PANEL, openFindPanelFromSource, resetEditorForFindTest } from "./sourceFindHelpers.ts";
+import { getFindPanelSelector, openFindPanelFromSource, resetEditorForFindTest } from "./sourceFindHelpers.ts";
 
 // Real key events: the find box reads its text when a key comes up.
 async function sendKeysToFindField(text: string) {
@@ -48,7 +48,7 @@ async function assertTypingInTheFindPanelScrollsTheDrawerToTheFirstMatchWithoutE
 async function assertAChangedFindTextScrollsTheDrawerToTheFirstMatchOfTheNewText() {
     await openFindPanelOnSourceWithManyBlocks();
     await sendKeysToFindField("Block 3");
-    await executeExpression(`document.querySelector('${FIND_PANEL} input[name=search]').select()`);
+    await executeExpression(`document.querySelector('${getFindPanelSelector()} input[name=search]').select()`);
     await sendKeysToFindField("yak");
     assert.equal(await isWordInVisibleDrawerText("yak"), true);
 }

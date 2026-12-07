@@ -2,18 +2,18 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../../browserHarness.ts";
 import { executeExpression, waitForEditorAction } from "../../cdp.ts";
-import { dispatchMouseClickOnSubgraph, DIAGRAM, getInspectorFields, getSavedDiagram, loadSubgraphDiagram, clearPageErrorsThenLoadSubgraphDiagram, setBoxValueAndPressEnter } from "./subgraphInspectorHelpers.ts";
+import { dispatchMouseClickOnSubgraph, getDiagram, getInspectorFields, getSavedDiagram, loadSubgraphDiagram, clearPageErrorsThenLoadSubgraphDiagram, setBoxValueAndPressEnter } from "./subgraphInspectorHelpers.ts";
 
 async function assertSubgraphIdEditRewritesLineArrowsAndClassLineAndOneUndoRestoresThem() {
     await clearPageErrorsThenLoadSubgraphDiagram();
     await dispatchMouseClickOnSubgraph("group", "background");
     await setBoxValueAndPressEnter("nodeNameInput", "my_box");
     // assert.equal(await getSavedDiagram(), DIAGRAM.replace("subgraph group", "subgraph my_box").replace("--> group", "--> my_box").replace("  group -->", "  my_box -->").replace("class group red", "class my_box red"));
-    assert.equal(await getSavedDiagram(), DIAGRAM.replaceAll("SG_group", "SG_my_box"));
+    assert.equal(await getSavedDiagram(), getDiagram().replaceAll("SG_group", "SG_my_box"));
     assert.deepEqual(await getInspectorFields(), { isShown: true, name: "my_box", text: "The group" });
     await executeExpression("window.applyEditorUndo()");
     await waitForEditorAction();
-    assert.equal(await getSavedDiagram(), DIAGRAM);
+    assert.equal(await getSavedDiagram(), getDiagram());
     assert.deepEqual(await executeExpression("pageErrors"), []);
 }
 
@@ -36,11 +36,11 @@ function createSubgraphTitleEditAssertion(title: string, writtenLine: string) {
         await setBoxValueAndPressEnter("nodeTextInput", title);
         // assert.equal(await getSavedDiagram(), DIAGRAM.replace("subgraph group [The group]", writtenLine));
         // assert.equal(await executeExpression("document.querySelector('#diagram g.cluster[id$=\"-group\"] .cluster-label').textContent.trim()"), title);
-        assert.equal(await getSavedDiagram(), DIAGRAM.replace("subgraph SG_group [The group]", writtenLine));
+        assert.equal(await getSavedDiagram(), getDiagram().replace("subgraph SG_group [The group]", writtenLine));
         assert.equal(await executeExpression("document.querySelector('#diagram g.cluster[id$=\"-SG_group\"] .cluster-label').textContent.trim()"), title);
         await executeExpression("window.applyEditorUndo()");
         await waitForEditorAction();
-        assert.equal(await getSavedDiagram(), DIAGRAM);
+        assert.equal(await getSavedDiagram(), getDiagram());
         assert.deepEqual(await executeExpression("pageErrors"), []);
     };
 }

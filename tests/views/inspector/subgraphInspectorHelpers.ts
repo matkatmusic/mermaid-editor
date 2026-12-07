@@ -20,7 +20,8 @@ export function getDiagramName() {
 //   group --> B_Other
 //   classDef red fill:#ff0000,stroke:#000000
 //   class group red`;
-export const DIAGRAM = `flowchart TD
+export function getDiagram() {
+    return `flowchart TD
   B_Start["Start"]
   subgraph SG_group [The group]
     B_One["One in the group"]
@@ -34,10 +35,11 @@ export const DIAGRAM = `flowchart TD
   SG_group --> B_Other
   classDef red fill:#ff0000,stroke:#000000
   class SG_group red`;
+}
 
 export async function loadSubgraphDiagram() {
     await openEditorDrawer();
-    await fetch(`http://localhost:${SERVER_PORT}/api/diagrams/${getDiagramName()}`, { method: "PUT", body: DIAGRAM });
+    await fetch(`http://localhost:${SERVER_PORT}/api/diagrams/${getDiagramName()}`, { method: "PUT", body: getDiagram() });
     await executeExpression("window.pageErrors = window.pageErrors ?? []; addEventListener('error', (event) => pageErrors.push(event.message)); addEventListener('unhandledrejection', (event) => pageErrors.push(String(event.reason)))");
     // await executeAndWaitForRender(() => executeExpression(`loadDiagram('${DIAGRAM_NAME}')`));
     function executeLoadDiagram() {

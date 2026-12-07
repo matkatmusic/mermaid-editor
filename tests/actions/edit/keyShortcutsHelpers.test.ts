@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { buildLongChain } from "./keyShortcutsHelpers.ts";
 
-function verifyBuildLongChainDeclaresEveryBlockAndLinksEachToTheNext(): void {
+function assertBuildLongChainDeclaresEveryBlockAndLinksEachToTheNext(): void {
     const source = buildLongChain(3);
     assert.equal(
         source,
@@ -10,10 +10,10 @@ function verifyBuildLongChainDeclaresEveryBlockAndLinksEachToTheNext(): void {
     );
 }
 
-function verifyBuildLongChainWithOneBlockHasNoEdges(): void {
+function assertBuildLongChainWithOneBlockHasNoEdges(): void {
     assert.equal(buildLongChain(1), 'flowchart TD\n  B_N0["N0"]');
 }
 
-test("test_buildLongChain_declares_every_block_and_links_each_to_the_next", verifyBuildLongChainDeclaresEveryBlockAndLinksEachToTheNext);
+test("test_buildLongChain_declares_every_block_and_links_each_to_the_next", assertBuildLongChainDeclaresEveryBlockAndLinksEachToTheNext);
 
-test("test_buildLongChain_with_one_block_has_no_edges", verifyBuildLongChainWithOneBlockHasNoEdges);
+test("test_buildLongChain_with_one_block_has_no_edges", assertBuildLongChainWithOneBlockHasNoEdges);

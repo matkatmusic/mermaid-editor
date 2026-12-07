@@ -16,18 +16,15 @@ function createFakeDom() {
     };
 }
 
-function mockModulesWithFakeValues(fakeDom: ReturnType<typeof createFakeDom>, filteredRouteView: unknown, loadedPath: string | null, neighbourDigits: number[] | null) {
+function installModuleMocksWithFakeValues(fakeDom: ReturnType<typeof createFakeDom>, filteredRouteView: unknown, loadedPath: string | null, neighbourDigits: number[] | null) {
     function createDomModule() {
         return fakeDom;
     }
     function createStateModule() {
         return { state: { filteredRouteView, loadedPath, functionsOnly: false } };
     }
-    function findFakeNeighbourDigits() {
-        return neighbourDigits;
-    }
     function createNeighbourDigitsModule() {
-        return { findNeighbourDigits: findFakeNeighbourDigits };
+        return { findNeighbourDigits: () => neighbourDigits };
     }
     mock.module("../../app/dom.ts", createDomModule);
     mock.module("../../app/state.ts", createStateModule);
@@ -36,7 +33,7 @@ function mockModulesWithFakeValues(fakeDom: ReturnType<typeof createFakeDom>, fi
 
 async function loadFilteredRouteViewControlsWithFakeDom(filteredRouteView: unknown, loadedPath: string | null, neighbourDigits: number[] | null) {
     const fakeDom = createFakeDom();
-    mockModulesWithFakeValues(fakeDom, filteredRouteView, loadedPath, neighbourDigits);
+    installModuleMocksWithFakeValues(fakeDom, filteredRouteView, loadedPath, neighbourDigits);
     const { renderFilteredRouteViewControls, renderPathNumber } = await import(`./filteredRouteViewControls.ts?load=${crypto.randomUUID()}`);
     return { renderFilteredRouteViewControls, renderPathNumber, fakeDom };
 }

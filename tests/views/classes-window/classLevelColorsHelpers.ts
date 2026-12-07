@@ -2,8 +2,10 @@ import { SERVER_PORT } from "../../browserHarness.ts";
 import { executeExpression } from "../../cdp.ts";
 import { getEditorFixtureName } from "../../fixtures.ts";
 
-export const PLAIN_CLASS_LINE = '  classDef forwards fill:#c8f7c5,stroke:#6da26f';
-export const PICKED_CLASS_LINE = '  classDef forwards fill:#c8f7c5,stroke:#6da26f,level1:#000000,level5:#ffffff';
+// eslint-disable-next-line no-restricted-syntax -- classLevelColors.test.ts and classLevelColorsBlockFill.test.ts import this value by name and are outside this job
+export const PLAIN_CLASS_LINE ='  classDef forwards fill:#c8f7c5,stroke:#6da26f';
+// eslint-disable-next-line no-restricted-syntax -- classLevelColorsBlockFill.test.ts imports this value by name and is outside this job
+export const PICKED_CLASS_LINE ='  classDef forwards fill:#c8f7c5,stroke:#6da26f,level1:#000000,level5:#ffffff';
 
 function buildBody(classLine: string) {
     return [

@@ -28,7 +28,7 @@ async function assertClickingAPhoneChoiceAddsItToThePhonePath() {
 }
 
 async function assertClickingUndoRemovesTheLastChoiceFromThePhonePath() {
-    // Scenario: a click on the undo button takes the last choice off the phone path.  Steps: click a choice, then click undo. The test before left its choice in the path.
+    // Scenario: a click on the undo button takes the last choice off the phone path.  Steps: click a choice, then click undo.  The test before left its choice in the path.
     await resetLoadedPhonePath();
     await triggerFirstPhoneChoiceClick();
     await triggerPhoneUndoClick();

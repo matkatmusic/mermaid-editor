@@ -4,16 +4,16 @@ export type HoverModule = typeof import("./viewportMenuHover.ts");
 
 export class HoverFakes {
     private static instance: HoverFakes | null = null;
-    nodeElements: FakeNodeElement[] = [];
-    actionMenuPicture = { hidden: false, innerHTML: "", style: { left: "", top: "" } };
-    menuBox = { left: 100, right: 200 };
-    buttonBox = { top: 50 };
-    changedBlockIds: string[] = [];
-    hoverModule: HoverModule | null = null;
+    public nodeElements: FakeNodeElement[] = [];
+    public actionMenuPicture = { hidden: false, innerHTML: "", style: { left: "", top: "" } };
+    public menuBox = { left: 100, right: 200 };
+    public buttonBox = { top: 50 };
+    public changedBlockIds: string[] = [];
+    public hoverModule: HoverModule | null = null;
 
     private constructor() {}
 
-    static getInstance(): HoverFakes {
+    public static getInstance(): HoverFakes {
         if (HoverFakes.instance === null) {
             HoverFakes.instance = new HoverFakes();
         }
@@ -49,14 +49,15 @@ function getFakeMenuItems() {
     return [{ action: "fakeAction", buildSourceAfter: buildFakeSourceAfter }];
 }
 
-function queryFakeNodeElements(selector: string): FakeNodeElement[] {
+function findFakeNodeElements(selector: string): FakeNodeElement[] {
     const fakes = HoverFakes.getInstance();
     if (selector === "g.node") {
         return fakes.nodeElements;
     }
     const dimmedNodeElements: FakeNodeElement[] = [];
     for (const nodeEl of fakes.nodeElements) {
-        if (nodeEl.classes.has("menu-dimmed")) {
+        const isDimmed = nodeEl.classes.has("menu-dimmed");
+        if (isDimmed) {
             dimmedNodeElements.push(nodeEl);
         }
     }
@@ -68,7 +69,7 @@ export function createFakeDomModule() {
     return {
         actionMenuPicture: fakes.actionMenuPicture,
         viewportMenu: { getBoundingClientRect: getFakeMenuBox },
-        diagramBox: { querySelectorAll: queryFakeNodeElements },
+        diagramBox: { querySelectorAll: findFakeNodeElements },
     };
 }
 

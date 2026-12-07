@@ -3,10 +3,10 @@ import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../../browserHarness.ts";
 import { executeExpression, waitForExpression } from "../../cdp.ts";
 import { openEditorDrawer } from "../../editorHelpers.ts";
-import { LONG_WALK, LOOPING_SIDE_PATH, ONE_SIDE_PATH, READABLE_CONTRAST, listPhoneItems, openWalk, dispatchClickOnSideButtonAndWaitForRemoval } from "./phoneSidePathsHelpers.ts";
+import { getLongWalk, getLoopingSidePath, getOneSidePath, getReadableContrast, listPhoneItems, openWalk, dispatchClickOnSideButtonAndWaitForRemoval } from "./phoneSidePathsHelpers.ts";
 
 async function test_assertTapOnSideNodeSelectsItAndStartsPhoneWalkThere(): Promise<void> {
-    await openWalk(ONE_SIDE_PATH);
+    await openWalk(getOneSidePath());
     await dispatchClickOnSideButtonAndWaitForRemoval("(2)");
     const undoStepsBefore = await executeExpression("editorHistory.length");
     await executeExpression("document.querySelector('#phoneDiagram [data-node-id=B_SIDE1]').click()");
@@ -16,13 +16,13 @@ async function test_assertTapOnSideNodeSelectsItAndStartsPhoneWalkThere(): Promi
 }
 
 async function test_assertLoopInSidePathShowsEachNodeOneTime(): Promise<void> {
-    await openWalk(LOOPING_SIDE_PATH);
+    await openWalk(getLoopingSidePath());
     await dispatchClickOnSideButtonAndWaitForRemoval("(4)");
     assert.deepEqual(await listPhoneItems(), ["B_A", "Q_CHOICE_LOOP_AGAIN", "B_LOOP", "Q_LOOP", "Q_CHOICE_LOOP_DONE", "hide", "B_B"]);
 }
 
 async function test_assertBadgeTapKeepsPhoneScrollPlace(): Promise<void> {
-    await openWalk(LONG_WALK);
+    await openWalk(getLongWalk());
     assert.ok(await executeExpression("document.getElementById('phoneHistory').scrollHeight > document.getElementById('phoneHistory').clientHeight"));
     await executeExpression("document.getElementById('phoneHistory').scrollTop = 0");
     await dispatchClickOnSideButtonAndWaitForRemoval("(1)");
@@ -30,7 +30,7 @@ async function test_assertBadgeTapKeepsPhoneScrollPlace(): Promise<void> {
 }
 
 async function test_assertSidePathBadgeIsEasyToReadInSetting(isDark: boolean): Promise<void> {
-    await openWalk(ONE_SIDE_PATH);
+    await openWalk(getOneSidePath());
     const contrast = await executeExpression<number>(`(() => {
         document.body.classList.toggle('dark', ${isDark});
         const style = getComputedStyle(document.querySelector('#phoneDiagram [data-open-toggle]'));
@@ -42,7 +42,7 @@ async function test_assertSidePathBadgeIsEasyToReadInSetting(isDark: boolean): P
         const levels = [luminance(style.color), luminance(style.backgroundColor)].sort((a, b) => b - a);
         return (levels[0] + 0.05) / (levels[1] + 0.05);
     })()`);
-    assert.ok(contrast >= READABLE_CONTRAST, `contrast ${contrast}`);
+    assert.ok(contrast >= getReadableContrast(), `contrast ${contrast}`);
 }
 
 async function test_assertSidePathBadgeIsEasyToReadInDarkSetting(): Promise<void> {

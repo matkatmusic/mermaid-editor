@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { registerBrowserHooks } from "./browserHarness.ts";
 import { executeExpression, waitForExpression } from "./cdp.ts";
 import { dispatchMouseClickOnNode } from "./realInput.ts";
-import { ACTION_MENU_SOURCE, ADD_BLOCKS, loadSourceIntoEditor } from "./views/main-diagram/actionMenuSourceHelpers.ts";
+import { getActionMenuSource, getAddBlocks, loadSourceIntoEditor } from "./views/main-diagram/actionMenuSourceHelpers.ts";
 import {
     dispatchClickOnActionMenuItemByText,
     dispatchClickOnActionMenuItemByAction,
@@ -22,28 +22,28 @@ import {
 
 async function assertRightClickOnBlockOpensMenu() {
     // Right-click the block B_TWO and read the menu items.
-    await loadSourceIntoEditor(ACTION_MENU_SOURCE);
+    await loadSourceIntoEditor(getActionMenuSource());
     await triggerRightClickOnNodeWithMouse("B_TWO");
     assert.ok((await readActionMenuTexts()).includes("Remove and disconnect"));
 }
 
 async function assertRightClickOnEmptySpaceOpensMenuWithOnlyAddItems() {
     // Right-click empty space with no selection and read the menu items.
-    await loadSourceIntoEditor(ACTION_MENU_SOURCE);
+    await loadSourceIntoEditor(getActionMenuSource());
     await triggerRightClickOnEmptySpaceWithMouse();
-    assert.deepEqual(await readActionMenuTexts(), ADD_BLOCKS);
+    assert.deepEqual(await readActionMenuTexts(), getAddBlocks());
 }
 
 async function assertFirstSelectedNodeIdIsClickedBlock() {
     // Click the block B_ONE, then read the first selected block.
-    await loadSourceIntoEditor(ACTION_MENU_SOURCE);
+    await loadSourceIntoEditor(getActionMenuSource());
     await dispatchMouseClickOnNode("B_ONE");
     assert.equal(await readFirstSelectedNodeId(), "B_ONE");
 }
 
 async function assertOpeningMenuOnSelectionKeepsSelection() {
     // Click the block B_TWO, open the menu on the selection, and read the first selected block.
-    await loadSourceIntoEditor(ACTION_MENU_SOURCE);
+    await loadSourceIntoEditor(getActionMenuSource());
     await dispatchMouseClickOnNode("B_TWO");
     await openActionMenuOnSelection();
     assert.equal(await readFirstSelectedNodeId(), "B_TWO");
@@ -51,7 +51,7 @@ async function assertOpeningMenuOnSelectionKeepsSelection() {
 
 async function assertClosingMenuLeavesNoVisibleItem() {
     // Open the menu on B_TWO, close it, and read whether the menu is hidden.
-    await loadSourceIntoEditor(ACTION_MENU_SOURCE);
+    await loadSourceIntoEditor(getActionMenuSource());
     await triggerRightClickOnNodeWithMouse("B_TWO");
     await closeActionMenu();
     assert.equal(await executeExpression<boolean>("document.getElementById('viewportMenu').hidden"), true);
@@ -59,7 +59,7 @@ async function assertClosingMenuLeavesNoVisibleItem() {
 
 async function assertClickingMenuItemByTextRunsItsEdit() {
     // Open the menu on B_TWO, click Insert Block After, and read the source.
-    await loadSourceIntoEditor(ACTION_MENU_SOURCE);
+    await loadSourceIntoEditor(getActionMenuSource());
     await triggerRightClickOnNodeWithMouse("B_TWO");
     await dispatchClickOnActionMenuItemByText("Insert Block After");
     assert.ok((await executeExpression<string>("codeBox.value")).includes("B_TWO --> B_NEW"));
@@ -67,7 +67,7 @@ async function assertClickingMenuItemByTextRunsItsEdit() {
 
 async function assertClickingMenuItemByActionKeyRunsItsEdit() {
     // Open the menu on B_TWO, click the insert-static-after item, and read the source.
-    await loadSourceIntoEditor(ACTION_MENU_SOURCE);
+    await loadSourceIntoEditor(getActionMenuSource());
     await triggerRightClickOnNodeWithMouse("B_TWO");
     await dispatchClickOnActionMenuItemByAction("insert-static-after");
     assert.ok((await executeExpression<string>("codeBox.value")).includes("B_TWO --> B_NEW"));
@@ -75,7 +75,7 @@ async function assertClickingMenuItemByActionKeyRunsItsEdit() {
 
 async function assertHoveringMenuItemShowsPictureBox() {
     // Open the menu on B_TWO, hover the insert-static-after item, and read whether the picture box is shown.
-    await loadSourceIntoEditor(ACTION_MENU_SOURCE);
+    await loadSourceIntoEditor(getActionMenuSource());
     await triggerRightClickOnNodeWithMouse("B_TWO");
     await moveMouseOntoActionMenuItem("insert-static-after");
     await waitForExpression("!document.getElementById('actionMenuPicture').hidden");
@@ -83,28 +83,28 @@ async function assertHoveringMenuItemShowsPictureBox() {
 
 async function assertItemStateOfMissingActionIsNull() {
     // Open the menu on B_TWO and read the state of an action key that no item has.
-    await loadSourceIntoEditor(ACTION_MENU_SOURCE);
+    await loadSourceIntoEditor(getActionMenuSource());
     await triggerRightClickOnNodeWithMouse("B_TWO");
     assert.equal(await readActionMenuItemState("no-such-action"), null);
 }
 
 async function assertItemInMenuOfStaticBlockIsShown() {
     // Select the block B_TWO and ask whether the insert-static-after item is shown.
-    await loadSourceIntoEditor(ACTION_MENU_SOURCE);
+    await loadSourceIntoEditor(getActionMenuSource());
     await dispatchMouseClickOnNode("B_TWO");
     assert.equal(await isActionMenuItemShown("insert-static-after"), true);
 }
 
 async function assertItemInMenuOfStaticBlockIsNotGreyInNormalView() {
     // Select the block B_TWO and ask whether the insert-static-after item is grey.
-    await loadSourceIntoEditor(ACTION_MENU_SOURCE);
+    await loadSourceIntoEditor(getActionMenuSource());
     await dispatchMouseClickOnNode("B_TWO");
     assert.equal(await isActionMenuItemDisabled("insert-static-after"), false);
 }
 
 async function assertMovingMouseAwayFromMenuKeepsMenuOpen() {
     // Open the menu on B_TWO, move the mouse to the corner, and read the menu items.
-    await loadSourceIntoEditor(ACTION_MENU_SOURCE);
+    await loadSourceIntoEditor(getActionMenuSource());
     await triggerRightClickOnNodeWithMouse("B_TWO");
     await moveMouseAwayFromActionMenu();
     assert.ok((await readActionMenuTexts()).length > 0);

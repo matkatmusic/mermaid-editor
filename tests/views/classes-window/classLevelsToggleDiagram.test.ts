@@ -4,12 +4,12 @@ import { registerBrowserHooks } from "../../browserHarness.ts";
 import { executeExpression, waitForExpression } from "../../cdp.ts";
 import { openEditorDrawer } from "../../editorHelpers.ts";
 import {
-    OFF_PINK_LINE, PICKED_OFF_PINK_LINE,
+    getOffPinkLine, getPickedOffPinkLine,
     openDiagram, openClassesWindow, toggleClassLevelsCheckbox, readLook,
 } from "./classLevelsToggleHelpers.ts";
 
 async function assertOffBlockHasClassFillThinBorderAndNoBadge() {
-    await openDiagram(OFF_PINK_LINE);
+    await openDiagram(getOffPinkLine());
     const levelBlock = await readLook('B_PINK_THREE');
     assert.deepEqual(levelBlock, await readLook('B_PINK_NONE'));
     assert.equal(levelBlock.fill, 'rgb(248, 200, 200)');
@@ -18,7 +18,7 @@ async function assertOffBlockHasClassFillThinBorderAndNoBadge() {
 }
 
 async function assertEachBlockOfOffClassHasPickedLevelFill() {
-    await openDiagram(PICKED_OFF_PINK_LINE);
+    await openDiagram(getPickedOffPinkLine());
     for (const id of ['B_PINK_THREE', 'B_PINK_NONE']) {
         const look = await readLook(id);
         assert.equal(look.fill, 'rgb(0, 0, 0)');
@@ -29,19 +29,19 @@ async function assertEachBlockOfOffClassHasPickedLevelFill() {
 }
 
 async function assertOffClassLeavesMarksOfOnClass() {
-    await openDiagram(OFF_PINK_LINE);
+    await openDiagram(getOffPinkLine());
     assert.equal((await readLook('B_BLUE_THREE')).badgeText, '⇧3');
 }
 
 async function assertToggleOnBringsLevelMarksBack() {
-    await openClassesWindow(OFF_PINK_LINE);
+    await openClassesWindow(getOffPinkLine());
     await toggleClassLevelsCheckbox('pink');
     await waitForExpression("!!document.querySelector('#diagram [id*=\"flowchart-B_PINK_THREE-\"] .level-badge')");
     assert.equal((await readLook('B_PINK_THREE')).strokeWidth, 4);
 }
 
 async function assertLevelsToggleLeavesNoUnknownStyleOnDrawnBlock() {
-    await openDiagram(OFF_PINK_LINE);
+    await openDiagram(getOffPinkLine());
     assert.equal(await executeExpression("[...document.querySelectorAll('#diagram style')].some((style) => /levels/.test(style.textContent))"), false);
     assert.doesNotMatch(await executeExpression<string>("document.querySelector('#diagram [id*=\"flowchart-B_PINK_NONE-\"] rect').getAttribute('style')"), /levels/);
     assert.deepEqual(await executeExpression('window.pageErrorTexts'), []);

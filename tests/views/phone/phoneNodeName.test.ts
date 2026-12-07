@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../../browserHarness.ts";
 import { executeExpression } from "../../cdp.ts";
 import { openEditorDrawer } from "../../editorHelpers.ts";
-import { LONG_NAME, OLD_BLOCK_HEIGHTS, SHOWN_BLOCKS, openNodeNamesDiagram, openSidePath } from "./phoneNodeNameHelpers.ts";
+import { getLongName, getOldBlockHeights, getShownBlocksSelector, openNodeNamesDiagram, openSidePath } from "./phoneNodeNameHelpers.ts";
 
 function buildBlockLookupScript() {
     return `
@@ -31,13 +31,13 @@ function buildFaultChecksScript() {
 }
 
 function buildNameFaultsExpression() {
-    return `[...document.querySelectorAll('${SHOWN_BLOCKS}')].flatMap((block) => {${buildBlockLookupScript()}${buildFaultChecksScript()}
+    return `[...document.querySelectorAll('${getShownBlocksSelector()}')].flatMap((block) => {${buildBlockLookupScript()}${buildFaultChecksScript()}
     })`;
 }
 
 function buildLongNameExpression() {
     return `(() => {
-        const block = document.querySelector('#phoneDiagram [data-node-id="${LONG_NAME}"]');
+        const block = document.querySelector('#phoneDiagram [data-node-id="${getLongName()}"]');
         const id = block.querySelector('.phone-node-id');
         const button = block.querySelector('.phone-copy-name');
         return { isCut: id.scrollWidth > id.clientWidth, overflow: getComputedStyle(id).textOverflow, isInside: button.getBoundingClientRect().right <= block.getBoundingClientRect().right };
@@ -49,16 +49,16 @@ async function assertEachPhoneBlockShowsItsNodeNameAndACopyButtonAtTheTopLeftAbo
     await openSidePath();
     const faults = await executeExpression<string[]>(buildNameFaultsExpression());
     assert.deepEqual(faults, []);
-    assert.equal(await executeExpression(`document.querySelectorAll('${SHOWN_BLOCKS}').length`), 4);
+    assert.equal(await executeExpression(`document.querySelectorAll('${getShownBlocksSelector()}').length`), 4);
     assert.equal(await executeExpression("document.querySelectorAll('#phoneDiagram .phone-choice .phone-copy-name').length"), 0);
 }
 
 async function assertABlockWithEnoughSpaceAboveItsTextKeepsItsHeight() {
     await openNodeNamesDiagram();
-    const heights = await executeExpression<[string, number][]>(`[...document.querySelectorAll('${SHOWN_BLOCKS}')].map((block) => [block.dataset.nodeId, block.getBoundingClientRect().height])`);
+    const heights = await executeExpression<[string, number][]>(`[...document.querySelectorAll('${getShownBlocksSelector()}')].map((block) => [block.dataset.nodeId, block.getBoundingClientRect().height])`);
     assert.equal(heights.length, 3);
     for (const [id, height] of heights) {
-        const isHeightUnchanged = Math.abs(height - OLD_BLOCK_HEIGHTS[id]) <= 1;
+        const isHeightUnchanged = Math.abs(height - getOldBlockHeights()[id]) <= 1;
         assert.ok(isHeightUnchanged, `${id} is ${height} high`);
     }
 }

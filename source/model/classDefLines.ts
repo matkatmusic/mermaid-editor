@@ -1,4 +1,4 @@
-import { CLASSDEF_LINE_RE, CLASS_LINE_RE, isCommented } from './classLines.ts';
+import { getClassDefLinePattern, getClassLinePattern, isCommented } from './classLines.ts';
 
 function isClassNameList(names: string[]) {
     if (names.length < 2)
@@ -15,7 +15,7 @@ function isClassNameList(names: string[]) {
 export function buildSourceWithOneClassPerClassDef(source: string) {
     const result: string[] = [];
     for (const line of source.split('\n')) {
-        const match = line.match(CLASSDEF_LINE_RE);
+        const match = line.match(getClassDefLinePattern());
         const names = match?.[2].split(',') ?? [];
         // An empty name ("a, b") is not a list: the line stays and the drawer shows its error.
         const isNameList = isClassNameList(names);
@@ -35,7 +35,7 @@ function getLastClassDefLineIndex(lines: string[]) {
         const isLineCommented = isCommented(lines[i]);
         if (isLineCommented)
             continue;
-        const isClassDefLine = CLASSDEF_LINE_RE.test(lines[i]);
+        const isClassDefLine = getClassDefLinePattern().test(lines[i]);
         if (isClassDefLine)
             lastClassDefLineIndex = i;
     }
@@ -57,11 +57,11 @@ function getLineWithRenamedClass(line: string, oldName: string, newName: string)
     const isLineCommented = isCommented(line);
     if (isLineCommented)
         return line;
-    const classDefMatch = line.match(CLASSDEF_LINE_RE);
+    const classDefMatch = line.match(getClassDefLinePattern());
     const isRenamedDef = classDefMatch?.[2] === oldName;
     if (isRenamedDef)
         return `${classDefMatch![1]}classDef ${newName} ${classDefMatch![3]}`;
-    const classMatch = line.match(CLASS_LINE_RE);
+    const classMatch = line.match(getClassLinePattern());
     const isRenamedAssignment = classMatch?.[3] === oldName;
     if (isRenamedAssignment)
         return `${classMatch![1]}class ${classMatch![2]} ${newName}`;
@@ -79,7 +79,7 @@ export function buildSourceWithDeletedClass(source: string, name: string) {
     const result: string[] = [];
     for (const line of source.split('\n')) {
         const isLineCommented = isCommented(line);
-        const match = line.match(CLASSDEF_LINE_RE);
+        const match = line.match(getClassDefLinePattern());
         const isOtherClass = match?.[2] !== name;
         const isUnrelated = isLineCommented || isOtherClass;
         if (isUnrelated)

@@ -28,13 +28,13 @@ class FakeResizeObserver {
 class MinimapTestHarness {
     private static instance: Promise<MinimapTestHarness> | null = null;
 
-    readonly fakeElementsById: Record<string, FakeElement> = {};
-    readonly fakeOutputBox = new FakeElement();
-    minimapModule: typeof import("./minimap.ts") | null = null;
+    public readonly fakeElementsById: Record<string, FakeElement> = {};
+    public readonly fakeOutputBox = new FakeElement();
+    public minimapModule: typeof import("./minimap.ts") | null = null;
 
     private constructor() {}
 
-    static getInstance(): Promise<MinimapTestHarness> {
+    public static getInstance(): Promise<MinimapTestHarness> {
         if (MinimapTestHarness.instance === null) {
             MinimapTestHarness.instance = MinimapTestHarness.createHarness();
         }
@@ -57,7 +57,7 @@ class MinimapTestHarness {
         return harness;
     }
 
-    resetFakeMinimapPage(): FakeElement {
+    public resetFakeMinimapPage(): FakeElement {
         for (const id of ["minimap", "minimapDrawing", "minimapShapes", "minimapView", "minimapBtn"]) {
             this.fakeElementsById[id] = new FakeElement();
         }
@@ -77,7 +77,7 @@ async function assertRenderMinimapInstallsTheButtonClickListenerOnlyOnce() {
 }
 
 async function assertClickOnMinimapButtonOpensTheMapAndSecondClickClosesIt() {
-    // Scenario: the button toggles the map and keeps its pressed state in step.  A fresh page has a closed minimap and the first draw installs the click listener.
+    // Scenario: the button toggles the map and keeps its pressed state in step.  A fresh page has a closed minimap.  The first draw installs the click listener.
     const harness = await MinimapTestHarness.getInstance();
     const button = harness.resetFakeMinimapPage();
     const minimap = harness.fakeElementsById["minimap"];

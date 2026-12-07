@@ -63,7 +63,7 @@ async function loadHeadsModule(isEndPointVisible: boolean) {
 }
 
 async function test_updateOffscreenArrowHeads_adds_one_head_after_a_path_whose_end_is_off_screen() {
-    // Scenario: an old head is removed, and a path with an off-screen end gets one new head.  load the module with the path end point off screen.
+    // Scenario: an old head is removed, and a path with an off-screen end gets one new head.  Load the module with the path end point off screen.
     const { heads, fakeHeadsDom } = await loadHeadsModule(false);
     // update the heads.
     heads.updateOffscreenArrowHeads();
@@ -74,7 +74,7 @@ async function test_updateOffscreenArrowHeads_adds_one_head_after_a_path_whose_e
 test("test_updateOffscreenArrowHeads_adds_one_head_after_a_path_whose_end_is_off_screen", test_updateOffscreenArrowHeads_adds_one_head_after_a_path_whose_end_is_off_screen);
 
 async function test_updateOffscreenArrowHeads_adds_no_head_when_the_path_end_is_visible() {
-    // Scenario: a path whose end point is on screen gets no extra head.  load the module with the path end point on screen.
+    // Scenario: a path whose end point is on screen gets no extra head.  Load the module with the path end point on screen.
     const { heads, fakeHeadsDom } = await loadHeadsModule(true);
     // update the heads.
     heads.updateOffscreenArrowHeads();

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../../browserHarness.ts";
 import { executeExpression } from "../../cdp.ts";
 import { openEditorDrawer } from "../../editorHelpers.ts";
-import { countFindPanels, FIND_PANEL, openFindPanelFromSource, resetEditorForFindTest, fillFindField } from "./sourceFindHelpers.ts";
+import { countFindPanels, getFindPanelSelector, openFindPanelFromSource, resetEditorForFindTest, fillFindField } from "./sourceFindHelpers.ts";
 
 async function assertStartFindTestLoadsTheTwoBlocksAndShowsNoFindPanel() {
     // Step: start a find test.
@@ -23,7 +23,7 @@ async function assertFillFindFieldKeepsTheTypedTextInTheSearchField() {
     await resetEditorForFindTest();
     await openFindPanelFromSource();
     await fillFindField("search", "Old label");
-    assert.equal(await executeExpression(`document.querySelector('${FIND_PANEL} input[name=search]').value`), "Old label");
+    assert.equal(await executeExpression(`document.querySelector('${getFindPanelSelector()} input[name=search]').value`), "Old label");
 }
 
 function main() {

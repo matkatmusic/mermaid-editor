@@ -7,7 +7,7 @@ import { KeyName, Modifier, dispatchMouseClickOnNode } from "../../realInput.ts"
 import { triggerInspectorAction } from "../../inspectorHelpers.ts";
 import { closeActionMenu, openActionMenuOnSelection, readActionMenuTexts } from "../../actionMenuHelpers.ts";
 
-export function getDiagramText() {
+function getDiagramBlockLines() {
     return [
         'flowchart TD',
         '  B_TOP["Top"]',
@@ -18,13 +18,22 @@ export function getDiagramText() {
         '  Q_CHOICE_ASK_NO["No"]',
         '  B_AFTER_YES["After yes"]',
         '  B_AFTER_NO["After no"]',
+    ];
+}
+
+function getDiagramArrowLines() {
+    return [
         '  B_TOP --> B_MIDDLE --> B_END',
         '  B_END --> Q_ASK',
         '  Q_ASK --> Q_CHOICE_ASK_YES',
         '  Q_ASK --> Q_CHOICE_ASK_NO',
         '  Q_CHOICE_ASK_YES --> B_AFTER_YES',
         '  Q_CHOICE_ASK_NO -- "later" --> B_AFTER_NO',
-    ].join('\n');
+    ];
+}
+
+export function getDiagramText() {
+    return [...getDiagramBlockLines(), ...getDiagramArrowLines()].join('\n');
 }
 
 export function getAllArrows() {

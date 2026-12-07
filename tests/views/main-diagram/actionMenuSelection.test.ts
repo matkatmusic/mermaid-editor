@@ -3,10 +3,10 @@ import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../../browserHarness.ts";
 import { dispatchMouseClickOnNode, Modifier } from "../../realInput.ts";
 import { readActionMenuTexts, triggerRightClickOnEmptySpaceWithMouse, triggerRightClickOnNodeWithMouse } from "../../actionMenuHelpers.ts";
-import { ACTION_MENU_SOURCE, readSelectedIds, loadSourceIntoEditor } from "./actionMenuSourceHelpers.ts";
+import { getActionMenuSource, readSelectedIds, loadSourceIntoEditor } from "./actionMenuSourceHelpers.ts";
 
 async function assertMenuHidesRemoveItemsWhenAChoiceIsOneOfTheSelectedBlocks() {
-    await loadSourceIntoEditor(ACTION_MENU_SOURCE);
+    await loadSourceIntoEditor(getActionMenuSource());
     await dispatchMouseClickOnNode("B_THREE");
     await dispatchMouseClickOnNode("Q_CHOICE_ASK_YES", Modifier.Meta);
     await triggerRightClickOnNodeWithMouse("B_THREE");
@@ -16,14 +16,14 @@ async function assertMenuHidesRemoveItemsWhenAChoiceIsOneOfTheSelectedBlocks() {
 }
 
 async function assertRightClickOnUnselectedBlockSelectsThatBlock() {
-    await loadSourceIntoEditor(ACTION_MENU_SOURCE);
+    await loadSourceIntoEditor(getActionMenuSource());
     await dispatchMouseClickOnNode("B_ONE");
     await triggerRightClickOnNodeWithMouse("B_THREE");
     assert.deepEqual(await readSelectedIds(), ["B_THREE"]);
 }
 
 async function assertRightClickOnOneOfSeveralSelectedBlocksKeepsTheSelection() {
-    await loadSourceIntoEditor(ACTION_MENU_SOURCE);
+    await loadSourceIntoEditor(getActionMenuSource());
     await dispatchMouseClickOnNode("B_ONE");
     await dispatchMouseClickOnNode("B_THREE", Modifier.Meta);
     await triggerRightClickOnNodeWithMouse("B_ONE");
@@ -31,7 +31,7 @@ async function assertRightClickOnOneOfSeveralSelectedBlocksKeepsTheSelection() {
 }
 
 async function assertRightClickOnEmptySpaceKeepsTheSelection() {
-    await loadSourceIntoEditor(ACTION_MENU_SOURCE);
+    await loadSourceIntoEditor(getActionMenuSource());
     await dispatchMouseClickOnNode("B_ONE");
     await triggerRightClickOnEmptySpaceWithMouse();
     assert.deepEqual(await readSelectedIds(), ["B_ONE"]);

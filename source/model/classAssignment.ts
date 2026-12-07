@@ -1,4 +1,4 @@
-import { CLASS_LINE_RE, isCommented } from './classLines.ts';
+import { getClassLinePattern, isCommented } from './classLines.ts';
 import { buildLineWithoutClassMarks } from './classMarks.ts';
 
 function listIdsExcept(ids: string[], nodeId: string) {
@@ -15,7 +15,7 @@ function buildLineWithoutNodeId(line: string, nodeId: string) {
     const isLineCommented = isCommented(line);
     if (isLineCommented)
         return line;
-    const match = line.match(CLASS_LINE_RE);
+    const match = line.match(getClassLinePattern());
     if (!match)
         return line;
     const ids = match[2].split(',');
@@ -49,7 +49,7 @@ function matchActiveClassLine(line: string) {
     const isLineCommented = isCommented(line);
     if (isLineCommented)
         return null;
-    return line.match(CLASS_LINE_RE);
+    return line.match(getClassLinePattern());
 }
 
 function updateClassLinesOfName(lines: string[], nodeId: string, className: string) {

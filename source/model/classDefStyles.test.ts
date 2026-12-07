@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { buildSourceWithClassColors, buildSourceWithClassLevelColor, buildSourceWithClassLevelsToggle, buildSourceWithoutClassLevelKeys } from "./classDefStyles.ts";
-import { LevelColorKey, parseClassDefs } from "./classLines.ts";
+import { getLevelColorKeys, parseClassDefs } from "./classLines.ts";
 
 function getClassLine(): string {
     return '  classDef pink fill:#f8c8c8,stroke:#c62828';
@@ -40,18 +40,18 @@ function assertTheDrawingTextHasNoLevelsToggle(): void {
 
 function assertAPickedLevelColorGoesOnTheClassLine(): void {
     const classLine = getClassLine();
-    assert.equal(buildSourceWithClassLevelColor(classLine, 'pink', LevelColorKey.Lowest, '#000000'), `${classLine},level1:#000000`);
+    assert.equal(buildSourceWithClassLevelColor(classLine, 'pink', getLevelColorKeys().Lowest, '#000000'), `${classLine},level1:#000000`);
 }
 
 function assertASecondPickReplacesTheLevelColor(): void {
     const classLine = getClassLine();
-    assert.equal(buildSourceWithClassLevelColor(`${classLine},level5:#111111`, 'pink', LevelColorKey.Highest, '#222222'), `${classLine},level5:#222222`);
+    assert.equal(buildSourceWithClassLevelColor(`${classLine},level5:#111111`, 'pink', getLevelColorKeys().Highest, '#222222'), `${classLine},level5:#222222`);
 }
 
 function assertAPickedLevelColorLeavesOtherClassesUnchanged(): void {
     const classLine = getClassLine();
     const source = `${classLine}\n  classDef blue fill:#0000ff`;
-    assert.equal(buildSourceWithClassLevelColor(source, 'pink', LevelColorKey.Lowest, '#000000'), `${classLine},level1:#000000\n  classDef blue fill:#0000ff`);
+    assert.equal(buildSourceWithClassLevelColor(source, 'pink', getLevelColorKeys().Lowest, '#000000'), `${classLine},level1:#000000\n  classDef blue fill:#0000ff`);
 }
 
 function assertParseClassDefsReadsTheLevelColors(): void {
@@ -69,7 +69,7 @@ function assertTheDrawingTextHasNoLevelColors(): void {
 
 function assertALevelColorEditKeepsBothFillValuesOfAClassLine(): void {
     const twoFillsLine = getTwoFillsLine();
-    assert.equal(buildSourceWithClassLevelColor(twoFillsLine, 'plain', LevelColorKey.Lowest, '#abcdef'), `${twoFillsLine},level1:#abcdef`);
+    assert.equal(buildSourceWithClassLevelColor(twoFillsLine, 'plain', getLevelColorKeys().Lowest, '#abcdef'), `${twoFillsLine},level1:#abcdef`);
 }
 
 function assertAColorEditChangesOnlyTheLastFillValueOfAClassLine(): void {

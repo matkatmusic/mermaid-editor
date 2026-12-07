@@ -24,35 +24,37 @@ import { registerFilteredRouteViewCopyCommandListeners } from '../actions/naviga
 import { registerSourceClickListeners } from '../actions/navigation/sourceClick.ts';
 
 // A module registers no listener from these functions by itself: the page entry calls each one once.
-const pageListenerRegistrations = [
-    installOffscreenArrowHeads,
-    registerNodeNameFormatListener,
-    registerDiagramSaveListeners,
-    registerDiagramLoadListeners,
-    registerOpenFileListeners,
-    registerInspectorPositionListeners,
-    registerWalkBackEvents,
-    installNodeDoubleClickListeners,
-    addNodeTextEventListeners,
-    addNodeNameEventListeners,
-    registerNodeNoteEvents,
-    registerPhoneChoiceEvents,
-    registerPhoneRowEvents,
-    initDecisionNavKeyListeners,
-    registerEditorEvents,
-    registerMultiNodeEvents,
-    registerViewportMenuListeners,
-    installPhoneResizeHandle,
-    initKeysPopup,
-    registerFilteredRouteViewListeners,
-    registerFilteredRouteViewClickListeners,
-    registerFilteredRouteViewCopyCommandListeners,
-    registerSourceClickListeners,
-    registerExportAllPathsListeners,
-];
+function listPageListenerRegistrations() {
+    return [
+        installOffscreenArrowHeads,
+        registerNodeNameFormatListener,
+        registerDiagramSaveListeners,
+        registerDiagramLoadListeners,
+        registerOpenFileListeners,
+        registerInspectorPositionListeners,
+        registerWalkBackEvents,
+        installNodeDoubleClickListeners,
+        addNodeTextEventListeners,
+        addNodeNameEventListeners,
+        registerNodeNoteEvents,
+        registerPhoneChoiceEvents,
+        registerPhoneRowEvents,
+        initDecisionNavKeyListeners,
+        registerEditorEvents,
+        registerMultiNodeEvents,
+        registerViewportMenuListeners,
+        installPhoneResizeHandle,
+        initKeysPopup,
+        registerFilteredRouteViewListeners,
+        registerFilteredRouteViewClickListeners,
+        registerFilteredRouteViewCopyCommandListeners,
+        registerSourceClickListeners,
+        registerExportAllPathsListeners,
+    ];
+}
 
 export function registerPageListeners() {
-    for (const register of pageListenerRegistrations) {
+    for (const register of listPageListenerRegistrations()) {
         register();
     }
 }

@@ -4,8 +4,6 @@ import { registerBrowserHooks } from "../../browserHarness.ts";
 import { executeExpression, waitForTwoFrames } from "../../cdp.ts";
 import { openEditorDrawer, resetEditorFixture } from "../../editorHelpers.ts";
 
-registerBrowserHooks(import.meta.url, openEditorDrawer);
-
 function getTestDiagram() {
     return [
         "flowchart TD",
@@ -58,15 +56,11 @@ async function assertCommentLineHasTheCommentColor() {
     await assertShownColors(["%% note"], "--tok-comment");
 }
 
-test("test_comment_line_has_the_comment_color", assertCommentLineHasTheCommentColor);
-
 async function assertPropsMarkerHasTheKeyWordColor() {
     // Scenario: ==props== inside a comment line is a key word.
     await writeSource(getTestDiagram());
     await assertShownColors(["==props=="], "--tok-keyword");
 }
-
-test("test_props_marker_has_the_key_word_color", assertPropsMarkerHasTheKeyWordColor);
 
 async function assertBlockNameHasTheBlockNameColor() {
     // Scenario: a word that is not a key word is a block name.
@@ -74,15 +68,11 @@ async function assertBlockNameHasTheBlockNameColor() {
     await assertShownColors(["B_B"], "--tok-block-name");
 }
 
-test("test_block_name_has_the_block_name_color", assertBlockNameHasTheBlockNameColor);
-
 async function assertBlockTextHasTheBlockTextColor() {
     // Scenario: quoted text and text between brackets are block text.
     await writeSource(getTestDiagram());
     await assertShownColors(["\"first block\"", "second"], "--tok-block-text");
 }
-
-test("test_block_text_has_the_block_text_color", assertBlockTextHasTheBlockTextColor);
 
 async function assertKeyWordsAndArrowMarksHaveTheKeyWordColor() {
     // Scenario: diagram words, arrow marks and | marks are key words.
@@ -90,23 +80,17 @@ async function assertKeyWordsAndArrowMarksHaveTheKeyWordColor() {
     await assertShownColors(["flowchart", "TD", "classDef", "class", "-->", "|"], "--tok-keyword");
 }
 
-test("test_key_words_and_arrow_marks_have_the_key_word_color", assertKeyWordsAndArrowMarksHaveTheKeyWordColor);
-
 async function assertChoiceWordHasTheBlockTextColor() {
     // Scenario: the word between | marks is block text.
     await writeSource(getTestDiagram());
     await assertShownColors(["yes"], "--tok-block-text");
 }
 
-test("test_choice_word_has_the_block_text_color", assertChoiceWordHasTheBlockTextColor);
-
 async function assertAddedDiagramWordsHaveTheKeyWordColor() {
     // Scenario: graph, direction and the direction names are key words.
     await writeSource("graph BT\n  subgraph S\n    direction RL\n  end\n  direction TB");
     await assertShownColors(["graph", "BT", "direction", "RL", "TB"], "--tok-keyword");
 }
-
-test("test_added_diagram_words_have_the_key_word_color", assertAddedDiagramWordsHaveTheKeyWordColor);
 
 async function assertStyleAndLinkStyleLinesColorOnlyTheKeyWordAndTheBlockName() {
     // Scenario: the style values keep the plain text color.
@@ -117,4 +101,18 @@ async function assertStyleAndLinkStyleLinesColorOnlyTheKeyWordAndTheBlockName() 
     assert.equal(coloredValues, 0);
 }
 
-test("test_style_and_link_style_lines_color_only_the_key_word_and_the_block_name", assertStyleAndLinkStyleLinesColorOnlyTheKeyWordAndTheBlockName);
+function main(): void {
+    registerBrowserHooks(import.meta.url, openEditorDrawer);
+    test("test_comment_line_has_the_comment_color", assertCommentLineHasTheCommentColor);
+    test("test_props_marker_has_the_key_word_color", assertPropsMarkerHasTheKeyWordColor);
+    test("test_block_name_has_the_block_name_color", assertBlockNameHasTheBlockNameColor);
+    test("test_block_text_has_the_block_text_color", assertBlockTextHasTheBlockTextColor);
+    test("test_key_words_and_arrow_marks_have_the_key_word_color", assertKeyWordsAndArrowMarksHaveTheKeyWordColor);
+    test("test_choice_word_has_the_block_text_color", assertChoiceWordHasTheBlockTextColor);
+    test("test_added_diagram_words_have_the_key_word_color", assertAddedDiagramWordsHaveTheKeyWordColor);
+    test("test_style_and_link_style_lines_color_only_the_key_word_and_the_block_name", assertStyleAndLinkStyleLinesColorOnlyTheKeyWordAndTheBlockName);
+}
+
+if (import.meta.main) {
+    main();
+}

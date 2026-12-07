@@ -6,25 +6,25 @@ function createFakeRow() {
 
 class FakeSubgraphInspectorDom {
     private static instance: FakeSubgraphInspectorDom | undefined;
-    readonly nodeInspector = createFakeRow();
-    readonly nodeKindRow = createFakeRow();
-    readonly nodeNotesRow = createFakeRow();
-    readonly nodeClassRow = createFakeRow();
-    readonly nodeLevelRow = createFakeRow();
-    readonly destinationRow = createFakeRow();
-    readonly nodeInspectorActions = createFakeRow();
-    readonly nodeInspectorRemovalPreview = createFakeRow();
-    readonly nodeInspectorControls = createFakeRow();
-    readonly nodeInspectorTitle = { textContent: "" };
-    readonly nodeInspectorDismissBtn = { textContent: "" };
-    readonly nodeNameInput = { value: "" };
-    readonly nodeTextInput = { value: "", style: { textAlign: "center" } };
-    readonly renderNameCheckCalls: unknown[] = [];
-    readonly renderClassPickerCalls: unknown[] = [];
+    public readonly nodeInspector = createFakeRow();
+    public readonly nodeKindRow = createFakeRow();
+    public readonly nodeNotesRow = createFakeRow();
+    public readonly nodeClassRow = createFakeRow();
+    public readonly nodeLevelRow = createFakeRow();
+    public readonly destinationRow = createFakeRow();
+    public readonly nodeInspectorActions = createFakeRow();
+    public readonly nodeInspectorRemovalPreview = createFakeRow();
+    public readonly nodeInspectorControls = createFakeRow();
+    public readonly nodeInspectorTitle = { textContent: "" };
+    public readonly nodeInspectorDismissBtn = { textContent: "" };
+    public readonly nodeNameInput = { value: "" };
+    public readonly nodeTextInput = { value: "", style: { textAlign: "center" } };
+    public readonly renderNameCheckCalls: unknown[] = [];
+    public readonly renderClassPickerCalls: unknown[] = [];
 
     private constructor() {}
 
-    static getInstance(): FakeSubgraphInspectorDom {
+    public static getInstance(): FakeSubgraphInspectorDom {
         if (FakeSubgraphInspectorDom.instance === undefined) {
             FakeSubgraphInspectorDom.instance = new FakeSubgraphInspectorDom();
         }
@@ -33,40 +33,25 @@ class FakeSubgraphInspectorDom {
 }
 
 function createFakeDomModule() {
-    const fakeDom = FakeSubgraphInspectorDom.getInstance();
-    return {
-        destinationRow: fakeDom.destinationRow,
-        nodeClassRow: fakeDom.nodeClassRow,
-        nodeInspector: fakeDom.nodeInspector,
-        nodeInspectorActions: fakeDom.nodeInspectorActions,
-        nodeInspectorControls: fakeDom.nodeInspectorControls,
-        nodeInspectorDismissBtn: fakeDom.nodeInspectorDismissBtn,
-        nodeInspectorRemovalPreview: fakeDom.nodeInspectorRemovalPreview,
-        nodeInspectorTitle: fakeDom.nodeInspectorTitle,
-        nodeKindRow: fakeDom.nodeKindRow,
-        nodeLevelRow: fakeDom.nodeLevelRow,
-        nodeNameInput: fakeDom.nodeNameInput,
-        nodeNotesRow: fakeDom.nodeNotesRow,
-        nodeTextInput: fakeDom.nodeTextInput,
-    };
+    return { ...FakeSubgraphInspectorDom.getInstance() };
 }
 
 function executeNothing() {}
 
-function recordRenderClassPickerCall(subgraph: unknown) {
+function storeRenderClassPickerCall(subgraph: unknown) {
     return FakeSubgraphInspectorDom.getInstance().renderClassPickerCalls.push(subgraph);
 }
 
-function recordRenderNameCheckCall(check: unknown) {
+function storeRenderNameCheckCall(check: unknown) {
     return FakeSubgraphInspectorDom.getInstance().renderNameCheckCalls.push(check);
 }
 
 function createFakeClassModule() {
-    return { renderClassPicker: recordRenderClassPickerCall };
+    return { renderClassPicker: storeRenderClassPickerCall };
 }
 
 function createFakeNameCheckModule() {
-    return { renderNameCheck: recordRenderNameCheckCall };
+    return { renderNameCheck: storeRenderNameCheckCall };
 }
 
 function createFakeFocusModule() {
@@ -94,9 +79,7 @@ async function assertRenderSubgraphInspectorShowsOnlyTheSubgraphRows() {
     // render the subgraph with a graph that holds it.
     subgraphInspector.renderSubgraphInspector(subgraph, { lines: ["subgraph SG_ONE [Title]", "end"], nodes: new Map() } as never);
     // the inspector, class row, and controls are visible.
-    expect(fakeDom.nodeInspector.hidden).toBe(false);
-    expect(fakeDom.nodeClassRow.hidden).toBe(false);
-    expect(fakeDom.nodeInspectorControls.hidden).toBe(false);
+    expect([fakeDom.nodeInspector.hidden, fakeDom.nodeClassRow.hidden, fakeDom.nodeInspectorControls.hidden]).toEqual([false, false, false]);
     // the kind, notes, level, destination, actions, and removal rows are hidden.
     expect(fakeDom.nodeKindRow.hidden).toBe(true);
     expect(fakeDom.nodeNotesRow.hidden).toBe(true);

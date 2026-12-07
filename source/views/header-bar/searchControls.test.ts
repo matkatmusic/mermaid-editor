@@ -4,16 +4,16 @@ import assert from "node:assert/strict";
 class SearchControlsTestHarness {
     private static instance: Promise<SearchControlsTestHarness> | null = null;
 
-    readonly fakeSearchInput = { value: "" };
-    readonly fakeSearchClearButton = { hidden: false };
-    readonly fakeSearchCounter = { hidden: false, textContent: "" };
-    readonly fakeSearchPreviousButton = { hidden: false };
-    readonly fakeSearchNextButton = { hidden: false };
-    searchControls: typeof import("./searchControls.ts") | null = null;
+    public readonly fakeSearchInput = { value: "" };
+    public readonly fakeSearchClearButton = { hidden: false };
+    public readonly fakeSearchCounter = { hidden: false, textContent: "" };
+    public readonly fakeSearchPreviousButton = { hidden: false };
+    public readonly fakeSearchNextButton = { hidden: false };
+    public searchControls: typeof import("./searchControls.ts") | null = null;
 
     private constructor() {}
 
-    static getInstance(): Promise<SearchControlsTestHarness> {
+    public static getInstance(): Promise<SearchControlsTestHarness> {
         if (SearchControlsTestHarness.instance === null) {
             SearchControlsTestHarness.instance = SearchControlsTestHarness.createHarness();
         }

@@ -4,7 +4,7 @@ import { registerBrowserHooks } from "../../browserHarness.ts";
 import { executeExpression } from "../../cdp.ts";
 import { openEditorDrawer, resetEditorFixture } from "../../editorHelpers.ts";
 import { getActionMenuPictures } from "../../../source/views/main-diagram/actionMenuPictures.ts";
-import { MENU_ACTION_KEYS } from "./actionMenuPicturesHelpers.ts";
+import { getMenuActionKeys } from "./actionMenuPicturesHelpers.ts";
 
 interface Marks {
     pinkBlocks: number;
@@ -64,7 +64,7 @@ function buildMarksOfEachPictureExpression(): string {
         document.body.append(host);
         const selectorByName = { pinkBlocks: '.pic-block.pic-pink', crosses: '.pic-cross', dashedArrows: '.pic-arrow.pic-dashed', diamonds: '.pic-diamond' };
         const marks = {};
-        for (const key of ${JSON.stringify(MENU_ACTION_KEYS)}) {
+        for (const key of ${JSON.stringify(getMenuActionKeys())}) {
             host.innerHTML = ${JSON.stringify(getActionMenuPictures())}[key] ?? '';
             marks[key] = {};
             for (const [name, selector] of Object.entries(selectorByName)) marks[key][name] = host.querySelectorAll(selector).length;

@@ -4,7 +4,7 @@ import { registerBrowserHooks } from "../../../tests/browserHarness.ts";
 import { executeExpression } from "../../../tests/cdp.ts";
 import { executeEditorAction, getNodeIds, openEditorDrawer, resetEditorFixture, selectEditorNode } from "../../../tests/editorHelpers.ts";
 
-async function test_a_closed_save_window_in_a_new_document_keeps_no_file_handle() {
+async function assertClosedSaveWindowInNewDocumentKeepsNoFileHandle() {
     // Scenario: a new document has no save target, and the user closes the Save As window.
     await resetEditorFixture();
     const nodeIds = await getNodeIds();
@@ -26,7 +26,7 @@ async function test_a_closed_save_window_in_a_new_document_keeps_no_file_handle(
 
 function main(): void {
     registerBrowserHooks(import.meta.url, openEditorDrawer);
-    test("test_a_closed_save_window_in_a_new_document_keeps_no_file_handle", test_a_closed_save_window_in_a_new_document_keeps_no_file_handle);
+    test("test_a_closed_save_window_in_a_new_document_keeps_no_file_handle", assertClosedSaveWindowInNewDocumentKeepsNoFileHandle);
 }
 
 if (import.meta.main) {

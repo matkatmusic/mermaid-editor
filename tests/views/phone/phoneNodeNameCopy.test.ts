@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../../browserHarness.ts";
 import { executeAndWaitForScrollEnd, executeExpression } from "../../cdp.ts";
 import { openEditorDrawer } from "../../editorHelpers.ts";
-import { LONG_NAME, selectYesAnswer, dispatchMouseClickOnElement, openNodeNamesDiagram } from "./phoneNodeNameHelpers.ts";
+import { getLongName, selectYesAnswer, dispatchMouseClickOnElement, openNodeNamesDiagram } from "./phoneNodeNameHelpers.ts";
 
 async function assertRealClickOnCopyButtonCopiesFullNodeNameAndChangesNothingElse() {
     await openNodeNamesDiagram();
@@ -14,8 +14,8 @@ async function assertRealClickOnCopyButtonCopiesFullNodeNameAndChangesNothingEls
     const readView = "JSON.stringify([selectedEditorNodeId, phonePath, codeBox.value, document.getElementById('phoneHistory').scrollTop, document.getElementById('phoneFooter').scrollTop, document.getElementById('output').scrollTop, document.querySelector('#phoneDiagram').innerHTML])";
     await executeExpression("document.getElementById('phoneHistory').scrollTop = 0");
     const viewBefore = await executeExpression(readView);
-    await dispatchMouseClickOnElement(`#phoneDiagram [data-copy-name="${LONG_NAME}"]`);
-    assert.deepEqual(await executeExpression("window.copied"), [LONG_NAME]);
+    await dispatchMouseClickOnElement(`#phoneDiagram [data-copy-name="${getLongName()}"]`);
+    assert.deepEqual(await executeExpression("window.copied"), [getLongName()]);
     assert.equal(await executeExpression(readView), viewBefore);
 }
 

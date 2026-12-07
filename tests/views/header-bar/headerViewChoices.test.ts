@@ -3,13 +3,13 @@ import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../../browserHarness.ts";
 import { executeExpression, waitForExpression } from "../../cdp.ts";
 import { dispatchNodeClick, resetEditorFixture } from "../../editorHelpers.ts";
-import { FIRST_VIEW_CHOICES, IS_PHONE_VISIBLE, openFileWithViewChoices, readFileText, readShownViewChoices, resetPageToDefaults, waitForTextInFile } from "./headerTweaksHelpers.ts";
+import { getFirstViewChoices, getIsPhoneVisibleExpression, openFileWithViewChoices, readFileText, readShownViewChoices, resetPageToDefaults, waitForTextInFile } from "./headerTweaksHelpers.ts";
 
 async function assertAFileWithoutTheViewKeysShowsThePhoneViewAndTheFirstFontSizes() {
     await resetPageToDefaults();
     await openFileWithViewChoices("view-choices-other.mmd", { phoneViewShown: false, drawerFontSizePx: 15, inspectorFontSizePx: 16 });
     await resetEditorFixture();
-    assert.equal(await readShownViewChoices(), FIRST_VIEW_CHOICES);
+    assert.equal(await readShownViewChoices(), getFirstViewChoices());
 }
 
 async function assertTwoFilesWithDifferentViewKeysEachShowTheirOwnValues() {
@@ -34,7 +34,7 @@ async function assertANewDiagramShowsThePhoneViewAndTheFirstFontSizes() {
     await resetPageToDefaults();
     await openFileWithViewChoices("view-choices-a.mmd", { phoneViewShown: false, drawerFontSizePx: 15, inspectorFontSizePx: 16 });
     await executeExpression("document.getElementById('newBtn').click()");
-    await waitForExpression(`${IS_PHONE_VISIBLE} && document.getElementById('drawerFontSizeSelect').value === '12' && document.getElementById('inspectorFontSizeSelect').value === '11'`);
+    await waitForExpression(`${getIsPhoneVisibleExpression()} && document.getElementById('drawerFontSizeSelect').value === '12' && document.getElementById('inspectorFontSizeSelect').value === '11'`);
 }
 
 function main() {

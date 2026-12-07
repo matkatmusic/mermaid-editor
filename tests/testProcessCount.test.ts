@@ -18,7 +18,7 @@ function createFirstPsLines(): string[] {
 }
 
 function test_countTestProcesses_counts_each_server_and_each_Chrome_main_process_once(): void {
-    // Step 1: give the function a fake ps sample with one server, one Chrome main process, three Chrome helpers, and one unrelated Chrome.
+    // Step 1: give the function a fake ps sample.  The sample has one server, one Chrome main process, three Chrome helpers, and one unrelated Chrome.
     const runnerProcessId = 100;
     const serverProcessId = 102;
     const chromeMainProcessId = 103;

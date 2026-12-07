@@ -5,15 +5,23 @@ import { dispatchClickWithMouse } from "../../filteredRouteViewHelpers.ts";
 import { dispatchMouseClickOnNode, Modifier } from "../../realInput.ts";
 import { triggerInspectorAction } from "../../inspectorHelpers.ts";
 
-export const NODES = [
-    "flowchart TD",
-    '  B_A["A"]',
-    '  B_B["B"]',
-    '  B_C["C"]',
-    '  B_P["P"]',
-];
-export const CHAIN = [...NODES, '  B_A -- "go" --> B_B', "  B_B --> B_C"];
-export const DETACHED = [...NODES, '  B_A -- "go" --> B_C', "  B_B --> B_C"];
+export function getNodes() {
+    return [
+        "flowchart TD",
+        '  B_A["A"]',
+        '  B_B["B"]',
+        '  B_C["C"]',
+        '  B_P["P"]',
+    ];
+}
+
+export function getChain() {
+    return [...getNodes(), '  B_A -- "go" --> B_B', "  B_B --> B_C"];
+}
+
+export function getDetached() {
+    return [...getNodes(), '  B_A -- "go" --> B_C', "  B_B --> B_C"];
+}
 
 export async function loadLinesAndSelectNodes(lines: string[], firstId: string, ...moreIds: string[]) {
     await send("Emulation.setDeviceMetricsOverride", { width: 1500, height: 1000, deviceScaleFactor: 1, mobile: false });

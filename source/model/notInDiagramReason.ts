@@ -1,15 +1,15 @@
-import { CLASSDEF_LINE_RE, CLASS_LINE_RE, isCommented } from './classLines.ts';
+import { getClassDefLinePattern, getClassLinePattern, isCommented } from './classLines.ts';
 import type { SearchMatch } from './sourceSearch.ts';
 
 // Why the diagram draws no block for a search match. Static members, because erasableSyntaxOnly refuses enum syntax.
 export class NotInDiagramReason {
     private static instance = new NotInDiagramReason();
-    static readonly Comment = "comment";
-    static readonly HiddenByViewType = "hidden by view type";
-    static readonly ClassLine = "class line";
-    static readonly StyleLine = "style line";
-    static readonly SubgraphLine = "subgraph line";
-    static readonly NotABlock = "not a block";
+    public static readonly Comment = "comment";
+    public static readonly HiddenByViewType = "hidden by view type";
+    public static readonly ClassLine = "class line";
+    public static readonly StyleLine = "style line";
+    public static readonly SubgraphLine = "subgraph line";
+    public static readonly NotABlock = "not a block";
 
     private constructor() {}
 
@@ -25,10 +25,10 @@ function getTrimmedLineAtMatch(source: string, match: SearchMatch) {
 }
 
 function findClassLineReason(line: string) {
-    const isClassLine = CLASS_LINE_RE.test(line);
+    const isClassLine = getClassLinePattern().test(line);
     if (isClassLine)
         return NotInDiagramReason.ClassLine;
-    const isClassDefLine = CLASSDEF_LINE_RE.test(line);
+    const isClassDefLine = getClassDefLinePattern().test(line);
     if (isClassDefLine)
         return NotInDiagramReason.ClassLine;
     return undefined;

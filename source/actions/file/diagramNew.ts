@@ -7,7 +7,7 @@ import { applyMainViewport } from '../../views/main-diagram/zoom.ts';
 import { loadList } from '../../views/header-bar/diagramIo.ts';
 import { resetEditorHistory } from '../edit/editorHistory.ts';
 import { setDrawerOpen } from '../../views/editor-drawer/drawerOpen.ts';
-import { DEFAULT_CLASS_LINES } from '../../model/classLines.ts';
+import { getDefaultClassLines } from '../../model/classLines.ts';
 import { setViewChoicesFromMetadata } from '../../views/header-bar/viewChoices.ts';
 import { closeDiagramWatcher } from './diagramLoad.ts';
 
@@ -32,7 +32,7 @@ async function resetEditorToNewDiagram() {
     applyTypeMetadata(null);
     setViewChoicesFromMetadata(null);
     // codeBox.value = 'flowchart TD\n  B_NEW[New idea]';
-    codeBox.value = ['flowchart TD', '  B_NEW[New idea]', ...DEFAULT_CLASS_LINES].join('\n');
+    codeBox.value = ['flowchart TD', '  B_NEW[New idea]', ...getDefaultClassLines()].join('\n');
     resetEditorHistory(codeBox.value);
     await render();
     applyMainViewport(null, getEditorGraph());

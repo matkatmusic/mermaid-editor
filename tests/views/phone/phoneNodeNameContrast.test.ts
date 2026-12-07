@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../../browserHarness.ts";
 import { executeExpression } from "../../cdp.ts";
 import { openEditorDrawer } from "../../editorHelpers.ts";
-import { READABLE_CONTRAST, SHOWN_BLOCKS, selectYesAnswer, openNodeNamesDiagram } from "./phoneNodeNameHelpers.ts";
+import { getReadableContrast, getShownBlocksSelector, selectYesAnswer, openNodeNamesDiagram } from "./phoneNodeNameHelpers.ts";
 
 function getColorHelpersScript(): string {
     return `
@@ -46,7 +46,7 @@ function getContrastExpression(isDark: boolean): string {
         ${getColorHelpersScript()}
         ${getFillContrastScript()}
         ${getBlockContrastsScript()}
-        const contrasts = [...document.querySelectorAll('${SHOWN_BLOCKS}')].flatMap(contrastsOfBlock);
+        const contrasts = [...document.querySelectorAll('${getShownBlocksSelector()}')].flatMap(contrastsOfBlock);
         document.body.classList.toggle('dark', wasDark);
         return contrasts;
     })()`;
@@ -69,7 +69,7 @@ async function assertEachNodeNameIsEasyToRead(isDark: boolean, isAnswered: boole
     const contrasts = await executeExpression<[string, number, string][]>(getContrastExpression(isDark));
     assert.equal(getHasPassedBlock(contrasts), isAnswered);
     for (const [name, contrast, zIndex] of contrasts) {
-        assert.ok(contrast >= READABLE_CONTRAST, `${name}: contrast ${contrast}`);
+        assert.ok(contrast >= getReadableContrast(), `${name}: contrast ${contrast}`);
         assert.equal(zIndex, "1", name);
     }
 }
