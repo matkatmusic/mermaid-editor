@@ -28,7 +28,6 @@ export function getMinimumNodeHeight(): number {
 export async function loadSource(source: string) {
     await resetEditorFixture();
     await setEditorSource(source);
-    // await waitMilliseconds(600);
 }
 
 export async function readNodeBox(id: string): Promise<{ width: number; height: number }> {
@@ -39,6 +38,5 @@ export async function readNodeBox(id: string): Promise<{ width: number; height: 
 }
 
 export async function readSourceLines(): Promise<string[]> {
-    // return (await executeExpression("codeBox.value")).split("\n");
     return (await executeExpression<string>("codeBox.value")).split("\n");
 }

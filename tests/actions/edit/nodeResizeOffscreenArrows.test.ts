@@ -1,7 +1,6 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../../browserHarness.ts";
-// import { executeExpression, waitMilliseconds } from "../../cdp.ts";
 import { executeExpression, waitForTwoFrames } from "../../cdp.ts";
 import { openEditorDrawer } from "../../editorHelpers.ts";
 import { type ScreenBox, executeMouseDrag, loadSource, readNodeSize } from "./nodeResizeHelpers.ts";
@@ -28,12 +27,10 @@ async function setOutputScrollSoLineFiveEndsOffscreen() {
 }
 
 async function countOffscreenArrowHeads(): Promise<number> {
-    // const headsBefore = await executeExpression("document.querySelectorAll('#diagram .offscreen-arrow-head').length");
     return await executeExpression<number>("document.querySelectorAll('#diagram .offscreen-arrow-head').length");
 }
 
 async function readBlockFiveBox(): Promise<ScreenBox> {
-    // const box = JSON.parse(await executeExpression(`JSON.stringify((() => {
     const boxJson = await executeExpression<string>(`JSON.stringify((() => {
         const box = document.querySelector('#diagram g.node[id*="flowchart-B_N5-"] rect').getBoundingClientRect();
         return { left: box.left, top: box.top, right: box.right, bottom: box.bottom };
@@ -44,7 +41,6 @@ async function readBlockFiveBox(): Promise<ScreenBox> {
 async function assertOffscreenArrowHeadsReturnAfterResize() {
     await loadSource(buildChainSource());
     await setOutputScrollSoLineFiveEndsOffscreen();
-    // await waitMilliseconds(300);
     await waitForTwoFrames();
     const headsBefore = await countOffscreenArrowHeads();
     assert.ok(headsBefore > 0, "a line that leaves the view has an arrow head");

@@ -5,8 +5,6 @@ export function getClassesWindowStyle(): string {
   .classes-header span, .classes-row input[type="color"], .classes-levels { flex: none; width: 50px; text-align: center; }
   .classes-name-error:empty { display: none; }`;
 }
-//   .classes-header span, .classes-row input[type="color"] { flex: none; width: 50px; text-align: center; }
-//   .classes-level { display: flex; align-items: center; gap: 4px; white-space: nowrap; font-size: 13px; }
 
 export function getClassesWindowMarkup(): string {
     return `<dialog id="classesDialog">

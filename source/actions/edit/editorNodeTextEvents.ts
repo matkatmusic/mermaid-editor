@@ -1,5 +1,4 @@
 import { decisionShapeSwitch, nodeTextInput } from '../../app/dom.ts';
-// import { state } from '../../app/state.ts';
 import { getState } from '../../app/state.ts';
 import { updateDecisionShape, updateNodeText } from './editorCommit.ts';
 import { getIsPointerPressed } from './editorPointerPressed.ts';
@@ -51,9 +50,7 @@ function writeNodeTextOnChange() {
     const state = getState();
     state.advanceAfterDecisionText = null;
     state.focusDestinationAfterTextId = null;
-    // const id = state.selectedEditorNodeId;
     const id = state.selectedEditorNodeId ?? state.selectedSubgraphId;
-    // const text = nodeTextInput.value.trim();
     // The text goes into the file as typed, with the spaces at its two ends.
     const text = nodeTextInput.value;
     const isPointerPressed = getIsPointerPressed();

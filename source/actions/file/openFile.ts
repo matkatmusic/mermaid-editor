@@ -1,10 +1,6 @@
-// import { state } from '../../app/state.ts';
 import { getState } from '../../app/state.ts';
 import { applyTypeMetadata, buildSourceInCurrentFileFormat, splitEditorMetadata } from '../../model/editorMetadata.ts';
-// import { codeBox, selectBox, statusBox } from '../../app/dom.ts';
-// import { codeBox, openFileBtn, selectBox, statusBox } from '../../app/dom.ts';
 import { codeBox, openFileBtn, statusBox } from '../../app/dom.ts';
-// import { applyMainViewport, loadList, resetEditorHistory, setDrawerOpen } from '../../views/header-bar/diagramIo.ts';
 import { loadList } from '../../views/header-bar/diagramIo.ts';
 import { resetEditorHistory } from '../edit/editorHistory.ts';
 import { setDrawerOpen } from '../../views/editor-drawer/drawerOpen.ts';
@@ -12,7 +8,6 @@ import { render } from '../../views/main-diagram/render.ts';
 import { selectEditorNode } from '../edit/editorActions.ts';
 import { selectPhonePathToSelectedBlock } from '../navigation/phonePathSelection.ts';
 import { getEditorGraph } from '../../model/editorGraph.ts';
-// import { applyMainZoom } from '../../views/main-diagram/zoom.ts';
 import { applyMainViewport, applyMainZoom } from '../../views/main-diagram/zoom.ts';
 import { setLastSavedDiagramText } from './diagramSaveState.ts';
 import { createDiagramWatcher } from './diagramWatcher.ts';
@@ -20,25 +15,11 @@ import { setViewChoicesFromMetadata } from '../../views/header-bar/viewChoices.t
 
 // The server opens the macOS file dialog, so the full path is known.
 export async function openFileFromDialog() {
-    // let fileHandles;
-    // try {
-    //   fileHandles = await (window as any).showOpenFilePicker({ types: MMD_FILE_TYPES });
-    // }
-    // catch (error) {
-    //   const isUserCancel = (error as DOMException).name === 'AbortError';
-    //   if (!isUserCancel)
-    //     throw error;
-    //   console.log('User canceled Open File');
-    //   return;
-    // }
-    // const [fileHandle] = fileHandles;
-    // const file = await fileHandle.getFile();
     const openResponse = await fetch('/api/open-file');
     if (openResponse.status === 204) {
         console.log('User canceled Open File');
         return;
     }
-    // const { path, text } = await openResponse.json();
     const { path, text }: { path: string; text: string } = await openResponse.json();
     renderOpenedFile(path, text);
 }
@@ -54,10 +35,8 @@ function resetStateForOpenedFile(path: string) {
         state.watcher = null;
     }
     state.currentName = null;
-    // state.openedFileHandle = fileHandle;
     state.openedFileHandle = null;
     state.loadedPath = path;
-    // statusBox.textContent = path;
     statusBox.textContent = '';
     state.pathFolderHandle = null;
     state.filteredRouteView = null;
@@ -79,7 +58,6 @@ function applyOpenedFileMetadata(metadata: ReturnType<typeof splitEditorMetadata
     state.currentDecisionId = metadata?.lastSelectedNodeId ?? null;
     state.mainZoomPercent = metadata?.mainZoomPercent ?? 100;
     setViewChoicesFromMetadata(metadata);
-    // codeBox.value = await file.text();
     codeBox.value = text;
     applyTypeMetadata(metadata);
     resetEditorHistory(codeBox.value);
@@ -104,7 +82,6 @@ export async function renderOpenedFile(path: string, text: string) {
     resetStateForOpenedFile(path);
     const { metadata } = splitEditorMetadata(text);
     applyOpenedFileMetadata(metadata, text);
-    // selectBox.value = '';
     await render();
     applyMainZoom(false);
     loadList();
@@ -114,5 +91,4 @@ export async function renderOpenedFile(path: string, text: string) {
     selectLastSelectedNode(graph, metadata);
     applyMainViewport(metadata, graph);
     await selectPhonePathToSelectedBlock(graph);
-    // await rewriteDecisionsAsHexagons();
 }

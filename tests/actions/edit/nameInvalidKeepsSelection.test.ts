@@ -12,9 +12,7 @@ function getTwoBlocksSource(): string {
 async function selectBlockAndTypeBadName() {
     await resetEditorFixture();
     await setEditorSource(getTwoBlocksSource());
-    // await waitMilliseconds(500);
     await dispatchMouseClickOnNode("B_A");
-    // await waitMilliseconds(300);
     await executeExpression("(() => { const box = document.getElementById('nodeNameInput'); box.focus(); box.select(); })()");
     await send("Input.insertText", { text: "bad-name" });
 }
@@ -25,9 +23,7 @@ async function assertSelectionStayedWithErrorAndNotice() {
     assert.equal(await executeExpression("multiSelectedNodeIds.length"), 0);
     assert.equal(await executeExpression("document.getElementById('nodeNameInput').value"), "BAD-NAME");
     assert.equal(await executeExpression("document.getElementById('nodeNameCheck').classList.contains('error')"), true);
-    // assert.ok((await executeExpression("document.getElementById('nodeNameCheck').textContent")).includes("cannot contain"));
     assert.ok((await executeExpression<string>("document.getElementById('nodeNameCheck').textContent")).includes("cannot contain"));
-    // const notice = JSON.parse(await executeExpression(`JSON.stringify((() => {
     const notice: { visible: boolean; text: string } = JSON.parse(await executeExpression<string>(`JSON.stringify((() => {
         const element = document.getElementById('inspectorNotice');
         const rect = element.getBoundingClientRect();
@@ -65,7 +61,6 @@ async function assertClickOnAnotherNodeWorksAgainAfterTheNameIsFixed() {
     await send("Input.insertText", { text: "GOOD" });
     await dispatchKeyPress(KeyName.Enter);
     await executeExpression("window.editorActionPromise");
-    // await waitMilliseconds(300);
     await dispatchMouseClickOnNode("B_B");
     assert.equal(await executeExpression("selectedEditorNodeId"), "B_B");
 }

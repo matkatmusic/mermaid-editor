@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-// import { executeExpression, send, waitForRender, waitMilliseconds } from "../../cdp.ts";
 import { executeExpression, send, waitForRender } from "../../cdp.ts";
 import { resetEditorFixture, setEditorSource } from "../../editorHelpers.ts";
 import { Modifier } from "../../realInput.ts";
@@ -52,7 +51,6 @@ export interface ScreenBox {
 export async function loadSource(source: string) {
     await resetEditorFixture();
     await setEditorSource(source);
-    // await waitMilliseconds(600);
 }
 
 // Scrolls the node to the middle of the pane and returns the screen box of its shape.
@@ -78,7 +76,6 @@ export async function readCursor(): Promise<string> {
 }
 
 async function readSourceLines(): Promise<string[]> {
-    // return (await executeExpression("codeBox.value")).split("\n");
     return (await executeExpression<string>("codeBox.value")).split("\n");
 }
 
@@ -108,7 +105,6 @@ export async function dispatchMouseRelease(x: number, y: number, modifiers: numb
     await send("Input.dispatchMouseEvent", { type: "mouseReleased", x, y, button: "left", buttons: 0, clickCount: 1, modifiers });
     await executeExpression("window.editorActionPromise");
     await waitForRender();
-    // await waitMilliseconds(300);
 }
 
 export async function dispatchMousePressAndMove(from: { x: number; y: number }, to: { x: number; y: number }, modifiers: number = Modifier.None) {

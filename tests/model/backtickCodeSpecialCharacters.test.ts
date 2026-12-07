@@ -33,13 +33,11 @@ function buildSource(): string {
 async function loadFixture() {
     await resetEditorFixture();
     await setEditorSource(buildSource());
-    // await waitMilliseconds(500);
 }
 
 async function assertMainDiagramCodeSpans() {
     const codeTexts = getCodeTexts();
     await loadFixture();
-    // const codeTextsById = JSON.parse(await executeExpression(`JSON.stringify(Object.fromEntries(${JSON.stringify(Object.keys(CODE_TEXTS))}.map((id) => {
     const codeTextsById: Record<string, string | string[]> = JSON.parse(await executeExpression(`JSON.stringify(Object.fromEntries(${JSON.stringify(Object.keys(codeTexts))}.map((id) => {
         const node = document.querySelector('#diagram [id*="flowchart-' + id + '-"]');
         if (!node)
@@ -55,8 +53,6 @@ async function assertPhoneBlockCodeSpans() {
     await loadFixture();
     for (const [id, codeText] of Object.entries(codeTexts)) {
         await dispatchMouseClickOnNode(id);
-        // await waitMilliseconds(300);
-        // const codeTexts = JSON.parse(await executeExpression(`JSON.stringify([...document.querySelectorAll('#phoneDiagram [data-node-id="${id}"] code')].map((code) => code.textContent))`));
         const codeTextsInBlock: string[] = JSON.parse(await executeExpression(`JSON.stringify([...document.querySelectorAll('#phoneDiagram [data-node-id="${id}"] code')].map((code) => code.textContent))`));
         assert.deepEqual(codeTextsInBlock, [codeText], `phone block ${id}`);
     }

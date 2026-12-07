@@ -2,13 +2,11 @@ import { buildClassStyleIndex } from './classStyleIndex.ts';
 import type { ClassStyleIndex } from './classStyleIndex.ts';
 import { getDeclarationSuffix } from './editorParse.ts';
 import { parsePropsLine } from './nodeProps.ts';
-// import { buildPathEdges } from './path-view-model.ts';
 import { buildPathDiagram, computeDigitPath } from './pathDiagram.ts';
 import { findRouteDigits, listViewDigits } from './pathPrintedRoute.ts';
 import { buildPathEdges, listRouteAndDownstreamEdges } from './routeEdges.ts';
 import type { PathDiagram } from './pathDiagram.ts';
 import type { FilteredRouteView } from './filteredRouteViewModel.ts';
-// import type { Edge } from '../app/dom.ts';
 import type { Edge } from './editorTypes.ts';
 import type { EditorGraph } from './editorTypes.ts';
 

@@ -1,13 +1,7 @@
 // declare const mermaid: any;
 // declare const mermaid: import('mermaid').Mermaid;
-// import { diagramBox, outputBox, phoneDiagramBox, zoomInBtn, zoomLevel, zoomOutBtn, zoomResetBtn } from '../../app/dom.ts';
 import { diagramBox, outputBox } from '../../app/dom.ts';
-// import type { Edge } from '../../app/dom.ts';
-// import { MAX_MAIN_ZOOM, MIN_MAIN_ZOOM, /* PHONE_INNER, */ phonePath, state } from '../../app/state.ts';
-// import { state } from '../../app/state.ts';
 import { getState } from '../../app/state.ts';
-// import { sliceIds } from '../../model/graphSlice.ts';
-// import { chunkSource } from '../../model/diagram-source.ts';
 import { updateOffscreenArrowHeads } from './offscreenArrowHeads.ts';
 import { updateMinimapView } from './minimap.ts';
 import { applySvgZoomKeepingCenter } from './zoomSvgSize.ts';
@@ -15,18 +9,6 @@ import { updateZoomControls } from '../header-bar/zoomControls.ts';
 import { selectEditorNode } from '../../actions/edit/editorActions.ts';
 import type { EditorGraph, EditorMetadata, EditorNode } from '../../model/editorTypes.ts';
 
-// export async function baseScale(edges: Edge[]) {
-//   const saved = phonePath.splice(0);
-//   const ids = sliceIds(edges);
-//   const source = chunkSource(new Set(ids), [], edges);
-//   phonePath.push(...saved);
-//   const { svg } = await mermaid.render('diagram-scale-' + (state.renderId++), source);
-//   const box = viewBoxOf(svg);
-//   // return Math.min(PHONE_INNER.width / box.width, PHONE_INNER.height / box.height);
-//   const screenWidth = phoneDiagramBox.clientWidth;
-//   const screenHeight = phoneDiagramBox.clientHeight;
-//   return Math.min(screenWidth / box.width, screenHeight / box.height);
-// }
 
 export function moveNodeToViewportCenter(container: HTMLElement, diagram: Element, id: string) {
     const node = diagram.querySelector('[id*="flowchart-' + id + '-"]');
@@ -40,10 +22,6 @@ export function moveNodeToViewportCenter(container: HTMLElement, diagram: Elemen
 
 export function applyMainZoom(preserveViewportCenter = true) {
     updateZoomControls();
-    // zoomLevel.textContent = `${state.mainZoomPercent}%`;
-    // zoomInBtn.disabled = state.mainZoomPercent >= MAX_MAIN_ZOOM;
-    // zoomOutBtn.disabled = state.mainZoomPercent <= MIN_MAIN_ZOOM;
-    // zoomResetBtn.disabled = state.mainZoomPercent === 100;
     const svg = diagramBox.querySelector('svg') as SVGSVGElement | null;
     const state = getState();
     const scale = state.diagramScale;
@@ -106,16 +84,6 @@ export function applyMainViewport(metadata: EditorMetadata | null, graph: Editor
             return;
     }
     // // With no saved selected block and no saved scroll except 0,0, the view shows the first starting block of the file.
-    // const hasScrolledAway = !!metadata?.outputScrollLeft || !!metadata?.outputScrollTop;
-    // if (!metadata?.lastSelectedNodeId) {
-    //   if (!hasScrolledAway) {
-    //     const firstStartId = [...graph.nodes.keys()].find((id) => !graph.edges.some((edge) => edge.to === id));
-    //     if (firstStartId) {
-    //       moveNodeToViewportCenter(outputBox, diagramBox, firstStartId);
-    //       return;
-    //     }
-    //   }
-    // }
     const hasBothSavedScrolls = applySavedScroll(metadata);
     if (hasBothSavedScrolls)
         return;
@@ -137,11 +105,9 @@ function moveToFirstNode(graph: EditorGraph, metadata: EditorMetadata | null) {
     const hasSavedTop = typeof metadata?.outputScrollTop === 'number';
     const outputRect = outputBox.getBoundingClientRect();
     const nodeRect = node.getBoundingClientRect();
-    // const nodeLeft = outputBox.scrollLeft + nodeRect.left - outputRect.left;
     const nodeCenterX = outputBox.scrollLeft + nodeRect.left + nodeRect.width / 2 - outputRect.left;
     const nodeTop = outputBox.scrollTop + nodeRect.top - outputRect.top;
     if (!hasSavedLeft)
-    // outputBox.scrollLeft = Math.max(0, nodeLeft - 12);
         outputBox.scrollLeft = Math.max(0, nodeCenterX - outputBox.clientWidth / 2);
     if (!hasSavedTop)
         outputBox.scrollTop = Math.max(0, nodeTop - 12);

@@ -4,25 +4,6 @@ import { registerBrowserHooks } from "../../browserHarness.ts";
 import { executeExpression, waitMilliseconds } from "../../cdp.ts";
 import { openEditorDrawer, resetEditorFixture, setEditorSource } from "../../editorHelpers.ts";
 import { dispatchMouseClickOnNode } from "../../realInput.ts";
-// const TICK = "#96;";
-// const FENCE = "#96;#96;#96;";
-// const SOURCE = [
-//     "flowchart TD",
-//     `  B_ONE["Run ${TICK}go()${TICK} first"]`,
-//     `  Q_ONE{"Is ${TICK}a${TICK} set?"}`,
-//     `  Q_CHOICE_ONE_Y["Yes ${TICK}y${TICK}"]`,
-//     '  Q_CHOICE_ONE_N["No"]',
-//     `  B_TWO["Then ${TICK}b()${TICK}<br/>${FENCE}<br/>line one<br/>${FENCE}"]`,
-//     `  Q_TWO{"Really ${TICK}c${TICK}?"}`,
-//     `  Q_CHOICE_TWO_Y["Yes ${TICK}z${TICK}"]`,
-//     '  Q_CHOICE_TWO_N["No"]',
-//     "  B_ONE --> Q_ONE",
-//     "  Q_ONE --> Q_CHOICE_ONE_Y --> B_TWO --> Q_TWO",
-//     "  Q_ONE --> Q_CHOICE_ONE_N",
-//     "  Q_TWO --> Q_CHOICE_TWO_Y",
-//     "  Q_TWO --> Q_CHOICE_TWO_N",
-// ].join("\n");
-// type FontSizes = Record<string, number | null>;
 type FontSizes = Record<"pickedButton" | "pickedButtonCode" | "activeQuestion" | "activeQuestionCode" | "pastQuestionCode" | "activeChoiceButton" | "activeChoiceButtonCode" | "block" | "blockSpanCode" | "blockCodeBlock", number | null>;
 
 function getTick() {
@@ -64,9 +45,7 @@ function getSource() {
 async function loadPhoneWithActiveSecondQuestion() {
     await resetEditorFixture();
     await setEditorSource(getSource());
-    // await waitMilliseconds(600);
     await dispatchMouseClickOnNode("Q_TWO");
-    // await waitMilliseconds(600);
 }
 
 function getFontSizeSelectors(): Record<keyof FontSizes, string> {
@@ -98,7 +77,6 @@ async function assertPhoneCodeTextHasTheFontSizeOfAPickedChoiceButtonInEveryKind
     console.log(`MEASURED phone font sizes: ${JSON.stringify(sizes)}`);
     for (const [name, size] of Object.entries(sizes))
         assert.notEqual(size, null, `${name} not found: ${JSON.stringify(sizes)}`);
-    // for (const name of ["pickedButtonCode", "activeQuestionCode", "pastQuestionCode", "activeChoiceButtonCode", "blockSpanCode", "blockCodeBlock"])
     for (const name of ["pickedButtonCode", "activeQuestionCode", "pastQuestionCode", "activeChoiceButtonCode", "blockSpanCode", "blockCodeBlock"] as const)
         assert.equal(sizes[name], sizes.pickedButton, `${name}: ${JSON.stringify(sizes)}`);
 }

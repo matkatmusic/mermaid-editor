@@ -4,7 +4,6 @@ import { addLeadingStaticBlock, insertDecisionWithTwoChoicesBefore } from '../..
 import { buildSourceWithNodesLinked } from '../../actions/edit/editorConnect.ts';
 import { findDetachMove, findMergeMove } from '../../actions/edit/editorDetachMerge.ts';
 import { addArrowBetweenSelectedNodes,moveArrowOfSelectedNodes, applySwapToSelectedNodes } from '../../actions/edit/editorMultiNodeArrows.ts';
-// import { state } from '../../app/state.ts';
 import { getState } from '../../app/state.ts';
 import { isViewLimitingEdits } from '../../model/filteredRouteViewModel.ts';
 import { buildChoiceRemovedSource } from '../../model/sourceEditRemoveBlock.ts';

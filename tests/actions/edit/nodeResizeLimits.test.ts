@@ -40,7 +40,6 @@ async function assertTheDragAmountIsDividedByTheZoom() {
     await loadSource(getSource());
     await setTheZoomTo150Percent();
     assert.equal(await executeExpression("document.getElementById('zoomLevel').textContent"), "150%");
-    // await waitMilliseconds(300);
     const before = await readNodeSize("B_START");
     const box = await getNodeScreenBox("B_START");
     const middleY = (box.top + box.bottom) / 2;

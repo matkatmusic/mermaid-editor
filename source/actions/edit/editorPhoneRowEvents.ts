@@ -1,7 +1,6 @@
 import { codeBox, diagramBox, outputBox, phoneDiagramBox } from '../../app/dom.ts';
 import { selectEditorNode } from './editorActions.ts';
 import { getEditorGraph } from '../../model/editorGraph.ts';
-// import { state } from '../../app/state.ts';
 import { getState } from '../../app/state.ts';
 import { render } from '../../views/main-diagram/render.ts';
 import { selectPhonePathToNode } from '../navigation/phonePathSelection.ts';
@@ -9,7 +8,6 @@ import { parseEdges } from '../../model/diagramSource.ts';
 import { selectNodeSourceLine } from '../../views/editor-drawer/sourceLines.ts';
 import { saveEditorViewState } from '../file/editorViewState.ts';
 import { blockMoveWhileNodeNameIsInvalid } from './editorRename.ts';
-// import { filterDownstreamView } from './path-view.ts';
 import { filterDownstreamView } from '../navigation/filteredRouteViewClicks.ts';
 import { isNodeDrawn } from '../navigation/filteredRouteViewState.ts';
 
@@ -82,14 +80,12 @@ async function renderPhoneKeepingScrollTops() {
 }
 
 function moveOpenedNoteIntoView(toggleSelector: string, toggleIndex: number) {
-    // const openedArea = phoneDiagramBox.querySelectorAll(toggleSelector)[toggleIndex].closest('.phone-note-area')!;
     // The note box stands right above the row of its button.
     const openedButton = phoneDiagramBox.querySelectorAll(toggleSelector)[toggleIndex];
     const noteBox = openedButton.closest('.phone-side-badges')!.previousElementSibling!;
     // The node under the button comes into view first; the note wins if both do not fit.
     openedButton.closest('.phone-side-area, .phone-note-area')!.nextElementSibling!.scrollIntoView({ block: 'nearest' });
     // 'nearest' leaves a fully visible note where it is.
-    // openedArea.querySelector('.phone-note')!.scrollIntoView({ block: 'nearest' });
     noteBox.scrollIntoView({ block: 'nearest' });
 }
 
@@ -108,16 +104,11 @@ async function renderPhoneAndShowOpenedNote(button: HTMLButtonElement, key: stri
     moveOpenedNoteIntoView(toggleSelector, toggleIndex);
 }
 
-// const togglePhoneSidePath = async (event: MouseEvent) => {
 async function togglePhoneOpenPart(event: MouseEvent) {
     const state = getState();
-    // const button = (event.target as HTMLElement).closest<HTMLButtonElement>('button[data-side-toggle]');
     const button = (event.target as HTMLElement).closest<HTMLButtonElement>('button[data-open-toggle]');
     if (!button)
         return;
-    // const key = button.dataset.sideToggle!;
-    // if (!state.phoneOpenSidePaths.delete(key))
-    //   state.phoneOpenSidePaths.add(key);
     const key = button.dataset.openToggle!;
     const wasKeyOpen = state.phoneOpenKeys.delete(key);
     if (!wasKeyOpen)
@@ -127,6 +118,5 @@ async function togglePhoneOpenPart(event: MouseEvent) {
 
 export function registerPhoneRowEvents() {
     phoneDiagramBox.addEventListener('click', selectPhoneRow);
-    // phoneDiagramBox.addEventListener('click', togglePhoneSidePath);
     phoneDiagramBox.addEventListener('click', togglePhoneOpenPart);
 }

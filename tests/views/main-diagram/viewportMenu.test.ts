@@ -1,16 +1,13 @@
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../../browserHarness.ts";
-// import { executeExpression, send, waitMilliseconds } from "../../cdp.ts";
 import { executeExpression, send, waitForEditorAction, waitForExpression } from "../../cdp.ts";
 import { openEditorDrawer, resetEditorFixture, setEditorSource } from "../../editorHelpers.ts";
 import { getSearchFixtureSource } from "../../fixtures.ts";
 
-// registerBrowserHooks(import.meta.url, openEditorDrawer);
 
 async function dispatchRightClickOnViewport() {
     // Scenario: press and release the right mouse button near the top left corner of the diagram viewport.
-    // const point = JSON.parse(await executeExpression(`JSON.stringify((() => {
     const point: { x: number; y: number } = JSON.parse(await executeExpression(`JSON.stringify((() => {
     const rect = document.getElementById('output').getBoundingClientRect();
     return { x: rect.left + 30, y: rect.top + 30 };
@@ -18,7 +15,6 @@ async function dispatchRightClickOnViewport() {
     await executeExpression("document.getElementById('viewportMenu').hidden = true");
     await send("Input.dispatchMouseEvent", { type: "mousePressed", x: point.x, y: point.y, button: "right", clickCount: 1 });
     await send("Input.dispatchMouseEvent", { type: "mouseReleased", x: point.x, y: point.y, button: "right", clickCount: 1 });
-    // await waitMilliseconds(200);
     await waitForExpression(`!document.getElementById('viewportMenu').hidden`);
 }
 
@@ -38,7 +34,6 @@ async function assertRightClickOpensMenuWithTheTwoAddBlockChoices() {
     // Step: right click empty space in the viewport; the menu shows both choices.
     await dispatchRightClickOnViewport();
     assert.equal(await isViewportMenuShown(), true);
-    // const labels = JSON.parse(await executeExpression("JSON.stringify(Array.from(document.querySelectorAll('#viewportMenu button')).map(button => button.textContent))"));
     const labels: string[] = JSON.parse(await executeExpression("JSON.stringify(Array.from(document.querySelectorAll('#viewportMenu button')).map(button => button.textContent))"));
     assert.deepEqual(labels, ["Add Decision Block", "Add Static Block"]);
 }
@@ -47,12 +42,9 @@ async function assertAddStaticBlockAddsNodeWithNoEdges() {
     await resetViewportMenuFixture();
     await dispatchRightClickOnViewport();
     // Step: choose Add Static Block.
-    // await executeExpression("document.getElementById('addStaticBlockMenuBtn').click()");
     await executeExpression("document.querySelector('[data-menu-action=\"add-standalone-static\"]').click()");
-    // await waitMilliseconds(800);
     await waitForEditorAction();
     // Step: the source has the new node and no edge touches it.
-    // const source = await executeExpression("codeBox.value");
     const source = await executeExpression<string>("codeBox.value");
     assert.ok(source.includes('B_NEW_1["New static block"]'));
     assert.equal(source.includes("--> B_NEW_1"), false);
@@ -68,12 +60,9 @@ async function assertAddDecisionBlockAddsQuestionWithYesAndNoChoices() {
     await resetViewportMenuFixture();
     await dispatchRightClickOnViewport();
     // Step: choose Add Decision Block.
-    // await executeExpression("document.getElementById('addDecisionBlockMenuBtn').click()");
     await executeExpression("document.querySelector('[data-menu-action=\"add-standalone-decision\"]').click()");
-    // await waitMilliseconds(800);
     await waitForEditorAction();
     // Step: the source has the question, its two choices, and only the two edges out of the question.
-    // const source = await executeExpression("codeBox.value");
     const source = await executeExpression<string>("codeBox.value");
     assert.ok(source.includes('Q_NEW_1{{"New Decision"}}'));
     assert.ok(source.includes('Q_CHOICE_NEW_1_Y["Yes"]'));
@@ -93,7 +82,6 @@ async function assertMenuClosesOnEscapeAndOnClickElsewhere() {
     assert.equal(await isViewportMenuShown(), true);
     await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
     await send("Input.dispatchKeyEvent", { type: "keyUp", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
-    // await waitMilliseconds(100);
     await waitForExpression(`document.getElementById('viewportMenu').hidden`);
     assert.equal(await isViewportMenuShown(), false);
     // Step: a left click elsewhere closes the open menu.

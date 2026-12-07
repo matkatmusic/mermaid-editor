@@ -62,7 +62,6 @@ test("test_each_inspector_action_button_names_its_action_in_a_tooltip", async ()
     const buttons = await readButtonsOfEachBlockKind();
     for (const button of buttons) {
         assert.ok(button.title.length > 0);
-        // assert.equal(button.name, button.title);
         // A disabled delete button of a choice says why it is off.
         if (button.title !== CHOICE_REMOVAL_REFUSAL)
             assert.equal(button.name, button.title);
@@ -98,11 +97,9 @@ describe("action icons", registerActionIconsTests);
 /* Disabled: the inspector has no action buttons, so there are no button pictures to compare (task 188).
 test("test_two_different_actions_never_show_the_same_picture", async () => {
     const buttons = await readButtonsOfEachBlockKind();
-    // const titles = new Set(buttons.map((button) => button.title));
     // The name is the action; a disabled button has the reason as its title.
     const names = new Set(buttons.map((button) => button.name));
     const drawings = new Set(buttons.map((button) => button.drawing));
-    // assert.equal(drawings.size, titles.size);
     assert.equal(drawings.size, names.size);
 });
 */

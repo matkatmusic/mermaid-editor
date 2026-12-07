@@ -1,16 +1,10 @@
-// import { codeBox, statusBox } from '../../app/dom.ts';
-// import { codeBox, selectBox, statusBox } from '../../app/dom.ts';
-// import { codeBox, currentFileName, selectBox, statusBox } from '../../app/dom.ts';
 import { codeBox, statusBox } from '../../app/dom.ts';
-// import { phonePath, state } from '../../app/state.ts';
 import { getPhonePath, getState } from '../../app/state.ts';
 import { selectEditorNode } from '../edit/editorActions.ts';
 import type { EditorGraph } from '../../model/editorTypes.ts';
 import { getEditorGraph } from '../../model/editorGraph.ts';
 import { applyTypeMetadata, buildSourceInCurrentFileFormat, splitEditorMetadata } from '../../model/editorMetadata.ts';
 import { render } from '../../views/main-diagram/render.ts';
-// import { applyMainZoom } from '../../views/main-diagram/zoom.ts';
-// import { applyMainViewport, loadList, resetEditorHistory } from '../../views/header-bar/diagramIo.ts';
 import { applyMainViewport, applyMainZoom } from '../../views/main-diagram/zoom.ts';
 import { loadList } from '../../views/header-bar/diagramIo.ts';
 import { resetEditorHistory } from '../edit/editorHistory.ts';
@@ -43,10 +37,8 @@ function resetPhoneViewState() {
 function resetLoadedDiagramState(name: string, metadata: LoadedMetadata) {
     const state = getState();
     state.currentName = name;
-    // sessionStorage.setItem('loadedDiagram', name);
     sessionStorage.setItem('tabOpenedFile', JSON.stringify({ name }));
     state.openedFileHandle = null;
-    // statusBox.textContent = state.loadedPath ?? '';
     statusBox.textContent = '';
     resetPhoneViewState();
     codeBox.readOnly = false;
@@ -108,5 +100,4 @@ export async function loadDiagram(name: string) {
     // Last, so a block that no phone path reaches cannot stop the steps above.
     if (graph)
         await selectPhonePathToSelectedBlock(graph);
-    // await rewriteDecisionsAsHexagons();
 }

@@ -1,9 +1,6 @@
-// import { MAX_MAIN_ZOOM, MIN_MAIN_ZOOM, state } from '../../app/state.ts';
-// import { MAIN_ZOOM_STEP, MAX_MAIN_ZOOM, MIN_MAIN_ZOOM, state } from '../../app/state.ts';
 import { getMainZoomStep, getMaxMainZoom, getMinMainZoom, getState } from '../../app/state.ts';
 import { applyMainZoom } from '../../views/main-diagram/zoom.ts';
 import { isCommandKeyHeld } from '../../model/keyNames.ts';
-// import { zoomInBtn, zoomOutBtn } from '../../app/dom.ts';
 import { diagramBox, outputBox, zoomInBtn, zoomOutBtn, zoomResetBtn } from '../../app/dom.ts';
 
 export function setMainZoomPercent(percent: number) {
@@ -52,7 +49,6 @@ function closeZoomMenu() {
 }
 
 function applyZoomOnCmdPlusMinus(event: KeyboardEvent) {
-    // if (!event.metaKey)
     const isCommandHeld = isCommandKeyHeld(event);
     if (!isCommandHeld)
         return;
@@ -76,4 +72,3 @@ export function initMainZoomListeners() {
     document.getElementById('zoomMenuItems')!.addEventListener('click', closeZoomMenu);
     document.addEventListener('keydown', applyZoomOnCmdPlusMinus);
 }
-// initMainZoomListeners();

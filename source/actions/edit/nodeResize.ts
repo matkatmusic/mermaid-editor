@@ -1,6 +1,4 @@
-// import { diagramBox, outputBox } from '../../app/dom.ts';
 import { outputBox } from '../../app/dom.ts';
-// import { getNodeId } from '../../views/main-diagram/renderHelpers.ts';
 import { findGrabAt, getResizeCursor, measureMinimumTextArea, type Grab } from '../../views/main-diagram/nodeResizeGrab.ts';
 import { getHexagonPaddingHeight, getHexagonPointsWidthRatio, getNodePaddingHeight, getNodePaddingWidth } from '../../model/nodeSizePaddings.ts';
 import { setNodeSize } from './editorNodeSize.ts';
@@ -22,7 +20,6 @@ function createResizeOutline(): HTMLDivElement {
     return outline;
 }
 
-// Rule: a drag of the grabbed side by d px (at 100% zoom) adds d to that dimension. The opposite side stays fixed in the outline;
 // after the release the layout centres the node again, so the node may shift.
 class ResizeDrag {
     private readonly startEvent: MouseEvent;

@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import { registerBrowserHooks } from '../../browserHarness.ts';
 import { executeExpression } from '../../cdp.ts';
 import { openEditorDrawer } from '../../editorHelpers.ts';
-// import { PATH_VIEW_SOURCE, dispatchMouseClickAndWaitForRender, readErrorLog, readShownNodeIds } from '../../path-view-helpers.ts';
 import { FilteredRouteViewChoice, selectFilteredRouteView, dispatchMouseClickAndWaitForRender, readErrorLog, readShownNodeIds } from '../../filteredRouteViewHelpers.ts';
 import { getChooseNoSelector, getChooseYesSelector, getRevertToNoSelector,dispatchMouseClickOnBlock, loadFullDiagram, readJson, readPhoneIds, dispatchPhoneClick, enableDownstreamView } from './filteredRouteViewPhoneHelpers.ts';
 
@@ -17,7 +16,6 @@ async function assertPhoneViewInTheDownstreamViewStopsAtTheLatestClickedBlockWit
 async function assertDownstreamToggleWithNoFilterLeavesThePhoneViewUnchanged() {
     await loadFullDiagram();
     const before = await readPhoneIds('[data-node-id]');
-    // await dispatchMouseClickAndWaitForRender('#downstreamViewBtn');
     await selectFilteredRouteView(FilteredRouteViewChoice.Downstream);
     assert.deepEqual(await readPhoneIds('[data-node-id]'), before);
 }
@@ -26,7 +24,6 @@ async function assertPhoneChoiceTapInTheDownstreamViewFiltersOnThatChoice() {
     await enableDownstreamView();
     await dispatchMouseClickOnBlock('Q_ASK');
     await dispatchPhoneClick(getChooseNoSelector());
-    // assert.deepEqual(await readJson('pathView.clickedIds'), ['Q_ASK', 'Q_CHOICE_ASK_NO']);
     assert.deepEqual(await readJson<string[]>('filteredRouteView.clickedIds'), ['Q_ASK', 'Q_CHOICE_ASK_NO']);
     assert.equal(await readErrorLog(), '');
 }
@@ -34,23 +31,14 @@ async function assertPhoneChoiceTapInTheDownstreamViewFiltersOnThatChoice() {
 async function assertPhoneChoiceTapWithNoFilterStartsTheFilter() {
     await enableDownstreamView();
     await dispatchPhoneClick(getChooseNoSelector());
-    // assert.deepEqual(await readJson('pathView.clickedIds'), ['Q_CHOICE_ASK_NO']);
     assert.deepEqual(await readJson<string[]>('filteredRouteView.clickedIds'), ['Q_CHOICE_ASK_NO']);
 }
 
-// test('test_phone_revert_tap_with_no_filter_starts_the_filter', async () => {
-//     await loadFullDiagram();
-//     await dispatchPhoneClick(getChooseYesSelector());
-//     await dispatchMouseClickAndWaitForRender('#downstreamViewBtn');
-//     await dispatchPhoneClick(getRevertToNoSelector());
-//     assert.deepEqual(await readJson('pathView.clickedIds'), ['Q_ASK']);
-// });
 
 async function assertPhoneRevertTapInTheDownstreamViewFiltersOnItsDecision() {
     await enableDownstreamView();
     await dispatchMouseClickOnBlock('B_YES');
     await dispatchPhoneClick(getRevertToNoSelector());
-    // assert.deepEqual(await readJson('pathView.clickedIds'), ['Q_ASK']);
     assert.deepEqual(await readJson<string[]>('filteredRouteView.clickedIds'), ['Q_ASK']);
     assert.equal(await readErrorLog(), '');
 }
@@ -60,7 +48,6 @@ async function assertBackAfterAPhoneRevertTapRestoresTheEarlierClickList() {
     await dispatchMouseClickOnBlock('B_YES');
     await dispatchPhoneClick(getRevertToNoSelector());
     await dispatchMouseClickAndWaitForRender('#backDownstreamViewBtn');
-    // assert.deepEqual(await readJson('pathView.clickedIds'), ['B_YES']);
     assert.deepEqual(await readJson<string[]>('filteredRouteView.clickedIds'), ['B_YES']);
 }
 
@@ -69,7 +56,6 @@ async function assertPhoneChoiceTapOnAnEarlierDecisionSwitchesTheBranch() {
     await dispatchMouseClickOnBlock('B_YES');
     await dispatchMouseClickAndWaitForRender('#nextDecisionBtn');
     await dispatchPhoneClick(getChooseNoSelector());
-    // assert.deepEqual(await readJson('pathView.clickedIds'), ['Q_ASK', 'Q_CHOICE_ASK_NO']);
     assert.deepEqual(await readJson<string[]>('filteredRouteView.clickedIds'), ['Q_ASK', 'Q_CHOICE_ASK_NO']);
     assert.ok((await readShownNodeIds()).includes('B_NO'));
     assert.equal(await readErrorLog(), '');
@@ -81,7 +67,6 @@ async function assertBackAfterABranchSwitchRestoresTheDroppedClicks() {
     await dispatchMouseClickAndWaitForRender('#nextDecisionBtn');
     await dispatchPhoneClick(getChooseNoSelector());
     await dispatchMouseClickAndWaitForRender('#backDownstreamViewBtn');
-    // assert.deepEqual(await readJson('pathView.clickedIds'), ['B_YES']);
     assert.deepEqual(await readJson<string[]>('filteredRouteView.clickedIds'), ['B_YES']);
 }
 
@@ -90,7 +75,6 @@ async function assertPhoneUndoWithAFilterDoesTheViewBack() {
     await dispatchMouseClickOnBlock('Q_ASK');
     await dispatchMouseClickOnBlock('B_NO');
     await dispatchPhoneClick('[data-undo]');
-    // assert.deepEqual(await readJson('pathView.clickedIds'), ['Q_ASK']);
     assert.deepEqual(await readJson<string[]>('filteredRouteView.clickedIds'), ['Q_ASK']);
 }
 
@@ -98,30 +82,24 @@ async function assertPhoneResetWithAFilterDoesTheViewReset() {
     await enableDownstreamView();
     await dispatchMouseClickOnBlock('B_YES');
     await dispatchPhoneClick('[data-reset-decisions]');
-    // assert.deepEqual(await readJson('[pathView.clickedIds, pathView.clickHistory]'), [[], []]);
     assert.deepEqual(await readJson<[string[], string[][]]>('[filteredRouteView.clickedIds, filteredRouteView.clickHistory]'), [[], []]);
-    // assert.equal(await executeExpression("document.getElementById('downstreamViewBtn').getAttribute('aria-pressed')"), 'true');
     assert.equal(await executeExpression("document.getElementById('filteredRouteViewSelect').value"), 'downstream');
 }
 
 async function assertPhoneUndoWithNoFilterRemovesTheLastPhoneAnswer() {
     await loadFullDiagram();
     await dispatchPhoneClick(getChooseYesSelector());
-    // await dispatchMouseClickAndWaitForRender('#downstreamViewBtn');
     await selectFilteredRouteView(FilteredRouteViewChoice.Downstream);
     await dispatchPhoneClick('[data-undo]');
     assert.deepEqual(await readPhoneIds('.phone-choice-chosen'), []);
-    // assert.deepEqual(await readJson('pathView.clickedIds'), []);
     assert.deepEqual(await readJson<string[]>('filteredRouteView.clickedIds'), []);
 }
 
 async function assertPhoneRevertTapWithNoFilterStartsNoFilter() {
     await loadFullDiagram();
     await dispatchPhoneClick(getChooseYesSelector());
-    // await dispatchMouseClickAndWaitForRender('#downstreamViewBtn');
     await selectFilteredRouteView(FilteredRouteViewChoice.Downstream);
     await dispatchPhoneClick(getRevertToNoSelector());
-    // assert.deepEqual(await readJson('pathView.clickedIds'), []);
     assert.deepEqual(await readJson<string[]>('filteredRouteView.clickedIds'), []);
     assert.deepEqual(await readPhoneIds('.phone-choice-chosen'), ['Q_CHOICE_ASK_NO']);
 }

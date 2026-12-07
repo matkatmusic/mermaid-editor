@@ -1,5 +1,4 @@
 import { codeBox, copyFilePathBtn, currentFileName, statusBox } from '../../app/dom.ts';
-// import { state } from '../../app/state.ts';
 import { getState } from '../../app/state.ts';
 import { getEditorGraph } from '../../model/editorGraph.ts';
 import { applyTypeMetadata } from '../../model/editorMetadata.ts';
@@ -33,7 +32,6 @@ async function resetEditorToNewDiagram() {
     resetNewDiagramState();
     applyTypeMetadata(null);
     setViewChoicesFromMetadata(null);
-    // codeBox.value = 'flowchart TD\n  B_NEW[New idea]';
     codeBox.value = ['flowchart TD', '  B_NEW[New idea]', ...getDefaultClassLines()].join('\n');
     resetEditorHistory(codeBox.value);
     await render();
@@ -42,10 +40,6 @@ async function resetEditorToNewDiagram() {
     setDrawerOpen(true);
 }
 
-// function loadSelectedDiagram() {
-//   loadDiagram(selectBox.value);
-// }
-// selectBox.addEventListener('change', loadSelectedDiagram);
 
 // The tooltip text is the full file path, and a tooltip cannot be selected.
 async function copyLoadedFilePath() {

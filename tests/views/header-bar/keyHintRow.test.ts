@@ -17,7 +17,6 @@ function getHintsWithoutLink(): string[] {
         "Cmd Delete: Disconnect Child and Delete Node",
     ];
 }
-// const LINK_HINT = "Shift-Click: link the two Nodes";
 
 async function resetEditorWithWindowWidth(windowWidth = 1500) {
     await send("Emulation.setDeviceMetricsOverride", { width: windowWidth, height: 1000, deviceScaleFactor: 1, mobile: false });
@@ -25,7 +24,6 @@ async function resetEditorWithWindowWidth(windowWidth = 1500) {
 }
 
 async function readShownHints() {
-    // return JSON.parse(await executeExpression<string>("JSON.stringify([...document.querySelectorAll('#keyHintRow span')].filter((hint) => hint.checkVisibility()).map((hint) => hint.textContent))")) as string[];
     // Each item is one direct child span: its key part and its description part are spans inside it.
     return JSON.parse(await executeExpression<string>("JSON.stringify([...document.querySelectorAll('#keyHintRow > span')].filter((hint) => hint.checkVisibility()).map((hint) => hint.textContent))")) as string[];
 }
@@ -69,12 +67,6 @@ async function assertHintRowShowsTheHintsInOrderWithoutTheLinkHint() {
 }
 
 // Disabled: Shift-click linking is off, so the row has no link hint.
-// test("test_two_selected_blocks_show_the_link_hint_in_third_place", async () => {
-//     await resetEditorWithWindowWidth();
-//     await dispatchMouseClickOnNode("B_Start");
-//     await dispatchMouseClickOnNode("B_LetGo", Modifier.Meta);
-//     assert.deepEqual(await readShownHints(), [...getHintsWithoutLink().slice(0, 2), LINK_HINT, ...getHintsWithoutLink().slice(2)]);
-// });
 
 async function assertTwoSelectedBlocksShowNoLinkHint() {
     await resetEditorWithWindowWidth();
@@ -99,7 +91,6 @@ async function assertHintRowHasTheFontOfTheFileName() {
 
 async function assertHintsStayOnOneLineInANarrowWindow() {
     await resetEditorWithWindowWidth(600);
-    // const lines = await executeExpression<number>("new Set([...document.querySelectorAll('#keyHintRow span')].filter((hint) => hint.checkVisibility()).map((hint) => hint.getBoundingClientRect().top)).size");
     const lines = await executeExpression<number>("new Set([...document.querySelectorAll('#keyHintRow > span')].filter((hint) => hint.checkVisibility()).map((hint) => hint.getBoundingClientRect().top)).size");
     assert.equal(lines, 1);
     assert.equal(await executeExpression("document.documentElement.scrollWidth"), 600);

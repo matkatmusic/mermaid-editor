@@ -16,6 +16,3 @@ test("test_parse_note_line_reads_the_block_id_and_the_text", assert_parseNoteLin
 test("test_parse_note_line_returns_nothing_for_a_note_line_without_a_block_id", assert_parseNoteLineReturnsNothingForANoteLineWithoutABlockId);
 
 // Obsolete: the editor writes the note in the props line now.
-// test("test_build_note_line_writes_the_format_the_parser_reads", () => {
-//     assert.equal(buildNoteLine('B_A', 'a'), '%% ==note:[B_A]==: a');
-// });

@@ -49,7 +49,6 @@ async function test_assertWritePathKeepsAutoPickedSingleChoiceStep(): Promise<vo
     await executeExpression("document.querySelector('#phoneDiagram [data-choose=\"Q_CHOICE_A_GO\"]').dispatchEvent(new MouseEvent('click', { bubbles: true }))");
     await waitForRender();
     await executeExpression("document.querySelector('#phoneTopBar [data-write-path]').dispatchEvent(new MouseEvent('click', { bubbles: true }))");
-    // await waitMilliseconds(500);
     await waitForExpression(`document.getElementById('status').textContent.startsWith('Wrote ')`);
     const pathSource = await fetchWrittenPathSource();
     assert.ok(pathSource.includes('%%   Only one way? -> only\n'), pathSource);

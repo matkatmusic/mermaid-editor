@@ -15,9 +15,6 @@ export function parseSubgraphLine(line: string) {
 export function listSubgraphIds(lines: string[]) {
     const subgraphIds = new Set<string>();
     for (const line of lines) {
-        // const match = line.match(/^\s*subgraph\s+([A-Za-z0-9_]+)/);
-        // if (match)
-        //     subgraphIds.add(match[1]);
         const subgraphLine = parseSubgraphLine(line);
         if (subgraphLine)
             subgraphIds.add(subgraphLine.id);

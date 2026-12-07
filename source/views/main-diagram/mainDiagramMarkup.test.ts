@@ -2,9 +2,6 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { getMainDiagramStyle, insertMainDiagram } from "./mainDiagramMarkup.ts";
 
-// const MAIN_DIAGRAM_IDS = "multiSelectBadge output diagram error".split(" ");
-// const MAIN_DIAGRAM_IDS = "multiSelectBadge notInDiagramPopup output diagram error".split(" ");
-// const MAIN_DIAGRAM_IDS = "multiSelectBadge notInDiagramPopup output diagram error minimap minimapDrawing minimapShapes minimapView".split(" ");
 function getMainDiagramIds(): string[] {
     return "multiSelectBadge notInDiagramPopup openFileMessage output diagram error minimap minimapDrawing minimapShapes minimapView".split(" ");
 }

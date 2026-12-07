@@ -83,7 +83,6 @@ async function assertSaveAddsNumberWhenPrefixedIdIsAlreadyUsed() {
     const takenDiagram = getTakenDiagram();
     await loadDiagramText(takenDiagram);
     await saveDiagramByClickingSaveButton();
-    // assert.equal(await getSavedDiagram(), takenDiagram.replace("subgraph menu", "subgraph SG_menu_2"));
     assert.equal(await getSavedDiagram(), takenDiagram.replace("subgraph menu", "subgraph SG_menu_2 [menu]"));
 }
 

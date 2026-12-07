@@ -18,15 +18,12 @@ function createSubgraphPlaceTestBody(place: "background" | "title") {
 async function assertSubgraphWithNoTitleShowsItsIdAsTheTitle() {
     await clearPageErrorsThenLoadSubgraphDiagram();
     await dispatchMouseClickOnSubgraph("other", "background");
-    // assert.deepEqual(await getInspectorFields(), { isShown: true, name: "other", text: "other" });
     assert.deepEqual(await getInspectorFields(), { isShown: true, name: "other", text: "SG_other" });
 }
 
 async function assertSelectedSubgraphHasTheSelectedBorder() {
     await clearPageErrorsThenLoadSubgraphDiagram();
     await dispatchMouseClickOnSubgraph("group", "background");
-    // assert.equal(await executeExpression("getComputedStyle(document.querySelector('#diagram g.cluster[id$=\"-group\"] rect')).strokeWidth"), "4px");
-    // assert.equal(await executeExpression("getComputedStyle(document.querySelector('#diagram g.cluster[id$=\"-other\"] rect')).strokeWidth"), "1px");
     assert.equal(await executeExpression("getComputedStyle(document.querySelector('#diagram g.cluster[id$=\"-SG_group\"] rect')).strokeWidth"), "4px");
     assert.equal(await executeExpression("getComputedStyle(document.querySelector('#diagram g.cluster[id$=\"-SG_other\"] rect')).strokeWidth"), "1px");
 }
@@ -34,7 +31,6 @@ async function assertSelectedSubgraphHasTheSelectedBorder() {
 async function assertSelectedSubgraphMarksItsLineInTheSourceEditor() {
     await clearPageErrorsThenLoadSubgraphDiagram();
     await dispatchMouseClickOnSubgraph("group", "background");
-    // assert.equal(await executeExpression("document.querySelector('.cm-selectedNodeLine').textContent.trim()"), "subgraph group [The group]");
     assert.equal(await executeExpression("document.querySelector('.cm-selectedNodeLine').textContent.trim()"), "subgraph SG_group [The group]");
 }
 
@@ -42,7 +38,6 @@ async function assertSelectedSubgraphMarksItsLineInTheSourceEditor() {
 async function assertSelectedSubgraphShowsOnlyTheNameFieldTheTextFieldAndTheClassList() {
     await clearPageErrorsThenLoadSubgraphDiagram();
     await dispatchMouseClickOnSubgraph("group", "background");
-    // assert.deepEqual(await getShownInspectorParts(), []);
     assert.deepEqual(await getShownInspectorParts(), ["nodeClassRow"]);
 }
 
@@ -51,7 +46,6 @@ async function assertClickOnABlockInASubgraphSelectsTheBlockAndShowsAllInspector
     await dispatchMouseClickOnSubgraph("group", "background");
     await dispatchMouseClickOnNode("B_Two");
     assert.deepEqual(await getInspectorFields(), { isShown: true, name: "Two", text: "Two" });
-    // assert.deepEqual(await getShownInspectorParts(), ["nodeKindRow", "nodeNotesRow", "nodeClassRow", "nodeLevelRow", "destinationRow", "walkBackBtn", "nodeInspectorActions"]);
     assert.deepEqual(await getShownInspectorParts(), ["nodeKindRow", "nodeNotesRow", "nodeClassRow", "nodeLevelRow", "destinationRow", "nodeInspectorActions"]);
     assert.equal(await executeExpression("document.querySelectorAll('#diagram g.cluster.editor-selected').length"), 0);
 }

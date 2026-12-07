@@ -23,7 +23,6 @@ function isIdDeclaredAgain(id: string, newLines: string[]) {
 }
 
 function isIdUsedByKeptEdge(graph: EditorGraph, removedLineIndexes: Set<number>, id: string) {
-    // const isUsedByKeptEdge = graph.edges.some((edge) => !removedLineIndexes.has(edge.lineIndex) && (edge.from === id || edge.to === id));
     for (const edge of graph.allEdges) {
         const isRemovedEdge = removedLineIndexes.has(edge.lineIndex);
         if (isRemovedEdge)
@@ -53,12 +52,6 @@ function collectDeletedNodeIds(graph: EditorGraph, removedLineIndexes: Set<numbe
 }
 
 function isLineOfDeletedNode(line: string, deletedNodeIds: Set<string>) {
-    // const note = parseNoteLine(line);
-    // const isNoteOfRemovedNode = !!note && deletedNodeIds.has(note.id);
-    // const size = parseSizeLine(line);
-    // const isSizeOfRemovedNode = !!size && deletedNodeIds.has(size.id);
-    // const align = parseAlignLine(line);
-    // const isAlignOfRemovedNode = !!align && deletedNodeIds.has(align.id);
     const props = parsePropsLine(line);
     const isPropsOfRemovedNode = !!props && deletedNodeIds.has(props.blockId);
     if (isPropsOfRemovedNode)
@@ -121,11 +114,6 @@ function findClassBlockStart(lines: string[]) {
 
 // New nodes go before the class block; mermaid drops classes stated before a node's declaration.
 export function buildSourceWithLinesReplaced(graph: EditorGraph, removedLineIndexes: Set<number>, newLines: string[]) {
-    // const removedWithNotes = new Set(removedLineIndexes);
-    // for (const removedIndex of removedLineIndexes) {
-    //   for (let i = removedIndex - 1; i >= 0 && graph.lines[i].trim().startsWith(NOTE_PREFIX); i--)
-    //     removedWithNotes.add(i);
-    // }
     const deletedNodeIds = collectDeletedNodeIds(graph, removedLineIndexes, newLines);
     const kept = collectKeptLines(graph, removedLineIndexes, deletedNodeIds);
     const classBlockStart = findClassBlockStart(kept);

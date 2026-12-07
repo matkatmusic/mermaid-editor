@@ -46,7 +46,6 @@ export function createNodeClickAction(nodeId: string) {
     return () => dispatchMouseClickOnNode(nodeId);
 }
 
-// async function clickButtonInView(view: string, selectedIds: string[], buttonId: string, source: string[] = SOURCE) {
 export async function executeMenuActionInView(view: string, selectedIds: string[], menuAction: string, source: string[] = getSourceLines()) {
     await send("Emulation.setDeviceMetricsOverride", { width: 1500, height: 1000, deviceScaleFactor: 1, mobile: false });
     await fetch(`http://localhost:${SERVER_PORT}/api/diagrams/${getEditorFixtureName()}`, { method: "PUT", body: source.join("\n") });
@@ -57,8 +56,6 @@ export async function executeMenuActionInView(view: string, selectedIds: string[
     await executeAndWaitForRender(createNodeClickAction(firstId!));
     for (const id of moreIds)
         await dispatchMouseClickOnNode(id, Modifier.Meta);
-    // await dispatchClickWithMouse(`#${buttonId}`);
-    // await executeExpression("editorActionPromise");
     await triggerInspectorAction(menuAction);
 }
 

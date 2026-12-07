@@ -6,7 +6,6 @@ import { resetEditorFixture, setEditorSource } from "../../editorHelpers.ts";
 import { dispatchClickWithMouse } from "../../filteredRouteViewHelpers.ts";
 
 function getZoomChoiceIds() {
-    // const ZOOM_CHOICE_IDS = ["zoomInBtn", "zoomOutBtn", "zoomResetBtn"];
     return ["zoomInBtn", "zoomOutBtn", "zoomToFitBtn", "zoomResetBtn"];
 }
 

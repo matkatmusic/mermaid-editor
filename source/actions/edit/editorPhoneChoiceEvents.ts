@@ -1,15 +1,12 @@
 import { codeBox, diagramBox, outputBox, phoneDiagramBox } from '../../app/dom.ts';
 import { selectEditorNode } from './editorActions.ts';
 import { getEditorGraph } from '../../model/editorGraph.ts';
-// import { phonePath, state } from '../../app/state.ts';
 import { getPhonePath, getState } from '../../app/state.ts';
 import { render } from '../../views/main-diagram/render.ts';
-// import { findAnswersLeadingTo, isPhoneShowingHistory, selectPhonePathToNode } from '../../model/phoneRender.ts';
 import { isPhoneShowingHistory } from '../../model/phoneRender.ts';
 import { findAnswersLeadingTo } from '../navigation/phonePathSelection.ts';
 import { parseEdges } from '../../model/diagramSource.ts';
 import { findParentNodeId } from '../../model/graphSlice.ts';
-// import { writeChosenPath } from '../../model/pathExport.ts';
 import { writeChosenPath } from '../file/pathWrite.ts';
 import { executePhoneTapInFilteredRouteView } from '../navigation/filteredRouteViewPhoneTap.ts';
 import { isNodeDrawn } from '../navigation/filteredRouteViewState.ts';
@@ -46,7 +43,6 @@ function appendChosenAnswerToPhonePath(choiceId: string) {
     const state = getState();
     const phonePath = getPhonePath();
     // A main-view jump shows a decision off the phone's path; rebuild the path so the history walk reaches it.
-    // const isShowingHistory = isPhoneShowingHistory();
     const isShowingHistory = isPhoneShowingHistory(state);
     if (!isShowingHistory) {
         const edges = parseEdges(codeBox.value);
@@ -72,7 +68,6 @@ function updatePhonePathFromButton(target: HTMLButtonElement) {
     }
 }
 function moveOutputBoxToNode(nodeId: string) {
-    // centerNodeInViewport(outputBox, diagramBox, state.currentBottomQ);
     const node = diagramBox.querySelector('[id*="flowchart-' + nodeId + '-"]')!;
     const outputRect = outputBox.getBoundingClientRect();
     const nodeRect = node.getBoundingClientRect();
@@ -84,7 +79,6 @@ function moveOutputBoxToNode(nodeId: string) {
 }
 function selectOpenDecisionInMainView() {
     const state = getState();
-    // if (state.currentBottomQ) {
     const openDecisionId = state.currentBottomQ;
     if (!openDecisionId)
         return;

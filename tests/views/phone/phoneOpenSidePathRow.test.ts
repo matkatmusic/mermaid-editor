@@ -109,7 +109,6 @@ async function assertArrowBelowOpenPartSharesHideRowAndReachesNode(diagram: stri
     assert.equal(row.areaId, areaId, message);
     assert.equal(row.arrowCount, 1, message);
     assert.ok(Math.abs(row.arrowToNode) <= 2, message);
-    // assert.ok(Math.abs(row.arrowOffCentre) <= 2, message);
     assertBothGapsAreInRange(row, message);
     assert.ok(row.rowHeight <= row.buttonHeight + 6, message);
 }

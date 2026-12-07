@@ -11,12 +11,10 @@ async function writePathThroughBothYesChoices() {
         await waitForRender();
     }
     await executeExpression("document.querySelector('#phoneTopBar [data-write-path]').dispatchEvent(new MouseEvent('click', { bubbles: true }))");
-    // await waitMilliseconds(500);
     await waitForExpression("document.getElementById('status').textContent.startsWith('Wrote ')");
 }
 
 async function readLatestPathSource(): Promise<string> {
-    // const names: string[] = await fetch(`http://localhost:${SERVER_PORT}/api/diagrams`).then((response) => response.json());
     const namesResponse = await fetch(`http://localhost:${SERVER_PORT}/api/diagrams`);
     const names = (await namesResponse.json()) as string[];
     const pathNames: string[] = [];

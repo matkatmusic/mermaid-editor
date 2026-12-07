@@ -69,7 +69,6 @@ function installFakeModules() {
         return fakePhonePath;
     }
     mock.module("../../app/dom.ts", createModuleFactory({ codeBox: { value: "" }, phoneDiagramBox: fakePhoneDiagramBox }));
-    // mock.module("../../app/state.ts", createModuleFactory({ state: fakeState, phonePath: [] }));
     mock.module("../../app/state.ts", createModuleFactory({ getState, getPhonePath }));
     mock.module("./phoneResize.ts", createModuleFactory({}));
 }

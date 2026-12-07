@@ -6,7 +6,6 @@ import { openEditorDrawer, resetEditorFixture, selectEditorNode, setEditorSource
 import { dispatchMouseClickOnNode, Modifier } from "../../realInput.ts";
 
 // Disabled with the tests below: top-level code is not allowed.
-// registerBrowserHooks(import.meta.url, openEditorDrawer);
 
 // The shown buttons and divider lines of a button row, from left to right; "|" is a divider line.
 function listShownRowParts(rowId: string): Promise<string[]> {

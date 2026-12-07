@@ -1,21 +1,15 @@
 // declare const mermaid: any; declare const mermaid: import('mermaid').Mermaid;
 import type { Mermaid } from 'mermaid';
-// import { codeBox, darkModeToggle, decisionCounter, diagramBox, errorBox, errorLog, functionsOnlyToggle, getMermaidOptions, outputBox } from '../../app/dom.ts';
-// import { codeBox, darkModeToggle, decisionCounter, diagramBox, errorBox, errorLog, outputBox } from '../../app/dom.ts';
-// import { codeBox, decisionCounter, diagramBox, errorBox, errorLog, outputBox } from '../../app/dom.ts';
 import { codeBox, decisionCounter, diagramBox, errorBox, errorLog, openFileMessage, outputBox } from '../../app/dom.ts';
 import { createDiagramDraw, RenderedDiagramMemory } from './renderDraw.ts';
 import type { DiagramDraw } from './renderDraw.ts';
 import type { getEditorGraph } from '../../model/editorGraph.ts';
-// import { state } from '../../app/state.ts';
 import { getState } from '../../app/state.ts';
 import { applyNodeTypeColors } from './nodeTypeColors.ts';
 import { applyNoteDots } from './noteDots.ts';
-// import { renderEditorSelection } from '../../actions/edit/editor-actions.ts';
 import { renderEditorSelection } from './renderHelpers.ts';
 import { applyPathHighlight, reportEditorValidationError } from './renderHelpers.ts';
 import { removeImportantFromInlineStrokes } from './renderHelpers.ts';
-// import { /* baseScale, */ viewBoxOf } from './zoom.ts';
 import { getViewBoxSize } from '../../model/svgViewBox.ts';
 import { renderPhone } from '../phone/phoneHtml.ts';
 import { updateNodeInspectorPosition } from '../inspector/nodeInspectorFocus.ts';
@@ -47,8 +41,6 @@ function updateDiagramScale(graph: ReturnType<typeof getEditorGraph>) {
         // A fixed scale keeps main-view text the same size; baseScale tied it to the window height at load.
         if (scaleIsUnset)
             state.diagramScale = 1;
-        // if (scaleIsUnset)
-        //   state.diagramScale = await baseScale(edges);
     }
 }
 

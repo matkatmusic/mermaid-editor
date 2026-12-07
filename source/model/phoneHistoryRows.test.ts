@@ -2,7 +2,6 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseEditorGraph } from './editorGraphParse.ts';
 import { buildHistoryRows } from './phoneHistoryRows.ts';
-// import type { Edge } from '../app/dom.ts';
 import type { Edge } from './editorTypes.ts';
 
 function assertHistoryStartsAtTheClickedStartNode() {

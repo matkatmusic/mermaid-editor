@@ -1,25 +1,21 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { registerBrowserHooks, SERVER_PORT } from '../../browserHarness.ts';
-// import { executeExpression, waitMilliseconds } from '../../cdp.ts';
 import { executeExpression, waitForExpression } from '../../cdp.ts';
 import { openEditorDrawer } from '../../editorHelpers.ts';
 import { isActionMenuItemDisabled } from '../../actionMenuHelpers.ts';
-// import { PATH_VIEW_SOURCE, dispatchMouseClickAndWaitForRender, readErrorLog, readShownNodeIds } from '../../path-view-helpers.ts';
 import { getFilteredRouteViewSource,FilteredRouteViewChoice, selectFilteredRouteView, dispatchMouseClickAndWaitForRender } from '../../filteredRouteViewHelpers.ts';
 import { dispatchMouseClickOnFilterNode, isSourceReadOnly, selectBlock, loadFullDiagramAndSelectDownstreamView } from './filteredRouteViewDownstreamHelpers.ts';
 
 async function assertDownstreamViewRefusesToRemoveASelectedBlockThatAnotherRuleBlocks() {
     await loadFullDiagramAndSelectDownstreamView();
     await dispatchMouseClickOnFilterNode('B_END');
-    // assert.equal(await isDisabled('[data-action="remove"]'), true);
     assert.equal(await isActionMenuItemDisabled('remove'), true);
 }
 
 async function assertInspectorButtonsAreEnabledWithNoFilter() {
     await loadFullDiagramAndSelectDownstreamView();
     await selectBlock('Q_ASK');
-    // assert.equal(await isDisabled('[data-action="remove"]'), false);
     assert.equal(await isActionMenuItemDisabled('remove'), false);
 }
 
@@ -28,7 +24,6 @@ async function assertFirstFilterClickDisablesTheRefusedButtons() {
     await dispatchMouseClickOnFilterNode('Q_ASK');
     // The first filter click selects no block, so the menu has no remove item yet.
     await selectBlock('Q_ASK');
-    // assert.equal(await isDisabled('[data-action="remove"]'), true);
     assert.equal(await isActionMenuItemDisabled('remove'), true);
 }
 
@@ -60,11 +55,8 @@ async function assertResetButtonUnlocksTheSourceEditor() {
 async function assertExportWithNoFilterLeavesTheSourceEditorUnlocked() {
     await fetch(`http://localhost:${SERVER_PORT}/api/diagrams/downstream-export.mmd`, { method: 'PUT', body: getFilteredRouteViewSource() });
     await executeExpression("loadDiagram('downstream-export.mmd')");
-    // await waitMilliseconds(500);
-    // await dispatchMouseClickAndWaitForRender('#downstreamViewBtn');
     await selectFilteredRouteView(FilteredRouteViewChoice.Downstream);
     await executeExpression("document.getElementById('exportAllPathsBtn').click()");
-    // await waitMilliseconds(1500);
     await waitForExpression("document.getElementById('status').textContent === 'Wrote 2 paths'");
     assert.equal(await executeExpression("document.getElementById('status').textContent"), 'Wrote 2 paths');
     assert.equal(await isSourceReadOnly(), false);

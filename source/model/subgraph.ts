@@ -1,9 +1,6 @@
-// import { trimEditorQuotes } from './editorParse.ts';
-// import { listSubgraphIds, trimEditorQuotes } from './editorParse.ts';
 import { parseSubgraphLine } from './editorSubgraphLine.ts';
 import { trimEditorQuotes } from './editorLabelText.ts';
 
-// export const SUBGRAPH_PREFIX = 'SG_';
 export function getSubgraphPrefix(): string {
     return 'SG_';
 }
@@ -15,15 +12,8 @@ export interface Subgraph {
     lineIndex: number;
 }
 
-// const SUBGRAPH_LINE_RE =/^\s*subgraph\s+([A-Za-z0-9_]+)\s*(?:\[(.*)\])?\s*$/;
 export function findSubgraph(lines: string[], id: string): Subgraph | undefined {
     for (const [lineIndex, line] of lines.entries()) {
-        // const match = line.match(SUBGRAPH_LINE_RE);
-        // if (!match)
-        //     continue;
-        // if (match[1] !== id)
-        //     continue;
-        // const label = match[2] === undefined ? id : trimEditorQuotes(match[2]);
         const subgraphLine = parseSubgraphLine(line);
         if (!subgraphLine)
             continue;

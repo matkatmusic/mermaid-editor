@@ -1,16 +1,10 @@
 import { setStatus } from '../../views/header-bar/diagramIo.ts';
-// import { phonePath, state } from '../../app/state.ts';
 import { getPhonePath, getState } from '../../app/state.ts';
 import { buildChosenPathSource, findNextPathFileName, getChosenPathIds } from '../../model/pathExport.ts';
 import { codeBox } from '../../app/dom.ts';
 import { parseEdges } from '../../model/diagramSource.ts';
 import { getEditorGraph } from '../../model/editorGraph.ts';
 
-// declare global {
-//     interface Window {
-//         showDirectoryPicker(options: { mode: 'readwrite' }): Promise<FileSystemDirectoryHandle>;
-//     }
-// }
 interface DirectoryPickerWindow extends Window {
     showDirectoryPicker(options: { mode: 'readwrite' }): Promise<FileSystemDirectoryHandle>;
 }
@@ -31,8 +25,6 @@ export async function selectPathFolder(): Promise<boolean> {
     if (state.pathFolderHandle)
         return true;
     try {
-    // state.pathFolderHandle = await (window as any).showDirectoryPicker({ mode: 'readwrite' });
-        // state.pathFolderHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
         state.pathFolderHandle = await (window as unknown as DirectoryPickerWindow).showDirectoryPicker({ mode: 'readwrite' });
     }
     catch (error) {
@@ -69,7 +61,6 @@ export async function writeToOpenedFileFolder(openedFileName: string, source: st
 }
 
 export async function writeChosenPath() {
-    // const source = buildChosenPathSource(getChosenPathIds());
     const state = getState();
     const phonePath = getPhonePath();
     const graph = getEditorGraph();

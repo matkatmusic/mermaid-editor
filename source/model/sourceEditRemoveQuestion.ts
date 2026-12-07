@@ -19,13 +19,10 @@ function createQuestionRemovalState(graph: EditorGraph, questionId: string, keep
 }
 
 function collectIncomingEdges(graph: EditorGraph, questionId: string, state: QuestionRemovalState): EditorEdge[] {
-    // const predecessors: string[] = [];
     const incomingEdges: EditorEdge[] = [];
-    // for (const edge of graph.edges) {
     for (const edge of graph.allEdges) {
         if (edge.to !== questionId)
             continue;
-        // predecessors.push(edge.from);
         // An arrow from the decision to itself gives no parent.
         if (edge.from !== questionId)
             incomingEdges.push(edge);
@@ -36,7 +33,6 @@ function collectIncomingEdges(graph: EditorGraph, questionId: string, state: Que
 }
 
 function removeKeptChoiceEdges(graph: EditorGraph, edge: EditorEdge, state: QuestionRemovalState): void {
-    // for (const inner of graph.edges) {
     for (const inner of graph.allEdges) {
         if (inner.from !== edge.to)
             continue;
@@ -44,7 +40,6 @@ function removeKeptChoiceEdges(graph: EditorGraph, edge: EditorEdge, state: Ques
         if (edge.to === state.keepSuccessor) {
             appendInlineDecl(inner, inner.to, graph, state.newLines);
             state.keepSuccessor = inner.to;
-            // keptOutgoingText = inner.label;
             // The arrow to the kept choice gives its text if the arrow out of that choice has none.
             state.keptOutgoingText = inner.label || edge.label;
         }
@@ -58,7 +53,6 @@ function appendNonChoiceOutgoingEdge(graph: EditorGraph, edge: EditorEdge, state
 }
 
 function removeOutgoingEdges(graph: EditorGraph, questionId: string, state: QuestionRemovalState): void {
-    // for (const edge of graph.edges) {
     for (const edge of graph.allEdges) {
         if (edge.from !== questionId)
             continue;
@@ -84,13 +78,10 @@ function removeEdgesIntoRemovedIds(graph: EditorGraph, removedIds: Set<string>, 
 }
 
 function appendJoinedParentEdges(incomingEdges: EditorEdge[], removedIds: Set<string>, state: QuestionRemovalState): void {
-    // for (const predecessor of predecessors)
-    //   newLines.push(`  ${predecessor} --> ${keepSuccessor}`);
     for (const incoming of incomingEdges) {
         const startsOnRemovedId = removedIds.has(incoming.from);
         if (startsOnRemovedId)
             continue;
-        // const arrow = incoming.label ? `-- "${incoming.label}" -->` : '-->';
         // The text of the arrow in wins over the text of the arrow out.
         const text = incoming.label || state.keptOutgoingText;
         const arrow = text ? `-- "${text}" -->` : '-->';
@@ -120,10 +111,6 @@ export function buildQuestionRemovedSource(graph: EditorGraph, questionId: strin
     const incomingEdges = collectIncomingEdges(graph, questionId, state);
     removeOutgoingEdges(graph, questionId, state);
     // // A kept choice with no child is removed too, so the parents have nothing to join.
-    // if (graph.nodes.get(keepSuccessor)?.kind === 'choice') {
-    //   if (keepSuccessor === choices[index])
-    //     keepSuccessor = '';
-    // }
     const removedIds = listIdsWithChoices(graph, [questionId]);
     removeEdgesIntoRemovedIds(graph, removedIds, state);
     // A kept path that ends on a removed node leaves the parents nothing to join.

@@ -4,7 +4,6 @@ import { getInsertActionIcons } from './insertActionIcons.ts';
 // Blue: the selected block. Green: new. Red: removed. Black: kept. inspectorMarkup.ts holds the colors.
 
 /* Retired picture parts: larger arrow heads and corners off the pixel grid.
-// const ARROW_BETWEEN_BLOCKS = '<path d="M9.5 11V28M7 25l2.5 3.5L12 25"/>';
 const REMOVED_ARROW_BETWEEN_BLOCKS = '<path class="removed" d="M9.5 11V28M7 25l2.5 3.5L12 25"/>';
 const CROSSED_ARROW = `${REMOVED_ARROW_BETWEEN_BLOCKS}<path class="cross" d="M6 16l7 7M13 16l-7 7"/>`;
 const PLUS = '<path class="plus" d="M19.5 15.5v7M16 19h7"/>';

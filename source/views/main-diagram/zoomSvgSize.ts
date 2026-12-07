@@ -1,5 +1,4 @@
 import { outputBox } from '../../app/dom.ts';
-// import { state } from '../../app/state.ts';
 import { getState } from '../../app/state.ts';
 
 export function applySvgZoomKeepingCenter(svg: SVGSVGElement, scale: number, preserveViewportCenter: boolean) {
@@ -49,7 +48,6 @@ function moveScrollToKeepViewportCenter(center: ViewportCenter, oldSize: SvgSize
     const hadHeight = oldSize.height > 0;
     if (hadWidth) {
         if (hadHeight) {
-            // outputBox.scrollLeft = centerX * newWidth / oldWidth - outputBox.clientWidth / 2;
             outputBox.scrollLeft = center.svgOffsetX + (center.centerX - center.svgOffsetX) * newSize.width / oldSize.width - outputBox.clientWidth / 2;
             outputBox.scrollTop = center.centerY * newSize.height / oldSize.height - outputBox.clientHeight / 2;
         }

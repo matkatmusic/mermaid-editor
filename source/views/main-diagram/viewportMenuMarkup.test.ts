@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import { getViewportMenuStyle, insertViewportMenu } from "./viewportMenuMarkup.ts";
 
 function getViewportMenuIds(): string[] {
-    // return "viewportMenu addDecisionBlockMenuBtn addStaticBlockMenuBtn".split(" ");
     return ["viewportMenu"];
 }
 

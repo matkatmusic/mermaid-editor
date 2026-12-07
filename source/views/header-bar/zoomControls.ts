@@ -1,5 +1,4 @@
 import { zoomInBtn, zoomLevel, zoomOutBtn, zoomResetBtn } from '../../app/dom.ts';
-// import { MAX_MAIN_ZOOM, MIN_MAIN_ZOOM, state } from '../../app/state.ts';
 import { getMaxMainZoom, getMinMainZoom, getState } from '../../app/state.ts';
 
 export function updateZoomControls() {

@@ -10,7 +10,6 @@ interface LastOpenedReadState {
 }
 
 function getReadMilliseconds(): number {
-    // return 10_000;
     return 2_000;
 }
 

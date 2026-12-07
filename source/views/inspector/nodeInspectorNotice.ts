@@ -1,6 +1,5 @@
 import { inspectorNotice } from '../../app/dom.ts';
 
-// let hideNoticeTimer: ReturnType<typeof setTimeout> | undefined;
 
 class HideNoticeTimer {
     private static readonly instance: HideNoticeTimer = new HideNoticeTimer();

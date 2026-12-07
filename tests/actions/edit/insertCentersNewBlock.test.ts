@@ -1,10 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../../browserHarness.ts";
-// import { executeExpression, waitMilliseconds } from "../../cdp.ts";
 import { executeExpression } from "../../cdp.ts";
 import { dispatchNodeClick, openEditorDrawer, resetEditorFixture, setEditorSource } from "../../editorHelpers.ts";
-// import { triggerInspectorAction } from "../../inspectorHelpers.ts";
 import { selectDestination, triggerInspectorAction } from "../../inspectorHelpers.ts";
 import { dispatchClickOnActionMenuItemByText, triggerRightClickOnNodeWithMouse } from "../../actionMenuHelpers.ts";
 
@@ -38,22 +36,18 @@ async function assertInsertStaticBlockAfterCentersTheNewBlockInTheViewport() {
     // Scenario: the new block is far from the top of the pane; the pane scrolls it to the center.
     await selectMiddleBlockAndScrollToTop();
     await triggerInspectorAction('insert-static-after');
-    // await waitMilliseconds(500);
     assert.ok(await measureVerticalOffsetFromPaneCenter('B_NEW_1') < 5);
 }
 
 async function assertAddDecisionBlockAfterCentersTheNewDecisionInTheViewport() {
     await selectMiddleBlockAndScrollToTop();
-    // await triggerInspectorAction('add-decision-after');
     await selectDestination('new-decision');
-    // await waitMilliseconds(500);
     assert.ok(await measureVerticalOffsetFromPaneCenter('Q_NEW_1') < 5);
 }
 
 async function assertInsertDecisionAndLeadingChoiceBeforeCentersTheNewDecisionInTheViewport() {
     await selectMiddleBlockAndScrollToTop();
     await triggerInspectorAction('insert-decision-before');
-    // await waitMilliseconds(500);
     assert.ok(await measureVerticalOffsetFromPaneCenter('Q_NEW_1') < 5);
 }
 

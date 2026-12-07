@@ -2,7 +2,6 @@ flowchart TD
   %% Intent: v2.1 joins the work on one file (v2) with the container disk at a time T (docker preview).
   %% The choices of each box are in puzzle-solver-rules-v2.1-join-choices.json
 
-  %% ---- stage 1: launch and inputs ----
   %% ==props==: {"blockId":"B_START","level":5}
   B_START["Program launched"]
   Q_JSONLS_GIVEN{{"Was one or more JSONL folder passed in?"}}
@@ -48,9 +47,7 @@ flowchart TD
   B_USE_GIVEN_SNAPSHOTS --> Q_GIT_FOLDER_GIVEN
   Q_SNAPSHOTS_GIVEN --> Q_CHOICE_SNAPSHOTS_GIVEN_NO
   Q_CHOICE_SNAPSHOTS_GIVEN_NO --> B_DERIVE_SNAPSHOTS
-  %% task 1230: B_DERIVE_SNAPSHOTS --> B_FILE_HISTORY_SNAPSHOT_PATH_SOURCE
   B_DERIVE_SNAPSHOTS --> Q_GIT_FOLDER_GIVEN
-  %% task 1230: B_FILE_HISTORY_SNAPSHOT_PATH_SOURCE --> Q_GIT_FOLDER_GIVEN
   B_FILE_HISTORY_SNAPSHOT_PATH_SOURCE --> B_DERIVE_SNAPSHOTS
   Q_GIT_FOLDER_GIVEN --> Q_CHOICE_GIT_FOLDER_GIVEN_YES
   Q_CHOICE_GIT_FOLDER_GIVEN_YES --> B_USE_GIVEN_GIT_FOLDER
@@ -71,12 +68,10 @@ flowchart TD
   Q_CHOICE_FILE_GIVEN_YES --> B_USE_GIVEN_FILE
   B_USE_GIVEN_FILE --> Q_GIVEN_FILE_HAS_REPO
   Q_GIVEN_FILE_HAS_REPO --> Q_CHOICE_GIVEN_FILE_HAS_REPO_YES
-  %% task 1230: Q_CHOICE_GIVEN_FILE_HAS_REPO_YES --> B_GIVEN_FILE_PUZZLE_EXISTS_INFO
   Q_CHOICE_GIVEN_FILE_HAS_REPO_YES --> B_CREATE_PUZZLE_FOR_FILE
   Q_GIVEN_FILE_HAS_REPO --> Q_CHOICE_GIVEN_FILE_HAS_REPO_NO
   Q_CHOICE_GIVEN_FILE_HAS_REPO_NO --> B_COMPLETED_PROGRAM_STOPPED_BY_ERROR
 
-  %% ---- stage 2: file list ----
   %% ==props==: {"blockId":"B_COLLECT_FILE_NAMES_INTO_LIST","level":5}
   B_COLLECT_FILE_NAMES_INTO_LIST["Collect the file names from git, the JSONLs, and the disk into one list"]
   B_DROP_FOLDER_PATHS_FROM_LIST["Drop each path of the list that is the folder of another path of the list, such as plate-test when plate-test/a.txt is in the list."]
@@ -101,55 +96,41 @@ flowchart TD
   %% ==props==: {"blockId":"B_COMPLETED_SORTING_FILES_TO_RECONSTRUCT","width":431,"height":56,"note":"observed: a beacon. The bytes were seen in git, a snapshot, or a full read.<br/>rebuilt: the bytes fit the events and both beacons, but nobody saw them. A rebuilt range is not proven: the states in the middle can differ from the real history.<br/>presumed user edit: the bytes do not fit the events. The two beacons are observed, the change between them is not known.<br/>observed only: no bytes could be compared.<br/>moved: the move is not replayed yet.<br/>the list is filtered for files to include or exclude.  Included files are split into 8 groups based on 3 Yes/No choices: In git, In JSONL, on disk."}
   B_COMPLETED_SORTING_FILES_TO_RECONSTRUCT["The list of files to reconstruct has been sorted and filtered.<br/>#96;filesToReconstruct#96; is the list of all files that the engine should try to reconstruct."]
   %% disabled with its box: ==props==: {"blockId":"B_JOIN_FILE_LISTS","note":"Stopped reading the diagram here (nov 26)"}
-  %%B_JOIN_FILE_LISTS["Join: #96;filesToReconstruct#96; is the sorted and filtered list of v2. #96;filesToSetStateOf#96; starts as the files of that list that a JSONL names. Later, the prune box B_WRITE_STORED_STATES_AND_PRUNE_LIST writes each file that the store holds at T and removes it from #96;filesToSetStateOf#96;:<br/>#96;#96;#96;<br/>filesToSetStateOf = [];<br/>for( file in filesToReconstruct ) {<br/>    if( !jsonls.names(file) ) {<br/>        continue; //the git checkout of C gives its state<br/>    }<br/>    filesToSetStateOf.add(file);<br/>}<br/>#96;#96;#96;"]
   B_COLLECT_FILE_NAMES_INTO_LIST --> B_DROP_FOLDER_PATHS_FROM_LIST
-  %% task 1230: B_FOLDER_IS_NOT_A_FILE_INFO --> B_SET_NEWEST_CHANGE_OF_EACH_FILE
   B_FOLDER_IS_NOT_A_FILE_INFO --> B_DROP_FOLDER_PATHS_FROM_LIST
-  %% task 1230: B_FILE_ENTRY_NEWEST_CHANGE_INFO --> B_COMPLETED_FILE_RECONSTRUCTION_LIST
   B_FILE_ENTRY_NEWEST_CHANGE_INFO --> B_SET_NEWEST_CHANGE_OF_EACH_FILE
-  %% task 1230: B_COMPLETED_FILE_RECONSTRUCTION_LIST --> B_INCLUDE_EXCLUDE_AND_SORT_EACH_FILE_INTO_GROUPS
   B_COMPLETED_FILE_RECONSTRUCTION_LIST --> B_INCLUDE_EXCLUDE_SORT_LOOP_START
-  %%B_ANSWER_THREE_QUESTIONS_PER_FILE --> B_PUT_FILES_INTO_EIGHT_GROUPS
   Q_NO_GIT_NO_JSONL_NO_DISK --> Q_CHOICE_NO_GIT_NO_JSONL_NO_DISK_Y
   Q_CHOICE_NO_GIT_NO_JSONL_NO_DISK_Y --> B_MISSING_SO_EXCLUDE_FROM_PROCESSING
   Q_NO_GIT_NO_JSONL_NO_DISK --> Q_CHOICE_NO_GIT_NO_JSONL_NO_DISK_N
   Q_MORE_FILES_TO_CHECK_TO_INCLUDE --> Q_CHOICE_MORE_FILES_TO_CHECK_TO_INCLUDE_N
   Q_MORE_FILES_TO_CHECK_TO_INCLUDE --> Q_CHOICE_MORE_FILES_TO_CHECK_TO_INCLUDE_Y
   Q_CHOICE_MORE_FILES_TO_CHECK_TO_INCLUDE_Y --> B_COMPLETED_SORTING_FILES_TO_RECONSTRUCT
-  %%B_COMPLETED_SORTING_FILES_TO_RECONSTRUCT --> B_JOIN_FILE_LISTS
-  %%B_JOIN_FILE_LISTS --> B_USER_SELECTS_TIME
   B_COMPLETED_SORTING_FILES_TO_RECONSTRUCT --> B_USER_SELECTS_TIME
 
-  %% ---- stage 3: time T ----
   %% ==props==: {"blockId":"B_USER_SELECTS_TIME","level":5,"note":"Stopped reading the diagram here (nov 26)"}
   B_USER_SELECTS_TIME["A request to view the project at the time T is received by the engine<br/>#96;#96;#96;<br/>setDockerDiskStateAtTime(T);<br/>#96;#96;#96;"]
   B_ENGINE_JOB_FOR_TIME_INFO --> B_START_ONE_CONTAINER_FOR_THE_RUN
 
-  %% ---- stage 4: container ----
   %% ==props==: {"blockId":"B_START_ONE_CONTAINER_FOR_THE_RUN","level":5}
   B_START_ONE_CONTAINER_FOR_THE_RUN["Start one sandbox container.<br/>#96;#96;#96;<br/>container = startContainer(network);<br/>#96;#96;#96;"]
   B_CONTAINER_ISOLATION_AND_REUSE_INFO --> B_COPY_SOURCES_INTO_SOURCE_FOLDER
 
-  %% ---- stage 5: copy into /.source ----
   %% ==props==: {"blockId":"B_COPY_SOURCES_INTO_SOURCE_FOLDER","level":5,"alignment":"center","justification":"left"}
   B_COPY_SOURCES_INTO_SOURCE_FOLDER["In the container: Make #96;/.source#96; and copy the following into it: <br/>- the JSONL folders into #96;/.source/jsonls/#96;, <br/>- the file-history folders into #96;/.source/snapshots/#96;, <br/>- the project folder into #96;/.source/<original project folder>#96;, and <br/>- every named temp file into #96;/.source/<original path>#96;, <br/>- every scratchpad file into #96;/.source/<original scratchpad path>#96;<br/>- every other file into #96;/.source/<original path>#96;<br/><br/>Make the empty project folder (not in #96;/.source#96;, but in #96;/#96;).<br/>#96;#96;#96;<br/>container.copyIn(sources);<br/>container.create(projectFolder);<br/>#96;#96;#96;<br/><br/>Make the #96;/.store#96; folder where the Inverse-Per-File-Repositories will exist:<br/>#96;#96;#96;<br/>container.createIPFRStore();<br/>#96;#96;#96;"]
   B_PROJECT_FOLDER_HOLDS_STATE_INFO --> B_CHECK_OUT_PROJECT_AT_TIME
 
-  %% ---- stage 6: check out ----
   %% ==props==: {"blockId":"B_CHECK_OUT_PROJECT_AT_TIME","level":5}
   B_CHECK_OUT_PROJECT_AT_TIME["Within the container, empty the live project folder, then copy the git folder into the project folder. Find the newest commit C before T, check out C and update the submodules<br/>#96;#96;#96;<br/>container.emptyProjectFolder();<br/>container.copyGitFolderIntoProject();<br/>container.checkOutProjectAtInstant(T);<br/>#96;#96;#96;"]
   B_PROJECT_DIR_AFTER_CHECK_OUT_INFO --> B_LIST_FILES_TO_SET_STATE_OF
 
-  %% ---- stage 7: list files ----
   %% ==props==: {"blockId":"B_LIST_FILES_TO_SET_STATE_OF","level":5}
   B_LIST_FILES_TO_SET_STATE_OF["Build the events from the JSONLs and the repo, and the list of every file that the JSONLs name.  This step also identifies every event that is considered a beacon.<br/>#96;#96;#96;<br/>events = buildEvents();<br/>filesToSetStateOf = [];<br/>for( file in filesToReconstruct ) {<br/>    if( !jsonls.names(file) ) {<br/>        continue; //the git checkout of C gives its state<br/>    }<br/>    filesToSetStateOf.add(file);<br/>}<br/>files = filesToSetStateOf;;<br/>#96;#96;#96;"]
   B_BEACONS_AND_FILE_LISTS_INFO --> B_WRITE_STORED_STATES_AND_PRUNE_LIST
 
-  %% ---- stage 8: store read and prune ----
   %% ==props==: {"blockId":"B_WRITE_STORED_STATES_AND_PRUNE_LIST","level":5}
   B_WRITE_STORED_STATES_AND_PRUNE_LIST["Prune the list of files that need processing: <br/>For each file whose inverse-per-file-repo in #96;/.store#96; holds its state at T: write the file's contents to the correct place in the docker disk and remove the file from the #96;filesToSetStateOf#96; list.<br/>#96;#96;#96;<br/>for( file in filesToSetStateOf.copy() ) {<br/>    if( setFileFromStore(file, T) ) {<br/>        filesToSetStateOf.remove(file);<br/>    }<br/>    //no: the file stays on filesToSetStateOf<br/>}<br/>#96;#96;#96;"]
 
-  %% ---- stage 9: per-file loop ----
   B_CREATE_PUZZLE_FOR_FILE["Create the puzzle that represents this file. <br/>#96;#96;#96;<br/>puzzle = new Puzzle(file);<br/>puzzles[file] = puzzle;<br/>#96;#96;#96;"]
   Q_GIT_EVENT_PATH_IS_FOLDER{{"Is this path a folder at this git event?"}}
   Q_CHOICE_GIT_EVENT_PATH_IS_FOLDER_YES["Yes"]
@@ -161,9 +142,6 @@ flowchart TD
   B_COLLECT_FULL_EDITS["Layer 4: collect all full Edit() tool call events from the JSONL, sorted newest to oldest, insert into puzzle at correct timestamp<br/>#96;#96;#96;<br/>fullEdits = getFullEdits(jsonls, file);<br/>fullEdits.sort(newestToOldest);<br/>for( fullEditEvent in fullEdits)<br/>    puzzle.insertSorted(fullEditEvent, SortType::ByTimestamp, fullEditEvent.timestamp);<br/>#96;#96;#96;"]
   B_COLLECT_PARTIAL_EDITS["Layer 5: collect all partial Edit() tool call events from the JSONL, sorted newest to oldest, insert into puzzle at correct timestamp<br/>#96;#96;#96;<br/>partialEdits = getPartialEdits(jsonls, file);<br/>partialEdits.sort(newestToOldest);<br/>for( partialEditEvent in partialEdits)<br/>    puzzle.insertSorted(partialEditEvent, SortType::ByTimestamp, partialEditEvent.timestamp);<br/>#96;#96;#96;"]
   B_COLLECT_SCRIPT_EVENTS["Layer 6 through 9: collect all script events from the JSONL, insert into puzzle at the correct timestamp"]
-  %%Q_SCRIPT_RUN_ONLY_WRITES_GIT_HISTORY{{"Does this script run write only a temp file outside the project folder and git history?<br/>#96;#96;#96;<br/>if( isScriptCodeOnlyWritingGitHistory(script.code) ) { ...<br/>#96;#96;#96;"}}
-  %%Q_CHOICE_SCRIPT_RUN_ONLY_WRITES_GIT_HISTORY_YES["Yes. The run changes no project file. It is a read-only script run (layer 6): its result is never used for the bytes and its failure blocks nothing. When the run fails, the report entry says that the script only writes git history"]
-  %%Q_CHOICE_SCRIPT_RUN_ONLY_WRITES_GIT_HISTORY_NO["No. The usual text check decides: a script run that may write is layer 7, a script run that only reads is layer 6"]
   B_COLLECT_BASH_PARTIAL_SCRIPT_READS["Layer 6: collect script runs that read part of a file, sorted newest to oldest, insert into puzzle at correct timestamp<br/>#96;#96;#96;<br/>partialScriptReads = getPartialScriptReads(jsonls, file);<br/>partialScriptReads.sort(newestToOldest);<br/>for( partialScriptReadEvent in partialScriptReads)<br/>    puzzle.insertSorted(partialScriptReadEvent, SortType::ByTimestamp, partialScriptReadEvent.timestamp);<br/>#96;#96;#96;"]
   B_COLLECT_SCRIPT_WRITES["Layer 7: collect script runs that wrote to a file, sorted newest to oldest, insert into puzzle at correct timestamp<br/>#96;#96;#96;<br/>scriptWrites = getScriptWrites(jsonls, file);<br/>scriptWrites.sort(newestToOldest);<br/>for( scriptWriteEvent in scriptWrites)<br/>    puzzle.insertSorted(scriptWriteEvent, SortType::ByTimestamp, scriptWriteEvent.timestamp);<br/>#96;#96;#96;"]
   B_COLLECT_GIT_MOVES["Layer 8: collect the moves of this file that git recorded (a rename commit), sorted newest to oldest, insert into puzzle at correct timestamp.<br/>#96;#96;#96;<br/>gitMoves = getGitMoves(repo, file);<br/>gitMoves.sort(newestToOldest);<br/>for( gitMove in gitMoves)<br/>puzzle.insertSorted(gitMove, SortType::ByTimestamp, gitMove.timestamp);<br/>#96;#96;#96;"]
@@ -172,7 +150,6 @@ flowchart TD
   %% ==props==: {"blockId":"B_CREATE_INVERSE_PER_FILE_REPO","level":3}
   B_CREATE_INVERSE_PER_FILE_REPO["Create the inverse-per-file-repo of this file. <br/>#96;#96;#96;<br/>inverseRepo = createInverseRepo(file);<br/>fileStateOnOriginalDisk = readFileInSourceFolder(file);<br/>inverseRepo.createCommit( fileStateOnOriginalDisk );<br/>#96;#96;#96;"]
   %% disabled 2026-11-28 by the user: later work, container reuse (task 1213). Rule now: a range that is already a commit in the IPFR is skipped.
-  %%B_CUT_REPO_BACK_TO_STORED_LAYERS["Cut the inverse-per-file-repo back to the commits of the stored layers, so the later layers are written fresh and no commit is doubled or stale. A new repo has only its first commit, so nothing is cut<br/>#96;#96;#96;<br/>cutRepoBackToLayer(inverseRepo, getStoredLayer(file)); // 0 when the stamp has no number<br/>#96;#96;#96;"]
   %% ==props==: {"blockId":"Q_LAYERS_ONE_TO_THREE_STORED","level":3}
   Q_LAYERS_ONE_TO_THREE_STORED{{"Did an earlier run already write layers 1 to 3 of this file to its inverse-per-file-repo? These layers hold observed bytes<br/>#96;#96;#96;<br/>if( areLayersStored(file, 3) ) { ...<br/>#96;#96;#96;"}}
   Q_CHOICE_LAYERS_ONE_TO_THREE_STORED_YES["Yes. Skip layers 1 to 3 and keep their inverse-per-file-repo commits"]
@@ -279,36 +256,23 @@ flowchart TD
   Q_CHOICE_MORE_FILES_TO_PROCESS_Y["Yes"]
   Q_CHOICE_MORE_FILES_TO_PROCESS_N["No, move on to building the scratchpad state at T"]
   B_CREATE_INVERSE_PER_FILE_REPO --> B_CREATE_PUZZLE_FOR_FILE
-  %% task 1230: B_BUILD_GIT_BEACON_LAYER --> B_GITLINK_IS_FOLDER_INFO
   B_BUILD_GIT_BEACON_LAYER --> Q_GIT_EVENT_PATH_IS_FOLDER
   Q_GIT_EVENT_PATH_IS_FOLDER --> Q_CHOICE_GIT_EVENT_PATH_IS_FOLDER_YES
-  %% task 1230: Q_CHOICE_GIT_EVENT_PATH_IS_FOLDER_YES --> B_FOLDER_MAKES_NO_GIT_EVENT_INFO
   Q_CHOICE_GIT_EVENT_PATH_IS_FOLDER_YES --> B_SKIP_GIT_EVENT_OF_FOLDER
-  %% task 1230: B_FOLDER_PATH_HAS_NO_REPO_INFO --> B_COLLECT_SNAPSHOT_BEACONS
   B_FOLDER_PATH_HAS_NO_REPO_INFO --> B_SKIP_GIT_EVENT_OF_FOLDER
   Q_GIT_EVENT_PATH_IS_FOLDER --> Q_CHOICE_GIT_EVENT_PATH_IS_FOLDER_NO
   Q_CHOICE_GIT_EVENT_PATH_IS_FOLDER_NO --> B_COLLECT_SNAPSHOT_BEACONS
   B_COLLECT_SNAPSHOT_BEACONS --> B_COLLECT_FULL_FILE_READS
-  %% task 1230: B_FULL_FILE_WRITE_IS_BEACON_INFO --> B_COLLECT_FULL_EDITS
   B_FULL_FILE_WRITE_IS_BEACON_INFO --> B_COLLECT_FULL_FILE_READS
-  %% task 1230: B_STORED_LAYERS_WRITE_NO_COMMIT_INFO --> B_COLLECT_FULL_EDITS
   B_STORED_LAYERS_WRITE_NO_COMMIT_INFO --> B_LOAD_STORED_LAYERS_INTO_PUZZLE
   B_COLLECT_FULL_EDITS --> B_COLLECT_PARTIAL_EDITS
   B_COLLECT_PARTIAL_EDITS --> B_COLLECT_SCRIPT_EVENTS
-  %%Q_SCRIPT_RUN_ONLY_WRITES_GIT_HISTORY --> Q_CHOICE_SCRIPT_RUN_ONLY_WRITES_GIT_HISTORY_YES
-  %%Q_CHOICE_SCRIPT_RUN_ONLY_WRITES_GIT_HISTORY_YES --> B_COLLECT_BASH_PARTIAL_SCRIPT_READS
-  %%Q_SCRIPT_RUN_ONLY_WRITES_GIT_HISTORY --> Q_CHOICE_SCRIPT_RUN_ONLY_WRITES_GIT_HISTORY_NO
-  %%Q_CHOICE_SCRIPT_RUN_ONLY_WRITES_GIT_HISTORY_NO --> B_COLLECT_BASH_PARTIAL_SCRIPT_READS
   B_COLLECT_BASH_PARTIAL_SCRIPT_READS --> B_COLLECT_SCRIPT_WRITES
   B_COLLECT_SCRIPT_WRITES --> B_COLLECT_GIT_MOVES
-  %% task 1230: B_GIT_MOVE_PATHS_AND_TIME_INFO --> B_COLLECT_SCRIPT_MOVES
   B_GIT_MOVE_PATHS_AND_TIME_INFO --> B_COLLECT_GIT_MOVES
-  %% task 1230: B_SCRIPT_MOVE_PATHS_AND_TIME_INFO --> B_DROP_REPEATED_MOVES
   B_SCRIPT_MOVE_PATHS_AND_TIME_INFO --> B_COLLECT_SCRIPT_MOVES
   B_DROP_REPEATED_MOVES --> Q_MORE_INCLUDED_FILES_WITHOUT_PUZZLE
   B_TAKE_NEXT_INCLUDED_FILE --> B_CREATE_INVERSE_PER_FILE_REPO
-  %%B_LIST_LAYERS_IN_PROCESSING_ORDER --> B_CUT_REPO_BACK_TO_STORED_LAYERS
-  %%B_CUT_REPO_BACK_TO_STORED_LAYERS --> Q_LAYERS_ONE_TO_THREE_STORED
   B_LIST_LAYERS_IN_PROCESSING_ORDER --> Q_LAYERS_ONE_TO_THREE_STORED
   Q_LAYERS_ONE_TO_THREE_STORED --> Q_CHOICE_LAYERS_ONE_TO_THREE_STORED_NO
   Q_CHOICE_LAYERS_ONE_TO_THREE_STORED_NO --> B_BUILD_GIT_BEACON_LAYER
@@ -320,18 +284,14 @@ flowchart TD
   Q_MORE_INCLUDED_FILES_WITHOUT_PUZZLE --> Q_CHOICE_MORE_INCLUDED_FILES_WITHOUT_PUZZLE_NO
   B_SET_STATE_OF_EACH_REMAINING_FILE --> B_TAKE_NEXT_INCLUDED_FILE
   Q_CHOICE_MORE_INCLUDED_FILES_WITHOUT_PUZZLE_YES --> B_TAKE_NEXT_INCLUDED_FILE
-  %% task 1230: Q_CHOICE_MORE_INCLUDED_FILES_WITHOUT_PUZZLE_NO --> B_ALL_INCLUDED_FILES_HAVE_PUZZLE_INFO
   Q_CHOICE_MORE_INCLUDED_FILES_WITHOUT_PUZZLE_NO --> B_COMPLETED_CREATE_AND_POPULATE_NONREPLAYED_PUZZLES
   B_SET_DOCKER_STATE_OF_FILE_AT_TIME_ALGORITHM_START --> B_JOIN_SOLVE_RANGE_OF_FILE_AT_TIME_ALGORITHM_START
   B_JOIN_SOLVE_RANGE_OF_FILE_AT_TIME_ALGORITHM_START --> B_SPLIT_PUZZLE_INTO_RANGES
   B_JOIN_READ_DISK_FROM_SOURCE_FOLDER --> B_INSERT_DISK_STATE_AS_NEWEST_BEACON
-  %% task 1230: B_DISK_BEACON_TIME_AND_BYTES_INFO --> B_LIST_LAYERS_IN_PROCESSING_ORDER
   B_DISK_BEACON_TIME_AND_BYTES_INFO --> B_INSERT_DISK_STATE_AS_NEWEST_BEACON
-  %% task 1230: B_BEACON_AND_RANGE_DEFINITION_INFO --> B_JOIN_FIND_RANGE_THAT_HOLDS_TIME
   B_BEACON_AND_RANGE_DEFINITION_INFO --> B_SPLIT_PUZZLE_INTO_RANGES
   B_JOIN_FIND_RANGE_THAT_HOLDS_TIME --> Q_JOIN_TIME_HAS_RANGE
   Q_JOIN_TIME_HAS_RANGE --> Q_CHOICE_JOIN_TIME_HAS_RANGE_YES
-  %% task 1230: Q_CHOICE_JOIN_TIME_HAS_RANGE_YES --> B_RANGE_DONE_DEFINITION_INFO
   Q_CHOICE_JOIN_TIME_HAS_RANGE_YES --> Q_RANGE_ALREADY_DONE
   Q_JOIN_TIME_HAS_RANGE --> Q_CHOICE_JOIN_TIME_HAS_RANGE_NO
   Q_CHOICE_JOIN_TIME_HAS_RANGE_NO --> B_NAME_FILE_NOT_RECREATED
@@ -339,18 +299,15 @@ flowchart TD
   Q_CHOICE_RANGE_ALREADY_DONE_NO --> B_BUILD_RANGE_FOR_FILE
   Q_RANGE_ALREADY_DONE --> Q_CHOICE_RANGE_ALREADY_DONE_YES
   Q_CHOICE_RANGE_ALREADY_DONE_YES --> Q_JOIN_RANGE_SOLVED_FOR_PER_FILE_LOOP
-  %% task 1230: B_BUILD_RANGE_FOR_FILE --> B_GIT_EVENT_DEFINITION_INFO
   B_BUILD_RANGE_FOR_FILE --> Q_RANGE_CONTAINS_GIT_EVENTS
   Q_RANGE_CONTAINS_GIT_EVENTS --> Q_CHOICE_RANGE_CONTAINS_GIT_EVENTS_NO
   Q_CHOICE_RANGE_CONTAINS_GIT_EVENTS_NO --> Q_RANGE_HOLDS_SCRIPT_RUN
   Q_RANGE_CONTAINS_GIT_EVENTS --> Q_CHOICE_RANGE_CONTAINS_GIT_EVENTS_YES
-  %% task 1230: Q_CHOICE_RANGE_CONTAINS_GIT_EVENTS_YES --> B_COMMIT_ORDER_KNOWN_RULE_INFO
   Q_CHOICE_RANGE_CONTAINS_GIT_EVENTS_YES --> Q_ORDER_OF_RANGE_KNOWN
   Q_ORDER_OF_RANGE_KNOWN --> Q_CHOICE_ORDER_OF_RANGE_KNOWN_YES
   Q_CHOICE_ORDER_OF_RANGE_KNOWN_YES --> Q_RANGE_HOLDS_SCRIPT_RUN
   Q_ORDER_OF_RANGE_KNOWN --> Q_CHOICE_ORDER_OF_RANGE_KNOWN_NO
   Q_CHOICE_ORDER_OF_RANGE_KNOWN_NO --> B_MARK_RANGE_ORDER_UNKNOWN
-  %% task 1230: B_ORDER_UNKNOWN_NEEDS_ATTENTION_INFO --> B_WRITE_RANGE_TO_INVERSE_PER_FILE_REPO
   B_ORDER_UNKNOWN_NEEDS_ATTENTION_INFO --> B_MARK_RANGE_ORDER_UNKNOWN
   Q_RANGE_HOLDS_SCRIPT_RUN --> Q_CHOICE_RANGE_HOLDS_SCRIPT_RUN_YES
   Q_CHOICE_RANGE_HOLDS_SCRIPT_RUN_YES --> B_START_BACKWARD_WALK
@@ -359,12 +316,10 @@ flowchart TD
   B_START_BACKWARD_WALK --> Q_BACKWARD_EVENT_IS_SCRIPT_RUN
   Q_BACKWARD_EVENT_IS_SCRIPT_RUN --> Q_CHOICE_BACKWARD_EVENT_IS_SCRIPT_RUN_NO
   Q_CHOICE_BACKWARD_EVENT_IS_SCRIPT_RUN_NO --> B_UNDO_EVENT_OF_RANGE
-  %% task 1230: B_UNDO_BYTES_INFO --> B_ADVANCE_TO_NEXT_OLDER_EVENT
   B_UNDO_BYTES_INFO --> B_UNDO_EVENT_OF_RANGE
   B_ADVANCE_TO_NEXT_OLDER_EVENT --> Q_BACKWARD_EVENT_IS_SCRIPT_RUN
   Q_BACKWARD_EVENT_IS_SCRIPT_RUN --> Q_CHOICE_BACKWARD_EVENT_IS_SCRIPT_RUN_YES
   Q_CHOICE_BACKWARD_EVENT_IS_SCRIPT_RUN_YES --> B_MARK_SCRIPT_RUN_WAITS
-  %% task 1230: B_RANGE_WAITS_FOR_SCRIPT_RUNS_INFO --> B_TAKE_NEXT_RANGE_OF_FILE
   B_RANGE_WAITS_FOR_SCRIPT_RUNS_INFO --> B_MARK_SCRIPT_RUN_WAITS
   B_UNDO_EVENT_OF_RANGE -.-> B_COMPLETED_PROGRAM_STOPPED_BY_ERROR
   B_TAKE_NEXT_RANGE_OF_FILE --> B_ADVANCE_TO_NEXT_NEWER_EVENT
@@ -372,16 +327,13 @@ flowchart TD
   Q_MORE_EVENTS_IN_RANGE --> Q_CHOICE_MORE_EVENTS_IN_RANGE_YES
   Q_CHOICE_MORE_EVENTS_IN_RANGE_YES --> Q_FORWARD_EVENT_IS_SCRIPT_RUN
   Q_MORE_EVENTS_IN_RANGE --> Q_CHOICE_MORE_EVENTS_IN_RANGE_NO
-  %% task 1230: Q_CHOICE_MORE_EVENTS_IN_RANGE_NO --> B_BEACON_BYTES_BEFORE_INFO
   Q_CHOICE_MORE_EVENTS_IN_RANGE_NO --> Q_NEWER_BEACON_KNOWS_BYTES_BEFORE
   Q_FORWARD_EVENT_IS_SCRIPT_RUN --> Q_CHOICE_FORWARD_EVENT_IS_SCRIPT_RUN_NO
-  %% task 1230: Q_CHOICE_FORWARD_EVENT_IS_SCRIPT_RUN_NO --> B_EVENT_APPLIES_RULE_INFO
   Q_CHOICE_FORWARD_EVENT_IS_SCRIPT_RUN_NO --> Q_FORWARD_EVENT_APPLIES
   Q_FORWARD_EVENT_IS_SCRIPT_RUN --> Q_CHOICE_FORWARD_EVENT_IS_SCRIPT_RUN_YES
   Q_CHOICE_FORWARD_EVENT_IS_SCRIPT_RUN_YES --> B_KEEP_BYTES_BEFORE_SCRIPT_RUN
   Q_FORWARD_EVENT_APPLIES --> Q_CHOICE_FORWARD_EVENT_APPLIES_YES
   Q_CHOICE_FORWARD_EVENT_APPLIES_YES --> B_REPLAY_EVENT_OF_RANGE
-  %% task 1230: B_REPLAY_BYTES_ABSENT_INFO --> B_ADVANCE_TO_NEXT_NEWER_EVENT
   B_REPLAY_BYTES_ABSENT_INFO --> B_REPLAY_EVENT_OF_RANGE
   B_REPLAY_EVENT_OF_RANGE -.-> B_COMPLETED_PROGRAM_STOPPED_BY_ERROR
   Q_FORWARD_EVENT_APPLIES --> Q_CHOICE_FORWARD_EVENT_APPLIES_NO
@@ -393,24 +345,20 @@ flowchart TD
   Q_CHOICE_NEWER_BEACON_KNOWS_BYTES_BEFORE_YES --> Q_RANGE_BYTES_EQUAL_NEWER_BEACON
   Q_RANGE_BYTES_EQUAL_NEWER_BEACON --> Q_CHOICE_RANGE_BYTES_EQUAL_NEWER_BEACON_YES
   Q_CHOICE_RANGE_BYTES_EQUAL_NEWER_BEACON_YES --> B_MARK_RANGE_REBUILT
-  %% task 1230: B_REBUILT_RESULT_REASON_INFO --> B_WRITE_RANGE_TO_INVERSE_PER_FILE_REPO
   B_REBUILT_RESULT_REASON_INFO --> B_MARK_RANGE_REBUILT
   Q_RANGE_BYTES_EQUAL_NEWER_BEACON --> Q_CHOICE_RANGE_BYTES_EQUAL_NEWER_BEACON_NO
   Q_CHOICE_RANGE_BYTES_EQUAL_NEWER_BEACON_NO --> B_START_BACKWARD_WALK_OF_RANGE_WITHOUT_SCRIPT
   Q_FORWARD_STOP_IN_SCRIPT_RANGE --> Q_CHOICE_FORWARD_STOP_IN_SCRIPT_RANGE_YES
   Q_CHOICE_FORWARD_STOP_IN_SCRIPT_RANGE_YES --> B_KEEP_NO_BYTES_BEFORE_OLDEST_SCRIPT_RUN
-  %% task 1230: B_UNKNOWN_INPUT_NEXT_LAYER_INFO --> B_WRITE_RANGE_TO_INVERSE_PER_FILE_REPO
   B_UNKNOWN_INPUT_NEXT_LAYER_INFO --> B_KEEP_NO_BYTES_BEFORE_OLDEST_SCRIPT_RUN
   Q_FORWARD_STOP_IN_SCRIPT_RANGE --> Q_CHOICE_FORWARD_STOP_IN_SCRIPT_RANGE_NO
   Q_CHOICE_FORWARD_STOP_IN_SCRIPT_RANGE_NO --> B_START_BACKWARD_WALK_OF_RANGE_WITHOUT_SCRIPT
   B_START_BACKWARD_WALK_OF_RANGE_WITHOUT_SCRIPT --> B_BACKWARD_WALK_STOP_RULE_INFO
   Q_BACKWARD_WALK_STOPS_OF_RANGE_WITHOUT_SCRIPT --> Q_CHOICE_BACKWARD_WALK_STOPS_OF_RANGE_WITHOUT_SCRIPT_NO
   Q_CHOICE_BACKWARD_WALK_STOPS_OF_RANGE_WITHOUT_SCRIPT_NO --> B_UNDO_AND_ADVANCE_OF_RANGE_WITHOUT_SCRIPT
-  %% task 1230: B_UNDO_BYTES_WITHOUT_SCRIPT_INFO --> B_BACKWARD_WALK_STOP_RULE_INFO
   B_UNDO_BYTES_WITHOUT_SCRIPT_INFO --> B_UNDO_AND_ADVANCE_OF_RANGE_WITHOUT_SCRIPT
   Q_BACKWARD_WALK_STOPS_OF_RANGE_WITHOUT_SCRIPT --> Q_CHOICE_BACKWARD_WALK_STOPS_OF_RANGE_WITHOUT_SCRIPT_YES
   Q_CHOICE_BACKWARD_WALK_STOPS_OF_RANGE_WITHOUT_SCRIPT_YES --> B_INSERT_PRESUMED_USER_EDIT_NODE
-  %% task 1230: B_PRESUMED_USER_EDIT_NODE_INFO --> B_WRITE_RANGE_TO_INVERSE_PER_FILE_REPO
   B_PRESUMED_USER_EDIT_NODE_INFO --> B_INSERT_PRESUMED_USER_EDIT_NODE
   B_WRITE_RANGE_TO_INVERSE_PER_FILE_REPO -.-> B_COMPLETED_PROGRAM_STOPPED_BY_ERROR
   B_WRITE_RANGE_TO_INVERSE_PER_FILE_REPO --> B_MARK_RANGE_DONE
@@ -426,7 +374,6 @@ flowchart TD
   B_CONTINUE_LOOP_OR_REBUILD_SCRATCHPAD_STATE --> Q_MORE_FILES_TO_PROCESS
   Q_BYTES_OF_FILE_AT_TIME_KNOWN --> Q_CHOICE_BYTES_OF_FILE_AT_TIME_KNOWN_NO
   Q_CHOICE_BYTES_OF_FILE_AT_TIME_KNOWN_NO --> B_NAME_FILE_NOT_RECREATED
-  %% task 1230: B_NO_EVENT_BEFORE_TIME_INFO --> B_MOVE_TO_NEXT_FILE_AFTER_NEEDS_ATTENTION
   B_NO_EVENT_BEFORE_TIME_INFO --> B_NAME_FILE_NOT_RECREATED
   B_PUT_FILE_AND_EVENT_ON_DOCKER_NEEDS_ATTENTION --> B_MOVE_TO_NEXT_FILE_AFTER_NEEDS_ATTENTION
   B_MOVE_TO_NEXT_FILE_AFTER_NEEDS_ATTENTION --> Q_MORE_FILES_TO_PROCESS
@@ -435,7 +382,6 @@ flowchart TD
   Q_MORE_FILES_TO_PROCESS --> Q_CHOICE_MORE_FILES_TO_PROCESS_N
   Q_CHOICE_MORE_FILES_TO_PROCESS_N --> B_BUILD_SCRATCHPAD_STATE_AT_TIME
 
-  %% ---- stage 10: needs-attention retry ----
   %% ==props==: {"blockId":"Q_DOCKER_NEEDS_ATTENTION_LIST_GOT_SHORTER","level":5}
   Q_DOCKER_NEEDS_ATTENTION_LIST_GOT_SHORTER{{"Does the needs-attention list hold a file, and did it get shorter in this pass?<br/>#96;#96;#96;<br/>if( !needsAttention.empty() && gotShorter ) { ...<br/>#96;#96;#96;"}}
   Q_CHOICE_DOCKER_NEEDS_ATTENTION_LIST_GOT_SHORTER_YES["Yes. Run the loop again"]
@@ -463,21 +409,16 @@ flowchart TD
   Q_CHOICE_FILE_TRIED_TOO_OFTEN_YES --> B_NAME_FILE_THE_ENGINE_CANNOT_RESOLVE
   Q_FILE_TRIED_TOO_OFTEN --> Q_CHOICE_FILE_TRIED_TOO_OFTEN_NO
   Q_CHOICE_FILE_TRIED_TOO_OFTEN_NO --> B_RETRY_FILE_OF_NEEDS_ATTENTION
-  %% task 1230: B_RETRY_COUNT_INFO --> Q_DOCKER_NEEDS_ATTENTION_LIST_EMPTY
   B_RETRY_COUNT_INFO --> B_RETRY_FILE_OF_NEEDS_ATTENTION
 
-  %% ---- stage 11: scratchpad ----
   %% ==props==: {"blockId":"B_BUILD_SCRATCHPAD_STATE_AT_TIME","level":5}
   B_BUILD_SCRATCHPAD_STATE_AT_TIME["Walk the events until T, keep the latest bytes of each scratchpad file, then write them<br/>#96;#96;#96;<br/>buildDockerScratchpadStateAtTime(T);<br/>#96;#96;#96;"]
   B_BUILD_SCRATCHPAD_STATE_AT_TIME --> B_RUN_TEMP_ONLY_SCRIPT_RUNS
 
-  %% ---- stage 12: temp-only script runs ----
   %% ==props==: {"blockId":"B_RUN_TEMP_ONLY_SCRIPT_RUNS","level":5}
   B_RUN_TEMP_ONLY_SCRIPT_RUNS["Run in time order each script until T that changes only temp folders.<br/>#96;#96;#96;<br/>buildDockerTmpStateAtTime(T);<br/>#96;#96;#96;"]
-  %% task 1230: B_TEMP_ONLY_RUN_FAILURE_INFO --> Q_SCRIPT_RUN_LEFT_BEFORE_TIME
   B_TEMP_ONLY_RUN_FAILURE_INFO --> B_RUN_TEMP_ONLY_SCRIPT_RUNS
 
-  %% ---- stage 13: script loop ----
   B_BUILD_DISK_STATE_FROM_STORE["buildDiskStateFromStore(store folder, time stamp): the bytes of each input file from just before the script ran, from the store<br/>#96;#96;#96;<br/>diskState = buildDiskStateFromStore(storeFolder, script.timestamp);<br/>#96;#96;#96;"]
   %% ==props==: {"blockId":"B_KEEP_BYTES_BEFORE_SCRIPT_RUN","level":3}
   B_KEEP_BYTES_BEFORE_SCRIPT_RUN["Keep the bytes from just before it<br/>#96;#96;#96;<br/>range.bytesBeforeScriptRun = bytes;<br/>#96;#96;#96;"]
@@ -551,20 +492,16 @@ flowchart TD
   Q_CHOICE_BYTES_OF_INPUT_FILES_KNOWN_YES --> B_BUILD_DISK_STATE_FROM_STORE
   B_NAME_FILES_WITH_UNKNOWN_BYTES_IN_REPORT --> B_BUILD_DISK_STATE_FROM_STORE
   B_BUILD_DISK_STATE_FROM_STORE --> B_SET_DISK_OF_CONTAINER_TO_TIME_OF_SCRIPT_RUN
-  %% task 1230: B_KEEP_BYTES_BEFORE_SCRIPT_RUN --> B_FORWARD_WALK_MEETS_SCRIPT_RUN_INFO
   B_KEEP_BYTES_BEFORE_SCRIPT_RUN --> Q_SCRIPT_RUN_HAS_RESULT
   Q_SCRIPT_RUN_HAS_RESULT --> Q_CHOICE_SCRIPT_RUN_HAS_RESULT_YES
   Q_CHOICE_SCRIPT_RUN_HAS_RESULT_YES --> B_TAKE_RESULT_OF_SCRIPT_RUN_FOR_THIS_FILE
   Q_SCRIPT_RUN_HAS_RESULT --> Q_CHOICE_SCRIPT_RUN_HAS_RESULT_NO
-  %% task 1230: Q_CHOICE_SCRIPT_RUN_HAS_RESULT_NO --> B_READ_ONLY_SCRIPT_RUN_INFO
   Q_CHOICE_SCRIPT_RUN_HAS_RESULT_NO --> Q_SCRIPT_RUN_ONLY_READS_SO_NOT_RUN
   Q_SCRIPT_RUN_ONLY_READS_SO_NOT_RUN --> Q_CHOICE_SCRIPT_RUN_ONLY_READS_SO_NOT_RUN_YES
-  %% task 1230: Q_CHOICE_SCRIPT_RUN_ONLY_READS_SO_NOT_RUN_YES --> B_SKIP_READ_ONLY_SCRIPT_RUN_INFO
   Q_CHOICE_SCRIPT_RUN_ONLY_READS_SO_NOT_RUN_YES --> B_ADVANCE_TO_NEXT_NEWER_EVENT
   Q_SCRIPT_RUN_ON_NEEDS_ATTENTION_LIST --> Q_CHOICE_SCRIPT_RUN_ON_NEEDS_ATTENTION_LIST_NO
   Q_CHOICE_SCRIPT_RUN_ON_NEEDS_ATTENTION_LIST_NO --> B_PUT_FILE_AND_EVENT_ON_DOCKER_NEEDS_ATTENTION
   Q_SCRIPT_RUN_ONLY_READS_SO_NOT_RUN --> Q_CHOICE_SCRIPT_RUN_ONLY_READS_SO_NOT_RUN_NO
-  %% task 1230: Q_CHOICE_SCRIPT_RUN_ONLY_READS_SO_NOT_RUN_NO --> B_ALREADY_FAILED_SCRIPT_RUN_INFO
   Q_CHOICE_SCRIPT_RUN_ONLY_READS_SO_NOT_RUN_NO --> Q_SCRIPT_RUN_ON_NEEDS_ATTENTION_LIST
   Q_CHOICE_SCRIPT_RUN_LEFT_BEFORE_TIME_NO --> Q_DOCKER_NEEDS_ATTENTION_LIST_GOT_SHORTER
   Q_CHOICE_TOO_MANY_INTERRUPTED_SCRIPTS_YES --> Q_DOCKER_NEEDS_ATTENTION_LIST_GOT_SHORTER
@@ -572,13 +509,11 @@ flowchart TD
   Q_CHOICE_SCRIPT_RUN_LEFT_BEFORE_TIME_YES --> B_TAKE_NEXT_SCRIPT_RUN_IN_TIME_ORDER
   Q_SCRIPT_RUN_LEFT_BEFORE_TIME --> Q_CHOICE_SCRIPT_RUN_LEFT_BEFORE_TIME_NO
   B_TAKE_NEXT_SCRIPT_RUN_IN_TIME_ORDER --> B_SET_INPUT_FILES_OF_SCRIPT_RUNS
-  %% task 1230: B_INPUT_FILES_RULE_INFO --> B_FIND_PATH_OF_EACH_INPUT_FILE
   B_INPUT_FILES_RULE_INFO --> B_SET_INPUT_FILES_OF_SCRIPT_RUNS
   B_FIND_PATH_OF_EACH_INPUT_FILE --> B_SOLVE_RANGES_NEEDED_BY_SCRIPT_RUN
   B_SOLVE_RANGES_NEEDED_BY_SCRIPT_RUN --> Q_BYTES_OF_INPUT_FILES_KNOWN
   Q_BYTES_OF_INPUT_FILES_KNOWN --> Q_CHOICE_BYTES_OF_INPUT_FILES_KNOWN_YES
   Q_BYTES_OF_INPUT_FILES_KNOWN --> Q_CHOICE_BYTES_OF_INPUT_FILES_KNOWN_NO
-  %% task 1230: Q_CHOICE_BYTES_OF_INPUT_FILES_KNOWN_NO --> B_UNKNOWN_BYTES_STAY_OUT_INFO
   Q_CHOICE_BYTES_OF_INPUT_FILES_KNOWN_NO --> B_NAME_FILES_WITH_UNKNOWN_BYTES_IN_REPORT
   Q_STATE_OF_SCRIPT_RUN_BUILT --> Q_CHOICE_STATE_OF_SCRIPT_RUN_BUILT_YES
   Q_CHOICE_STATE_OF_SCRIPT_RUN_BUILT_YES --> B_RUN_SCRIPT_ON_DOCKER_DISK
@@ -593,18 +528,15 @@ flowchart TD
   Q_TOO_MANY_INTERRUPTED_SCRIPTS --> Q_CHOICE_TOO_MANY_INTERRUPTED_SCRIPTS_YES
   Q_TOO_MANY_INTERRUPTED_SCRIPTS --> Q_CHOICE_TOO_MANY_INTERRUPTED_SCRIPTS_NO
   Q_CHOICE_TOO_MANY_INTERRUPTED_SCRIPTS_NO --> Q_SCRIPT_RUN_LEFT_BEFORE_TIME
-  %% task 1230: B_UNCHANGED_FILE_KEEPS_BYTES_INFO --> Q_SCRIPT_IS_NEWEST_OF_RANGE
   B_UNCHANGED_FILE_KEEPS_BYTES_INFO --> B_TAKE_RESULT_OF_SCRIPT_RUN_FOR_THIS_FILE
   Q_SCRIPT_RUN_ON_NEEDS_ATTENTION_LIST --> Q_CHOICE_SCRIPT_RUN_ON_NEEDS_ATTENTION_LIST_YES
   Q_CHOICE_SCRIPT_RUN_ON_NEEDS_ATTENTION_LIST_YES --> B_PUT_DEPENDENT_RUNS_AND_RANGES_ON_NEEDS_ATTENTION_LIST
   B_BUILD_SCRIPT_REPLAY_REQUEST --> Q_DOCKER_READY
   Q_DOCKER_READY --> Q_CHOICE_DOCKER_READY_NO
-  %% task 1230: Q_CHOICE_DOCKER_READY_NO --> B_DOCKER_NOT_READY_INFO
   Q_CHOICE_DOCKER_READY_NO --> B_PUT_FAILED_SCRIPT_RUN_ON_NEEDS_ATTENTION_LIST
   Q_DOCKER_READY --> Q_CHOICE_DOCKER_READY_YES
   Q_CHOICE_DOCKER_READY_YES --> B_REPLAY_SCRIPT_RUN_IN_DOCKER
   B_REPLAY_SCRIPT_RUN_IN_DOCKER --> B_READ_CHANGED_FILES_OF_SCRIPT_RUN
-  %% task 1230: B_SCRIPT_RUN_RESULT_RULES_INFO --> B_WHAT_COUNTS_AS_RESULT_INFO
   B_SCRIPT_RUN_RESULT_RULES_INFO --> B_READ_CHANGED_FILES_OF_SCRIPT_RUN
   Q_SCRIPT_GAVE_RESULT --> Q_CHOICE_SCRIPT_GAVE_RESULT_YES
   Q_CHOICE_SCRIPT_GAVE_RESULT_YES --> Q_CHANGED_FILE_IN_FILE_LIST
@@ -612,14 +544,11 @@ flowchart TD
   Q_CHOICE_CHANGED_FILE_IN_FILE_LIST_YES --> B_KEEP_RESULT_OF_SCRIPT_RUN_NOT_PROVEN
   Q_CHANGED_FILE_IN_FILE_LIST --> Q_CHOICE_CHANGED_FILE_IN_FILE_LIST_NO
   Q_CHOICE_CHANGED_FILE_IN_FILE_LIST_NO --> B_ADD_FILE_MADE_BY_SCRIPT_RUN_TO_LIST
-  %% task 1230: B_MADE_FILE_BYTES_AND_WALK_INFO --> B_KEEP_RESULT_OF_SCRIPT_RUN_NOT_PROVEN
   B_MADE_FILE_BYTES_AND_WALK_INFO --> B_ADD_FILE_MADE_BY_SCRIPT_RUN_TO_LIST
   B_KEEP_RESULT_OF_SCRIPT_RUN_NOT_PROVEN --> Q_SCRIPT_RUN_ENDED_LIKE_RECORDED
   Q_SCRIPT_GAVE_RESULT --> Q_CHOICE_SCRIPT_GAVE_RESULT_NO
-  %% task 1230: Q_CHOICE_SCRIPT_GAVE_RESULT_NO --> B_NO_RESULT_BYTES_NOT_USED_INFO
   Q_CHOICE_SCRIPT_GAVE_RESULT_NO --> B_PUT_FAILED_SCRIPT_RUN_ON_NEEDS_ATTENTION_LIST
   B_NEWER_RUN_CANNOT_RUN_INFO --> Q_SCRIPT_RUN_ENDED_LIKE_RECORDED
-  %% task 1230: B_DEPENDENT_RUNS_REASON_INFO --> B_MARK_RANGE_DONE
   B_DEPENDENT_RUNS_REASON_INFO --> B_PUT_DEPENDENT_RUNS_AND_RANGES_ON_NEEDS_ATTENTION_LIST
   Q_SCRIPT_IS_NEWEST_OF_RANGE --> Q_CHOICE_SCRIPT_IS_NEWEST_OF_RANGE_NO
   Q_CHOICE_SCRIPT_IS_NEWEST_OF_RANGE_NO --> B_ADVANCE_TO_NEXT_NEWER_EVENT
@@ -627,28 +556,21 @@ flowchart TD
   Q_CHOICE_SCRIPT_IS_NEWEST_OF_RANGE_YES --> Q_SCRIPT_BYTES_EQUAL_BACKWARD_WALK_BYTES
   Q_SCRIPT_BYTES_EQUAL_BACKWARD_WALK_BYTES --> Q_CHOICE_SCRIPT_BYTES_EQUAL_BACKWARD_WALK_BYTES_YES
   Q_CHOICE_SCRIPT_BYTES_EQUAL_BACKWARD_WALK_BYTES_YES --> B_MARK_RESULTS_OF_RANGE_PROVEN
-  %% task 1230: B_MARK_RESULTS_OF_RANGE_PROVEN --> B_BYTES_MATCH_BACKWARD_WALK_INFO
   B_MARK_RESULTS_OF_RANGE_PROVEN --> B_ADD_INVERTING_COMMIT_OF_SCRIPT_RUN
   B_ADD_INVERTING_COMMIT_OF_SCRIPT_RUN --> B_MARK_RANGE_DONE
   Q_SCRIPT_BYTES_EQUAL_BACKWARD_WALK_BYTES --> Q_CHOICE_SCRIPT_BYTES_EQUAL_BACKWARD_WALK_BYTES_NO
-  %% task 1230: Q_CHOICE_SCRIPT_BYTES_EQUAL_BACKWARD_WALK_BYTES_NO --> B_CHANGED_NOTHING_DEFINITION_INFO
   Q_CHOICE_SCRIPT_BYTES_EQUAL_BACKWARD_WALK_BYTES_NO --> Q_SCRIPT_RUN_CHANGED_NOTHING
   Q_SCRIPT_RUN_CHANGED_NOTHING --> Q_CHOICE_SCRIPT_RUN_CHANGED_NOTHING_YES
-  %% task 1230: Q_CHOICE_SCRIPT_RUN_CHANGED_NOTHING_YES --> B_CHANGED_NOTHING_USER_EDIT_INFO
   Q_CHOICE_SCRIPT_RUN_CHANGED_NOTHING_YES --> B_INSERT_PRESUMED_USER_EDIT_NODE
   Q_SCRIPT_RUN_CHANGED_NOTHING --> Q_CHOICE_SCRIPT_RUN_CHANGED_NOTHING_NO
   Q_CHOICE_SCRIPT_RUN_CHANGED_NOTHING_NO --> B_SEND_SCRIPT_RUN_TO_RESEARCH
-  %% task 1230: B_NONDETERMINISTIC_SCRIPT_INFO --> B_PUT_SCRIPT_ON_NEEDS_ATTENTION_LIST
   B_NONDETERMINISTIC_SCRIPT_INFO --> B_SEND_SCRIPT_RUN_TO_RESEARCH
   B_PUT_SCRIPT_ON_NEEDS_ATTENTION_LIST --> B_MARK_RANGE_DONE
-  %% B_SOLVE_RANGES_NEEDED_BY_SCRIPT_RUN --> B_JOIN_SOLVE_RANGE_OF_FILE_AT_TIME_ALGORITHM_START
   %% No arrow (overseer ruling 1B): this is a call by name, see "callsByName" in the join choices file.
 
-  %% ---- stage 14: final pass ----
   %% ==props==: {"blockId":"B_SET_WHOLE_DISK_TO_TIME","level":5}
   B_SET_WHOLE_DISK_TO_TIME["Final pass: empty the project folder but keep the git folder; remove each file outside the project that a per-file store names; check out C again; write every file from its per-file store at T. Compute nothing new<br/>#96;#96;#96;<br/>for( file in ipfrStores.files() ) {<br/>    if( !setFileFromStore(file, T) ) {<br/>        nameFileNotRecreated(file); //no: the file is named not recreated<br/>    }<br/>}<br/>#96;#96;#96;"]
 
-  %% ---- stage 15: completed docker disk and results ----
   %% ==props==: {"blockId":"B_COMPLETED_DOCKER_DISK_AT_TIME","level":5}
   B_COMPLETED_DOCKER_DISK_AT_TIME["The disk of the container shows the project at T. Show the error of the needs-attention loop when there is one<br/>#96;#96;#96;<br/>return report;<br/>#96;#96;#96;"]
   B_SORT_FILES_INTO_RESULTS["Put each file on exactly one list. Test in this order: needs attention, moved, has a presumed user edit, observed only, else rebuilt.<br/>#96;#96;#96;<br/>needsAttentionFiles = getFilesNeedingAttention(puzzles, needsAttention, filesWithUncoveredEvent);<br/>movedFiles = getFilesWithMove(puzzles) - needsAttentionFiles;<br/>userEditFiles = getFilesWithPresumedUserEdit(puzzles) - needsAttentionFiles - movedFiles;<br/>observedOnlyFiles = getFilesObservedOnly(puzzles) - needsAttentionFiles - movedFiles - userEditFiles;<br/>rebuiltFiles = filesToReconstruct - needsAttentionFiles - movedFiles - userEditFiles - observedOnlyFiles;<br/>#96;#96;#96;"]
@@ -660,47 +582,31 @@ flowchart TD
   Q_CHOICE_FILES_NEED_ATTENTION_YES["Yes"]
   Q_CHOICE_FILES_NEED_ATTENTION_NO["No"]
   B_COMPLETED_DOCKER_DISK_AT_TIME --> B_SORT_FILES_INTO_RESULTS
-  %% task 1230: B_FILE_RESULT_RULES_INFO --> B_NOT_NEEDS_ATTENTION_LISTS_INFO
   B_FILE_RESULT_RULES_INFO --> B_SORT_FILES_INTO_RESULTS
   Q_FILES_NEED_ATTENTION --> Q_CHOICE_FILES_NEED_ATTENTION_NO
-  %% task 1230: Q_CHOICE_FILES_NEED_ATTENTION_NO --> B_NO_FILE_NEEDS_ATTENTION_INFO
   Q_CHOICE_FILES_NEED_ATTENTION_NO --> B_COMPLETED_SCRIPT_REPLAYS_OF_PUZZLES
   B_COMPLETED_SCRIPT_REPLAYS_OF_PUZZLES --> B_COMPLETED_FINISHED_NO_FILE_NEEDS_ATTENTION
   Q_FILES_NEED_ATTENTION --> Q_CHOICE_FILES_NEED_ATTENTION_YES
-  %% task 1230: Q_CHOICE_FILES_NEED_ATTENTION_YES --> B_SOME_FILES_NEED_ATTENTION_INFO
   Q_CHOICE_FILES_NEED_ATTENTION_YES --> B_COMPLETED_FINISHED_SOME_FILES_NEED_ATTENTION
   B_COMPLETED_FINISHED_SOME_FILES_NEED_ATTENTION --> B_FIND_OUT_WHY_REPLAY_FAILED
 
-  %% ---- shared piece: set files to the time X from the stores ----
   %% ==props==: {"blockId":"B_SET_FILES_FROM_STORES_ALGORITHM_START","level":5}
   B_SET_FILES_FROM_STORES_ALGORITHM_START["#96;setFileFromStore(file, X)#96; algorithm: <br/>set the file #96;file#96; to its state at the time X from its inverse-per-file-repo. Answer yes (state stored, file written or removed) or no (no stored state). The caller picks the file and the time X"]
-  %% Q_FILE_LEFT_TO_SET_FROM_STORE{{"Is there a file of the list left to set?"}}
-  %% Q_CHOICE_FILE_LEFT_TO_SET_FROM_STORE_YES["Yes"]
-  %% Q_CHOICE_FILE_LEFT_TO_SET_FROM_STORE_NO["No. Go back to the caller"]
   B_READ_STATE_OF_FILE_FROM_STORE["See if the IPFR for #96;file#96; contains a captured state at time X."]
   Q_STATE_OF_FILE_STORED_AT_TIME{{"Does the inverse-per-file-repo hold the state of the file at the time X?"}}
   Q_CHOICE_STATE_OF_FILE_STORED_AT_TIME_YES["Yes"]
   Q_CHOICE_STATE_OF_FILE_STORED_AT_TIME_NO["No"]
   %% ==props==: {"blockId":"B_WRITE_STORED_STATE_TO_DOCKER","note":"If the file already exists at the correct place due to a reconstruction at a different X (`x_prev`), and the file is removed in the IPFR at time X (`x_current`), then the file should be removed from the correct place in the docker disk."}
   B_WRITE_STORED_STATE_TO_DOCKER["get the bytes from the file's IPFR, and write them to the correct place in the docker disk.<br/><br/>If the file already exists at the correct place due to a reconstruction at a different X (#96;x_prev#96;), and the IPFR says the file is absent at time X (#96;x_current#96;), then the file is removed from the correct place in the docker disk."]
-  %% B_KEEP_FILE_WITHOUT_STORED_STATE["Keep the file on the list of files with no stored state. Give that list to the caller"]
   Q_CALLER_OF_SET_FILES_FROM_STORES{{"Which box called this algorithm?"}}
   Q_CHOICE_CALLER_OF_SET_FILES_IS_PRUNE["'B_WRITE_STORED_STATES_AND_PRUNE_LIST'. Go on with the files that are left"]
   Q_CHOICE_CALLER_OF_SET_FILES_IS_FINAL_PASS["The final pass. The disk is done"]
   Q_CHOICE_CALLER_OF_SET_FILES_IS_SCRIPT_RUN["The disk of a script run. Ask if the state was built"]
-  %% B_SET_FILES_FROM_STORES_ALGORITHM_START --> Q_FILE_LEFT_TO_SET_FROM_STORE
-  %% Q_FILE_LEFT_TO_SET_FROM_STORE --> Q_CHOICE_FILE_LEFT_TO_SET_FROM_STORE_YES
-  %% Q_CHOICE_FILE_LEFT_TO_SET_FROM_STORE_YES --> B_READ_STATE_OF_FILE_FROM_STORE
   B_READ_STATE_OF_FILE_FROM_STORE --> Q_STATE_OF_FILE_STORED_AT_TIME
   Q_STATE_OF_FILE_STORED_AT_TIME --> Q_CHOICE_STATE_OF_FILE_STORED_AT_TIME_YES
   Q_CHOICE_STATE_OF_FILE_STORED_AT_TIME_YES --> B_WRITE_STORED_STATE_TO_DOCKER
-  %% B_WRITE_STORED_STATE_TO_DOCKER --> Q_FILE_LEFT_TO_SET_FROM_STORE
   Q_STATE_OF_FILE_STORED_AT_TIME --> Q_CHOICE_STATE_OF_FILE_STORED_AT_TIME_NO
-  %% Q_CHOICE_STATE_OF_FILE_STORED_AT_TIME_NO --> B_KEEP_FILE_WITHOUT_STORED_STATE
   Q_CHOICE_STATE_OF_FILE_STORED_AT_TIME_NO --> Q_CALLER_OF_SET_FILES_FROM_STORES
-  %% B_KEEP_FILE_WITHOUT_STORED_STATE --> Q_FILE_LEFT_TO_SET_FROM_STORE
-  %% Q_FILE_LEFT_TO_SET_FROM_STORE --> Q_CHOICE_FILE_LEFT_TO_SET_FROM_STORE_NO
-  %% Q_CHOICE_FILE_LEFT_TO_SET_FROM_STORE_NO --> Q_CALLER_OF_SET_FILES_FROM_STORES
   Q_CALLER_OF_SET_FILES_FROM_STORES --> Q_CHOICE_CALLER_OF_SET_FILES_IS_PRUNE
   Q_CHOICE_CALLER_OF_SET_FILES_IS_PRUNE --> B_SET_STATE_OF_EACH_REMAINING_FILE
   Q_CALLER_OF_SET_FILES_FROM_STORES --> Q_CHOICE_CALLER_OF_SET_FILES_IS_FINAL_PASS
@@ -715,21 +621,14 @@ flowchart TD
   B_INCLUDE_EXCLUDE_SORT_LOOP_START --> B_ANSWER_THREE_QUESTIONS_PER_FILE
   B_MISSING_SO_EXCLUDE_FROM_PROCESSING --> Q_MORE_FILES_TO_CHECK_TO_INCLUDE
   B_ADD_ENTRY_TO_FILESTORECONSTRUCT --> Q_MORE_FILES_TO_CHECK_TO_INCLUDE
-  %% task 1230: B_COLLECT_SCRIPT_EVENTS --> B_SCRIPT_WRITE_LOCATION_INFO
   B_COLLECT_SCRIPT_EVENTS --> B_SCRIPT_THAT_ONLY_WRITES_GIT_HISTORY_INFO
   B_COLLECT_GIT_EVENTS_FOR_FILE --> B_COLLECT_JSONL_EVENTS_FOR_FILE
-  %% task 1230: B_SORTING_RULE_FOR_GIT_JSONL_IDENTICAL_TIMESTAMPS --> B_PUZZLE_POPULATING_INFO
   B_SORTING_RULE_FOR_GIT_JSONL_IDENTICAL_TIMESTAMPS --> B_COLLECT_JSONL_EVENTS_FOR_FILE
-  %% task 1230: B_COLLECT_JSONL_EVENTS_FOR_FILE --> B_SORTING_RULE_FOR_GIT_JSONL_IDENTICAL_TIMESTAMPS
   B_COLLECT_JSONL_EVENTS_FOR_FILE --> B_PUZZLE_POPULATING_INFO
-  %% task 1230: B_CREATE_PUZZLE_FOR_FILE --> B_PUZZLE_STORAGE_DETAILS
   B_CREATE_PUZZLE_FOR_FILE --> B_COLLECT_GIT_EVENTS_FOR_FILE
-  %% ---- information boxes of the class split, order T-CQ, 2026-11-28 ----
   B_FOLDER_IS_NOT_A_FILE_INFO["A folder is not a file to reconstruct. The files inside it stay"]
-  %% task 1230: B_DROP_FOLDER_PATHS_FROM_LIST --> B_FOLDER_IS_NOT_A_FILE_INFO
   B_DROP_FOLDER_PATHS_FROM_LIST --> B_SET_NEWEST_CHANGE_OF_EACH_FILE
   B_FILE_ENTRY_NEWEST_CHANGE_INFO["Each file of the list gets one entry: the file, and its newest change with the type of the change (commit, snapshot, read, write, edit or script run) and its time stamp. A file that is found again further back keeps its first entry"]
-  %% task 1230: B_SET_NEWEST_CHANGE_OF_EACH_FILE --> B_FILE_ENTRY_NEWEST_CHANGE_INFO
   B_SET_NEWEST_CHANGE_OF_EACH_FILE --> B_COMPLETED_FILE_RECONSTRUCTION_LIST
   %% ==props==: {"blockId":"B_ENGINE_JOB_FOR_TIME_INFO","note":"The engine's job is to try to reconstruct the disk state at that time by either retrieving all `filesToSetStateOf` from the /.store's IPFRs (if the IPFR holds the state at T), or by reconstructing from the events that occurred between the nearest beacon prior to T and T (and capturing those reconstructions in the IPFR for future retrievals)"}
   B_ENGINE_JOB_FOR_TIME_INFO["The engine's job is to try to reconstruct the disk state at that time by either retrieving all #96;filesToSetStateOf#96; from the /.store's IPFRs (if the IPFR holds the state at T), or by reconstructing from the events that occurred between the nearest beacon prior to T and T (and capturing those reconstructions in the IPFR for future retrievals)"]
@@ -740,27 +639,18 @@ flowchart TD
   B_GITLINK_IS_FOLDER_INFO["A path that git stores as a gitlink (mode 160000, a submodule) is a folder, not a file"]
   B_GITLINK_IS_FOLDER_INFO --> Q_GIT_EVENT_PATH_IS_FOLDER
   B_FOLDER_PATH_HAS_NO_REPO_INFO["A folder path gets no inverse-per-file-repo"]
-  %% task 1230: B_SKIP_GIT_EVENT_OF_FOLDER --> B_FOLDER_PATH_HAS_NO_REPO_INFO
   B_SKIP_GIT_EVENT_OF_FOLDER --> B_COLLECT_SNAPSHOT_BEACONS
   B_FULL_FILE_WRITE_IS_BEACON_INFO["A full-file write is a beacon: the bytes after it are fully known."]
-  %% task 1230: B_COLLECT_FULL_FILE_READS --> B_FULL_FILE_WRITE_IS_BEACON_INFO
   B_COLLECT_FULL_FILE_READS --> B_COLLECT_FULL_EDITS
-  %%B_GIT_HISTORY_ONLY_SCRIPT_RUN_INFO["The script's only writes go to a temp file (mktemp /tmp, tempfile) and to git history through that temp file as GIT_INDEX_FILE (read-tree, update-index, add, hash-object -w, write-tree, commit-tree, update-ref). The script writes, moves and removes no project file"]
-  %%B_GIT_HISTORY_ONLY_SCRIPT_RUN_INFO --> Q_SCRIPT_RUN_ONLY_WRITES_GIT_HISTORY
   B_GIT_MOVE_PATHS_AND_TIME_INFO["A move names the old path and the new path, and its time is the commit time"]
-  %% task 1230: B_COLLECT_GIT_MOVES --> B_GIT_MOVE_PATHS_AND_TIME_INFO
   B_COLLECT_GIT_MOVES --> B_COLLECT_SCRIPT_MOVES
   B_SCRIPT_MOVE_PATHS_AND_TIME_INFO["A move names the old path and the new path, and its time is the time of the script run"]
-  %% task 1230: B_COLLECT_SCRIPT_MOVES --> B_SCRIPT_MOVE_PATHS_AND_TIME_INFO
   B_COLLECT_SCRIPT_MOVES --> B_DROP_REPEATED_MOVES
   B_STORED_LAYERS_WRITE_NO_COMMIT_INFO["No commit is written"]
-  %% task 1230: B_LOAD_STORED_LAYERS_INTO_PUZZLE --> B_STORED_LAYERS_WRITE_NO_COMMIT_INFO
   B_LOAD_STORED_LAYERS_INTO_PUZZLE --> B_COLLECT_FULL_EDITS
   B_DISK_BEACON_TIME_AND_BYTES_INFO["The time is the time of this run. The bytes are the bytes on disk, or file absent when there is no file"]
-  %% task 1230: B_INSERT_DISK_STATE_AS_NEWEST_BEACON --> B_DISK_BEACON_TIME_AND_BYTES_INFO
   B_INSERT_DISK_STATE_AS_NEWEST_BEACON --> B_LIST_LAYERS_IN_PROCESSING_ORDER
   B_BEACON_AND_RANGE_DEFINITION_INFO["A beacon is a puzzle node with known full bytes. A range is a pair of adjacent beacons in the puzzle."]
-  %% task 1230: B_SPLIT_PUZZLE_INTO_RANGES --> B_BEACON_AND_RANGE_DEFINITION_INFO
   B_SPLIT_PUZZLE_INTO_RANGES --> B_JOIN_FIND_RANGE_THAT_HOLDS_TIME
   B_RANGE_DONE_DEFINITION_INFO["A range is done when its result is written, or when it went on the needs-attention list"]
   B_RANGE_DONE_DEFINITION_INFO --> Q_RANGE_ALREADY_DONE
@@ -769,112 +659,84 @@ flowchart TD
   B_COMMIT_ORDER_KNOWN_RULE_INFO["A git event here is a commit of the repository history.<br/>The order of a commit and a log event in the same second is known when the chat log holds exactly one Bash call that made the commit (same second, inside the repository folder), and the time of that call puts the commit on the same side of the log event as the puzzle does. Zero calls, many calls, or an equal time: not known. No guess"]
   B_COMMIT_ORDER_KNOWN_RULE_INFO --> Q_ORDER_OF_RANGE_KNOWN
   B_ORDER_UNKNOWN_NEEDS_ATTENTION_INFO["The file of this range goes on the needs-attention list when the files are sorted"]
-  %% task 1230: B_MARK_RANGE_ORDER_UNKNOWN --> B_ORDER_UNKNOWN_NEEDS_ATTENTION_INFO
   B_MARK_RANGE_ORDER_UNKNOWN --> B_WRITE_RANGE_TO_INVERSE_PER_FILE_REPO
   B_UNDO_BYTES_INFO["The bytes become the bytes from before this event. Undoing the creation of the file gives file absent"]
-  %% task 1230: B_UNDO_EVENT_OF_RANGE --> B_UNDO_BYTES_INFO
   B_UNDO_EVENT_OF_RANGE --> B_ADVANCE_TO_NEXT_OLDER_EVENT
   B_RANGE_WAITS_FOR_SCRIPT_RUNS_INFO["The forward walk of this range compares the bytes of the newest script run with them. Until then the range waits for its script runs"]
-  %% task 1230: B_MARK_SCRIPT_RUN_WAITS --> B_RANGE_WAITS_FOR_SCRIPT_RUNS_INFO
   B_MARK_SCRIPT_RUN_WAITS --> B_TAKE_NEXT_RANGE_OF_FILE
   B_EVENT_APPLIES_RULE_INFO["It applies when its old text is in the bytes once (or at least once with replaceAll). An edit on absent bytes does not apply"]
   B_EVENT_APPLIES_RULE_INFO --> Q_FORWARD_EVENT_APPLIES
   B_REPLAY_BYTES_ABSENT_INFO["The bytes can be file absent: a write makes the file appear and a removal makes it absent"]
-  %% task 1230: B_REPLAY_EVENT_OF_RANGE --> B_REPLAY_BYTES_ABSENT_INFO
   B_REPLAY_EVENT_OF_RANGE --> B_ADVANCE_TO_NEXT_NEWER_EVENT
   B_BEACON_BYTES_BEFORE_INFO["A git commit, a snapshot, a read and the disk state do. A full-file write does not: it replaces all bytes"]
   B_BEACON_BYTES_BEFORE_INFO --> Q_NEWER_BEACON_KNOWS_BYTES_BEFORE
   B_REBUILT_RESULT_REASON_INFO["The bytes fit the events and both beacons"]
-  %% task 1230: B_MARK_RANGE_REBUILT --> B_REBUILT_RESULT_REASON_INFO
   B_MARK_RANGE_REBUILT --> B_WRITE_RANGE_TO_INVERSE_PER_FILE_REPO
   B_UNKNOWN_INPUT_NEXT_LAYER_INFO["The script layer decides what happens next"]
-  %% task 1230: B_KEEP_NO_BYTES_BEFORE_OLDEST_SCRIPT_RUN --> B_UNKNOWN_INPUT_NEXT_LAYER_INFO
   B_KEEP_NO_BYTES_BEFORE_OLDEST_SCRIPT_RUN --> B_WRITE_RANGE_TO_INVERSE_PER_FILE_REPO
   B_BACKWARD_WALK_STOP_RULE_INFO["It stops when no older event is left, or when the event cannot be undone (new text not found, an edit with no old text, a removal, or a full-file write, because the bytes from before it are not known)"]
   B_BACKWARD_WALK_STOP_RULE_INFO --> Q_BACKWARD_WALK_STOPS_OF_RANGE_WITHOUT_SCRIPT
   B_UNDO_BYTES_WITHOUT_SCRIPT_INFO["The bytes become the bytes from before this event. Undoing the creation of the file gives file absent."]
-  %% task 1230: B_UNDO_AND_ADVANCE_OF_RANGE_WITHOUT_SCRIPT --> B_UNDO_BYTES_WITHOUT_SCRIPT_INFO
   B_UNDO_AND_ADVANCE_OF_RANGE_WITHOUT_SCRIPT --> B_BACKWARD_WALK_STOP_RULE_INFO
   B_PRESUMED_USER_EDIT_NODE_INFO["It holds the bytes before the place (forward walk) and the bytes after the place (backward walk). If no place agrees, the node covers the events between the two stops. The two beacons are observed, the change between them is not known"]
-  %% task 1230: B_INSERT_PRESUMED_USER_EDIT_NODE --> B_PRESUMED_USER_EDIT_NODE_INFO
   B_INSERT_PRESUMED_USER_EDIT_NODE --> B_WRITE_RANGE_TO_INVERSE_PER_FILE_REPO
   B_NO_EVENT_BEFORE_TIME_INFO["A file with no event before T gets nothing and is not listed"]
-  %% task 1230: B_NAME_FILE_NOT_RECREATED --> B_NO_EVENT_BEFORE_TIME_INFO
   B_NAME_FILE_NOT_RECREATED --> B_MOVE_TO_NEXT_FILE_AFTER_NEEDS_ATTENTION
   B_RETRY_COUNT_INFO["if it fails again, it will be added to the list again.  the #96;numTimesNeedingAttention#96; value stays with the file."]
-  %% task 1230: B_RETRY_FILE_OF_NEEDS_ATTENTION --> B_RETRY_COUNT_INFO
   B_RETRY_FILE_OF_NEEDS_ATTENTION --> Q_DOCKER_NEEDS_ATTENTION_LIST_EMPTY
   B_TEMP_ONLY_RUN_FAILURE_INFO["A run that does not end like the recorded run goes on the needs-attention list"]
-  %% task 1230: B_RUN_TEMP_ONLY_SCRIPT_RUNS --> B_TEMP_ONLY_RUN_FAILURE_INFO
   B_RUN_TEMP_ONLY_SCRIPT_RUNS --> Q_SCRIPT_RUN_LEFT_BEFORE_TIME
   B_FORWARD_WALK_MEETS_SCRIPT_RUN_INFO["The forward walk meets a script run."]
-  %% task 1230: B_FORWARD_WALK_MEETS_SCRIPT_RUN_INFO --> B_SCRIPT_RUN_RESULT_REUSE_INFO
   B_FORWARD_WALK_MEETS_SCRIPT_RUN_INFO --> B_KEEP_BYTES_BEFORE_SCRIPT_RUN
   B_SCRIPT_RUN_RESULT_REUSE_INFO["A result for this script exists when the script ran before (i.e because another file had this same script event and the script was already executed during the processing of that file)"]
   B_SCRIPT_RUN_RESULT_REUSE_INFO --> Q_SCRIPT_RUN_HAS_RESULT
   B_UNCHANGED_FILE_KEEPS_BYTES_INFO["A file that the script run did not change keeps the bytes from before the run."]
-  %% task 1230: B_TAKE_RESULT_OF_SCRIPT_RUN_FOR_THIS_FILE --> B_UNCHANGED_FILE_KEEPS_BYTES_INFO
   B_TAKE_RESULT_OF_SCRIPT_RUN_FOR_THIS_FILE --> Q_SCRIPT_IS_NEWEST_OF_RANGE
   B_CHANGED_NOTHING_DEFINITION_INFO["Its bytes after equal its bytes before"]
   B_CHANGED_NOTHING_DEFINITION_INFO --> Q_SCRIPT_RUN_CHANGED_NOTHING
   B_NONDETERMINISTIC_SCRIPT_INFO["A script that uses the clock, random numbers, the network, or files outside its input files can cause this"]
-  %% task 1230: B_SEND_SCRIPT_RUN_TO_RESEARCH --> B_NONDETERMINISTIC_SCRIPT_INFO
   B_SEND_SCRIPT_RUN_TO_RESEARCH --> B_PUT_SCRIPT_ON_NEEDS_ATTENTION_LIST
   B_BYTES_MATCH_BACKWARD_WALK_INFO["The bytes of the newest script run equal the bytes of the backward walk."]
-  %% task 1230: B_BYTES_MATCH_BACKWARD_WALK_INFO --> B_ADD_INVERTING_COMMIT_OF_SCRIPT_RUN
   B_BYTES_MATCH_BACKWARD_WALK_INFO --> B_MARK_RESULTS_OF_RANGE_PROVEN
   B_READ_ONLY_SCRIPT_RUN_INFO["A Layer 6 script does not modify any project files, and so does a script run that writes only a temp file and git history"]
   B_READ_ONLY_SCRIPT_RUN_INFO --> Q_SCRIPT_RUN_ONLY_READS_SO_NOT_RUN
   B_ALREADY_FAILED_SCRIPT_RUN_INFO["If yes, It ran before and gave no result"]
   B_ALREADY_FAILED_SCRIPT_RUN_INFO --> Q_SCRIPT_RUN_ON_NEEDS_ATTENTION_LIST
   B_DEPENDENT_RUNS_REASON_INFO["Reason: an older script run gave no result."]
-  %% task 1230: B_PUT_DEPENDENT_RUNS_AND_RANGES_ON_NEEDS_ATTENTION_LIST --> B_DEPENDENT_RUNS_REASON_INFO
   B_PUT_DEPENDENT_RUNS_AND_RANGES_ON_NEEDS_ATTENTION_LIST --> B_MARK_RANGE_DONE
   B_INPUT_FILES_RULE_INFO["A script run that names its files gets those files. A glob, a folder walk, or no file name gives every project file"]
-  %% task 1230: B_SET_INPUT_FILES_OF_SCRIPT_RUNS --> B_INPUT_FILES_RULE_INFO
   B_SET_INPUT_FILES_OF_SCRIPT_RUNS --> B_FIND_PATH_OF_EACH_INPUT_FILE
   B_SCRIPT_RUN_RESULT_RULES_INFO["A file that is not in changedFiles is unchanged: its bytes are the input bytes. A file that the script removed is absent, like the empty tree. A layer 6 script run only reads: its result is never used for the bytes. A run that failed, ran too long, or left a file that is not text gave no result"]
-  %% task 1230: B_READ_CHANGED_FILES_OF_SCRIPT_RUN --> B_SCRIPT_RUN_RESULT_RULES_INFO
   B_READ_CHANGED_FILES_OF_SCRIPT_RUN --> Q_SCRIPT_GAVE_RESULT
   B_WHAT_COUNTS_AS_RESULT_INFO["Unchanged and removed are results"]
   B_WHAT_COUNTS_AS_RESULT_INFO --> Q_SCRIPT_GAVE_RESULT
   B_MADE_FILE_BYTES_AND_WALK_INFO["Its bytes before this script run are file absent. The ranges of the new puzzles are walked after the walk that is now running"]
-  %% task 1230: B_ADD_FILE_MADE_BY_SCRIPT_RUN_TO_LIST --> B_MADE_FILE_BYTES_AND_WALK_INFO
   B_ADD_FILE_MADE_BY_SCRIPT_RUN_TO_LIST --> B_KEEP_RESULT_OF_SCRIPT_RUN_NOT_PROVEN
   B_NEWER_RUN_CANNOT_RUN_INFO["A newer script run of the same range needs the bytes of this one, so it cannot run"]
   B_PUT_FAILED_SCRIPT_RUN_ON_NEEDS_ATTENTION_LIST --> B_NEWER_RUN_CANNOT_RUN_INFO
   B_FILE_RESULT_RULES_INFO["A file needs attention when a script run of it is on the needs-attention list, or a range of it still waits for a script run or has an order that is not known, or an event of it lies outside all ranges. A file with a move is never rebuilt: its move is replayed in a later round. A file is observed only when it has no range, or when no range of it could be compared"]
-  %% task 1230: B_SORT_FILES_INTO_RESULTS --> B_FILE_RESULT_RULES_INFO
   B_SORT_FILES_INTO_RESULTS --> Q_FILES_NEED_ATTENTION
   B_NOT_NEEDS_ATTENTION_LISTS_INFO["Files categorized as Moved, Presumed User Edit, or Observed Only are not on this list."]
   B_NOT_NEEDS_ATTENTION_LISTS_INFO --> Q_FILES_NEED_ATTENTION
   B_GIVEN_FILE_PUZZLE_EXISTS_INFO["Do not create it again. Start at the events of this file. The file has its puzzle after the layers, so the file loop below does not take it"]
-  %% task 1230: B_GIVEN_FILE_PUZZLE_EXISTS_INFO --> B_CREATE_PUZZLE_FOR_FILE
   B_GIVEN_FILE_PUZZLE_EXISTS_INFO --> Q_CHOICE_GIVEN_FILE_HAS_REPO_YES
   B_FOLDER_MAKES_NO_GIT_EVENT_INFO["A folder holds no bytes. Make no git event for it. The files inside it get their own events"]
-  %% task 1230: B_FOLDER_MAKES_NO_GIT_EVENT_INFO --> B_SKIP_GIT_EVENT_OF_FOLDER
   B_FOLDER_MAKES_NO_GIT_EVENT_INFO --> Q_CHOICE_GIT_EVENT_PATH_IS_FOLDER_YES
   B_ALL_INCLUDED_FILES_HAVE_PUZZLE_INFO["Every included file has its puzzle. Move on to replaying non-script events, in layer order (commits first, snapshots, full edits, etc..)"]
-  %% task 1230: B_ALL_INCLUDED_FILES_HAVE_PUZZLE_INFO --> B_COMPLETED_CREATE_AND_POPULATE_NONREPLAYED_PUZZLES
   B_ALL_INCLUDED_FILES_HAVE_PUZZLE_INFO --> Q_CHOICE_MORE_INCLUDED_FILES_WITHOUT_PUZZLE_NO
   B_CHANGED_NOTHING_USER_EDIT_INFO["The run changed nothing, so the bytes of the backward walk come from a change that no log shows: presumed user edit between the script run and the newer beacon. The run is not on the needs-attention list"]
-  %% task 1230: B_CHANGED_NOTHING_USER_EDIT_INFO --> B_INSERT_PRESUMED_USER_EDIT_NODE
   B_CHANGED_NOTHING_USER_EDIT_INFO --> Q_CHOICE_SCRIPT_RUN_CHANGED_NOTHING_YES
   B_SKIP_READ_ONLY_SCRIPT_RUN_INFO["Do not run this Layer-6 script.  The result modifies nothing we need to capture, so we can ignore this script entirely. Go on with the forward walk"]
-  %% task 1230: B_SKIP_READ_ONLY_SCRIPT_RUN_INFO --> B_ADVANCE_TO_NEXT_NEWER_EVENT
   B_SKIP_READ_ONLY_SCRIPT_RUN_INFO --> Q_CHOICE_SCRIPT_RUN_ONLY_READS_SO_NOT_RUN_YES
   B_UNKNOWN_BYTES_STAY_OUT_INFO["A file whose bytes are not known stays out of the disk state"]
   B_UNKNOWN_BYTES_STAY_OUT_INFO --> B_NAME_FILES_WITH_UNKNOWN_BYTES_IN_REPORT
   B_DOCKER_NOT_READY_INFO["Docker is off or the image is missing. This script run cannot run now"]
-  %% task 1230: B_DOCKER_NOT_READY_INFO --> B_PUT_FAILED_SCRIPT_RUN_ON_NEEDS_ATTENTION_LIST
   B_DOCKER_NOT_READY_INFO --> Q_CHOICE_DOCKER_READY_NO
   B_NO_RESULT_BYTES_NOT_USED_INFO["The script failed, ran too long, or the result is not known. Its bytes are not used, even when it changed the file before it failed"]
-  %% task 1230: B_NO_RESULT_BYTES_NOT_USED_INFO --> B_PUT_FAILED_SCRIPT_RUN_ON_NEEDS_ATTENTION_LIST
   B_NO_RESULT_BYTES_NOT_USED_INFO --> Q_CHOICE_SCRIPT_GAVE_RESULT_NO
   B_SOME_FILES_NEED_ATTENTION_INFO["Some files need attention. The files on the other four lists stay as they are"]
   B_SOME_FILES_NEED_ATTENTION_INFO --> B_COMPLETED_FINISHED_SOME_FILES_NEED_ATTENTION
   B_NO_FILE_NEEDS_ATTENTION_INFO["No file needs attention. The files on the other four lists stay as they are"]
-  %% task 1230: B_NO_FILE_NEEDS_ATTENTION_INFO --> B_COMPLETED_SCRIPT_REPLAYS_OF_PUZZLES
   B_NO_FILE_NEEDS_ATTENTION_INFO --> Q_CHOICE_FILES_NEED_ATTENTION_NO
 
   B_ITERATE_FILESTOSETSTATEOF["Iterate the #96;filesToSetStateOf#96; loop<br/>#96;#96;#96;<br/>for( file in filesToSetStateOf ) {<br/>#96;#96;#96;"]
@@ -931,8 +793,6 @@ flowchart TD
   %% ==props==: {"blockId":"B_INCLUDE_EXCLUDE_SORT_LOOP_START","level":3,"alignment":"center","justification":"left"}
   B_INCLUDE_EXCLUDE_SORT_LOOP_START["Run the loop to check each entry for inclusion into or exclusion from #96;filesToReconstruct#96;:<br/>#96;#96;#96;<br/>for( file in entries ) {<br/>#96;#96;#96;"]
   B_SCRIPT_WRITE_LOCATION_INFO["Scripts can write to files in the projectDir, to temp locations, or to git history.  we need to identify if the script modifies any project files or not."]
-  %%B_SCRIPT_WRITE_LOCATION_INFO --> B_GIT_HISTORY_ONLY_SCRIPT_RUN_INFO
-  %% task 1230: B_SCRIPT_WRITE_LOCATION_INFO --> B_SCRIPT_THAT_ONLY_WRITES_GIT_HISTORY_INFO
   B_SCRIPT_WRITE_LOCATION_INFO --> B_COLLECT_SCRIPT_EVENTS
   B_SCRIPT_THAT_ONLY_WRITES_GIT_HISTORY_INFO["A script run that writes only a temp file and git history changes no project file: it counts as a script run that only reads (layer 6). Example: a script that builds a commit through a temporary git index and removes that temp file with rm. Function: isScriptCodeOnlyWritingGitHistory(script.code)."]
   B_SCRIPT_THAT_ONLY_WRITES_GIT_HISTORY_INFO --> B_COLLECT_BASH_PARTIAL_SCRIPT_READS
@@ -942,7 +802,6 @@ flowchart TD
   B_PUZZLE_POPULATING_INFO["A script run that names a folder of this file by path, or that runs in a folder of this file, is an event of this file. The project folder itself does not count as such a folder. The layer boxes below insert with this order"]
   B_PUZZLE_POPULATING_INFO --> B_JOIN_READ_DISK_FROM_SOURCE_FOLDER
   B_PUZZLE_STORAGE_DETAILS["Puzzles store actions (instructions), not file states. <br/>When an event (such as a commit) is inserted into the puzzle, the puzzle does not contain the state of the file at that event. The puzzle is a set of instructions to the engine that describes what steps to take to build that file state in #96;/<projectDir>#96; in docker, starting from the nearest beacon, by using either forward-replay (applying a sequence of changes from oldest to newest) or reverse-replay (applying a sequence of changes from newest to oldest, taking the inversion of each change)"]
-  %% task 1230: B_PUZZLE_STORAGE_DETAILS --> B_COLLECT_GIT_EVENTS_FOR_FILE
   B_PUZZLE_STORAGE_DETAILS --> B_CREATE_PUZZLE_FOR_FILE
   class B_SCRIPT_THAT_ONLY_WRITES_GIT_HISTORY_INFO,B_GIVEN_FILE_PUZZLE_EXISTS_INFO,B_FOLDER_MAKES_NO_GIT_EVENT_INFO,B_ALL_INCLUDED_FILES_HAVE_PUZZLE_INFO,B_CHANGED_NOTHING_USER_EDIT_INFO,B_SKIP_READ_ONLY_SCRIPT_RUN_INFO,B_UNKNOWN_BYTES_STAY_OUT_INFO,B_DOCKER_NOT_READY_INFO,B_NO_RESULT_BYTES_NOT_USED_INFO,B_SOME_FILES_NEED_ATTENTION_INFO,B_NO_FILE_NEEDS_ATTENTION_INFO,B_NEW_2 information
   B_NEW_2["The first job is to split #96;filesToReconstruct#96; into 2 lists: files we already reconstructed and cached into Inverser-Per-File-Repositories, and files we need to reconstruct.<br/>The work happens in a Docker container"]

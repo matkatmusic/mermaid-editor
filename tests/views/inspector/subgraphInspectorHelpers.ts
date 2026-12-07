@@ -2,24 +2,9 @@ import { SERVER_PORT } from "../../browserHarness.ts";
 import { executeExpression, executeAndWaitForRender, send, waitForEditorAction, waitForTwoFrames } from "../../cdp.ts";
 import { openEditorDrawer } from "../../editorHelpers.ts";
 
-// export const DIAGRAM_NAME = "subgraph-inspector.mmd";
 export function getDiagramName() {
     return "subgraph-inspector.mmd";
 }
-// const DIAGRAM = `flowchart TD
-//   B_Start["Start"]
-//   subgraph group [The group]
-//     B_One["One in the group"]
-//     B_Two["Two"]
-//   end
-//   subgraph other
-//     B_Other["Other"]
-//   end
-//   B_Start --> group
-//   B_One --> B_Two
-//   group --> B_Other
-//   classDef red fill:#ff0000,stroke:#000000
-//   class group red`;
 function getDiagramBlocksAndSubgraphs() {
     return `flowchart TD
   B_Start["Start"]
@@ -48,7 +33,6 @@ export async function loadSubgraphDiagram() {
     await openEditorDrawer();
     await fetch(`http://localhost:${SERVER_PORT}/api/diagrams/${getDiagramName()}`, { method: "PUT", body: getDiagram() });
     await executeExpression("window.pageErrors = window.pageErrors ?? []; addEventListener('error', (event) => pageErrors.push(event.message)); addEventListener('unhandledrejection', (event) => pageErrors.push(String(event.reason)))");
-    // await executeAndWaitForRender(() => executeExpression(`loadDiagram('${DIAGRAM_NAME}')`));
     function executeLoadDiagram() {
         return executeExpression(`loadDiagram('${getDiagramName()}')`);
     }
@@ -100,6 +84,5 @@ export async function getSavedDiagram() {
 
 export function getShownInspectorParts() {
     // Task 193: 'walkBackBtn' is in the header now, not an inspector part.
-    // return executeExpression(`['nodeKindRow', 'nodeNotesRow', 'nodeClassRow', 'nodeLevelRow', 'destinationRow', 'walkBackBtn', 'nodeInspectorActions'].filter((id) => document.getElementById(id).getClientRects().length > 0 || id === 'nodeInspectorActions' && !document.getElementById(id).hidden)`);
     return executeExpression(`['nodeKindRow', 'nodeNotesRow', 'nodeClassRow', 'nodeLevelRow', 'destinationRow', 'nodeInspectorActions'].filter((id) => document.getElementById(id).getClientRects().length > 0 || id === 'nodeInspectorActions' && !document.getElementById(id).hidden)`);
 }

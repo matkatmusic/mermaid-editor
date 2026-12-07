@@ -5,7 +5,6 @@ import { executeExpression, waitForExpression } from "../../cdp.ts";
 import { resetEditorFixture } from "../../editorHelpers.ts";
 import { dispatchClickWithMouse } from "../../filteredRouteViewHelpers.ts";
 
-// const OPTION_IDS = ["functionsOnlyToggle", "copyIdOnSelectToggle", "exportAllPathsBtn"];
 function getOptionIds(): string[] {
     return ["functionsOnlyToggle", "exportAllPathsBtn"];
 }
@@ -85,9 +84,7 @@ function registerOptionsMenuTests() {
     registerBrowserHooks(import.meta.url);
     test("test_the_header_shows_only_the_options_button_while_the_options_menu_is_closed", assertHeaderShowsOnlyTheOptionsButtonWhileTheMenuIsClosed);
     test("test_the_options_menu_has_no_copy_id_item", assertOptionsMenuHasNoCopyIdItem);
-    // test("test_a_click_on_the_options_button_opens_a_menu_with_the_three_options", assertClickOnOptionsButtonOpensMenuWithTheOptions);
     test("test_a_click_on_the_options_button_opens_a_menu_with_the_two_options", assertClickOnOptionsButtonOpensMenuWithTheOptions);
-    // for (const checkboxId of ["functionsOnlyToggle", "copyIdOnSelectToggle"]) {
     for (const checkboxId of ["functionsOnlyToggle"]) {
         test(`test_the_options_menu_stays_open_after_a_click_on_${checkboxId}`, assertMenuStaysOpenAfterClickOnCheckbox.bind(null, checkboxId));
     }

@@ -1,5 +1,4 @@
 import { editorRedoBtn, editorUndoBtn } from '../../app/dom.ts';
-// import { state } from '../../app/state.ts';
 import { getState } from '../../app/state.ts';
 
 export function updateHistoryButtons() {

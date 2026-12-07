@@ -36,9 +36,7 @@ function getFixtureSource(): string {
 async function loadFixtureAndSelect(id: string) {
     await resetEditorFixture();
     await setEditorSource(getFixtureSource());
-    // await waitMilliseconds(600);
     await dispatchMouseClickOnNode(id);
-    // await waitMilliseconds(300);
 }
 
 interface SwitchState {
@@ -47,8 +45,6 @@ interface SwitchState {
 }
 
 async function readSwitchState(): Promise<SwitchState> {
-    // return JSON.parse(await executeExpression(`JSON.stringify((() => {
-    // })())`));
     return JSON.parse(await executeExpression<string>(`JSON.stringify((() => {
         const row = document.getElementById('decisionShapeRow');
         const rect = row.getBoundingClientRect();
@@ -57,8 +53,6 @@ async function readSwitchState(): Promise<SwitchState> {
 }
 
 async function dispatchSwitchClickWithMouse() {
-    // const center = JSON.parse(await executeExpression(`JSON.stringify((() => {
-    // })())`));
     const center = JSON.parse(await executeExpression<string>(`JSON.stringify((() => {
         const rect = document.getElementById('decisionShapeSwitch').getBoundingClientRect();
         return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
@@ -66,11 +60,9 @@ async function dispatchSwitchClickWithMouse() {
     await send("Input.dispatchMouseEvent", { type: "mousePressed", x: center.x, y: center.y, button: "left", clickCount: 1 });
     await send("Input.dispatchMouseEvent", { type: "mouseReleased", x: center.x, y: center.y, button: "left", clickCount: 1 });
     await executeExpression("window.editorActionPromise");
-    // await waitMilliseconds(500);
 }
 
 async function readSourceLines(): Promise<string[]> {
-    // return (await executeExpression("codeBox.value")).split("\n");
     return (await executeExpression<string>("codeBox.value")).split("\n");
 }
 
@@ -91,7 +83,6 @@ function findChangedLineNumbers(linesBefore: string[], linesAfter: string[]): nu
 async function assertClickingTheSwitchTurnsADiamondDecisionIntoAHexagon() {
     await loadFixtureAndSelect("Q_DIAMOND");
     const linesBefore = await readSourceLines();
-    // const historyLengthBefore = await executeExpression("editorHistory.length");
     const historyLengthBefore = await executeExpression<number>("editorHistory.length");
     await dispatchSwitchClickWithMouse();
     const linesAfter = await readSourceLines();
@@ -120,12 +111,8 @@ async function assertClickingTheSwitchTurnsAHexagonDecisionIntoADiamond() {
 
 async function assertANewDecisionBlockStartsAsAHexagon() {
     await loadFixtureAndSelect("B_END");
-    // await executeExpression("document.querySelector('#nodeInspectorActions [data-action=\"insert-decision-after\"]').click()");
-    // await executeExpression("window.editorActionPromise");
     await triggerInspectorAction("insert-decision-after");
-    // await waitMilliseconds(500);
     await dispatchMouseClickOnNode("Q_NEW_1");
-    // await waitMilliseconds(300);
     assert.ok((await readSourceLines()).includes('  Q_NEW_1{{"New Decision"}}'));
     assert.deepEqual(await readSwitchState(), { isShown: true, isOnDiamondSide: false });
 }

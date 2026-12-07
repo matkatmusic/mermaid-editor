@@ -1,7 +1,4 @@
 import type { EditorEdge, EditorGraph, EditorNode, EditorNodeKind } from './editorTypes.ts';
-// import { getDeclarationRequirement, parseEditorEdgeLine, parseEditorToken, validateDeclaration } from './editorParse.ts';
-// import { getDeclarationRequirement, listSubgraphIds, parseEditorEdgeLine, parseEditorToken, validateDeclaration } from './editorParse.ts';
-// import { getDeclarationRequirement, ID_PATTERN, listSubgraphIds, parseEditorEdgeLine, parseEditorToken, validateDeclaration } from './editorParse.ts';
 import { listSubgraphIds, parseSubgraphLine } from './editorSubgraphLine.ts';
 import { parseEditorEdgeLine } from './editorEdgeLine.ts';
 import { parseEditorToken, validateDeclaration } from './editorDeclarationRules.ts';
@@ -45,8 +42,6 @@ function addEdgeEndToState(state: ParseState, token: ReturnType<typeof parseEdge
 }
 
 function addEdgeToState(state: ParseState, edge: ParsedEdge, lineIndex: number): void {
-    // const from = parseEditorToken(edge.fromToken);
-    // const to = parseEditorToken(edge.toToken);
     const from = parseEdgeEnd(edge.fromToken, state.subgraphIds);
     const to = parseEdgeEnd(edge.toToken, state.subgraphIds);
     for (const token of [from, to])
@@ -57,7 +52,6 @@ function addEdgeToState(state: ParseState, edge: ParsedEdge, lineIndex: number):
 function addDeclarationToState(state: ParseState, line: string, lineIndex: number): void {
     const decl = parseEditorToken(line);
     if (decl.shape) {
-        // storeDeclaration(declLines, decl, lineIndex);
         storeDeclaration(state.declLines, decl, lineIndex, state.problems);
         validateDeclaration(decl.id, decl.shape, lineIndex + 1, state.problems);
         return;
@@ -115,13 +109,8 @@ function buildNodes(declLines: Map<string, DeclarationLine>, propsById: Map<stri
     const nodes = new Map<string, EditorNode>();
     for (const [id, decl] of declLines) {
         const kind = buildNodeKind(id);
-        // const noteLines: string[] = [];
-        // for (let i = decl.lineIndex - 1; i >= 0 && lines[i].trim().startsWith(NOTE_PREFIX); i--)
-        //   noteLines.unshift(lines[i].trim().slice(NOTE_PREFIX.length).trim());
-        // const noteLines = noteLinesById.get(id) ?? [];
         const props = propsById.get(id);
         const size = buildNodeSize(props);
-        // nodes.set(id, { id, kind, label: decl.label, note: props?.note ?? '', lineIndex: decl.lineIndex, isHexagon: decl.shape === 'hexagon', size });
         nodes.set(id, { id, kind, label: decl.label, note: props?.note ?? '', lineIndex: decl.lineIndex, isHexagon: decl.shape === 'hexagon', size, level: props?.level });
     }
     return nodes;
@@ -132,7 +121,6 @@ export function parseEditorGraph(source: string): { graph: EditorGraph; problems
     const subgraphIds = listSubgraphIds(lines);
     const state: ParseState = { declLines: new Map(), edges: [], references: new Map(), multiLineIds: new Set(), problems: [], subgraphIds, subgraphLineIndexes: new Map() };
     addAllLinesToState(state, lines);
-    // const subgraphIds = listSubgraphIds(lines);
     validateReferencesAreDeclared(state.references, state.declLines, subgraphIds, state.multiLineIds, state.problems);
     validateBlocksLeadToOneNode(state.edges, subgraphIds, state.problems);
     const propsById = collectPropsById(lines, state.declLines, state.problems);
@@ -140,6 +128,5 @@ export function parseEditorGraph(source: string): { graph: EditorGraph; problems
     const uniqueProblems = [...new Set(state.problems)];
     const nodes = buildNodes(state.declLines, propsById);
     const blockEdges = filterBlockEdges(state.edges, subgraphIds);
-    // return { graph: { lines, nodes, edges }, problems: uniqueProblems };
     return { graph: { lines, nodes, edges: blockEdges, allEdges: state.edges }, problems: uniqueProblems };
 }

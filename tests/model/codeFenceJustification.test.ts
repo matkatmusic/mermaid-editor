@@ -1,7 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../browserHarness.ts";
-// import { executeExpression, send, waitForRender, waitMilliseconds } from "../cdp.ts";
 import { executeExpression } from "../cdp.ts";
 import { openEditorDrawer, resetEditorFixture, setEditorSource } from "../editorHelpers.ts";
 import { dispatchMouseClickOnNode } from "../realInput.ts";
@@ -24,7 +23,6 @@ function getCenterLine(): string {
 async function loadFenceBlock(extraLines: string[] = []) {
     await resetEditorFixture();
     await setEditorSource(["flowchart TD", `  B_ONE["${getFenceLabel()}"]`, '  B_TWO["Two"]', "  B_ONE --> B_TWO", ...extraLines].join("\n"));
-    // await waitMilliseconds(600);
 }
 
 // How far in px the "Intro" text starts to the right of the left edge of the code block.
@@ -41,7 +39,6 @@ async function measureIntroOffsetInMainView(): Promise<number> {
 
 async function readPhoneTextAlign(): Promise<string> {
     await dispatchMouseClickOnNode("B_ONE");
-    // await waitMilliseconds(500);
     return executeExpression(`getComputedStyle(document.querySelector('#phoneDiagram [data-node-id="B_ONE"]')).textAlign`);
 }
 

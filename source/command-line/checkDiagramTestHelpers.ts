@@ -8,7 +8,6 @@ export function getCheckDiagramScriptPath(): string {
 }
 
 // check-diagram-chrome.test.ts still imports `cli`: remove this line after that file calls getCheckDiagramScriptPath().
-// export const cli = getCheckDiagramScriptPath();
 
 export function executeCheckDiagramOnSource(source: string) {
     const file = join(mkdtempSync(join(tmpdir(), "check-diagram-")), "test.mmd");

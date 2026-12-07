@@ -8,7 +8,6 @@ import { dispatchClickAndWaitForEditorAction, readArrows, readGraphValues, selec
 
 async function assertRemoveButtonRemovesSelectedBlocksAndConnectsParentToChild(): Promise<void> {
     await selectNodesAfterLoadingFixtureDiagram("B_TWO", "B_THREE");
-    // await clickAndWait("#multiNodeButtons button[data-action='remove']");
     await triggerInspectorAction("remove");
     assert.deepEqual(await readGraphValues("!!node", ["B_TWO", "B_THREE"]), [false, false]);
     assert.ok((await readArrows()).includes("B_ONE --> B_FOUR"));
@@ -16,7 +15,6 @@ async function assertRemoveButtonRemovesSelectedBlocksAndConnectsParentToChild()
 
 async function assertDisconnectButtonRemovesSelectedBlocksAndAddsNoArrow(): Promise<void> {
     await selectNodesAfterLoadingFixtureDiagram("B_TWO", "B_THREE");
-    // await clickAndWait("#multiNodeButtons button[data-action='remove-disconnect-child']");
     await triggerInspectorAction("remove-disconnect-child");
     assert.deepEqual(await readGraphValues("!!node", ["B_TWO", "B_THREE"]), [false, false]);
     assert.ok(!(await readArrows()).includes("B_ONE --> B_FOUR"));
@@ -44,7 +42,6 @@ async function assertSwapItemIsHiddenForTwoStaticBlocksWithNoArrows(): Promise<v
 
 async function assertSwapItemSwapsPlacesOfTwoBlocksAndKeepsSelection(): Promise<void> {
     await selectNodesAfterLoadingFixtureDiagram("B_TWO", "B_THREE");
-    // await clickAndWait("#multiSwapBtn");
     await triggerInspectorAction("swap-nodes");
     assert.deepEqual((await readArrows()).slice(0, 3), ["B_ONE --> B_THREE", "B_THREE --> B_TWO", "B_TWO --> B_FOUR"]);
     assert.equal(await executeExpression("document.getElementById('multiNodeIdList').value"), "B_TWO\nB_THREE");
@@ -53,7 +50,6 @@ async function assertSwapItemSwapsPlacesOfTwoBlocksAndKeepsSelection(): Promise<
 async function assertOneUndoTakesSwapBack(): Promise<void> {
     await selectNodesAfterLoadingFixtureDiagram("B_TWO", "B_THREE");
     const arrowsBefore = await readArrows();
-    // await clickAndWait("#multiSwapBtn");
     await triggerInspectorAction("swap-nodes");
     await dispatchClickAndWaitForEditorAction("#editorUndoBtn");
     assert.deepEqual(await readArrows(), arrowsBefore);

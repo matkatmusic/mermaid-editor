@@ -6,16 +6,12 @@ import { parseEdges } from '../../model/diagramSource.ts';
 import { filterToFunctions } from '../../model/functionRouting.ts';
 import { moveClassLinesToEnd } from '../../model/classLines.ts';
 import { getSliceIds } from '../../model/graphSlice.ts';
-// import { phonePath, state } from '../../app/state.ts';
 import { getPhonePath, getState } from '../../app/state.ts';
-// import { buildSourceWithCodeTags } from '../../model/labelCode.ts';
 import { buildSourceWithCodeTags, buildSourceWithSpareSemicolons } from '../../model/labelCode.ts';
-// import { buildSourceWithSizeWrappers } from '../../model/node-size.ts';
 import { buildSourceWithSizeWrappers } from '../../model/nodeSize.ts';
 import { isDarkTheme } from './mermaidOptions.ts';
 import { clearStalePhonePath, findBottomQuestionId } from './phonePathBottomQuestion.ts';
 import { buildSourceWithLevelBadges } from '../../model/nodeLevel.ts';
-// import { buildSourceWithoutClassLevelColors } from '../../model/class-source.ts';
 import { buildSourceWithoutClassLevelKeys } from '../../model/classDefStyles.ts';
 import { buildMainViewSource } from '../../actions/navigation/filteredRouteViewSource.ts';
 import { splitEditorMetadata } from '../../model/editorMetadata.ts';
@@ -58,7 +54,6 @@ function updatePhoneStateAndGetEdges(graph: ReturnType<typeof getEditorGraph>) {
 
 function updateBottomQuestion(graph: ReturnType<typeof getEditorGraph>, edges: ReturnType<typeof parseEdges>) {
     // state.currentBottomQ is kept for the main-view decision-focus and preview (decision-nav.ts, editor-events.ts).
-    // const ids = edges.length > 0 ? sliceIds(edges) : [];
     const state = getState();
     const phonePath = getPhonePath();
     const ids = edges.length > 0 ? getSliceIds(edges, state, phonePath) : [];
@@ -66,13 +61,6 @@ function updateBottomQuestion(graph: ReturnType<typeof getEditorGraph>, edges: R
 }
 
 function buildMainSource(viewSource: string) {
-    // const mainSource = buildSourceWithSizeWrappers(buildSourceWithCodeTags(moveClassLinesToEnd(state.functionsOnly ? filterToFunctions(codeBox.value) : codeBox.value)));
-    // const mainSource = buildSourceWithSizeWrappers(buildSourceWithCodeTags(moveClassLinesToEnd(buildMainViewSource(graph))));
-    // const mainSource = buildSourceWithSizeWrappers(buildSourceWithCodeTags(moveClassLinesToEnd(viewSource)));
-    // const mainSource = buildSourceWithSizeWrappers(buildSourceWithLevelBadges(buildSourceWithCodeTags(moveClassLinesToEnd(viewSource))));
-    // const mainSource = buildSourceWithSizeWrappers(buildSourceWithLevelBadges(buildSourceWithCodeTags(moveClassLinesToEnd(buildSourceWithoutClassLevelColors(viewSource)))));
-    // The keys come out after the badges: the badges read the levels toggle of each class.
-    // const mainSource = buildSourceWithSizeWrappers(buildSourceWithoutClassLevelKeys(buildSourceWithLevelBadges(buildSourceWithCodeTags(moveClassLinesToEnd(viewSource)))));
     const mainSource = buildSourceWithSpareSemicolons(buildSourceWithSizeWrappers(buildSourceWithoutClassLevelKeys(buildSourceWithLevelBadges(buildSourceWithCodeTags(moveClassLinesToEnd(viewSource))))));
     return mainSource;
 }

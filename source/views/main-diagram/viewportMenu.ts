@@ -1,7 +1,6 @@
 import { outputBox, viewportMenu } from '../../app/dom.ts';
 import { selectClickedNode } from '../../actions/edit/editorEvents.ts';
 import { getSelectedNodeIds } from '../../actions/edit/editorMultiselect.ts';
-// import { state } from '../../app/state.ts';
 import { getState } from '../../app/state.ts';
 import { getEditorGraph } from '../../model/editorGraph.ts';
 import { findViewEditRefusal } from '../../model/filteredRouteViewModel.ts';

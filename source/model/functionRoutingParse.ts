@@ -1,10 +1,7 @@
 import type { EditorNode } from './editorTypes.ts';
-// import { listSubgraphIds } from './editorParse.ts';
-// import { ID_PATTERN, listSubgraphIds } from './editorParse.ts';
 import { getIdPattern, listSubgraphIds } from './editorSubgraphLine.ts';
 import { replaceBlockTextsWithUnderscores } from './editorEdgeLine.ts';
 
-// const LEADING_ID_RE = new RegExp(`^${ID_PATTERN}`);
 
 export type Edge = [string, string];
 
@@ -15,8 +12,6 @@ export interface RoutingGraph {
 }
 
 function getLeadingId(segment: string): string {
-    // const match = segment.trim().match(/^([A-Za-z0-9_]+)/);
-    // return match ? match[1] : segment.trim();
     const leadingIdPattern = new RegExp(`^${getIdPattern()}`);
     const match = segment.trim().match(leadingIdPattern);
     return match ? match[0] : segment.trim();
@@ -40,7 +35,6 @@ function parseDeclaration(line: string, lineIndex: number): EditorNode | null {
     const label = rest.slice(1, -1).replace(/^"(.*)"$/, '$1');
     const kind = id.startsWith('Q_CHOICE') ? 'choice' : id.startsWith('Q_') ? 'question' : 'block';
     const isHexagon = rest.startsWith('{{') && rest.endsWith('}}');
-    // return { id, kind, label, note: '', lineIndex };
     return { id, kind, label, note: '', lineIndex, isHexagon };
 }
 
@@ -52,8 +46,6 @@ function isMetaLine(line: string): boolean {
 }
 
 function addEdgesToList(edges: Edge[], maskedLine: string, subgraphIds: Set<string>): void {
-    // for (let i = 0; i + 1 < segments.length; i++)
-    //   edges.push([leadingId(segments[i]), leadingId(segments[i + 1])]);
     const segments = maskedLine.split('-->');
     for (let i = 0; i + 1 < segments.length; i++) {
         const from = getLeadingId(segments[i]);
@@ -84,8 +76,6 @@ function addLineToGraph(graph: RoutingGraph, line: string, lineIndex: number, su
     const isMeta = isMetaLine(line);
     if (isMeta)
         return;
-    // if (line.includes('-->')) {
-    //   const segments = line.split('-->');
     const maskedLine = replaceBlockTextsWithUnderscores(line);
     const isEdgeLine = maskedLine.includes('-->');
     if (isEdgeLine) {

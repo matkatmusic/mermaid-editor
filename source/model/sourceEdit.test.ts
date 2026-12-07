@@ -1,24 +1,15 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-// import { readFileSync } from "node:fs";
-// import { join } from "node:path";
 
 import { parseEditorGraph } from "./editorGraphParse.ts";
 import { buildSourceWithNodesRemoved } from "./sourceEditNodesRemoved.ts";
-// import { buildChoicesRemovedSource, buildSourceWithLinesReplaced, removeOutgoing } from "./source-edit.ts";
-// import { buildChoicesRemovedSource, buildSourceWithLinesReplaced, removeOutgoing, replaceOutgoing } from "./source-edit.ts";
 import { buildChoicesRemovedSource } from "./sourceEditRemoveChoices.ts";
 import { buildLeadingStaticAddedSource } from "./sourceEditInsertBefore.ts";
 import { buildSourceWithLinesReplaced } from "./sourceEditLinesReplaced.ts";
 import { removeOutgoing, replaceOutgoing } from "./sourceEditOutgoing.ts";
 
-// const source = readFileSync(join(import.meta.dirname, "source-edit.ts"), "utf8");
 
 // Obsolete: a note is now linked to a block by the id in the note line, not by its position.
-// test("test_source_edit_drops_note_lines_above_a_removed_declaration", () => {
-//   const { graph } = parseEditorGraph('flowchart TD\n  %% ==note==: a\n  B_A["A"]\n  B_B["B"]');
-//   assert.equal(buildSourceWithLinesReplaced(graph, new Set([2]), []), 'flowchart TD\n  B_B["B"]');
-// });
 
 function getChoiceDeclarations() {
     return 'flowchart TD\n  Q1{"one"}\n  Q_CHOICE1["yes"]\n  Q2{"two"}\n  Q3{"three"}';
@@ -128,6 +119,3 @@ test("test_changing_the_destination_of_a_block_replaces_its_arrow_to_a_subgraph"
 test("test_adding_a_leading_block_adds_a_new_block_and_its_arrow_and_keeps_every_old_line", test_addLeadingBlockAddsNewBlockAndArrowAndKeepsEveryOldLine);
 
 // Disabled for task #127: tests that only check source text are not wanted.
-// test("test_source_edit_builds_a_choice_id_from_the_question_id", () => {
-//   assert.ok(source.includes("return `Q_CHOICE_${questionId.replace(/^Q_/, '')}_${suffix}`;"));
-// });

@@ -1,7 +1,6 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../../browserHarness.ts";
-// import { executeExpression, send } from "../../cdp.ts";
 import { executeExpression, send, waitForExpression } from "../../cdp.ts";
 import { dispatchNodeClick, openEditorDrawer, resetEditorFixture } from "../../editorHelpers.ts";
 import { readInspectorState } from "../../inspectorHelpers.ts";
@@ -13,7 +12,6 @@ async function assertNodeTextTabWritesText() {
     await executeExpression("(() => { const input = document.getElementById('nodeTextInput'); input.value = 'Can I breathe?'; input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true })); })()");
     await executeExpression("window.editorActionPromise");
     // Step: the diagram source has the new text.
-    // const source = await executeExpression("codeBox.value");
     const source = await executeExpression<string>("codeBox.value");
     assert.ok(source.includes('Q_Q1{"Can I breathe?"}'));
 }
@@ -27,7 +25,6 @@ async function writeNewTextIntoQ1TextInput() {
 
 async function dispatchMouseClickOnLetGoNode() {
     // Step: click the LetGo block node with a real mouse click, which blurs the Text input.
-    // const point = JSON.parse(await executeExpression("JSON.stringify((() => { const el = document.querySelector('[id*=\"flowchart-B_LetGo-\"]'); el.scrollIntoView({ block: 'center', inline: 'center' }); const r = el.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })())"));
     const point = JSON.parse(await executeExpression<string>("JSON.stringify((() => { const el = document.querySelector('[id*=\"flowchart-B_LetGo-\"]'); el.scrollIntoView({ block: 'center', inline: 'center' }); const r = el.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })())")) as { x: number; y: number };
     await send("Input.dispatchMouseEvent", { type: "mousePressed", x: point.x, y: point.y, button: "left", clickCount: 1 });
     await send("Input.dispatchMouseEvent", { type: "mouseReleased", x: point.x, y: point.y, button: "left", clickCount: 1 });
@@ -41,7 +38,6 @@ async function assertNodeTextClickAwayWritesTextAndKeepsClickedNodeSelected() {
     await waitForExpression(`codeBox.value.includes('Q_Q1{"Can I pause?"}')`);
     await executeExpression("window.editorActionPromise");
     // Step: the source has Q1's new text, and the clicked node is the selected one.
-    // const source = await executeExpression("codeBox.value");
     const source = await executeExpression<string>("codeBox.value");
     assert.ok(source.includes('Q_Q1{"Can I pause?"}'));
     const inspector = await readInspectorState();

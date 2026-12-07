@@ -1,6 +1,5 @@
 function findNodeDeclarationLine(id: string, source: string) {
     const shapePattern = /^[\[{(]/;
-    // for (const s of codeBox.value.split('\n')) {
     for (const rawLine of source.split('\n')) {
         const s = rawLine.trim();
         const startsWithId = s.startsWith(id);
@@ -12,7 +11,6 @@ function findNodeDeclarationLine(id: string, source: string) {
     return undefined;
 }
 
-// export function labelOf(id: string) {
 export function getNodeLabel(id: string, source: string) {
     const line = findNodeDeclarationLine(id, source);
     if (!line)

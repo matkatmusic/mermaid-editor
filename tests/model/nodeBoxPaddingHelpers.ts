@@ -22,7 +22,6 @@ export function getTolerancePx(): number {
 export async function loadSource(source: string) {
     await resetEditorFixture();
     await setEditorSource(source);
-    // await waitMilliseconds(600);
 }
 export function buildSource(label: string, extraLines: string[] = []) {
     return ["flowchart TD", `  B_ONE["${label}"]`, '  B_TWO["Two"]', "  B_ONE --> B_TWO", ...extraLines].join("\n");

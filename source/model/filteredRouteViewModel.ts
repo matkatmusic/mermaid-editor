@@ -1,4 +1,3 @@
-// import type { Edge } from '../app/dom.ts';
 import type { EditorGraph, Edge } from './editorTypes.ts';
 import { buildPathDiagram } from './pathDiagram.ts';
 import { collectDownstreamEdges } from './routeEdges.ts';
@@ -7,13 +6,11 @@ export type FilteredRouteViewKind = 'onePath' | 'downstream';
 
 export interface FilteredRouteView {
     kind: FilteredRouteViewKind;
-    // anchorId: string | null;
     // The downstream view's filter clicks in click order; empty in the one-path view.
     clickedIds: string[];
     // The earlier click lists, oldest first, for the Back button.
     clickHistory: string[][];
     // // null is the downstream view of all paths.
-    // pathNumber: number | null;
     // The one-path view's number: which start block, then one choice index for each decision.
     startDigit: number;
     decisionDigits: Record<string, number>;
@@ -112,8 +109,6 @@ function findRemoveNodeRefusal(view: FilteredRouteView, graph: EditorGraph, node
 
 // The reason an edit is refused while a view is on; null means the edit is allowed.
 export function findViewEditRefusal(view: FilteredRouteView | null, graph: EditorGraph, edit: ViewEdit, nodeId: string | null): string | null {
-    // if (!view)
-    //     return null;
     const isLimitingEdits = isViewLimitingEdits(view);
     if (!isLimitingEdits)
         return null;

@@ -9,7 +9,6 @@ function assertPhoneShowsOpenQuestionInFooterInOwnProcess() {
 }
 
 function assertPhoneShowsOpenQuestionInFooter() {
-    // Scenario: one start node with an open question puts the question in the footer and the history stays empty.  Steps:
     resetFakes();
     // renderPhone() runs for a question with two choices.
     renderOneQuestionPhone();

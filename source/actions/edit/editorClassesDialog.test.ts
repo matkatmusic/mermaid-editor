@@ -4,9 +4,7 @@ import { registerBrowserHooks } from "../../../tests/browserHarness.ts";
 import { executeExpression, waitForRender } from "../../../tests/cdp.ts";
 import { openEditorDrawer, resetEditorFixture, setEditorSource } from "../../../tests/editorHelpers.ts";
 
-// registerBrowserHooks(import.meta.url, openEditorDrawer);
 
-// const SOURCE = ["flowchart TD", '  B_ONE["One"]', "  classDef red fill:#ff0000,stroke:#000000", "  classDef blue fill:#0000ff,stroke:#000000"].join("\n");
 function getClassesSource() {
     return ["flowchart TD", '  B_ONE["One"]', "  classDef red fill:#ff0000,stroke:#000000", "  classDef blue fill:#0000ff,stroke:#000000"].join("\n");
 }

@@ -1,11 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../../browserHarness.ts";
-// import { executeExpression, waitForRender, waitMilliseconds } from "../../cdp.ts";
 import { executeExpression, waitForExpression, waitForRender } from "../../cdp.ts";
 import { resetEditorFixture, setEditorSource } from "../../editorHelpers.ts";
 
-// registerBrowserHooks(import.meta.url);
 // A load starts the phone path at the selected block, and these tests start with no path.
 async function resetLoadedPhonePath() {
     await executeExpression("document.getElementById('resetBtn').click()");
@@ -19,7 +17,6 @@ function parseListenState(json: string): ListenState {
 }
 
 async function getListenState(): Promise<ListenState> {
-    // const state = await executeExpression(`JSON.stringify((() => {
     const json = await executeExpression<string>(`JSON.stringify((() => {
     return {
       listenCount: document.querySelectorAll('#phoneDiagram [data-node-id="B_SELF_LISTEN"]').length,
@@ -27,7 +24,6 @@ async function getListenState(): Promise<ListenState> {
       hasActive: !!document.querySelector('#phoneDiagram [data-active-question]'),
     };
   })())`);
-    // })())`).then(JSON.parse);
     return parseListenState(json);
 }
 
@@ -66,7 +62,6 @@ async function test_assertPhoneViewHandlesADiagramWithNoEdges() {
     await executeExpression(
         "codeBox.value = 'flowchart TD\\n  B_ONLY_ONE_BOX[Only one box]'; codeBox.dispatchEvent(new Event('input'))"
     );
-    // await waitMilliseconds(500);
     await waitForExpression(`!!document.querySelector('#phoneDiagram [data-node-id="B_ONLY_ONE_BOX"]')`);
     // Step: no error is shown, and the single node still renders.
     const errorText = await executeExpression("document.getElementById('error').textContent");
@@ -87,12 +82,10 @@ function parseChoiceWidths(json: string): ChoiceWidths {
 }
 
 async function getPhoneChoiceWidths(): Promise<ChoiceWidths> {
-    // const widths = await executeExpression(`JSON.stringify((() => {
     const json = await executeExpression<string>(`JSON.stringify((() => {
     const choices = Array.from(document.querySelectorAll('#phoneDiagram .phone-choice-row .phone-choice'));
     return { widths: choices.map(el => el.getBoundingClientRect().width) };
   })())`);
-    // })())`).then(JSON.parse);
     return parseChoiceWidths(json);
 }
 

@@ -11,7 +11,6 @@ function getCrossedArrow(): string {
     return '<path class="removed" d="M8.5 13.5V26.5M6.5 24.5l2 2 2-2"/><path class="cross" d="M5.5 17.5l6 6M11.5 17.5l-6 6"/>';
 }
 
-// const PLUS = '<path class="plus" d="M17.5 20.5h6M20.5 17.5v6"/>';
 // The plus keeps the same distance from the cross and from the line of the left choice.
 function getPlus(): string {
     return '<path class="plus" d="M15.5 20.5h6M18.5 17.5v6"/>';

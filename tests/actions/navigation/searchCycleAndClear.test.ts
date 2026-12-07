@@ -32,10 +32,6 @@ function executeSearchNextButtonClick() {
 
 async function assertNextStepsToTheSecondHitAndKeepsTheSelectedItemWidgetOpen() {
     // Step: Next steps to the second hit and keeps the selected item widget open.
-    // await executeExpression("document.getElementById('searchNextBtn').click()");
-    // A second render started before the click's own render ends discards the click's centering.
-    // await waitMilliseconds(500);
-    // await waitForRender();
     await executeAndWaitForRender(executeSearchNextButtonClick);
     const second = await searchState();
     assert.equal(second.selected, 'Q_SECOND');
@@ -85,9 +81,7 @@ async function assertRemoveDeletesAQuestionWithNoEdgesAndTheSearchCountDropsByOn
     assert.equal((await searchState()).counter, '1 / 3');
     // Step: select the question with no edges and click Remove.
     await selectEditorNode('Q_LONELY');
-    // await executeExpression(`document.querySelector('#nodeInspectorActions button[data-action="remove"]').click(); window.editorActionPromise`);
     await triggerInspectorAction('remove');
-    // await waitMilliseconds(500);
     // Step: the definition line is gone from the source and the diagram.
     assert.equal(await executeExpression("codeBox.value.includes('Q_LONELY')"), false);
     assert.equal(await executeExpression("!!document.querySelector('#diagram [id*=\"flowchart-Q_LONELY-\"]')"), false);
@@ -102,7 +96,6 @@ async function assertSearchClearButtonShowsWithTextAndEmptiesTheField() {
     assert.equal((await searchState()).clearHidden, false);
     // Step: clicking clear empties the field and hides the clear button, the cycle buttons, and the counter.
     await executeExpression("document.getElementById('searchClearBtn').click()");
-    // await waitMilliseconds(100);
     const cleared = await searchState();
     assert.equal(cleared.value, '');
     assert.equal(cleared.clearHidden, true);

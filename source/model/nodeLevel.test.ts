@@ -21,25 +21,21 @@ function compareNumbersAscending(first: number, second: number) {
 
 function assertLevelBadgeGoesBeforeTextOfBlock() {
     const line = readDeclaration(buildSourceWithLevelBadges(buildLeveledSource(3, 'B_A["Text"]')));
-    // assert.match(line, /^  B_A\["<div class='level-badge' style='[^']*'>⇧3<\/div>Text"\]$/);
     assert.equal(line, `  B_A["<div class='level-badge level-badge-3'>⇧3</div>Text"]`);
 }
 
 function assertLevelBadgeGoesBeforeTextOfDiamond() {
     const line = readDeclaration(buildSourceWithLevelBadges(buildLeveledSource(2, 'B_A{"Ask?"}')));
-    // assert.match(line, /^  B_A\{"<div class='level-badge' style='[^']*'>⇧2<\/div>Ask\?"\}$/);
     assert.equal(line, `  B_A{"<div class='level-badge level-badge-2'>⇧2</div>Ask?"}`);
 }
 
 function assertLevelBadgeGoesBeforeTextOfHexagon() {
     const line = readDeclaration(buildSourceWithLevelBadges(buildLeveledSource(2, 'B_A{{"Ask?"}}')));
-    // assert.match(line, /^  B_A\{\{"<div class='level-badge' style='[^']*'>⇧2<\/div>Ask\?"\}\}$/);
     assert.equal(line, `  B_A{{"<div class='level-badge level-badge-2'>⇧2</div>Ask?"}}`);
 }
 
 function assertLevelBadgePutsQuotesAroundTextWithNoQuotes() {
     const line = readDeclaration(buildSourceWithLevelBadges(buildLeveledSource(4, 'B_A[New idea]')));
-    // assert.match(line, /^  B_A\["<div class='level-badge' style='[^']*'>⇧4<\/div>New idea"\]$/);
     assert.equal(line, `  B_A["<div class='level-badge level-badge-4'>⇧4</div>New idea"]`);
 }
 
@@ -59,10 +55,6 @@ test("test_level_badge_puts_quotes_around_a_text_with_no_quotes", assertLevelBad
 test("test_a_block_with_no_level_is_unchanged", assertBlockWithNoLevelIsUnchanged);
 
 // The badge font size is a page style now: tests/views/main-diagram/level-badge.test.ts checks it.
-// test("test_level_badge_text_is_larger_for_a_larger_level", () => {
-//     const sizes = [1, 2, 3, 4, 5].map((level) => Number(buildSourceWithLevelBadges(buildLeveledSource(level, 'B_A["T"]')).match(/font-size:(\d+)px/)![1]));
-//     assert.deepEqual(sizes, [10, 11, 12, 13, 14]);
-// });
 
 function assertLevel5KeepsTheClassColor() {
     assert.deepEqual(computeLevelShade(getPink(), 5), getPink());

@@ -26,9 +26,7 @@ function getMeasureHintsExpression(): string {
 async function measureHints(): Promise<MeasuredHints> {
     await resetEditorFixture();
     await setEditorSource(SOURCE);
-    // await waitMilliseconds(500);
     await dispatchMouseClickOnNode("B_A");
-    // await waitMilliseconds(300);
     return JSON.parse(await executeExpression(getMeasureHintsExpression()));
 }
 

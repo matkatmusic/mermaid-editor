@@ -5,19 +5,13 @@ import { listStartNodes } from './phoneRender.ts';
 import { findAnswersFromRoot } from './phoneRouteSearch.ts';
 
 // The clicked start node when there is one; otherwise the start node that leads to the first answer.
-// function findHistoryRoot(edges: Edge[], graph: EditorGraph) {
 function findHistoryRoot(edges: Edge[], graph: EditorGraph, answers: string[], startNodeId: string | null) {
-    // const roots = findRoots(edges);
     const roots = listStartNodes(edges, graph, startNodeId);
-    // const isClickedStartNodeKnown = roots.includes(state.phoneStartNodeId!);
     const isClickedStartNodeKnown = roots.includes(startNodeId!);
     if (isClickedStartNodeKnown)
-    // return state.phoneStartNodeId!;
         return startNodeId!;
-    // const hasNoAnswers = phonePath.length === 0;
     if (answers.length === 0)
         return roots[0];
-    // const firstAnsweredQuestion = parentOf(phonePath[0], edges);
     const firstAnsweredQuestion = findParentNodeId(answers[0], edges);
     for (const root of roots) {
         const answers = findAnswersFromRoot(root, firstAnsweredQuestion, edges, graph);
@@ -77,7 +71,6 @@ interface HistoryStep {
 // An unanswered multi-choice question becomes the active row and ends the walk (next is undefined).
 function buildQuestionStep(cur: string, edges: Edge[], graph: EditorGraph, answers: string[], pathIndex: number, rows: Row[]): HistoryStep {
     const choices = getChoicesOf(cur, edges);
-    // const hasAnswer = pathIndex < phonePath.length && choices.includes(phonePath[pathIndex]);
     const hasAnswer = pathIndex < answers.length && choices.includes(answers[pathIndex]);
     const isSingleChoice = choices.length === 1;
     const isUnanswerable = !hasAnswer && !isSingleChoice;
@@ -85,7 +78,6 @@ function buildQuestionStep(cur: string, edges: Edge[], graph: EditorGraph, answe
         rows.push({ status: 'active', id: cur });
         return { next: undefined, pathIndex };
     }
-    // const answered = hasAnswer ? phonePath[pathIndex] : choices[0];
     const answered = hasAnswer ? answers[pathIndex] : choices[0];
     rows.push({ status: 'past', id: cur, chosenChoiceId: answered, declinedChoiceIds: listDeclinedChoiceIds(choices, answered), revertIndex: pathIndex });
     const isAnswerAChoice = graph.nodes.get(answered)?.kind === 'choice';
@@ -94,7 +86,6 @@ function buildQuestionStep(cur: string, edges: Edge[], graph: EditorGraph, answe
 }
 
 function buildBlockStep(cur: string, kind: string, edges: Edge[], pathIndex: number, rows: Row[]): HistoryStep {
-    // if (kind === 'block')
     // A choice with no incoming arrow has no decision to draw it, so it gets a block row.
     const isShownAsBlock = kind === 'block' || !isEdgeTarget(cur, edges);
     if (isShownAsBlock)
@@ -117,7 +108,6 @@ function buildWalkedRows(root: string, edges: Edge[], graph: EditorGraph, answer
     let cur: string | undefined = root;
     let pathIndex = 0;
     // A loop can revisit a node, adding a new row each time; maxSteps only bounds a pure block cycle.
-    // const maxSteps = graph.nodes.size + phonePath.length + 1;
     const maxSteps = graph.nodes.size + answers.length + 1;
     for (let step = 0; step < maxSteps; step++) {
         if (cur === undefined)
@@ -130,11 +120,9 @@ function buildWalkedRows(root: string, edges: Edge[], graph: EditorGraph, answer
 }
 
 // Walks answered history from the root in phonePath order, so every past decision renders masked. Single-choice questions answer themselves.
-// export function buildHistoryRows(edges: Edge[], graph: EditorGraph): Row[] {
 export function buildHistoryRows(edges: Edge[], graph: EditorGraph, answers: string[], startNodeId: string | null): Row[] {
     if (edges.length === 0)
         return buildStandaloneRows(graph);
-    // let cur: string | undefined = findHistoryRoot(edges, graph);
     const root = findHistoryRoot(edges, graph, answers, startNodeId);
     return buildWalkedRows(root, edges, graph, answers);
 }

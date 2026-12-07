@@ -1,7 +1,3 @@
-// export let lastSavedDiagramText: string | null = null;
-// let pendingSaveCount = 0;
-// export let pendingSaveCount = 0;
-// export let saveVersion = 0;
 
 export class DiagramSaveState {
     private static instance: DiagramSaveState | undefined;

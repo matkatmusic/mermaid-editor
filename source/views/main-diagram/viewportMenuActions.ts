@@ -2,7 +2,6 @@ import { appendEditorAction } from '../../actions/edit/editorActions.ts';
 import { executeInspectorAction } from '../../actions/edit/editorInspectorActions.ts';
 import { removeNodesAndConnectParentsToChild, removeNodesAndDisconnectChild } from '../../actions/edit/editorRemove.ts';
 import { blockEditInFilteredRouteView } from '../../actions/navigation/filteredRouteViewState.ts';
-// import { state } from '../../app/state.ts';
 import { getState } from '../../app/state.ts';
 
 export function removeAndConnectSelection() {

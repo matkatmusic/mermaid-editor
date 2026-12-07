@@ -5,7 +5,6 @@ import assert from "node:assert/strict";
 async function executeAddStandaloneBlockInViewRunsTheBlockActionWhenTheViewAllowsEdits() {
     // Loaded here: a static import links the page elements before the first file replaces them.
     const { addStandaloneBlockInView } = await import("./viewportMenuActions.ts");
-    // const { state } = await import("../../app/state.ts");
     const { getState } = await import("../../app/state.ts");
     const state = getState();
     // Scenario: addStandaloneBlockInView queues the add-block action when no route filter refuses.

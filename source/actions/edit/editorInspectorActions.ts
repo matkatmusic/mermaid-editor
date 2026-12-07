@@ -1,7 +1,6 @@
 import { destinationSelect, nodeInspectorActions } from '../../app/dom.ts';
 import { selectEditorNode, setEditorActionPromise } from './editorActions.ts';
 import { getEditorGraph } from '../../model/editorGraph.ts';
-// import { NEW_DECISION_DESTINATION, NEW_STATIC_DESTINATION, state } from '../../app/state.ts';
 import { getNewDecisionDestination, getNewStaticDestination, getState } from '../../app/state.ts';
 import { addBlockAfter, addChoice, addQuestionAfter } from './editorAdd.ts';
 import { insertDecisionBefore, insertStaticBefore } from './editorInsertBefore.ts';
@@ -55,7 +54,6 @@ function insertDecisionAfterSelectedNode() {
 }
 // applyDestination replaces the destination; a filtered route view keeps the end point, so the decision goes into the arrow.
 function addDecisionAfterSelectedNode() {
-    // if (state.pathView) {
     const state = getState();
     const isEditLimitedByView = isViewLimitingEdits(state.filteredRouteView);
     if (isEditLimitedByView) {
@@ -73,7 +71,6 @@ function removeSelectedQuestionOrBlock() {
     else if (kind === 'block')
         removeBlock();
     // else if (kind === 'choice')
-    //   removeChoice();
 }
 function removeSelectedNodeAndDisconnectChild() {
     const state = getState();

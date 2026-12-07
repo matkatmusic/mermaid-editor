@@ -41,7 +41,6 @@ async function assertArrowDownCentersTheNewlySelectedNode() {
     for (let step = 0; step < 14; step++)
         await dispatchKeyPress(KeyName.ArrowDown);
     assert.equal(await executeExpression("selectedEditorNodeId"), "B_N19");
-    // const offsetFromCenter = await executeExpression(`(() => {
     const offsetFromCenter = await executeExpression<number>(`(() => {
     const output = document.getElementById('output').getBoundingClientRect();
     const node = document.querySelector('#diagram [id*="flowchart-B_N19-"]').getBoundingClientRect();

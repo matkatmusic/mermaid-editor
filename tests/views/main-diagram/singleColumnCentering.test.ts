@@ -1,7 +1,6 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../../browserHarness.ts";
-// import { executeExpression, send, waitMilliseconds } from "../../cdp.ts";
 import { executeAndWaitForRender, executeExpression, send, waitForExpression } from "../../cdp.ts";
 
 function getColumnNodeLines() {
@@ -29,8 +28,6 @@ function getColumnText() {
     ].join("\n");
 }
 
-// const COLUMN_WITH_SAVED_SCROLL_TEXT = COLUMN_TEXT + '\n%%%%====\n%% DO NOT MODIFY - AUTOMATICALLY GENERATED DURING EVERY SAVE\n%% {"lastSelectedNodeId":"B_ONE","outputScrollLeft":123,"outputScrollTop":45,"mainZoomPercent":100}\n%%%%====';
-// const COLUMN_WITH_SAVED_SCROLL_TEXT = COLUMN_TEXT + '\n%%%%====\n%% DO NOT MODIFY - AUTOMATICALLY GENERATED DURING EVERY SAVE\n%% {"lastSelectedNodeId":null,"outputScrollLeft":123,"outputScrollTop":45,"mainZoomPercent":100}\n%%%%====';
 // A saved scroll is restored only with a saved selected block that the diagram still has.
 function getColumnWithSavedScrollText() {
     return getColumnText() + '\n%%%%====\n%% DO NOT MODIFY - AUTOMATICALLY GENERATED DURING EVERY SAVE\n%% {"lastSelectedNodeId":"B_ONE","outputScrollLeft":123,"outputScrollTop":45,"mainZoomPercent":100}\n%%%%====';
@@ -70,7 +67,6 @@ async function executeNewButtonClickWithConfirm() {
 
 async function openColumnLikeAUser(text: string) {
     await executeExpression(`renderOpenedFile('/tmp/column-centering-probe.mmd', ${JSON.stringify(text)})`);
-    // await waitMilliseconds(1000);
 }
 
 async function assertSingleColumnDiagramWithNoSavedScrollIsCenteredOnFirstOpen() {
@@ -86,15 +82,12 @@ async function assertSavedScrollPositionIsRestoredAsSaved() {
     // Step: the page scrolled to exactly the saved position; the centring rule did not override it.
     const measurement = await measureColumn();
     assert.ok(Math.abs(measurement.scrollLeft - 123) <= 0.5, `scrollLeft is ${measurement.scrollLeft}, saved was 123`);
-    // assert.ok(Math.abs(await executeExpression("document.getElementById('output').scrollTop") - 45) <= 0.5);
     assert.ok(Math.abs(await executeExpression<number>("document.getElementById('output').scrollTop") - 45) <= 0.5);
 }
 
 async function assertSearchMatchBlockIsCenteredInTheVisibleArea() {
     // Step: open the chain, then search for the text of the fourth block.
     await openColumnLikeAUser(getColumnText());
-    // await executeExpression(`(() => { const input = document.getElementById('searchInput'); input.value = 'four has'; input.dispatchEvent(new Event('input', { bubbles: true })); })()`);
-    // await waitMilliseconds(1000);
     await executeAndWaitForRender(executeSearchForFourthBlock);
     // Step: every block's centre is at the centre of the visible area (the searched block was moved there).
     assertEveryBlockIsCentered(await measureColumn());
@@ -104,7 +97,6 @@ async function assertColumnStaysCenteredAfterAZoomChange() {
     // Step: open the chain and zoom in once.
     await openColumnLikeAUser(getColumnText());
     await executeExpression("document.getElementById('zoomInBtn').click()");
-    // await waitMilliseconds(500);
     // Step: every block's centre is still at the centre of the visible area.
     assertEveryBlockIsCentered(await measureColumn());
 }
@@ -112,12 +104,9 @@ async function assertColumnStaysCenteredAfterAZoomChange() {
 async function assertColumnStaysCenteredAfterTheWindowIsResized() {
     // Step: open the chain, then make the window 300 pixels narrower.
     await openColumnLikeAUser(getColumnText());
-    // const width = await executeExpression("window.innerWidth");
     const width = await executeExpression<number>("window.innerWidth");
-    // const height = await executeExpression("window.innerHeight");
     const height = await executeExpression<number>("window.innerHeight");
     await send("Emulation.setDeviceMetricsOverride", { width: width - 300, height, deviceScaleFactor: 1, mobile: false });
-    // await waitMilliseconds(500);
     await waitForExpression(`window.innerWidth === ${width - 300}`);
     const measurement = await measureColumn();
     await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: false });
@@ -127,8 +116,6 @@ async function assertColumnStaysCenteredAfterTheWindowIsResized() {
 
 async function assertNewDocumentBlockIsCenteredAfterFileNew() {
     // Step: File > New.
-    // await executeExpression("window.confirm = () => true; document.getElementById('newBtn').click()");
-    // await waitMilliseconds(1000);
     await executeAndWaitForRender(executeNewButtonClickWithConfirm);
     // Step: the one new block's centre is at the centre of the visible diagram area, within 1 pixel.
     assertEveryBlockIsCentered(await measureColumn());

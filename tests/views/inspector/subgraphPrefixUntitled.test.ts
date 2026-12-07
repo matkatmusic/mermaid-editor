@@ -48,12 +48,6 @@ async function assertASaveKeepsAnUntitledSubgraphThatAlreadyHasThePrefix() {
 }
 
 // The user asked for the title on a save only, not on an unchanged name in the inspector.
-// test("test_an_unchanged_name_of_an_untitled_subgraph_keeps_the_old_id_as_the_title", async () => {
-//     await loadDiagramText(getUntitledDiagram());
-//     await clickSubgraphWithMouse("other");
-//     await fillNameInputAndPressEnter("other");
-//     assert.equal(await getSavedDiagram(), getTitledUntitledDiagram());
-// });
 
 function registerSubgraphPrefixUntitledTests() {
     registerBrowserHooks(import.meta.url);

@@ -1,7 +1,6 @@
 import { validateTypedNodeName, renameNodeOrSubgraphToTypedName } from './editorRename.ts';
 import { isNodeNameBoxInvalid } from '../../views/inspector/nodeInspectorNameCheck.ts';
 import { nodeAlignRow, nodeNameInput } from '../../app/dom.ts';
-// import { state } from '../../app/state.ts';
 import { getState } from '../../app/state.ts';
 import { setNodeAlignment, setNodeJustification } from './editorNodeAlign.ts';
 import type { Alignment, Justification } from '../../model/nodeAlign.ts';
@@ -43,7 +42,6 @@ function renameNodeOnChange() {
     const isNameBoxInvalid = isNodeNameBoxInvalid();
     if (isNameBoxInvalid)
         return;
-    // const id = state.selectedEditorNodeId;
     const state = getState();
     const id =state.selectedEditorNodeId ?? state.selectedSubgraphId;
     const text = nodeNameInput.value;

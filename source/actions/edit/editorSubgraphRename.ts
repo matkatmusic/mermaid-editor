@@ -1,10 +1,8 @@
 import { codeBox, nodeNameInput } from '../../app/dom.ts';
-// import { state } from '../../app/state.ts';
 import { getState } from '../../app/state.ts';
 import { applyEditorSource, appendEditorAction } from './editorActions.ts';
 import { getEditorGraph } from '../../model/editorGraph.ts';
 import { validateSubgraphId, getSubgraphNamePart, type NameCheck } from '../../model/nodeName.ts';
-// import { buildSubgraphRenamedSource, findSubgraph } from '../../model/subgraph.ts';
 import { findSubgraph } from '../../model/subgraph.ts';
 import { buildSubgraphRenamedSource } from '../../model/subgraphRename.ts';
 import { buildSubgraphPrefixedSource, findSubgraphPrefixRenames } from '../../model/subgraphPrefix.ts';
@@ -34,7 +32,6 @@ function resetSubgraphNameAfterError(oldId: string, check: NameCheck) {
     const state = getState();
     const isStillSelected = state.selectedSubgraphId === oldId;
     if (isStillSelected) {
-        // nodeNameInput.value = oldId;
         nodeNameInput.value = getSubgraphNamePart(oldId);
         renderNameCheck(check);
     }
@@ -46,16 +43,7 @@ async function applySubgraphRename(oldId: string, newId: string) {
     // An earlier commit (for example Enter, then the change event) already renamed this subgraph.
     if (!subgraph)
         return;
-    // if (state.selectedSubgraphId === oldId)
-    //     state.selectedSubgraphId = newId;
     renameStateIds(new Map([[oldId, newId]]));
-    // await applyEditorSource(buildSubgraphRenamedSource(graph, oldId, newId));
-    // // An unchanged name only adds the prefix, so the box keeps its title.
-    // const isPrefixOnly = name === getSubgraphNamePart(oldId);
-    // if (isPrefixOnly) {
-    //     await applyEditorSource(buildSubgraphPrefixedSource(graph.lines.join('\n'), new Map([[oldId, newId]])));
-    //     return;
-    // }
     await applyEditorSource(buildSubgraphRenamedSource(graph, oldId, newId));
 }
 

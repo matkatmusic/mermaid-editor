@@ -71,7 +71,6 @@ export function createFakeErrorLineLinksModule() {
 export async function loadRenderHelpersWithFakeDom() {
     const harness = FakeDomHarness.getInstance();
     const renderHelpers = await import("./renderHelpers.ts");
-    // const { state } = await import("../../app/state.ts");
     const { getState } = await import("../../app/state.ts");
     const state = getState();
     return { renderHelpers, state, harness };

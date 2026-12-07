@@ -6,8 +6,6 @@ import { buildClassPickerRows } from './nodeInspectorClass.ts';
 
 // The value that every block has, or undefined for blocks that do not agree.
 function findCommonValue<Value>(values: Value[]) {
-    // const isCommon = values.every((value) => value === values[0]);
-    // return isCommon ? values[0] : undefined;
     for (const value of values) {
         if (value !== values[0])
             return undefined;

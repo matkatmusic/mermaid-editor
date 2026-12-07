@@ -22,14 +22,11 @@ export function findSubgraphPrefixRenames(lines: string[]) {
 
 export function buildSubgraphPrefixedSource(source: string, renames: Map<string, string>) {
     let prefixedSource = source;
-    // for (const [oldId, newId] of renames)
-    //     prefixedSource = buildSubgraphRenamedSource(parseEditorGraph(prefixedSource).graph, oldId, newId);
     for (const [oldId, newId] of renames) {
         const graph = parseEditorGraph(prefixedSource).graph;
         const oldLine = graph.lines[findSubgraph(graph.lines, oldId)!.lineIndex];
         prefixedSource = buildSubgraphRenamedSource(graph, oldId, newId);
         // A box with no [title] draws its id, so the old id becomes the title.
-        // const hasNoTitle = !oldLine.includes('[');
         const hasNoTitle = parseSubgraphLine(oldLine)!.title === undefined;
         if (hasNoTitle) {
             const renamedLines = prefixedSource.split('\n');

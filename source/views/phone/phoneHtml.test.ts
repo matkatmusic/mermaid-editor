@@ -7,7 +7,6 @@ function assertRenderPhoneScenariosPassInOwnProcess() {
 }
 
 function assertPhoneShowsStartPromptForTwoStartNodes() {
-    // Scenario: two start nodes and no click give the start prompt after the top bar, and no rows.  Steps:
     resetFakes();
     // the diagram has two start nodes.
     const graph = parseModule!.parseEditorGraph('flowchart TD\n  A["Alpha"]\n  B["Beta"]\n  C["Gamma"]').graph;
@@ -19,7 +18,6 @@ function assertPhoneShowsStartPromptForTwoStartNodes() {
 }
 
 function assertPhoneScrollsBothBoxesToBottom() {
-    // Scenario: after drawing rows, the history box and the footer box scroll to their bottom.  Steps:
     resetFakes();
     // renderPhone() runs.
     renderOneQuestionPhone();
@@ -29,7 +27,6 @@ function assertPhoneScrollsBothBoxesToBottom() {
 }
 
 function assertRecentClickMarksTheClickedNode() {
-    // Scenario: a click less than 3 seconds ago adds the phone-clicked class to the clicked node.  Steps:
     resetFakes();
     // a node was clicked just now.
     fakeState.phoneClickedNodeId = "Q_ONE";
@@ -41,7 +38,6 @@ function assertRecentClickMarksTheClickedNode() {
 }
 
 function assertOldClickDoesNotMarkTheClickedNode() {
-    // Scenario: a click more than 3 seconds ago does not add the phone-clicked class.  Steps:
     resetFakes();
     // a node was clicked 10 seconds ago.
     fakeState.phoneClickedNodeId = "Q_ONE";
@@ -53,7 +49,6 @@ function assertOldClickDoesNotMarkTheClickedNode() {
 }
 
 function assertCopyListenerIsTheSameFunctionOnEveryRender() {
-    // Scenario: every renderPhone() adds the same capture click listener, so the page keeps only one.  Steps:
     resetFakes();
     fakePhoneDiagramBox.addEventListener.mockClear();
     // renderPhone() runs twice.

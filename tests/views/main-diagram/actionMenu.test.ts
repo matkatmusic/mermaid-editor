@@ -2,7 +2,6 @@ import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../../browserHarness.ts";
 import { dispatchMouseClickOnNode, Modifier } from "../../realInput.ts";
-// import { clickActionMenuItem, readActionMenuTexts, rightClickEmptySpaceWithMouse, triggerRightClickOnNodeWithMouse } from "../../action-menu-helpers.ts";
 import { readActionMenuTexts, triggerRightClickOnEmptySpaceWithMouse, triggerRightClickOnNodeWithMouse } from "../../actionMenuHelpers.ts";
 import { getActionMenuSource, getAddBlocks, loadSourceIntoEditor } from "./actionMenuSourceHelpers.ts";
 

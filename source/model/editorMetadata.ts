@@ -1,9 +1,6 @@
 import { EDITOR_METADATA_FENCE, EDITOR_METADATA_WARNING } from './editorTypes.ts';
 import type { EditorMetadata } from './editorTypes.ts';
-// import { state } from '../app/state.ts';
-// import { outputBox } from '../app/dom.ts';
 import { buildSourceWithPropsLines, getFileFormatVersion } from './fileFormat.ts';
-// import { buildSourceWithOneClassPerClassDef } from './class-source.ts';
 import { buildSourceWithClassLinesForClassMarks } from './classMarkConversion.ts';
 import { buildSourceWithOneClassPerClassDef } from './classDefLines.ts';
 
@@ -53,16 +50,10 @@ function parseEditorMetadataJson(json: string): EditorMetadata | null {
     }
 }
 
-// export function buildSourceWithMetadata(source: string) {
-// export function buildSourceWithMetadata(source: string, viewState: Required<Pick<EditorMetadata, 'lastSelectedNodeId' | 'outputScrollLeft' | 'outputScrollTop' | 'mainZoomPercent'>>) {
 export function buildSourceWithMetadata(source: string, viewState: Required<Pick<EditorMetadata, 'lastSelectedNodeId' | 'outputScrollLeft' | 'outputScrollTop' | 'mainZoomPercent' | 'phoneViewShown' | 'drawerFontSizePx' | 'inspectorFontSizePx'>>) {
     const body = splitEditorMetadata(source).source;
     const metadata: EditorMetadata = {
         fileFormatVersion: getFileFormatVersion(),
-        // lastSelectedNodeId: state.selectedEditorNodeId,
-        // outputScrollLeft: outputBox.scrollLeft,
-        // outputScrollTop: outputBox.scrollTop,
-        // mainZoomPercent: state.mainZoomPercent,
         lastSelectedNodeId: viewState.lastSelectedNodeId,
         outputScrollLeft: viewState.outputScrollLeft,
         outputScrollTop: viewState.outputScrollTop,
@@ -71,8 +62,6 @@ export function buildSourceWithMetadata(source: string, viewState: Required<Pick
         drawerFontSizePx: viewState.drawerFontSizePx,
         inspectorFontSizePx: viewState.inspectorFontSizePx,
     // Retired: typeColors/nodeTypes metadata is no longer written; color lives in classDef/class lines.
-    // typeColors: state.typeColors,
-    // nodeTypes: state.nodeTypes,
     };
     return `${body}\n${EDITOR_METADATA_FENCE}\n%% ${EDITOR_METADATA_WARNING}\n%% ${JSON.stringify(metadata)}\n${EDITOR_METADATA_FENCE}`;
 }
@@ -81,11 +70,7 @@ export function buildSourceWithMetadata(source: string, viewState: Required<Pick
 export function buildSourceInCurrentFileFormat(text: string) {
     const { metadata } = splitEditorMetadata(text);
     // A classDef with several names is split in a file of each version.
-    // const splitText = buildSourceWithOneClassPerClassDef(text);
     const splitText = buildSourceWithClassLinesForClassMarks(buildSourceWithOneClassPerClassDef(text));
-    // if (metadata?.fileFormatVersion !== undefined)
-    //   return text;
-    // return buildSourceWithPropsLines(text);
     if (metadata?.fileFormatVersion !== undefined)
         return splitText;
     return buildSourceWithPropsLines(splitText);
@@ -100,7 +85,6 @@ export function getStringRecord(value: unknown) {
     if (isInvalid)
         return undefined;
     const result: Record<string, string> = {};
-    // for (const [key, entry] of Object.entries(value)) {
     for (const [key, entry] of Object.entries(value as object) as [string, unknown][]) {
         if (typeof entry === 'string')
             result[key] = entry;

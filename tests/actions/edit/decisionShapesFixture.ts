@@ -28,5 +28,4 @@ function getSource(): string {
 export async function loadFixture() {
     await resetEditorFixture();
     await setEditorSource(getSource());
-    // await waitMilliseconds(600);
 }

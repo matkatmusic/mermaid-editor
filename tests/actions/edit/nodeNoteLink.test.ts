@@ -1,7 +1,6 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../../browserHarness.ts";
-// import { executeExpression, send, waitMilliseconds } from "../../cdp.ts";
 import { executeExpression, send } from "../../cdp.ts";
 import { openEditorDrawer, resetEditorFixture, setEditorSource } from "../../editorHelpers.ts";
 import { dispatchMouseClickOnNode, KeyName, dispatchKeyPress } from "../../realInput.ts";
@@ -21,9 +20,7 @@ function getSource(): string {
 async function openSourceAndSelectAlpha() {
     await resetEditorFixture();
     await setEditorSource(getSource());
-    // await waitMilliseconds(500);
     await dispatchMouseClickOnNode("B_A");
-    // await waitMilliseconds(300);
 }
 
 async function replaceTextInBoxAndPressEnter(boxId: string, text: string) {
@@ -31,7 +28,6 @@ async function replaceTextInBoxAndPressEnter(boxId: string, text: string) {
     await send("Input.insertText", { text });
     await dispatchKeyPress(KeyName.Enter);
     await executeExpression("window.editorActionPromise");
-    // await waitMilliseconds(500);
 }
 
 function filterLinesNamingBlockA(lines: string[]): string[] {
@@ -54,7 +50,6 @@ async function assertWritingNoteReplacesOnlyNoteLinesOfBlock() {
     await openSourceAndSelectAlpha();
     await replaceTextInBoxAndPressEnter("nodeNotesInput", "new text");
     // Step: the old note line of B_A is gone, the new one is above B_A, and the note of B_B stays.
-    // const lines: string[] = (await executeExpression("codeBox.value")).split("\n");
     const lines: string[] = (await executeExpression<string>("codeBox.value")).split("\n");
     assert.deepEqual(lines.slice(0, 5), [
         "flowchart TD",

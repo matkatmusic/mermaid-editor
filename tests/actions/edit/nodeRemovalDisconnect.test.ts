@@ -7,15 +7,6 @@ import { KeyName, Modifier, dispatchMouseClickOnNode } from "../../realInput.ts"
 import { getAllArrows, getDiagramText, listLinesWithout, openDiagram, dispatchDeleteKeyPress, readBodyLines, readDrawnArrows, triggerDisconnectChildOnNode } from "./nodeRemovalHelpers.ts";
 
 // Disabled: the inspector has no action buttons (task 188).
-// test("test_the_two_remove_buttons_come_first_with_their_names", async () => {
-//     await openDiagram();
-//     await selectEditorNode("B_MIDDLE");
-//     const buttons = await executeExpression(`[...document.querySelectorAll('#nodeInspectorButtonsRow button[data-action]')].slice(0, 2).map((button) => [button.dataset.action, button.title, button.getAttribute('aria-label')])`);
-//     assert.deepEqual(buttons, [
-//         ['remove', 'Connect Parent to Child and Delete Node', 'Connect Parent to Child and Delete Node'],
-//         ['remove-disconnect-child', 'Disconnect Child and Delete Node', 'Disconnect Child and Delete Node'],
-//     ]);
-// });
 
 function listArrowsExcept(removedArrow: string): string[] {
     const keptArrows: string[] = [];
@@ -114,7 +105,6 @@ function registerKeyAloneConnectTest(key: DeleteKeyName) {
 function registerDeleteKeyTests() {
     for (const key of [KeyName.Delete, KeyName.Backspace] as const) {
         // Ctrl is the command key only on Windows and Linux: platform-command-key.test.ts proves that case.
-        // for (const [modifierName, modifier] of [["command", Modifier.Meta], ["control", Modifier.Control]] as const) {
         for (const [modifierName, modifier] of [["command", Modifier.Meta]] as const) {
             registerModifierKeyDisconnectTest(key, modifierName, modifier);
         }

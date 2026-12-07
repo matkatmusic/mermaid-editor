@@ -104,10 +104,6 @@ async function assertOpenFileOfPuzzleRulesSelectsSavedBlock() {
 
 function registerSelectionOfDiagramTests() {
     test('test_open_with_no_saved_block_and_scroll_zero_shows_the_starting_block', assertOpenWithNoSavedBlockAndScrollZeroShowsStartingBlock);
-    // test('test_open_with_no_saved_block_selects_no_block', async () => {
-    //     await openDiagram(ONE_START_BODY, NO_SELECTION_AT_ZERO);
-    //     assert.equal(await executeExpression('state.selectedEditorNodeId'), null);
-    // });
     test('test_open_with_no_saved_block_selects_the_first_starting_block', assertOpenWithNoSavedBlockSelectsFirstStartingBlock);
     test('test_open_with_a_saved_block_that_is_gone_selects_the_first_starting_block', assertOpenWithGoneSavedBlockSelectsFirstStartingBlock);
 }

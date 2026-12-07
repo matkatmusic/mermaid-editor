@@ -28,7 +28,6 @@ function getFakeState() {
 }
 
 function createFakeStateModule() {
-    // return { state: FakeViewChoicesPage.getInstance().state };
     return { getState: getFakeState };
 }
 

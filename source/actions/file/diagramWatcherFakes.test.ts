@@ -25,7 +25,6 @@ function assertFakeDomModuleExposesHarnessCodeBox() {
 function assertFakeStateModuleExposesHarnessState() {
     // Scenario: the fake state module holds the state object of the shared harness.
     const harness = DiagramWatcherTestHarness.getInstance();
-    // expect(createFakeStateModule().state).toBe(harness.fakeState);
     expect(createFakeStateModule().getState()).toBe(harness.fakeState);
 }
 

@@ -19,9 +19,6 @@ function getBSizeLine(): string {
     return '%% ==props==: {"blockId":"B_B","width":200,"height":200}';
 }
 
-// test("test_build_size_line_writes_the_format_the_parser_reads", () => {
-//   assert.equal(buildSizeLine('B_A', 352, 154), '%% ==size==: B_A 352 154');
-// });
 
 function test_build_source_with_node_size_adds_the_line_above_the_declaration(): void {
     const expected = ['flowchart TD', `  ${getASizeLine()}`, '  B_A["A"]', '  B_B["B"]', '  B_A --> B_B'].join('\n');

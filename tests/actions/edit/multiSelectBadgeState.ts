@@ -8,13 +8,11 @@ function getThreeBlocksSource(): string {
 export async function resetEditorToThreeBlocks() {
     await resetEditorFixture();
     await setEditorSource(getThreeBlocksSource());
-    // await waitMilliseconds(500);
 }
 
 // The page sends only `exists` when the badge is missing.
 export interface BadgeState { exists: boolean; scrollTop: number; hidden: boolean; visible: boolean; text: string; left: number; top: number; offsetLeft: number; offsetTop: number }
 
-// async function getBadgeState() {
 export async function getBadgeState(): Promise<BadgeState> {
     return JSON.parse(await executeExpression(`JSON.stringify((() => {
         const badge = document.getElementById('multiSelectBadge');

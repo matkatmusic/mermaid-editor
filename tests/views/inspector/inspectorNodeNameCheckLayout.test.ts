@@ -9,7 +9,6 @@ import { getInspectorLayoutSource, type ItemBox } from "./inspectorLayoutHelpers
 interface NodeNameCheckMeasurement { input: ItemBox; result: ItemBox; inspector: ItemBox; text: string }
 
 async function measureNodeNameCheckLayout(): Promise<NodeNameCheckMeasurement> {
-    // const measured = JSON.parse(await executeExpression(`JSON.stringify((() => {
     return JSON.parse(await executeExpression<string>(`JSON.stringify((() => {
       const box = (id) => { const rect = document.getElementById(id).getBoundingClientRect(); return { top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right }; };
       return { input: box('nodeNameInput'), result: box('nodeNameCheck'), inspector: box('nodeInspector'), text: document.getElementById('nodeNameCheck').textContent };
@@ -31,9 +30,7 @@ function createAssertNodeNameInputAndResultTextShareOneLine(nodeId: string) {
         // Step: select a block (a short id, then a very long id).
         await resetEditorFixture();
         await setEditorSource(getInspectorLayoutSource().replaceAll("B_END", nodeId.startsWith("B_") ? nodeId : "B_END"));
-        // await waitMilliseconds(500);
         await dispatchMouseClickOnNode(nodeId);
-        // await waitMilliseconds(300);
         // Step: measure the Node Name input, the result text and the inspector.
         const measured = await measureNodeNameCheckLayout();
         assertNodeNameCheckSitsRightOfInputOnOneLine(measured);

@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import { parseEditorGraph } from "./editorGraphParse.ts";
 import { getDeclarationSuffix } from "./editorParse.ts";
 import { validateDeclaration } from "./editorDeclarationRules.ts";
-// import { buildSourceWithHexagonDecisions } from "./editorParse.ts";
 
 function buildSourceWithDecision(declaration: string) {
     return ["flowchart TD", '  B_Start["Start"]', `  ${declaration}`, '  Q_CHOICE_1["Yes"]', "  B_Start --> Q_Q1", "  Q_Q1 --> Q_CHOICE_1"].join("\n");
@@ -67,10 +66,6 @@ function assertSuffixWritesDiamondDecisionAsDiamond() {
 test("test_get_declaration_suffix_writes_a_diamond_decision_as_a_diamond", assertSuffixWritesDiamondDecisionAsDiamond);
 
 // Retired by the task 87 change: nothing rewrites { } to {{ }}.
-// test("test_build_source_with_hexagon_decisions_rewrites_a_brace_decision", ...);
-// test("test_build_source_with_hexagon_decisions_leaves_an_existing_hexagon_unchanged", ...);
-// test("test_build_source_with_hexagon_decisions_keeps_closing_braces_inside_the_label", ...);
-// test("test_build_source_with_hexagon_decisions_leaves_blocks_choices_edges_and_notes_unchanged", ...);
 
 function assertDeclarationMessageNamesBothDecisionShapes() {
     const problems: string[] = [];

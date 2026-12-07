@@ -26,7 +26,6 @@ async function openDrawerIfClosed() {
 async function assertBrokenDiagramKeepsLastGoodSvgAndOpensErrorLog() {
     // Step: set broken diagram text; the last good svg stays and the error log opens.
     await setCodeBoxText('flowchart TD\n  B_OK[ok]\n  B_GOOD[good]\n  B_OK --> ');
-    // await waitMilliseconds(500);
     await waitForExpression("document.getElementById('errorLog').classList.contains('open')");
     const stillHasSvg = await executeExpression("!!document.querySelector('#diagram svg')");
     assert.equal(stillHasSvg, true);
@@ -34,7 +33,6 @@ async function assertBrokenDiagramKeepsLastGoodSvgAndOpensErrorLog() {
     assert.equal(hasNodeB, true);
     const errorLogOpen = await executeExpression("document.getElementById('errorLog').classList.contains('open')");
     assert.equal(errorLogOpen, true);
-    // const errorLogText = await executeExpression("document.getElementById('errorLog').textContent");
     const errorLogText = await executeExpression<string>("document.getElementById('errorLog').textContent");
     assert.ok(errorLogText.length > 0);
 }

@@ -5,12 +5,6 @@ import { executeExpression } from "../../cdp.ts";
 import { dispatchNodeClick, openEditorDrawer, resetEditorFixture } from "../../editorHelpers.ts";
 
 // Disabled with the tests below: top-level hook and color constants are not allowed.
-// registerBrowserHooks(import.meta.url, openEditorDrawer);
-// const BLUE = "rgb(21, 101, 192)";
-// const GREEN = "rgb(46, 139, 58)";
-// const RED = "rgb(213, 0, 0)";
-// const BLACK = "rgb(0, 0, 0)";
-// const GREY = "rgb(239, 239, 239)";
 
 // Reads one style of every matching element in light mode, then in dark mode.
 async function readStyleInBothModes(selector: string, styleName: string): Promise<string[]> {

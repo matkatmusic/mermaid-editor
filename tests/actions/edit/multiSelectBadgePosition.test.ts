@@ -12,7 +12,6 @@ async function setDrawerState(drawerState: string) {
     const needsToggle = wantsClosed !== isClosed;
     if (needsToggle)
         await executeExpression("document.getElementById('drawerToggle').click()");
-    // await waitMilliseconds(300);
 }
 
 async function measureBadgeBeforeAndAfterScroll(drawerState: string) {
@@ -22,7 +21,6 @@ async function measureBadgeBeforeAndAfterScroll(drawerState: string) {
     await dispatchMouseClickOnNode("B_B", Modifier.Meta);
     const before = await getBadgeState();
     await executeExpression("(() => { const output = document.getElementById('output'); output.scrollTop += 150; output.scrollLeft += 150; })()");
-    // await waitMilliseconds(200);
     const after = await getBadgeState();
     console.log(`MEASURED drawer ${drawerState}: ${JSON.stringify({ before, after })}`);
     return { before, after };
@@ -44,7 +42,6 @@ async function assertBadgeSitsInUpperLeftCornerAndStaysWhileDiagramScrolls(drawe
 }
 
 async function readPageZIndexes(): Promise<{ badge: number; highestOther: number; named: Record<string, number> }> {
-    // const zIndexes = JSON.parse(await executeExpression(`JSON.stringify((() => {
     return JSON.parse(await executeExpression(`JSON.stringify((() => {
         const read = (element) => Number.parseInt(getComputedStyle(element).zIndex, 10);
         const others = [...document.querySelectorAll('body *')].filter((element) => element.id !== 'multiSelectBadge' && !Number.isNaN(read(element)));

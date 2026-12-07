@@ -25,7 +25,6 @@ function createFakeStateGetter(fakeState: object) {
 }
 
 function getFakeStateModule() {
-    // return { state: { mainZoomPercent: 200 } };
     return { getState: createFakeStateGetter({ mainZoomPercent: 200 }) };
 }
 

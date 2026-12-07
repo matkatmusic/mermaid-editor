@@ -1,7 +1,4 @@
 import { afterAll } from "bun:test";
-// import { rmSync } from "node:fs";
-// import { join } from "node:path";
-// import { computeHashPort, startServerAndChrome, type BrowserSession } from "./browser-harness.ts";
 import { findFreePort } from "./findFreePort.ts";
 import { launchServerAndChrome, type BrowserSession } from "./startServerAndChrome.ts";
 import { type TestProcesses } from "./testProcessCount.ts";
@@ -20,22 +17,6 @@ class BrowserTestState {
 }
 
 // The samples run in tests/test-process-sampler.ts now. The old code, from when node ran the tests:
-// import { execFile } from "node:child_process";
-// import { promisify } from "node:util";
-// import { countTestProcesses } from "./test-process-count.ts";
-// const executeFile = promisify(execFile);
-// const foundProcesses: TestProcesses = { servers: new Map(), chromes: new Map() };
-// let sampleTimer: NodeJS.Timeout;
-// async function collectTestProcesses() {
-//     const { stdout } = await executeFile("ps", ["-Awwo", "pid,ppid,command"], { maxBuffer: 16 * 1024 * 1024 });
-//     const sampledProcesses = countTestProcesses(stdout, process.pid);
-//     for (const [processId, command] of sampledProcesses.servers) {
-//         foundProcesses.servers.set(processId, command);
-//     }
-//     for (const [processId, command] of sampledProcesses.chromes) {
-//         foundProcesses.chromes.set(processId, command);
-//     }
-// }
 
 function receiveSamplerMessage(): Promise<TestProcesses> {
     return new Promise<TestProcesses>((resolve) => {
@@ -56,12 +37,9 @@ export function formatProcessCountMessage(foundProcesses: TestProcesses): string
 
 // Runs once before all test files: one server and one Chrome for the whole run.
 export async function launchSharedBrowserSession() {
-    // const serverPort = Number(process.env.SERVER_PORT) || computeHashPort("global-browser-setup", 20000, 10000);
-    // const cdpPort = Number(process.env.CDP_PORT) || computeHashPort("global-browser-setup", 30000, 10000);
     const serverPort = Number(process.env.SERVER_PORT) || await findFreePort();
     const cdpPort = Number(process.env.CDP_PORT) || await findFreePort();
     // Remove viewer.js so that only the server start can supply it.
-    // rmSync(join(process.cwd(), "source", "app", "viewer.js"), { force: true });
     // Disabled: pages of other test runs read this file, and the server start replaces it with a rename.
     const session = await launchServerAndChrome(serverPort, cdpPort);
     BrowserTestState.getInstance().session = session;
@@ -69,8 +47,6 @@ export async function launchSharedBrowserSession() {
     process.env.SHARED_CDP_PORT = String(session.cdpPort);
     process.env.SHARED_DIAGRAMS_DIR = session.diagramsCopyDir;
     process.env.SHARED_VIEWER_BUNDLE_PATH = session.viewerBundlePath;
-    // await collectTestProcesses();
-    // sampleTimer = setInterval(collectTestProcesses, 100);
     BrowserTestState.getInstance().sampler = new Worker(new URL("./testProcessSampler.ts", import.meta.url).href);
     // The first message says that the first sample is done.
     await receiveSamplerMessage();
@@ -78,8 +54,6 @@ export async function launchSharedBrowserSession() {
 }
 
 export async function stopSharedBrowserSession() {
-    // clearInterval(sampleTimer);
-    // await collectTestProcesses();
     const state = BrowserTestState.getInstance();
     const reportReceived = receiveSamplerMessage();
     state.sampler!.postMessage("stop");

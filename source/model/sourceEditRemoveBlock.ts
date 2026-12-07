@@ -4,7 +4,6 @@ import { appendInlineDecl } from './sourceEditInlineDeclarations.ts';
 
 function listEdgesTouching(graph: EditorGraph, id: string) {
     const touchingEdges: EditorEdge[] = [];
-    // for (const edge of graph.edges) {
     for (const edge of graph.allEdges) {
         const touchesRemoved = edge.from === id || edge.to === id;
         if (touchesRemoved)
@@ -60,9 +59,6 @@ export function buildChoiceRemovedSource(graph: EditorGraph, id: string) {
 
 function buildBridgeEdgeLines(incomingEdges: EditorEdge[], outgoingEdges: EditorEdge[]) {
     const bridgeLines: string[] = [];
-    // for (const predecessor of predecessors)
-    //   for (const successor of successors)
-    //     newLines.push(`  ${predecessor} --> ${successor}`);
     for (const incoming of incomingEdges) {
         for (const outgoing of outgoingEdges) {
             // The text of the arrow in wins over the text of the arrow out.

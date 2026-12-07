@@ -11,13 +11,11 @@ async function renameNodeAThenChooseDestinationAndGetSource() {
     await dispatchNodeClick('B_A');
     await executeExpression("document.getElementById('nodeTextInput').value = 'Renamed A'");
     await selectDestination('Q_C');
-    // let source = await executeExpression('codeBox.value');
     return executeExpression<string>('codeBox.value');
 }
 
 async function applyEditorUndoAndGetSource() {
     await executeExpression('window.applyEditorUndo(); window.editorActionPromise');
-    // source = await executeExpression('codeBox.value');
     return executeExpression<string>('codeBox.value');
 }
 

@@ -56,7 +56,6 @@ async function assertDestinationReplacesAnOutgoingEdgeAndKeepsTheOldPathAsAnOrph
     await setEditorSource('flowchart TD\n  B_A["A"]\n  B_B["B"]\n  B_C["C"]\n  Q_D{"D"}\n  B_A --> B_B\n  B_B --> B_C\n  B_C --> Q_D');
     await dispatchNodeClick('B_A');
     await selectDestination('B_C');
-    // const source = await executeExpression('codeBox.value');
     const source = await executeExpression<string>('codeBox.value');
     assert.ok(source.includes('B_A --> B_C'));
     assert.ok(!source.includes('B_A --> B_B'));
@@ -70,7 +69,6 @@ async function assertDestinationTerminalRemovesOnlyTheSelectedOutgoingEdge() {
     await setEditorSource('flowchart TD\n  B_A["A"]\n  B_B["B"]\n  B_C["C"]\n  B_A --> B_B\n  B_B --> B_C');
     await dispatchNodeClick('B_A');
     await selectDestination('');
-    // const source = await executeExpression('codeBox.value');
     const source = await executeExpression<string>('codeBox.value');
     assert.ok(!source.includes('B_A --> B_B'));
     assert.ok(source.includes('B_A["A"]'));
@@ -91,7 +89,6 @@ async function assertDestinationAcceptsDescendantsAndCurrentValueIsANoOp() {
     await selectDestination('B_C');
     await dispatchNodeClick('B_C');
     await selectDestination('B_A');
-    // assert.ok((await executeExpression('codeBox.value')).includes('B_C --> B_A'));
     assert.ok((await executeExpression<string>('codeBox.value')).includes('B_C --> B_A'));
     await assertEditorSourceIsSavedAndValid();
 }
@@ -102,7 +99,6 @@ async function assertInsertStaticBeforeSplicesAChainedEdgeLine() {
     // Step: select the middle node of a one-line A --> B --> C chain.
     await selectEditorNode('B_B');
     await executeEditorAction('insertStaticBefore');
-    // const updated = await executeExpression('codeBox.value');
     const updated = await executeExpression<string>('codeBox.value');
     // Step: only A --> B is replaced; B --> C is retained and the new node is connected.
     assert.ok(updated.includes('B_A --> B_NEW_1'));

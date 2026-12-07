@@ -39,7 +39,6 @@ async function assertOneUndoTakesADetachBack(): Promise<void> {
 async function assertTwoFastPushesOfTheDetachButtonAreOneStep(): Promise<void> {
     await loadLinesAndSelectNodes(getChain(),"B_A", "B_B", "B_C");
     const lengthBefore = await readHistoryLength();
-    // await executeExpression("multiDetachBtn.click(); multiDetachBtn.click(); editorActionPromise");
     await openActionMenuOnSelection();
     await executeExpression("(() => { const item = document.querySelector('#viewportMenu button[data-menu-action=\"detach-node\"]'); item.click(); item.click(); })(); editorActionPromise");
     assert.deepEqual(await readBodyLines(), getDetached());
@@ -49,7 +48,6 @@ async function assertTwoFastPushesOfTheDetachButtonAreOneStep(): Promise<void> {
 async function assertSecondClickAtTheDetachItemPlaceKeepsTheDetach(): Promise<void> {
     await loadLinesAndSelectNodes(getChain(),"B_A", "B_B", "B_C");
     const lengthBefore = await readHistoryLength();
-    // const center = await executeExpression<{ x: number; y: number }>("(() => { const rect = multiDetachBtn.getBoundingClientRect(); return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }; })()");
     await openActionMenuOnSelection();
     const center = await executeExpression<{ x: number; y: number }>("(() => { const rect = document.querySelector('#viewportMenu button[data-menu-action=\"detach-node\"]').getBoundingClientRect(); return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }; })()");
     for (const clickCount of [1, 2]) {
@@ -69,16 +67,10 @@ async function assertSinglePushAtTheSamePlaceAfterADetachMergesAgain(): Promise<
 }
 
 // Disabled: the menu items have no tooltip (task 188).
-// test("test_the_detach_button_tells_which_node_it_takes_out", async () => {
-//     await loadLinesAndSelectNodes(getChain(),"B_C", "B_B", "B_A");
-//     assert.deepEqual(await readButton("multiDetachBtn"), [true, false, "Detach: take B_B out of the chain B_A --> B_B --> B_C"]);
-// });
 
 async function assertDetachItemIsHiddenForRefusedSelection(lines: readonly string[], ids: readonly string[], refusal: string): Promise<void> {
     const [firstId, ...moreIds] = ids;
     await loadLinesAndSelectNodes([...lines], firstId, ...moreIds);
-    // assert.deepEqual(await readButton("multiDetachBtn"), [true, true, refusal]);
-    // assert.equal((await readButton("multiDetachBtn"))[0], false, refusal);
     assert.equal(await isActionMenuItemShown("detach-node"), false, refusal);
 }
 
@@ -90,7 +82,6 @@ function registerDetachRefusalTests() {
         ["a_chain_that_closes_to_a_ring", [...getChain(), "  B_C --> B_A"], ["B_A", "B_B", "B_C"], CHAIN_REFUSAL],
         ["a_choice", [...getNodes(), '  Q_CHOICE_A_YES["Yes"]', "  Q_CHOICE_A_YES --> B_B", "  B_B --> B_C"], ["Q_CHOICE_A_YES", "B_B", "B_C"], "Detach does not work with a choice"],
     ] as const) {
-        // test(`test_the_detach_button_is_off_for_${name}`, async () => {
         test(`test_the_detach_item_is_hidden_for_${name}`, assertDetachItemIsHiddenForRefusedSelection.bind(null, lines, ids, refusal));
     }
 }

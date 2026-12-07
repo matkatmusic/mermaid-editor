@@ -1,10 +1,6 @@
-// import { codeBox, diagramBox, errorBox, errorLog, multiSelectBadge } from '../../app/dom.ts';
-// import { codeBox, diagramBox, errorBox, errorLog, linkNodesHint, multiSelectBadge } from '../../app/dom.ts';
 import { codeBox, diagramBox, errorBox, errorLog, multiSelectBadge } from '../../app/dom.ts';
 import { renderErrorMessageWithLineLinks } from '../editor-drawer/errorLineLinks.ts';
-// import type { Edge } from '../../app/dom.ts';
 import type { Edge } from '../../model/editorTypes.ts';
-// import { chosenAnswers, state } from '../../app/state.ts';
 import { getChosenAnswers, getState } from '../../app/state.ts';
 import { parseEdges } from '../../model/diagramSource.ts';
 import { findTrail } from '../../model/decisionTrail.ts';
@@ -13,7 +9,6 @@ export function applyPathHighlight() {
     const svgNodes = diagramBox.querySelectorAll('g.node');
     const svgEdges = diagramBox.querySelectorAll('path.flowchart-link');
     const edges = parseEdges(codeBox.value);
-    // const bright = chosenAnswers.size ? findTrail(edges) : null;
     const chosenAnswers = getChosenAnswers();
     const bright = chosenAnswers.size ? findTrail(edges, chosenAnswers) : null;
     const isDim = (id: string | undefined) => bright !== null && !bright.has(id!);
@@ -43,42 +38,7 @@ export function getSubgraphId(el: Element) {
     return el.id.replace(/^diagram-\d+-/, '');
 }
 
-// export function isAnswerId(id: string, edges: Edge[]) {
-//   let matched = false;
-//   for (const [from, to] of edges) {
-//     const targetsId = to === id;
-//     const fromIsQuestion = from.startsWith('Q_');
-//     const fromIsDecision = fromIsQuestion && !from.startsWith('Q_CHOICE');
-//     const idIsQuestion = id.startsWith('Q_') && !id.startsWith('Q_CHOICE');
-//     const idIsAnswerOfFrom = id.startsWith('Q_CHOICE_' + from.replace(/^Q_/, '') + '_') || (fromIsDecision && idIsQuestion);
-//     const isMatch = targetsId && fromIsQuestion && idIsAnswerOfFrom;
-//     if (isMatch) {
-//       matched = true;
-//       break;
-//     }
-//   }
-//   return matched;
-// }
 
-// export function moveToNextQuestion(edges: Edge[]) {
-//   const bright = [...findTrail(edges)];
-//   bright.reverse();
-//   let nextQuestion;
-//   for (const id of bright) {
-//     const isQuestion = id.startsWith('Q_');
-//     const isAnswer = isAnswerId(id, edges);
-//     const isUnansweredQuestion = isQuestion && !isAnswer;
-//     if (isUnansweredQuestion) {
-//       nextQuestion = id;
-//       break;
-//     }
-//   }
-//   if (!nextQuestion)
-//     return;
-//   const el = diagramBox.querySelector('[id*="flowchart-' + nextQuestion + '-"]');
-//   if (el)
-//     el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-// }
 
 export function reportEditorValidationError(error: unknown) {
     const message = error instanceof Error ? error.message : String(error);
@@ -107,7 +67,6 @@ function renderMultiSelectBadge() {
     const state = getState();
     multiSelectBadge.hidden = state.multiSelectedNodeIds.length < 2;
     multiSelectBadge.textContent = `selected: ${state.multiSelectedNodeIds.length} nodes`;
-    // linkNodesHint.hidden = state.multiSelectedNodeIds.length !== 2;
 }
 
 function renderSelectedNodes() {

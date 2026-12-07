@@ -59,11 +59,6 @@ test("test_a_subgraph_id_is_refused_when_it_is_my group", assertSubgraphIdIsRefu
 // ["B_One", "error: B_One is already used"], ["other", "error: other is already used"],
 test("test_a_subgraph_id_is_refused_when_it_is_other", assertSubgraphIdIsRefused.bind(null, "other", "error: SG_other is already used"));
 
-// for (const newId of ["group", "box_2"]) {
-//     test(`test_a_subgraph_id_is_accepted_when_it_is_${newId}`, () => {
-//         assert.deepEqual(validateSubgraphId(parseEditorGraph(source).graph, "group", newId), { fullId: newId });
-//     });
-// }
 test("test_a_subgraph_name_gets_the_SG_prefix_when_it_is_group", assertSubgraphNameGetsSgPrefix.bind(null, "group"));
 test("test_a_subgraph_name_gets_the_SG_prefix_when_it_is_box_2", assertSubgraphNameGetsSgPrefix.bind(null, "box_2"));
 test("test_a_subgraph_name_gets_the_SG_prefix_when_it_is_end", assertSubgraphNameGetsSgPrefix.bind(null, "end"));

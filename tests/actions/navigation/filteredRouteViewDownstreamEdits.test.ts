@@ -1,10 +1,8 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { registerBrowserHooks } from '../../browserHarness.ts';
-// import { executeExpression, waitMilliseconds } from '../../cdp.ts';
 import { executeExpression, waitForEditorAction } from '../../cdp.ts';
 import { openEditorDrawer } from '../../editorHelpers.ts';
-// import { PATH_VIEW_SOURCE, dispatchMouseClickAndWaitForRender, readErrorLog, readShownNodeIds } from '../../path-view-helpers.ts';
 import { dispatchMouseClickAndWaitForRender, readErrorLog, readShownNodeIds } from '../../filteredRouteViewHelpers.ts';
 import { getAllNodeIds, assertViewIsOff, dispatchMouseClickOnFilterNode, readJson, readTogglePressed, renameSelectedBlock, triggerInspectorActionByName, selectBlock, loadFullDiagramAndSelectDownstreamView } from './filteredRouteViewDownstreamHelpers.ts';
 
@@ -66,7 +64,6 @@ async function test_assert_downstream_view_turns_off_when_undo_takes_a_clicked_b
     await triggerInspectorActionByName('insert-static-after');
     await dispatchMouseClickOnFilterNode('B_NEW_1');
     await executeExpression("document.getElementById('editorUndoBtn').click()");
-    // await waitMilliseconds(800);
     await waitForEditorAction();
     await assertViewIsOff();
 }

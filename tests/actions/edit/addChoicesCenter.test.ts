@@ -5,7 +5,6 @@ import { join } from "node:path";
 import { registerBrowserHooks } from "../../browserHarness.ts";
 import { executeExpression, waitMilliseconds } from "../../cdp.ts";
 import { dispatchNodeClick, openEditorDrawer, resetEditorFixture, setEditorSource } from "../../editorHelpers.ts";
-// import { triggerInspectorAction, readInspectorFocus } from "../../inspectorHelpers.ts";
 import { selectDestination, triggerInspectorAction, readInspectorFocus } from "../../inspectorHelpers.ts";
 
 function readPuzzleSolverRules(): string {
@@ -30,7 +29,6 @@ async function addSixChoicesAndMeasureOffsets(decisionId: string): Promise<{ id:
     for (let choiceNumber = 1; choiceNumber <= 6; choiceNumber++) {
         await dispatchNodeClick(decisionId);
         await triggerInspectorAction('add-choice');
-        // await waitMilliseconds(500);
         const choiceId = (await readInspectorFocus()).selectedId;
         offsets.push({ id: choiceId, ...(await measureOffsetFromPaneCenter(choiceId)) });
     }
@@ -42,9 +40,7 @@ async function assertEachAddedChoiceIsCentered() {
     await resetEditorFixture();
     await setEditorSource(readPuzzleSolverRules());
     await dispatchNodeClick('B_HISTORY_COMPLETE_IN_GIT');
-    // await triggerInspectorAction('add-decision-after');
     await selectDestination('new-decision');
-    // await waitMilliseconds(500);
     const decisionId = (await readInspectorFocus()).selectedId;
     const offsets = await addSixChoicesAndMeasureOffsets(decisionId);
     console.log(JSON.stringify(offsets));

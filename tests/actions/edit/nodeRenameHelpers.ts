@@ -35,9 +35,7 @@ export function getMoodSource() {
 export async function openSourceAndSelect(source: string, id: string) {
     await resetEditorFixture();
     await setEditorSource(source);
-    // await waitMilliseconds(500);
     await dispatchMouseClickOnNode(id);
-    // await waitMilliseconds(300);
 }
 
 export async function dispatchNodeNameKeystrokes(name: string) {
@@ -53,7 +51,6 @@ export async function dispatchNodeNameThenKeyPress(name: string, key: typeof Key
     await dispatchNodeNameKeystrokes(name);
     await dispatchKeyPress(key);
     await executeExpression("window.editorActionPromise");
-    // await waitMilliseconds(500);
 }
 
 export async function readSource(): Promise<string> {
@@ -65,8 +62,6 @@ export async function readCheck(): Promise<string> {
 }
 
 export async function readKindRow() {
-    // return executeExpression(`JSON.stringify({
-    // })`).then(JSON.parse);
     return executeExpression<string>(`JSON.stringify({
     static: document.getElementById('nodeKindStatic').checked,
     question: document.getElementById('nodeKindQuestion').checked,

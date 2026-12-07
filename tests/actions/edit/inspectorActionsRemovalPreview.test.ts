@@ -14,8 +14,6 @@ async function assertRemoveOnDecisionOpensReplacementPathPreview() {
     await resetEditorFixture();
     await dispatchNodeClick('Q_Q1');
     await triggerInspectorAction('remove');
-    // const preview = await executeExpression(`JSON.stringify({
-    // })`).then(JSON.parse);
     const preview = await executeExpression<string>(`JSON.stringify({
     previewHidden: document.getElementById('nodeInspectorRemovalPreview').hidden,
     actionsHidden: document.getElementById('nodeInspectorActions').hidden,

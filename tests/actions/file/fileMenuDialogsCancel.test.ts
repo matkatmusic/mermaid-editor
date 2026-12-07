@@ -40,7 +40,6 @@ function parseCancelDialogResult(text: string) {
 async function assertCancelingTheOpenDialogLogsAMessageAndLeavesTheDiagramUnchanged() {
     // Scenario: the user dismisses the OS open dialog; the server answers 204.
     await executeExpression(getInstallFakeCanceledOpenDialogScript());
-    // await new Promise(r => setTimeout(r, 200));
     await waitForExpression("messages.includes('User canceled Open File')");
     const resultText = await executeExpression<string>(getRestoreAndCollectCancelResultScript());
     const result = parseCancelDialogResult(resultText);

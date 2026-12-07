@@ -39,9 +39,6 @@ function getDroppedKeywords(): Set<string> {
 }
 
 // ponytail: contextual-keyword range markers are runtime-only, not in the public d.ts; look up by name so a renumber can't break us.
-// const KIND = ts.SyntaxKind as unknown as Record<string, number>;
-// const FIRST_CONTEXTUAL_KEYWORD = KIND.FirstContextualKeyword;
-// const LAST_CONTEXTUAL_KEYWORD = KIND.LastContextualKeyword;
 function getContextualKeywordRange(): { first: number; last: number } {
     const syntaxKinds: Record<string, string | number> = ts.SyntaxKind;
     const first = Number(syntaxKinds.FirstContextualKeyword);

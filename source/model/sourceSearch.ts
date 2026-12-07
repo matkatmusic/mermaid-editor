@@ -5,13 +5,11 @@ import { isCommented } from './classLines.ts';
 
 export interface SearchMatch { start: number; end: number }
 
-// function findSourceMatches(query: string) {
 export function findSourceMatches(source: string, query: string) {
     const matches: SearchMatch[] = [];
     if (query === '')
         return matches;
     const needle = query.toLowerCase();
-    // const haystack = codeBox.value.toLowerCase();
     const haystack = source.toLowerCase();
     let start = haystack.indexOf(needle);
     while (start !== -1) {
@@ -85,9 +83,7 @@ function findPartIdAtOffset(parts: NodePart[], matchOffset: number) {
 }
 
 // Each node part of a line is the text between two arrows, from the node name to the end of its text.
-// function findNodeIdAtMatch(graph: EditorGraph, match: SearchMatch) {
 export function findNodeIdAtMatch(source: string, graph: EditorGraph, match: SearchMatch) {
-    // const source = codeBox.value;
     const { line, lineStart } = getLineAtMatch(source, match);
     const propsNodeId = findNodeIdOfPropsLine(line, graph);
     if (propsNodeId)
@@ -107,19 +103,15 @@ function getWrappedIndex(fromIndex: number, offset: number, step: 1 | -1, length
 
 // The first match at or after the index, in the step's direction, whose block is on screen.
 // A match that names no block counts. undefined means every match is in a hidden block.
-// function findShownMatchIndex(fromIndex: number, step: 1 | -1) {
 export function findShownMatchIndex(source: string, searchMatches: SearchMatch[], fromIndex: number, step: 1 | -1, isDrawn: (id: string) => boolean) {
-    // const { graph, problems } = parseEditorGraph(codeBox.value);
     const { graph, problems } = parseEditorGraph(source);
     for (let offset = 0; offset < searchMatches.length; offset++) {
         const index = getWrappedIndex(fromIndex, offset, step, searchMatches.length);
         if (problems.length)
             return index;
-        // const id = findNodeIdAtMatch(graph, searchMatches[index]);
         const id = findNodeIdAtMatch(source, graph, searchMatches[index]);
         if (!id)
             return index;
-        // if (isNodeDrawn(id))
         const isIdDrawn = isDrawn(id);
         if (isIdDrawn)
             return index;

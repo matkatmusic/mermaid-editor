@@ -29,14 +29,11 @@ export function isIsolatedTestSource(sourceText: string): boolean {
     const usesBrowserHooks = sourceText.includes("registerBrowserHooks");
     if (usesBrowserHooks)
         return false;
-    // return /mock\.module\(|replacePageElements|globalThis\.\w+ = |globalThis as |process\.env\.\w+ = /.test(sourceText);
     return /mock\.module\(|replacePageElements|globalThis\.\w+ = |globalThis as |Reflect\.set\(globalThis|Object\.defineProperty\(globalThis|process\.env\.\w+ = /.test(sourceText);
 }
 
 // A group prints its output in one block when it ends.
-// async function executeTestGroup(testFiles: string[], groupNumber: number): Promise<number> {
 async function executeTestGroup(bunArguments: string[], groupName: string): Promise<number> {
-    // const testRun = Bun.spawn(["bun", "test", "--timeout=120000", ...testFiles], { stdout: "pipe", stderr: "pipe" });
     const testRun = Bun.spawn(["bun", ...bunArguments], { stdout: "pipe", stderr: "pipe" });
     stopProcessWhenParentExits(testRun.pid);
     const [standardOutput, errorOutput, exitCode] = await Promise.all([new Response(testRun.stdout).text(), new Response(testRun.stderr).text(), testRun.exited]);
@@ -63,7 +60,6 @@ async function executeSharedTestGroups(groups: string[][]): Promise<number[]> {
     for (const [index, testFiles] of groups.entries()) {
         exitCodePromises.push(executeTestGroup(["test", "--timeout=120000", ...testFiles], String(index + 1)));
     }
-    // exitCodePromises.push(executeTestGroup(["--config=tests/bunfig.isolated.toml", "test", "--isolate", ...isolatedTestFiles], "isolated"));
     return Promise.all(exitCodePromises);
 }
 

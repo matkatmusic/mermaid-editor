@@ -13,7 +13,6 @@ async function assertCancelDiscardsUncommittedTextAndClosesTheInspector() {
     // Step: press Cancel; the inspector closes and the source is unchanged.
     await executeExpression("document.getElementById('nodeInspectorDismissBtn').click()");
     assert.equal((await readInspectorState()).hidden, true);
-    // const source = await executeExpression("codeBox.value");
     const source = await executeExpression<string>("codeBox.value");
     assert.ok(source.includes('Q_Q1{"Can I be calm?"}'));
     // Step: reopening Q1 shows the saved label, not the typed text.
@@ -29,7 +28,6 @@ async function assertEscapeDiscardsUncommittedTextAndClosesTheInspector() {
     // Step: press Escape in the input; the inspector closes and the source is unchanged.
     await executeExpression("document.getElementById('nodeTextInput').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))");
     assert.equal((await readInspectorState()).hidden, true);
-    // const source = await executeExpression("codeBox.value");
     const source = await executeExpression<string>("codeBox.value");
     assert.ok(source.includes('Q_Q1{"Can I be calm?"}'));
 }
@@ -55,7 +53,6 @@ async function assertClickingAnotherNodeRetargetsTheInspectorAndDiscardsText() {
     assert.equal(state.hidden, false);
     assert.equal(state.title, "static block");
     assert.equal(state.text, "Let it go");
-    // const source = await executeExpression("codeBox.value");
     const source = await executeExpression<string>("codeBox.value");
     assert.ok(source.includes('Q_Q1{"Can I be calm?"}'));
 }

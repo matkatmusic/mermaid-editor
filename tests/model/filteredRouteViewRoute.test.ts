@@ -54,12 +54,10 @@ function buildRouteCall(nodeId: string, source: string = RouteSources.route) {
 }
 
 async function findRouteIds(nodeId: string): Promise<string[]> {
-    // return executeExpression(`JSON.stringify(${buildRouteCall(nodeId)})`).then(JSON.parse);
     return executeExpression<string>(`JSON.stringify(${buildRouteCall(nodeId)})`).then(JSON.parse);
 }
 
 async function listPhoneNodeIds(): Promise<string[]> {
-    // return executeExpression("JSON.stringify([...document.querySelectorAll('#phoneDiagram [data-node-id]')].map(el => el.dataset.nodeId))").then(JSON.parse);
     return executeExpression<string>("JSON.stringify([...document.querySelectorAll('#phoneDiagram [data-node-id]')].map(el => el.dataset.nodeId))").then(JSON.parse);
 }
 
@@ -80,8 +78,6 @@ async function assertRouteToChoiceEndsAtThatChoice() {
 
 async function assertRouteThroughDecisionToDecisionListsEachIdOnce() {
     await loadFilteredRouteViewSource(RouteSources.decisionChain);
-    // const routeIds = await executeExpression(`JSON.stringify(${buildRouteCall('B_END', RouteSources.decisionChain)})`).then(JSON.parse);
-    // const routeIds = await executeExpression<string>(`JSON.stringify(${buildRouteCall('B_END', RouteSources.decisionChain)})`).then(JSON.parse);
     const routeJson = await executeExpression<string>(`JSON.stringify(${buildRouteCall('B_END', RouteSources.decisionChain)})`);
     const routeIds = JSON.parse(routeJson) as string[];
     assert.deepEqual(routeIds, ['Q_ASK', 'Q_NEXT', 'Q_CHOICE_NEXT_YES', 'B_END']);
@@ -91,18 +87,15 @@ async function assertRouteSearchLeavesPhoneAnswersUnchanged() {
     // Click B_LONG so the phone holds an answer, then search a route through the other choice and draw again.
     await loadFilteredRouteViewSource(RouteSources.route);
     await dispatchMouseClickOnNode('B_LONG');
-    // await waitMilliseconds(500);
     const idsBefore = await listPhoneNodeIds();
     await findRouteIds('Q_CHOICE_ASK_YES');
     await executeExpression('render()');
-    // await waitMilliseconds(500);
     assert.deepEqual(await listPhoneNodeIds(), idsBefore);
 }
 
 async function assertRouteToBlockNoStartBlockReachesThrows() {
     await loadFilteredRouteViewSource(RouteSources.route);
     // The page returns the error text, because executeExpression does not throw for a page error.
-    // const message = await executeExpression(`(() => { try { ${buildRouteCall('B_LOOP_A')}; return 'no error'; } catch (error) { return error.message; } })()`);
     const message = await executeExpression<string>(`(() => { try { ${buildRouteCall('B_LOOP_A')}; return 'no error'; } catch (error) { return error.message; } })()`);
     assert.match(message, /B_LOOP_A/);
 }

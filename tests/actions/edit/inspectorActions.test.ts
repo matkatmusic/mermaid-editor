@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../../browserHarness.ts";
 import { executeExpression } from "../../cdp.ts";
 import { assertEditorSourceIsSavedAndValid, dispatchNodeClick, openEditorDrawer, resetEditorFixture, setEditorSource } from "../../editorHelpers.ts";
-// import { triggerInspectorAction, inspectorActions, readInspectorState } from "../../inspectorHelpers.ts";
 import { triggerInspectorAction, readInspectorState } from "../../inspectorHelpers.ts";
 
 /* Disabled: the inspector has no action buttons; tests/views/main-diagram/action-menu.test.ts lists the items of each block kind (task 188).
@@ -50,10 +49,8 @@ async function assertRemoveOnStaticBlockReconnectsPredecessorsToSuccessors() {
     // Step: Remove on a static block reconnects every predecessor to every successor.
     await dispatchNodeClick('B_LetGo');
     await triggerInspectorAction('remove');
-    // let source = await executeExpression('codeBox.value');
     const source = await executeExpression<string>('codeBox.value');
     assert.ok(!source.includes('B_LetGo["Let it go"]'));
-    // assert.equal((await readInspectorState()).hidden, true);
     // A removal now selects the parent of the removed block.
     assert.equal(await executeExpression('state.selectedEditorNodeId'), 'Q_CHOICE_Q1_NEW2');
     await assertEditorSourceIsSavedAndValid();
@@ -62,16 +59,6 @@ async function assertRemoveOnStaticBlockReconnectsPredecessorsToSuccessors() {
 async function assertRemoveChoiceOrphansDownstreamPath() {
     // Disabled: a choice cannot be removed alone.
     // // Step: Remove on an explicit choice node orphans its downstream path.
-    // await resetEditorFixture();
-    // await dispatchNodeClick('Q_CHOICE_Q1_NEW2');
-    // await triggerInspectorAction('remove');
-    // // source = await executeExpression('codeBox.value');
-    // source = await executeExpression<string>('codeBox.value');
-    // assert.ok(!source.includes('Q_CHOICE_Q1_NEW2["No"]'));
-    // assert.ok(source.includes('B_LetGo["Let it go"]'));
-    // // assert.equal((await readInspectorState()).hidden, true);
-    // assert.equal(await executeExpression('state.selectedEditorNodeId'), 'Q_Q1');
-    // await assertEditorSourceIsSavedAndValid();
 
     // Step: Remove choice on an explicit choice node orphans its downstream path.
     await resetEditorFixture();
@@ -89,7 +76,6 @@ async function assertRemoveChoicesOrphansEveryOutgoingBranch() {
     // Step: select Q1 and use the inspector's Remove choices action.
     await dispatchNodeClick('Q_Q1');
     await triggerInspectorAction('remove-choices');
-    // const source = await executeExpression('codeBox.value');
     const source = await executeExpression<string>('codeBox.value');
     // Step: both branches are gone from Q1, including their explicit choice nodes.
     assert.ok(!source.includes('Q_Q1 --> Q_CHOICE_Q1_NEW'));
@@ -100,7 +86,6 @@ async function assertRemoveChoicesOrphansEveryOutgoingBranch() {
     assert.ok(source.includes('B_LetGo["Let it go"]'));
     assert.ok(source.includes('Q_Q2{"Can they be calm?"}'));
     // Step: Q1 itself still exists (only its choices were removed), so it stays selected.
-    // assert.equal((await readInspectorState()).hidden, true);
     assert.equal((await readInspectorState()).hidden, false);
     await assertEditorSourceIsSavedAndValid();
 }
@@ -110,7 +95,6 @@ async function assertRemoveChoicesDeletesSharedChoiceNodeAndKeepsOtherNodes() {
     await setEditorSource('flowchart TD\n  Q_Q{"Q"}\n  Q_CHOICE_Q_X["X"]\n  B_DOWN["Down"]\n  B_OTHER["Other"]\n  Q_Q --> Q_CHOICE_Q_X\n  Q_CHOICE_Q_X --> B_DOWN\n  B_OTHER --> Q_CHOICE_Q_X');
     await dispatchNodeClick('Q_Q');
     await triggerInspectorAction('remove-choices');
-    // const sharedSource = await executeExpression('codeBox.value');
     const sharedSource = await executeExpression<string>('codeBox.value');
     assert.ok(!sharedSource.includes('Q_CHOICE_Q_X'));
     assert.ok(sharedSource.includes('Q_Q{"Q"}'));

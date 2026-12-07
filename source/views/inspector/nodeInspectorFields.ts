@@ -12,7 +12,6 @@ import { renderNameCheck } from './nodeInspectorNameCheck.ts';
 export function renderNodeKindFields(node: EditorNode) {
     nodeKindRow.hidden = false;
     nodeInspectorTitle.textContent = INSPECTOR_TITLES[node.kind];
-    // nodeTextInput.value = decodeLabelLineBreaks(decodeLabelQuotes(node.label));
     nodeTextInput.value = getNodeTextFieldText(node.label);
     nodeKindStaticBox.checked = node.kind === 'block';
     nodeKindQuestionBox.checked = node.kind === 'question';
@@ -42,10 +41,6 @@ export function renderNodeAlignFields(graph: EditorGraph, node: EditorNode) {
 
 export function renderNodeRowVisibility(graph: EditorGraph, node: EditorNode, previewing: boolean) {
     // Retired Category/Color inputs; a class picker (any node kind) replaces them below.
-    // nodeTypeRow.hidden = previewing || node.kind !== 'block';
-    // nodeTypeColorRow.hidden = previewing;
-    // nodeTypeInput.value = node.kind === 'block' ? nodeType : '';
-    // nodeTypeColorInput.value = colorForNode(node);
     nodeClassRow.hidden = previewing;
     nodeLevelRow.hidden = previewing;
     nodeLevelSelect.value = String(node.level ?? '');

@@ -19,16 +19,13 @@ function getCenterLine(): string {
 async function loadFenceBlock(extraLines: string[] = []) {
     await resetEditorFixture();
     await setEditorSource(["flowchart TD", `  B_ONE["${getFenceLabel()}"]`, '  B_TWO["Two"]', "  B_ONE --> B_TWO", ...extraLines].join("\n"));
-    // await waitMilliseconds(600);
 }
 
 async function selectBlock() {
     await dispatchMouseClickOnNode("B_ONE");
-    // await waitMilliseconds(500);
 }
 
 async function dispatchAlignButtonMouseClick(attributeName: "justification" | "alignment", value: string) {
-    // const center = JSON.parse(await executeExpression(`JSON.stringify((() => {
     const center: { x: number; y: number } = JSON.parse(await executeExpression<string>(`JSON.stringify((() => {
         const button = document.querySelector('#nodeAlignRow button[data-${attributeName}="${value}"]');
         button.scrollIntoView({ block: 'center', inline: 'center' });
@@ -42,8 +39,6 @@ async function dispatchAlignButtonMouseClick(attributeName: "justification" | "a
 }
 
 async function readPropsLines(): Promise<string[]> {
-    // return (await executeExpression("codeBox.value")).split("\n").filter((line: string) => line.includes("==props=="));
-    // return (await executeExpression<string>("codeBox.value")).split("\n").filter((line: string) => line.includes("==props=="));
     const codeBoxValue = await executeExpression<string>("codeBox.value");
     const propsLines: string[] = [];
     for (const line of codeBoxValue.split("\n")) {
@@ -64,7 +59,6 @@ async function assertClickOnAlignBottomWritesNoJustificationForCodeFenceBlock() 
 async function assertInspectorShowsLeftPressedForCodeFenceBlockWithoutJustification() {
     await loadFenceBlock();
     await selectBlock();
-    // const pressed = JSON.parse(await executeExpression(`JSON.stringify([...document.querySelectorAll('#nodeAlignRow button[aria-pressed="true"]')].map((button) => button.dataset.justification ?? button.dataset.alignment))`));
     const pressed: string[] = JSON.parse(await executeExpression<string>(`JSON.stringify([...document.querySelectorAll('#nodeAlignRow button[aria-pressed="true"]')].map((button) => button.dataset.justification ?? button.dataset.alignment))`));
     assert.deepEqual(pressed.sort(), ["center", "left"]);
 }
@@ -80,7 +74,6 @@ async function assertCentreJustificationOfCodeFenceBlockStaysWhenAlignmentGoesBa
     await loadFenceBlock(['%% ==props==: {"blockId":"B_ONE","alignment":"bottom","justification":"center"}']);
     await selectBlock();
     await dispatchAlignButtonMouseClick("alignment", "center");
-    // assert.deepEqual((await readPropsLines()).map((line) => line.trim()), ['%% ==props==: {"blockId":"B_ONE","justification":"center"}']);
     const trimmedPropsLines: string[] = [];
     for (const line of await readPropsLines())
         trimmedPropsLines.push(line.trim());
@@ -97,7 +90,6 @@ async function assertClickOnJustifyLeftTakesJustificationAwayFromCodeFenceBlock(
 async function assertClickOnAlignBottomWritesCentreJustificationForBlockWithoutFence() {
     await loadFenceBlock();
     await dispatchMouseClickOnNode("B_TWO");
-    // await waitMilliseconds(500);
     await dispatchAlignButtonMouseClick("alignment", "bottom");
     assert.deepEqual(await readPropsLines(), ['  %% ==props==: {"blockId":"B_TWO","alignment":"bottom","justification":"center"}']);
 }

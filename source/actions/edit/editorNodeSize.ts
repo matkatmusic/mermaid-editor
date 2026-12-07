@@ -11,7 +11,6 @@ export function setNodeSize(id: string, width: number, height: number) {
 // Removes the size line so the block is automatic again. No size line means no history step.
 export function resetNodeSize(id: string) {
     async function applyAutomaticSize() {
-        // const hasSizeLine = codeBox.value.split('\n').some((line) => parseSizeLine(line)?.id === id);
         const hasSize = getNodeProps(codeBox.value.split('\n'), id).width !== undefined;
         if (!hasSize)
             return;

@@ -1,7 +1,6 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../../browserHarness.ts";
-// import { executeExpression, send, waitMilliseconds } from "../../cdp.ts";
 import { executeExpression, send } from "../../cdp.ts";
 import { openEditorDrawer, resetEditorFixture, setEditorSource } from "../../editorHelpers.ts";
 import { dispatchMouseClickOnNode } from "../../realInput.ts";
@@ -13,8 +12,6 @@ function getTwoBlocksSource(): string {
 interface Measured { centerColumnHeight: number; inspectorHeight: number; inspectorTop: number; outputBottom: number; outputHeight: number; textHeight: number; notesHeight: number; handleX: number; handleY: number; handleCursor: string }
 
 async function measure(): Promise<Measured> {
-    // return JSON.parse(await executeExpression(`JSON.stringify((() => {
-    // })())`));
     return JSON.parse(await executeExpression<string>(`JSON.stringify((() => {
         const inspector = document.getElementById('nodeInspector').getBoundingClientRect();
         const output = document.getElementById('output').getBoundingClientRect();
@@ -33,9 +30,7 @@ async function measure(): Promise<Measured> {
 async function selectBlockWithNoDragHistory() {
     await resetEditorFixture();
     await setEditorSource(getTwoBlocksSource());
-    // await waitMilliseconds(500);
     await dispatchMouseClickOnNode("B_START");
-    // await waitMilliseconds(300);
     // The page keeps the chosen height between tests, so drag the top edge far down to get back to the natural height.
     await moveHandleByMouse(3000);
 }
@@ -49,7 +44,6 @@ async function moveHandleByMouse(deltaY: number) {
     for (let step = 1; step <= stepCount; step++)
         await send("Input.dispatchMouseEvent", { type: "mouseMoved", x, y: y + (deltaY * step) / stepCount, button: "left", buttons: 1 });
     await send("Input.dispatchMouseEvent", { type: "mouseReleased", x, y: y + deltaY, button: "left", buttons: 0, clickCount: 1 });
-    // await waitMilliseconds(200);
 }
 
 async function assertInspectorTopEdgeHandleHasARowResizeCursor() {
@@ -105,7 +99,6 @@ async function assertTheChosenInspectorHeightStaysWhenAnotherBlockIsSelected() {
     await moveHandleByMouse(-80);
     // Step: select another block.
     await dispatchMouseClickOnNode("B_END");
-    // await waitMilliseconds(300);
     const after = await measure();
     // Step: the inspector keeps the taller height.
     assert.ok(Math.abs(after.inspectorHeight - before.inspectorHeight - 80) <= 2, `inspector ${before.inspectorHeight}px to ${after.inspectorHeight}px`);

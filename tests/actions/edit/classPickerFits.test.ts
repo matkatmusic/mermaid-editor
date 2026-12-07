@@ -18,12 +18,9 @@ async function openClassPickerWithManyClasses() {
     await setEditorSource(`${getSearchFixtureSource()}\n${classLines.join("\n")}`);
     await selectEditorNode("B_MIDDLE");
     await executeExpression("document.getElementById('classPickerBtn').click()");
-    // await waitMilliseconds(200);
 }
 
-// async function measureClassPickerList() {
 async function measureClassPickerList(): Promise<{ listTop: number; listBottom: number; scrollHeight: number; clientHeight: number; rows: { text: string; top: number; bottom: number }[]; windowHeight: number }> {
-    // return JSON.parse(await executeExpression(`JSON.stringify((() => {
     return JSON.parse(await executeExpression<string>(`JSON.stringify((() => {
         const list = document.getElementById('classPickerList');
         const listRect = list.getBoundingClientRect();

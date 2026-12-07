@@ -3,39 +3,23 @@ import type { PendingRemoval } from '../model/editorTypes.ts';
 import { DEFAULT_DRAWER_FONT_SIZE_PX, DEFAULT_INSPECTOR_FONT_SIZE_PX } from '../model/editorTypes.ts';
 import type { FilteredRouteView } from '../model/filteredRouteViewModel.ts';
 
-// export const MAIN_ZOOM_STEP = 10;
 export function getMainZoomStep(): number {
     return 10;
 }
-// export const MIN_MAIN_ZOOM = 20;
-// export const MIN_MAIN_ZOOM = 5;
 export function getMinMainZoom(): number {
     return 5;
 }
-// export const MAX_MAIN_ZOOM = 400;
 export function getMaxMainZoom(): number {
     return 400;
 }
-// export const chosenAnswers = new Set();
-// export const chosenAnswers = new Set<string>();
-// export const phonePath: string[] = []; // decision node ids clicked in phone view, in order
-// export const PHONE_INNER = { width: 327, height: 514 };
-// export const NEW_STATIC_DESTINATION = 'new-static';
 export function getNewStaticDestination(): string {
     return 'new-static';
 }
-// export const NEW_DECISION_DESTINATION = 'new-decision';
 export function getNewDecisionDestination(): string {
     return 'new-decision';
 }
 
 // Retired: node color now comes only from mermaid classDef/class lines (see class-defs.ts).
-// export const DEFAULT_TYPE_COLORS: Record<string, string> = {
-//   decision: '#f6d365',
-//   choice: '#9ed7a4',
-//   static: '#9fc5e8',
-//   goal: '#c9b6e4',
-// };
 
 // The one shared instance is created when the module loads, so tests can fake the page during the import.
 class SharedAppState {
@@ -82,15 +66,11 @@ class SharedAppState {
         advanceAfterDecisionText: null as { decisionId: string; choiceId: string } | null,
         focusDestinationAfterTextId: null as string | null,
         pendingRemoval: null as PendingRemoval | null,
-        // connectFromNodeId: null as string | null,
         editorHistory: [codeBox.value] as string[],
         editorHistoryIndex: 0,
         typingBurstTimer: undefined as ReturnType<typeof setTimeout> | undefined, // set while typed text waits to become one undo step
-        // editorActionPromise: undefined as unknown as Promise<void>,
         editorActionPromise: Promise.resolve(),
         // Retired: node color now comes only from mermaid classDef/class lines (see class-defs.ts).
-        // typeColors: { ...DEFAULT_TYPE_COLORS } as Record<string, string>,
-        // nodeTypes: {} as Record<string, string>,
     };
 }
 
@@ -116,9 +96,7 @@ class StateGlobalMirror {
         const state = getState();
         for (const key of Object.keys(state)) {
             Object.defineProperty(globalThis, key, {
-            // get: () => (state as any)[key],
                 get: () => state[key as keyof typeof state],
-                // set: (value) => {
                 set: (value: unknown) => {
                     // (state as any)[key] = value;
                     Object.assign(state, { [key]: value });

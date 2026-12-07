@@ -9,17 +9,14 @@ export function replaceBlockTextsWithUnderscores(line: string) {
 
 function splitLineAtArrows(line: string) {
     // Mermaid allows several edge segments per line (`A --> B --> C`); split them to match its render.
-    // const separator = /\s--\s(?:"([^"]*)"|(.+?))\s-->\s|\s-->/g;
     // The label forms are `-- label -->` and `-->|label|`.
     const separator = /(?<!-)--\s+(?:"([^"]*)"|(.+?))\s*-->|\s*-->\s*\|(?:"([^"]*)"|([^|]*))\||\s-->/g;
     const tokens: string[] = [];
     const labels: (string | undefined)[] = [];
     let tokenStart = 0;
     const maskedLine = replaceBlockTextsWithUnderscores(line);
-    // for (let match; (match = separator.exec(line));) {
     for (let match; (match = separator.exec(maskedLine));) {
         tokens.push(line.slice(tokenStart, match.index).trim());
-        // labels.push(match[1] ?? match[2]?.trim());
         labels.push(match[1] ?? match[2]?.trim() ?? match[3] ?? match[4]?.trim());
         tokenStart = match.index + match[0].length;
     }

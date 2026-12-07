@@ -98,7 +98,6 @@ async function assertDrawingOfEachPictureIsInTheCenterOfItsViewBox() {
 
 function registerPictureGeometryTests() {
     registerBrowserHooks(import.meta.url, openEditorDrawer);
-    // test("test_each_of_the_17_menu_actions_has_a_picture_that_the_browser_draws_with_shapes", assertEachMenuActionHasAPictureWithShapes);
     test("test_each_of_the_18_menu_actions_has_a_picture_that_the_browser_draws_with_shapes", assertEachMenuActionHasAPictureWithShapes);
     test("test_all_pictures_have_one_common_view_box", assertAllPicturesHaveOneCommonViewBox);
     test("test_no_shape_of_a_picture_lies_outside_the_view_box", assertNoShapeLiesOutsideTheViewBox);

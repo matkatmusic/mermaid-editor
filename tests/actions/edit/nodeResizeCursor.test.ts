@@ -52,7 +52,6 @@ async function assertHoveringNearEdgeOrCornerShowsMatchingResizeCursor() {
 }
 
 async function readDiamondDecisionScreenBox(): Promise<ScreenBox> {
-    // const diamondBox = JSON.parse(await executeExpression(`JSON.stringify((() => {
     const boxJson = await executeExpression<string>(`JSON.stringify((() => {
         const node = document.querySelector('#diagram g.node[id*="flowchart-Q_D-"]');
         node.scrollIntoView({ block: 'center', inline: 'center' });

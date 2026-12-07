@@ -72,7 +72,6 @@ async function assertDeleteKeyDoesNothingWhileFocusIsInTheNodeTextInput() {
 async function assertDeleteKeyDoesNothingWhileFocusIsOutsideTheDiagramView() {
     await resetEditorToSource(getFourBlocksSource());
     await dispatchMouseClickOnNode("B_B");
-    // await executeExpression("document.getElementById('editorUndoBtn').focus()");
     // The undo button is disabled before an edit, and a disabled button cannot take the focus.
     await executeExpression("document.getElementById('lightDarkModeBtn').focus()");
     await dispatchKeyPress(KeyName.Delete);

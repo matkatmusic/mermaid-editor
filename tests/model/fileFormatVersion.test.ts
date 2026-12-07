@@ -1,7 +1,6 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { registerBrowserHooks, SERVER_PORT } from "../browserHarness.ts";
-// import { executeExpression, send, waitMilliseconds } from "../cdp.ts";
 import { executeExpression, send, waitForExpression } from "../cdp.ts";
 import { openEditorDrawer } from "../editorHelpers.ts";
 import { getEditorFixtureName } from "../fixtures.ts";
@@ -39,7 +38,6 @@ function getBrokenSourceWithoutVersion(): string {
 async function loadFileWithText(text: string) {
     await fetch(`http://localhost:${SERVER_PORT}/api/diagrams/${getEditorFixtureName()}`, { method: "PUT", body: text });
     await executeExpression(`loadDiagram(${JSON.stringify(getEditorFixtureName())})`);
-    // await waitMilliseconds(800);
 }
 
 async function readCodeBox(): Promise<string> {
@@ -57,7 +55,6 @@ async function assertSaveWritesFileFormatVersion2InTheFooter() {
     // Step: load an old file, then click a block, which saves the file.
     await loadFileWithText(getOldSource());
     await dispatchMouseClickOnNode("B_A");
-    // await waitMilliseconds(800);
     await waitForExpression('pendingSaveCount === 0');
     const saved = await (await fetch(`http://localhost:${SERVER_PORT}/api/diagrams/${getEditorFixtureName()}`)).text();
     assert.ok(saved.includes('"fileFormatVersion":2'), saved);
@@ -76,16 +73,13 @@ async function assertABrokenPropsLineInAVersion2FileShowsAnErrorInThePage() {
 // Opens one good file, runs a load that must fail, and reads what the page holds.
 async function readPageAfterFailedLoad(failingLoad: string) {
     await executeExpression(`renderOpenedFile(${JSON.stringify(getOpenPath())}, 'flowchart TD\\n  B_KEPT["Kept"]')`);
-    // await waitMilliseconds(800);
     const failed: boolean = await executeExpression(`${failingLoad}.then(() => false, () => true)`);
-    // return { failed, status: await executeExpression("document.getElementById('status').textContent") as string, source: await readCodeBox() };
     return { failed, shownPath: await executeExpression("document.getElementById('currentFileName').title") as string, source: await readCodeBox() };
 }
 
 async function assertAFailedOpenOfABrokenFileKeepsTheOpenFileAsTheSaveTarget() {
     const page = await readPageAfterFailedLoad(`renderOpenedFile('/tmp/file-format-broken.mmd', ${JSON.stringify(getBrokenSourceWithoutVersion())})`);
     assert.equal(page.failed, true);
-    // assert.equal(page.status, getOpenPath());
     assert.equal(page.shownPath, getOpenPath());
     assert.ok(page.source.includes("B_KEPT"), page.source);
 }
@@ -110,18 +104,14 @@ async function assertANoteWithCommasBracesAndQuotesIsSavedAndReadBack() {
     const note = 'Text, with {commas} and "quotes"';
     await loadFileWithText('flowchart TD\n  B_A["Alpha"]\n  B_B["Beta"]\n  B_A --> B_B');
     await dispatchMouseClickOnNode("B_A");
-    // await waitMilliseconds(300);
     await executeExpression("(() => { const box = document.getElementById('nodeNotesInput'); box.focus(); box.select(); })()");
     await send("Input.insertText", { text: note });
     await dispatchKeyPress(KeyName.Enter);
     await executeExpression("window.editorActionPromise");
-    // await waitMilliseconds(500);
     // Step: the diagram shows no error, and the box reads the note back after the file loads again.
     assert.equal(await executeExpression("document.getElementById('error').textContent"), "");
     await executeExpression(`loadDiagram(${JSON.stringify(getEditorFixtureName())})`);
-    // await waitMilliseconds(500);
     await dispatchMouseClickOnNode("B_A");
-    // await waitMilliseconds(300);
     assert.equal(await executeExpression("document.getElementById('nodeNotesInput').value"), note);
 }
 

@@ -1,7 +1,6 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../browserHarness.ts";
-// import { executeExpression, waitMilliseconds } from "../cdp.ts";
 import { openEditorDrawer } from "../editorHelpers.ts";
 import { buildSource, getHundredCharacters, getMaximumPaddingPx, getMinimumPaddingPx, getSixtyCharacters, getTolerancePx, loadSource, measureNode, type Measured } from "./nodeBoxPaddingHelpers.ts";
 function computePaddings(measured: Measured) {

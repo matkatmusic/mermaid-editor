@@ -1,6 +1,5 @@
 import { SERVER_PORT } from "../../browserHarness.ts";
 import { executeAndWaitForRender, executeExpression, send, waitForEditorAction } from "../../cdp.ts";
-// import { openEditorDrawer, selectEditorNode } from "../../editor-helpers.ts";
 import { selectEditorNode, setEditorSource } from "../../editorHelpers.ts";
 import { getEditorFixtureName } from "../../fixtures.ts";
 import { KeyName, Modifier, dispatchMouseClickOnNode } from "../../realInput.ts";
@@ -81,8 +80,6 @@ export function listLinesWithout(...removedLines: string[]) {
 
 export async function triggerDisconnectChildOnNode(id: string) {
     await selectEditorNode(id);
-    // await executeExpression(`document.querySelector('#nodeInspectorButtonsRow button[data-action="remove-disconnect-child"]').click()`);
-    // await waitForEditorAction();
     await triggerInspectorAction("remove-disconnect-child");
 }
 
@@ -141,7 +138,5 @@ export async function readMenuRemoveTexts() {
 
 export async function removeChoiceByButton(id: string) {
     await selectEditorNode(id);
-    // await executeExpression(`document.querySelector('#nodeInspectorButtonsRow button[data-action="remove-choice"]').click()`);
-    // await waitForEditorAction();
     await triggerInspectorAction("remove-choice");
 }

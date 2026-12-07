@@ -4,7 +4,6 @@ import { replaceMermaidSettingsReader } from "./mermaidScript.ts";
 import { buildViewerBundle } from "./serverBuild.ts";
 import { dispatchDiagramRoutes } from "./serverDiagramRoutes.ts";
 import { dispatchOpenedFileRoutes } from "./serverOpenedFileRoutes.ts";
-// import { EDITOR_DIR, VIEWER_BUNDLE_PATH } from "./serverPaths.ts";
 import { getEditorDir, getViewerBundlePath } from "./serverPaths.ts";
 
 function getFlagValue(flagName: string, defaultValue: string): string {
@@ -16,18 +15,15 @@ function getFlagValue(flagName: string, defaultValue: string): string {
 
 function getStaticResponse(pathname: string, mermaidScript: string): Response | null {
     if (pathname === "/") {
-        // return new Response(Bun.file(resolve(EDITOR_DIR, "index.html")), { headers: { "Cache-Control": "no-cache" } });
         return new Response('<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Mermaid Viewer</title><script src="/mermaid.min.js"></script></head><body class="dark"><script src="viewer.js"></script></body></html>', { headers: { 'Content-Type': 'text/html; charset=utf-8', "Cache-Control": "no-cache" } });
     }
 
     if (pathname === "/viewer.js") {
-        // return new Response(Bun.file(resolve(EDITOR_DIR, "viewer.js")), { headers: { "Content-Type": "text/javascript", "Cache-Control": "no-cache" } });
         const VIEWER_BUNDLE_PATH = getViewerBundlePath();
         return new Response(Bun.file(VIEWER_BUNDLE_PATH), { headers: { "Content-Type": "text/javascript", "Cache-Control": "no-cache" } });
     }
 
     if (pathname === "/mermaid.min.js") {
-        // return new Response(Bun.file(resolve(EDITOR_DIR, "..", "..", "node_modules/mermaid/dist/mermaid.min.js")), { headers: { "Content-Type": "text/javascript" } });
         return new Response(mermaidScript, { headers: { "Content-Type": "text/javascript", "Cache-Control": "no-cache" } });
     }
 
@@ -67,7 +63,6 @@ function main(): void {
         port: Number(getFlagValue("--port", "0")),
         hostname,
         idleTimeout: 0,
-        // async fetch(req) {
         fetch: (req: Request): Promise<Response> => dispatchRequest(req, mermaidScript),
     });
     // Chrome's file dialogs need a secure page; localhost counts as secure, 0.0.0.0 does not.

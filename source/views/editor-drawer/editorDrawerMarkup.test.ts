@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import { getEditorDrawerStyle, insertEditorDrawer } from "./editorDrawerMarkup.ts";
 
 function getEditorDrawerIds(): string[] {
-    // const EDITOR_DRAWER_IDS = "drawer editor codeRow sourceGutter code errorLog drawerToggle".split(" ");
     return "drawer editor codeRow code errorLog drawerToggle".split(" ");
 }
 

@@ -13,8 +13,6 @@ export interface ClassDef {
 }
 
 // The third key that Mermaid does not know. A classDef line with no such key has its levels on.
-// export const LEVELS_TOGGLE_KEY = 'levels';
-// export const LEVELS_OFF_VALUE = 'off';
 export function getLevelsToggleKey() {
     return 'levels';
 }
@@ -23,15 +21,11 @@ export function getLevelsOffValue() {
 }
 
 // The two keys of a classDef line that Mermaid does not know. An object, not an enum (erasableSyntaxOnly).
-// export const LevelColorKey = { Lowest: 'level1', Highest: 'level5' } as const;
-// export type LevelColorKey = (typeof LevelColorKey)[keyof typeof LevelColorKey];
 export function getLevelColorKeys() {
     return { Lowest: 'level1', Highest: 'level5' } as const;
 }
 export type LevelColorKey = ReturnType<typeof getLevelColorKeys>[keyof ReturnType<typeof getLevelColorKeys>];
 
-// export const CLASSDEF_LINE_RE = /^(\s*)classDef\s+(\S+)\s+(.+?)\s*$/;
-// export const CLASS_LINE_RE = /^(\s*)class\s+(\S+)\s+(\S+)\s*$/;
 export function getClassDefLinePattern() {
     return /^(\s*)classDef\s+(\S+)\s+(.+?)\s*$/;
 }
@@ -40,16 +34,6 @@ export function getClassLinePattern() {
 }
 
 // The classes every new document starts with.
-// export const DEFAULT_CLASS_LINES = [
-//     '  classDef information fill:#ffffff,stroke:#000000',
-//     '  classDef Decision fill:#ffff00,stroke:#000000',
-//     '  classDef Yes-path fill:#00ff00,stroke:#000000',
-//     '  classDef No-path fill:#ff0000,stroke:#000000',
-//     '  classDef Checkpoint fill:#ff8000,stroke:#000000',
-//     '  classDef Action fill:#fc00ff,stroke:#000000',
-//     '  classDef Question fill:#79d4fb,stroke:#000000',
-//     '  classDef Answer fill:#5df9b5,stroke:#000000',
-// ];
 export function getDefaultClassLines() {
     return [
         '  classDef information fill:#ffffff,stroke:#000000',
@@ -111,7 +95,6 @@ function addStylePart(order: string[], props: Record<string, string>, trimmed: s
 export function buildStyleText(order: string[], props: Record<string, string>) {
     const parts: string[] = [];
     for (const key of order)
-    // parts.push(`${key}:${props[key]}`);
         parts.push(key in props ? `${key}:${props[key]}` : key);
     return parts.join(',');
 }

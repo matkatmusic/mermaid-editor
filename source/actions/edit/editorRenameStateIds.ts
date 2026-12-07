@@ -1,4 +1,3 @@
-// import { phonePath, state } from '../../app/state.ts';
 import { getPhonePath, getState } from '../../app/state.ts';
 import type { FilteredRouteView } from '../../model/filteredRouteViewModel.ts';
 

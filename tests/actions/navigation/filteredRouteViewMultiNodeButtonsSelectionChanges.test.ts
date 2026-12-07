@@ -34,8 +34,6 @@ async function assertDownstreamViewTurnsOffWhenASwapLeavesNoRouteBetweenTheClick
     await executeAndWaitForRender(createNodeClickAction("B_A"));
     await executeAndWaitForRender(createNodeClickAction("B_C"));
     await dispatchMouseClickOnNode("B_A", Modifier.Meta);
-    // await dispatchClickWithMouse("#multiSwapBtn");
-    // await executeExpression("editorActionPromise");
     await triggerInspectorAction("swap-nodes");
     await assertViewIsOffWithSelectionKept(["B_C", "B_A"]);
 }

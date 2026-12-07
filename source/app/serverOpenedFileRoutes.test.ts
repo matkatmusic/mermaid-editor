@@ -27,9 +27,7 @@ async function sendRequest(method: string, pathname: string, body?: string) {
 
 async function assertTheLastOpenedFileOfTheTestIsTheTemporaryFile() {
     const { lastOpenedFile } = OpenedFileRoutesTestEnvironment.getInstance();
-    // const { LAST_OPENED_FILE } = await import("./serverPaths.ts");
     const { getLastOpenedFile } = await import("./serverPaths.ts");
-    // assert.equal(LAST_OPENED_FILE, lastOpenedFile);
     assert.equal(getLastOpenedFile(), lastOpenedFile);
 }
 

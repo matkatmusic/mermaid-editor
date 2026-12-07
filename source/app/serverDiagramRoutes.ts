@@ -1,10 +1,8 @@
 import { resolve } from "node:path";
-// import { DIAGRAMS_DIR, LAST_OPENED_FILE } from "./serverPaths.ts";
 import { getDiagramsDir, getLastOpenedFile } from "./serverPaths.ts";
 import { writeFileByRename } from "./serverSave.ts";
 import { registerFileChangeReporter } from "./serverWatch.ts";
 
-// export function isValidName(name) {
 export function isValidName(name: string) {
     return /^[a-zA-Z0-9_-]+\.mmd$/.test(name);
 }
@@ -23,13 +21,7 @@ async function readDiagram(name: string): Promise<Response> {
     const fileExists = await file.exists();
     if (!fileExists)
         return new Response("Not found", { status: 404 });
-    // await Bun.write(LAST_OPENED_FILE, JSON.stringify({ name }));
-    // Pages read this file while it is written: write a new file, then rename it into place.
-    // const temporaryPath = `${LAST_OPENED_FILE}.${crypto.randomUUID()}.tmp`;
-    // await Bun.write(temporaryPath, JSON.stringify({ name }));
-    // renameSync(temporaryPath, LAST_OPENED_FILE);
     await writeFileByRename(LAST_OPENED_FILE, JSON.stringify({ name }));
-    // return new Response(file, { headers: { "X-Diagram-Path": resolve(DIAGRAMS_DIR, name) } });
     // A new file object: exists() keeps the old size, and a save during the write above can make the file longer.
     return new Response(Bun.file(resolve(DIAGRAMS_DIR, name)), { headers: { "X-Diagram-Path": resolve(DIAGRAMS_DIR, name) } });
 }
@@ -37,7 +29,6 @@ async function readDiagram(name: string): Promise<Response> {
 async function saveDiagram(req: Request, name: string): Promise<Response> {
     const DIAGRAMS_DIR = getDiagramsDir();
     const text = await req.text();
-    // await Bun.write(resolve(DIAGRAMS_DIR, name), text);
     await writeFileByRename(resolve(DIAGRAMS_DIR, name), text);
     return new Response("OK");
 }
@@ -58,19 +49,14 @@ async function dispatchDiagramItemRoute(req: Request, name: string): Promise<Res
 function createDiagramChangeStream(name: string): ReadableStream<Uint8Array> {
     const DIAGRAMS_DIR = getDiagramsDir();
     const encoder = new TextEncoder();
-    // let watcher;
-    // let watcher: FSWatcher;
     let stopWatching: (() => void) | undefined = undefined;
-    // const stream = new ReadableStream({
     return new ReadableStream<Uint8Array>({
         start(controller) {
             controller.enqueue(encoder.encode(":ok\n\n"));
             const emitChangedMessage = () => controller.enqueue(encoder.encode("data: changed\n\n"));
-            // watcher = watch(resolve(DIAGRAMS_DIR, name), () => {
             stopWatching = registerFileChangeReporter(resolve(DIAGRAMS_DIR, name), emitChangedMessage);
         },
         cancel() {
-            // watcher.close();
             stopWatching?.();
         },
     });

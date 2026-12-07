@@ -1,7 +1,6 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { registerBrowserHooks, SERVER_PORT } from "../../browserHarness.ts";
-// import { executeExpression, waitMilliseconds } from "../../cdp.ts";
 import { executeExpression, waitForExpression, waitForTwoFrames } from "../../cdp.ts";
 import { getScrollFixtureName, loadScrollFixtureSource } from "../../fixtures.ts";
 import { dispatchNodeClick, openEditorDrawer, getOutputScrollTop } from "../../editorHelpers.ts";
@@ -10,32 +9,6 @@ function getFarNodeId() {
     return "B_SELF_CREATE_SYNTHETIC_IMPACT_STATEMENT";
 }
 
-// async function selectedLineBounds() {
-//   // Measure the soft-wrapped selected line with a hidden copy of the textarea text.
-//   // return executeExpression(`JSON.stringify((() => {
-//   return executeExpression<string>(`JSON.stringify((() => {
-//     const style = getComputedStyle(codeBox);
-//     const mirror = document.createElement('div');
-//     for (const name of ['fontFamily', 'fontSize', 'lineHeight', 'letterSpacing', 'tabSize', 'paddingTop', 'paddingBottom', 'paddingLeft', 'paddingRight', 'borderLeftWidth', 'borderRightWidth', 'boxSizing'])
-//       mirror.style[name] = style[name];
-//     mirror.style.position = 'absolute';
-//     mirror.style.visibility = 'hidden';
-//     mirror.style.width = codeBox.clientWidth + 'px';
-//     mirror.style.whiteSpace = 'pre-wrap';
-//     mirror.style.overflowWrap = 'break-word';
-//     mirror.textContent = codeBox.value.slice(0, codeBox.selectionStart);
-//     const marker = document.createElement('span');
-//     marker.textContent = codeBox.value.slice(codeBox.selectionStart, codeBox.selectionEnd) || '.';
-//     mirror.appendChild(marker);
-//     document.body.appendChild(mirror);
-//     const top = marker.offsetTop;
-//     const bottom = top + marker.offsetHeight;
-//     mirror.remove();
-//     return { top, bottom, viewTop: codeBox.scrollTop, viewBottom: codeBox.scrollTop + codeBox.clientHeight };
-//   })())`)
-//     // })())`).then(JSON.parse);
-//     .then((json) => JSON.parse(json) as { top: number; bottom: number; viewTop: number; viewBottom: number });
-// }
 
 // The selected line and the visible area of the source editor, both in page pixels.
 async function measureSelectedLineBounds() {

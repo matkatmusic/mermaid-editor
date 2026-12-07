@@ -2,7 +2,6 @@ import type { EditorNode } from './editorTypes.ts';
 import { parseRoutingGraph } from './functionRoutingParse.ts';
 import type { Edge, RoutingGraph } from './functionRoutingParse.ts';
 
-// const SIGNATURE = /^[A-Za-z_$][A-Za-z0-9_$]*\(.*\)/;
 
 export function isFunctionLabel(label: string): boolean {
     const signaturePattern = /^[A-Za-z_$][A-Za-z0-9_$]*\(.*\)/;

@@ -1,8 +1,6 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../../browserHarness.ts";
-// import { executeExpression, send, waitForRender, waitMilliseconds } from "../../cdp.ts";
-// import { executeAndWaitForRender, executeExpression, send, waitForRender } from "../../cdp.ts";
 import { executeAndWaitForRender, executeExpression, send, waitForExpression, waitForRender } from "../../cdp.ts";
 import { openEditorDrawer } from "../../editorHelpers.ts";
 import { getSearchFixtureSource } from "../../fixtures.ts";
@@ -19,7 +17,6 @@ async function sendQueryToSearchBox(query: string) {
     await send("Input.dispatchKeyEvent", { type: "keyUp", key: "Backspace", code: "Backspace", windowsVirtualKeyCode: 8 });
     for (const character of query)
         await send("Input.dispatchKeyEvent", { type: "char", text: character, key: character });
-    // await waitMilliseconds(500);
     await waitForRender();
 }
 
@@ -40,11 +37,9 @@ async function sendQueryToSearchBoxAndWaitForRender(query: string) {
 
 async function triggerSearchButtonClick(id: string) {
     await executeExpression(`document.getElementById('${id}').click()`);
-    // await waitMilliseconds(500);
 }
 
 async function readSourceSelection(): Promise<{ start: number; end: number; text: string }> {
-    // return executeExpression("JSON.stringify({ start: codeBox.selectionStart, end: codeBox.selectionEnd, text: codeBox.value.slice(codeBox.selectionStart, codeBox.selectionEnd) })").then(JSON.parse);
     return executeExpression<string>("JSON.stringify({ start: codeBox.selectionStart, end: codeBox.selectionEnd, text: codeBox.value.slice(codeBox.selectionStart, codeBox.selectionEnd) })").then(JSON.parse);
 }
 
@@ -85,8 +80,6 @@ async function assertNextAndPreviousWrapThroughMatches(starts: number[]) {
 }
 
 async function assertNoErrorsWereCaptured() {
-    // assert.deepEqual(await executeExpression("JSON.stringify(window.capturedErrors)").then(JSON.parse), []);
-    // assert.deepEqual(await executeExpression<string>("JSON.stringify(window.capturedErrors)").then(JSON.parse), []);
     const capturedErrorsJson = await executeExpression<string>("JSON.stringify(window.capturedErrors)");
     const capturedErrors = JSON.parse(capturedErrorsJson) as string[];
     assert.deepEqual(capturedErrors, []);
@@ -113,7 +106,6 @@ async function assertSearchOpensClosedDrawerToShowMatch() {
     await resetSearchTestState();
     await executeExpression("document.getElementById('drawer').classList.contains('closed') || document.getElementById('drawerToggle').click()");
     assert.equal(await executeExpression("document.getElementById('drawer').classList.contains('closed')"), true);
-    // await sendQueryToSearchBox("middle");
     await sendQueryToSearchBoxAndWaitForRender("middle");
     assert.equal(await executeExpression("document.getElementById('drawer').classList.contains('closed')"), false);
 }

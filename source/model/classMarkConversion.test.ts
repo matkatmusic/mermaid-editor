@@ -25,9 +25,6 @@ function assertThreeColonsInTextOrCommentAreNotClassMark() {
 test("test_three_colons_in_a_text_or_a_comment_are_not_a_class_mark", assertThreeColonsInTextOrCommentAreNotClassMark);
 
 // The user ruled that a block with two color names gives an error, so no name wins.
-// test("test_a_class_line_wins_over_a_class_mark_of_the_same_block", () => {
-//     assert.equal(buildSourceWithClassLinesForClassMarks('  B_A:::red\n  class B_A blue'), '  B_A\n  class B_A blue');
-// });
 
 function assertBlockWithTwoColorNamesKeepsItsClassMarks() {
     for (const source of ['  B_A:::red\n  class B_A blue', '  B_A:::red --> B_B\n  B_A:::blue'])

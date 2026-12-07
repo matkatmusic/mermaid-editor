@@ -4,18 +4,9 @@ import { SERVER_PORT, registerBrowserHooks } from "../../browserHarness.ts";
 import { executeAndWaitForRender, executeExpression, waitForEditorAction } from "../../cdp.ts";
 import { openEditorDrawer } from "../../editorHelpers.ts";
 
-// const DIAGRAM_NAME = "subgraph-class.mmd";
 function getDiagramName() {
     return "subgraph-class.mmd";
 }
-// const DIAGRAM = `flowchart TD
-//   B_Start["Start"]
-//   subgraph group [The group]
-//     B_One["One"]
-//   end
-//   B_Start --> group
-//   classDef red fill:#ff0000,stroke:#00ff00`;
-// const DIAGRAM = `flowchart TD
 //   B_Start["Start"]
 //   subgraph SG_group [The group]
 //     B_One["One"]
@@ -31,8 +22,6 @@ function getDiagram() {
   B_Start --> SG_group
   classDef red fill:#ff0000,stroke:#00ff00`;
 }
-// const CLASS_COLORS = { fill: "rgb(255, 0, 0)", stroke: "rgb(0, 255, 0)" };
-// const DARK_COLORS = { fill: "rgb(43, 43, 43)", stroke: "rgb(85, 85, 85)" };
 function getClassColors() {
     return { fill: "rgb(255, 0, 0)", stroke: "rgb(0, 255, 0)" };
 }
@@ -75,7 +64,6 @@ async function getUnselectedBoxColors() {
 }
 
 async function assertSelectedSubgraphShowsItsClassInTheClassList() {
-    // await loadAndSelectSubgraph(`${DIAGRAM}\n  class group red`);
     await loadAndSelectSubgraph(`${getDiagram()}\n  class SG_group red`);
     assert.equal(await executeExpression("document.getElementById('classPickerBtn').getClientRects().length > 0"), true);
     assert.equal(await executeExpression("document.getElementById('classPickerLabel').textContent"), "red");
@@ -84,7 +72,6 @@ async function assertSelectedSubgraphShowsItsClassInTheClassList() {
 async function assertClassChoiceColorsTheSubgraphBoxAndWritesAClassLine() {
     await loadAndSelectSubgraph(getDiagram());
     await selectClass('[data-class-name="red"]');
-    // assert.equal(await getSavedDiagram(), `${DIAGRAM}\nclass group red`);
     assert.equal(await getSavedDiagram(), `${getDiagram()}\nclass SG_group red`);
     assert.deepEqual(await getUnselectedBoxColors(), getClassColors());
     assert.equal(await executeExpression("document.getElementById('classPickerLabel').textContent"), "red");
@@ -92,17 +79,14 @@ async function assertClassChoiceColorsTheSubgraphBoxAndWritesAClassLine() {
 
 async function assertTitleOfSubgraphWithClassIsBlackInDarkMode() {
     // The light title of the dark default can not be read on a class fill; blocks with a class have black text.
-    // await loadAndSelectSubgraph(`${DIAGRAM}\n  class group red`);
     await loadAndSelectSubgraph(`${getDiagram()}\n  class SG_group red`);
     assert.equal(await executeExpression("getComputedStyle(document.querySelector('#diagram g.cluster .nodeLabel p')).color"), "rgb(0, 0, 0)");
 }
 
 async function assertNoneChoiceRemovesTheClassAndShowsTheDarkBoxAgain() {
-    // await loadAndSelectSubgraph(`${DIAGRAM}\n  class group red`);
     await loadAndSelectSubgraph(`${getDiagram()}\n  class SG_group red`);
     await selectClass("[data-class-none]");
     // The editor keeps a removed class line as a comment, as it does for a block.
-    // assert.equal(await getSavedDiagram(), `${DIAGRAM}\n%% class group red`);
     assert.equal(await getSavedDiagram(), `${getDiagram()}\n%% class SG_group red`);
     assert.deepEqual(await getUnselectedBoxColors(), getDarkColors());
 }

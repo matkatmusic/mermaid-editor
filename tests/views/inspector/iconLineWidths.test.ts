@@ -3,9 +3,6 @@ import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../../browserHarness.ts";
 import { executeExpression } from "../../cdp.ts";
 import { openEditorDrawer, resetEditorFixture } from "../../editorHelpers.ts";
-// import { send } from "../../cdp.ts";
-// import { dispatchNodeClick } from "../../editor-helpers.ts";
-// import { ACTION_ICONS } from "../../../source/views/inspector/actionIcons.ts";
 
 // One entry for each line that shows: its screen width in px, and whether the picture scales that width.
 function readLinesOf(svgSelector: string) {
@@ -26,12 +23,8 @@ function readBlurredBlocksOf(svgSelector: string) {
     }).map((rect) => rect.outerHTML)`);
 }
 
-// test("test_every_action_picture_is_checked", () => {
-//     assert.deepEqual(Object.keys(WORKED_ON_NODE_COUNTS).sort(), Object.keys(ACTION_ICONS).sort());
-// });
 
 // The multiple-node Swap button is gone (task 188), so the pictures are drawn into the Walk back button only.
-// for (const [container, svgSelector] of [["single_node", "#walkBackBtn svg"], ["multiple_node", "#multiSwapBtn svg"]] as const) {
 /* Disabled: task 193 moved Walk back to the header, so the inspector shows no picture button (17 line width tests, 1 size test, 3 wide window tests).
 const THICK_LINE = "2px non-scaling-stroke round round";
 // The number of selected node outlines in each picture: the blue blocks, and the crossed-out choice of "remove-choice".

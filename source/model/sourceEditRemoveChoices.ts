@@ -10,7 +10,6 @@ interface ChoicesRemovalState {
 
 function removeEdgesTouchingChoice(graph: EditorGraph, edge: EditorEdge, state: ChoicesRemovalState): void {
     const choiceNodeId = edge.to;
-    // for (const inner of graph.edges) {
     for (const inner of graph.allEdges) {
         if (inner === edge)
             continue;
@@ -33,7 +32,6 @@ function removeChoiceAndItsEdges(graph: EditorGraph, edge: EditorEdge, state: Ch
 }
 
 function removeEdgesLeavingQuestion(graph: EditorGraph, questionId: string, state: ChoicesRemovalState): void {
-    // for (const edge of graph.edges) {
     for (const edge of graph.allEdges) {
         if (edge.from !== questionId)
             continue;
@@ -53,18 +51,14 @@ function isEdgeKeptFromRemovedLine(edge: EditorEdge, questionId: string, state: 
         return false;
     if (edge.from === questionId)
         return false;
-    // if (removedIds.has(edge.from))
     const startsOnRemovedChoice = state.removedChoiceIds.has(edge.from);
     if (startsOnRemovedChoice)
         return false;
-    // if (removedIds.has(edge.to))
     const endsOnRemovedChoice = state.removedChoiceIds.has(edge.to);
     return !endsOnRemovedChoice;
 }
 
 function appendKeptEdgesOfRemovedChoiceLines(graph: EditorGraph, questionId: string, state: ChoicesRemovalState): void {
-    // const removedIds = listIdsWithChoices(graph, [questionId]);
-    // removedIds.delete(questionId);
     // An arrow that shares a removed line stays, if it does not leave the decision and does not touch a removed choice.
     for (const edge of graph.allEdges) {
         const isKept = isEdgeKeptFromRemovedLine(edge, questionId, state);

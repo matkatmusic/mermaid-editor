@@ -4,16 +4,10 @@ import { registerBrowserHooks } from "../../browserHarness.ts";
 import { executeExpression } from "../../cdp.ts";
 import { PLAIN_CLASS_LINE, openClassesWindow, setPickerColor, readClassLine, readPicker } from "./classLevelColorsHelpers.ts";
 
-// test('test_classes_window_row_shows_level_1_and_level_5_pickers', async () => {
-//     await openClassesWindow(PLAIN_CLASS_LINE);
-//     const labels = await executeExpression("[...document.querySelectorAll('#classesList .classes-level')].map((label) => label.textContent.trim())");
-//     assert.deepEqual(labels, ['Level 1', 'Level 5']);
-// });
 
 async function assertClassesWindowShowsOneHeaderRow() {
     await openClassesWindow(`${PLAIN_CLASS_LINE}\n  classDef backwards fill:#f7c8c8,stroke:#a26f6f`);
     const headers = await executeExpression("[...document.querySelectorAll('#classesList .classes-header')].map((header) => [...header.children].map((cell) => cell.textContent))");
-    // assert.deepEqual(headers, [['', '', 'Level 1', 'Level 5']]);
     assert.deepEqual(headers, [['fill', 'stroke', 'Levels', 'Level 1', 'Level 5']]);
 }
 
@@ -70,7 +64,6 @@ function registerClassLevelColorsTests() {
     test('test_classes_window_shows_one_header_row_with_level_1_and_level_5', assertClassesWindowShowsOneHeaderRow);
     test('test_a_class_row_shows_no_level_text', assertClassRowShowsNoLevelText);
     test('test_each_level_picker_has_a_name_for_a_screen_reader', assertEachLevelPickerHasScreenReaderName);
-    // test('test_each_level_header_stands_above_its_picker_column', async () => {
     test('test_each_header_stands_above_its_column', assertEachHeaderStandsAboveItsColumn);
     test('test_level_pickers_start_with_the_default_colors', assertLevelPickersStartWithDefaultColors);
     test('test_picking_a_level_1_color_writes_only_that_value_to_the_class_line', assertPickingLevel1ColorWritesOnlyThatValue);

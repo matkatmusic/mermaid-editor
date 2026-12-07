@@ -1,5 +1,4 @@
 import type { Edge, EditorGraph } from '../../model/editorTypes.ts';
-// import { phonePath, state } from '../../app/state.ts';
 import { getPhonePath, getState } from '../../app/state.ts';
 import { findParentNodeId } from '../../model/graphSlice.ts';
 import { parseEdges } from '../../model/diagramSource.ts';
@@ -28,7 +27,6 @@ function isChoiceWithDecisionAbove(nodeId: string, edges: Edge[], graph: EditorG
 }
 
 function findStartNodeAndAnswers(targetId: string, clickedNodeId: string, edges: Edge[], graph: EditorGraph) {
-    // for (const root of findRoots(edges)) {
     for (const root of listStartNodes(edges, graph, targetId)) {
         const answers = findAnswersFromRoot(root, targetId, edges, graph);
         if (answers)

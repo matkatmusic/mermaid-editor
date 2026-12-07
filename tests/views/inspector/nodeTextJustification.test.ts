@@ -1,7 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../../browserHarness.ts";
-// import { executeExpression, send, waitForRender, waitMilliseconds } from "../../cdp.ts";
 import { executeExpression, send, waitForRender } from "../../cdp.ts";
 import { openEditorDrawer, resetEditorFixture, setEditorSource } from "../../editorHelpers.ts";
 import { dispatchMouseClickOnNode } from "../../realInput.ts";
@@ -13,7 +12,6 @@ function getTwoBlocks() {
 async function loadTwoBlocks() {
     await resetEditorFixture();
     await setEditorSource(getTwoBlocks());
-    // await waitMilliseconds(600);
 }
 
 async function getNodeTextAlign(): Promise<string> {
@@ -21,7 +19,6 @@ async function getNodeTextAlign(): Promise<string> {
 }
 
 async function dispatchJustificationButtonClick(justification: string) {
-    // const center = JSON.parse(await executeExpression(`JSON.stringify((() => {
     const center: { x: number; y: number } = JSON.parse(await executeExpression(`JSON.stringify((() => {
         const button = document.querySelector('#nodeAlignRow button[data-justification="${justification}"]');
         const rect = button.getBoundingClientRect();

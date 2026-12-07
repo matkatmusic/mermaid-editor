@@ -1,5 +1,4 @@
 import { codeBox, diagramBox, outputBox } from '../../app/dom.ts';
-// import { parseEdges } from '../../model/diagram-source.ts';
 import { getEditorGraph } from '../../model/editorGraph.ts';
 import { isCommandKeyHeld } from '../../model/keyNames.ts';
 import { listSubgraphIds } from '../../model/editorSubgraphLine.ts';
@@ -24,7 +23,6 @@ function findDrawnElement(id: string) {
 
 // The capture phase stops the click before editor-events.ts selects or links a block.
 function executeScrollToStartBlockOfCmdClickedArrow(event: MouseEvent) {
-    // if (!event.metaKey)
     const isCommandKeyDown = isCommandKeyHeld(event);
     if (!isCommandKeyDown)
         return;
@@ -36,14 +34,11 @@ function executeScrollToStartBlockOfCmdClickedArrow(event: MouseEvent) {
         path = diagramBox.querySelector(`path.flowchart-link[data-id="${head.getAttribute('data-edge-id')}"]`)!;
     }
     event.stopPropagation();
-    // const [startBlockId] = getEdgeEnds(path, parseEdges(codeBox.value));
-    // diagramBox.querySelector(`[id*="flowchart-${startBlockId}-"]`)!.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
     const [startId] = getEdgeEnds(path, listAllArrowEnds());
     findDrawnElement(startId!).scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
 }
 
 function executeScrollToEndBlockOfClickedArrowHead(event: MouseEvent) {
-    // if (event.metaKey)
     const isCommandKeyDown = isCommandKeyHeld(event);
     if (isCommandKeyDown)
         return;
@@ -52,8 +47,6 @@ function executeScrollToEndBlockOfClickedArrowHead(event: MouseEvent) {
         return;
     event.stopPropagation();
     const path = diagramBox.querySelector(`path.flowchart-link[data-id="${head.getAttribute('data-edge-id')}"]`)!;
-    // const [, endBlockId] = getEdgeEnds(path, parseEdges(codeBox.value));
-    // diagramBox.querySelector(`[id*="flowchart-${endBlockId}-"]`)!.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
     const [, endId] = getEdgeEnds(path, listAllArrowEnds());
     findDrawnElement(endId!).scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
 }

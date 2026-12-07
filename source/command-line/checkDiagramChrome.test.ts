@@ -7,7 +7,6 @@ import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { waitMilliseconds } from "../../tests/cdp.ts";
-// import { cli } from "./checkDiagramTestHelpers.ts";
 import { getCheckDiagramScriptPath } from "./checkDiagramTestHelpers.ts";
 
 function findChromeStartedBy(starterId: number) {
@@ -110,35 +109,3 @@ test("test_check_diagram_uses_the_given_chrome_and_starts_none", { timeout: 30_0
 
 // Disabled for task #128: it starts a second Chrome. Lost: no test shows that the Chrome of check-diagram stops when check-diagram is killed.
 // // The command text must match too, so a reused process number never counts.
-// function isRunning(processId: number, commandMarker: string) {
-//     const listing = spawnSync("ps", ["-p", String(processId), "-o", "command="], { encoding: "utf8" });
-//     return listing.stdout.includes(commandMarker);
-// }
-//
-// test("test_check_diagram_chrome_exits_when_the_checker_is_killed", { timeout: 30_000 }, async (t) => {
-//     // Setup: start the checker and wait until its Chrome runs.
-//     const file = join(mkdtempSync(join(tmpdir(), "check-diagram-")), "test.mmd");
-//     writeFileSync(file, 'flowchart TD\n  B_A["A"]\n');
-//     const checker = spawn("bun", [cli, file], { stdio: "ignore" });
-//     t.after(() => checker.kill("SIGKILL"));
-//     let chromeId = 0;
-//     const startDeadline = Date.now() + 5000;
-//     while (chromeId === 0) {
-//         assert.ok(Date.now() < startDeadline, "the checker did not start Chrome");
-//         await waitMilliseconds(50);
-//         chromeId = findChromeStartedBy(checker.pid!);
-//     }
-//     // Cleanup: a failed run must not leave the Chrome that this test started.
-//     t.after(() => {
-//         if (isRunning(chromeId, "check-diagram-chrome-"))
-//             process.kill(chromeId, "SIGKILL");
-//     });
-//     // Action: kill the checker so that it cannot run any cleanup code.
-//     checker.kill("SIGKILL");
-//     // Check: Chrome stops within a few seconds.
-//     const stopDeadline = Date.now() + 5000;
-//     while (isRunning(chromeId, "check-diagram-chrome-")) {
-//         assert.ok(Date.now() < stopDeadline, `Chrome ${chromeId} still runs`);
-//         await waitMilliseconds(100);
-//     }
-// });

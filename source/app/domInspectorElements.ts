@@ -19,15 +19,9 @@ export const multiClassPickerSwatch = document.getElementById('multiClassPickerS
 export const multiClassPickerLabel = document.getElementById('multiClassPickerLabel')!;
 export const multiClassPickerList = document.getElementById('multiClassPickerList')!;
 export const multiNodeButtons = document.getElementById('multiNodeButtons')!;
-// export const multiSwapBtn = document.getElementById('multiSwapBtn') as HTMLButtonElement;
-// export const multiLinkBtn = document.getElementById('multiLinkBtn') as HTMLButtonElement;
-// export const multiDetachBtn = document.getElementById('multiDetachBtn') as HTMLButtonElement;
-// export const multiMergeBtn = document.getElementById('multiMergeBtn') as HTMLButtonElement;
 export const nodeInspectorTitle = document.getElementById('nodeInspectorTitle')!;
 export const nodeTextInput = document.getElementById('nodeTextInput') as HTMLTextAreaElement;
 // Retired: the free-form Node Identifier box is replaced by the Node Name box.
-// export const nodeIdInput = document.getElementById('nodeIdInput') as HTMLInputElement;
-// export const nodeIdError = document.getElementById('nodeIdError')!;
 export const nodeKindStaticBox = document.getElementById('nodeKindStatic') as HTMLInputElement;
 export const nodeKindQuestionBox = document.getElementById('nodeKindQuestion') as HTMLInputElement;
 export const nodeKindChoiceBox = document.getElementById('nodeKindChoice') as HTMLInputElement;
@@ -42,10 +36,6 @@ export const inspectorNotice = document.getElementById('inspectorNotice')!;
 export const nodeNotesRow =document.getElementById('nodeNotesRow')!;
 export const nodeNotesInput = document.getElementById('nodeNotesInput') as HTMLTextAreaElement;
 // Retired: replaced by the Class picker below (see class-defs.ts).
-// export const nodeTypeRow = document.getElementById('nodeTypeRow')!;
-// export const nodeTypeInput = document.getElementById('nodeTypeInput') as HTMLInputElement;
-// export const nodeTypeColorRow = document.getElementById('nodeTypeColorRow')!;
-// export const nodeTypeColorInput = document.getElementById('nodeTypeColorInput') as HTMLInputElement;
 export const nodeClassRow = document.getElementById('nodeClassRow')!;
 export const nodeKindRow = document.getElementById('nodeKindRow')!;
 export const nodeAlignRow = document.getElementById('nodeAlignRow')!;

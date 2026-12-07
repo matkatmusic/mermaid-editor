@@ -11,8 +11,6 @@ function createWalkBackChoiceButton(graph: EditorGraph, id: string) {
     button.type = 'button';
     button.className = 'phone-choice';
     button.dataset.nodeId = id;
-    // button.textContent = getOneLineLabel(graph.nodes.get(id)!.label);
-    // button.textContent = getOneLineLabel(graph.nodes.get(id)!.label) || id;
     const labelText = getOneLineLabel(graph.nodes.get(id)!.label);
     button.textContent = id;
     if (labelText) {

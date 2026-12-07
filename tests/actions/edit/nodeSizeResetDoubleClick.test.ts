@@ -15,7 +15,6 @@ function getAutomaticPaddingPixels(): number {
 function getTolerancePixels(): number {
     return 1.5;
 }
-// async function readBoxAndTextBox(id: string, shapeTag: string) {
 async function readBoxAndTextBox(id: string, shapeTag: string): Promise<{ width: number; height: number; textWidth: number; textHeight: number }> {
     return JSON.parse(await executeExpression(`JSON.stringify((() => {
         const node = document.querySelector('#diagram g.node[id*="flowchart-${id}-"]');
@@ -51,10 +50,8 @@ async function assertUndoRestoresTheSizeLineAndRedoRemovesItAgain() {
     await loadSource([getSizeLineBOne()]);
     await dispatchDoubleClickWithMouse(await findClickPoint("B_ONE", "empty"));
     await executeExpression("window.applyEditorUndo(); window.editorActionPromise");
-    // await waitMilliseconds(600);
     assert.ok((await readSourceLines()).includes(getSizeLineBOne()));
     await executeExpression("window.applyEditorRedo(); window.editorActionPromise");
-    // await waitMilliseconds(600);
     assert.ok(!containsLineIncluding(await readSourceLines(), '"blockId":"B_ONE"'));
 }
 

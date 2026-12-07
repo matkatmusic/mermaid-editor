@@ -56,7 +56,6 @@ function buildHatchedFill(level: number) {
 }
 
 function buildPlainFill(classFill: string, level: number, classDef: ClassDef | undefined) {
-    // shades = [computeLevelShade(parseRgb(classFill), level)];
     const levelOneColor = classDef?.level1 ? readRgb(classDef.level1) : undefined;
     const levelFiveColor = classDef?.level5 ? readRgb(classDef.level5) : undefined;
     const shades = [computeLevelFill(parseRgb(classFill), level, levelOneColor, levelFiveColor)];
@@ -78,7 +77,6 @@ function markLeveledNode(nodeEl: SVGGElement, level: number, classDef: ClassDef 
 
 function markNode(nodeEl: SVGGElement, graph: EditorGraph, classIndex: ClassStyleIndex) {
     const nodeId = getNodeId(nodeEl);
-    // const level = graph.nodes.get(getNodeId(nodeEl))?.level;
     const level = graph.nodes.get(nodeId)?.level;
     const classDef = classIndex.defsByName.get(classIndex.assignments.get(nodeId) ?? '');
     if (classDef?.isLevelsOff) {

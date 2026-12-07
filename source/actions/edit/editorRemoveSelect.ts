@@ -1,5 +1,4 @@
 import { codeBox, diagramBox, outputBox } from '../../app/dom.ts';
-// import { phonePath, state } from '../../app/state.ts';
 import { getPhonePath, getState } from '../../app/state.ts';
 import { getEditorGraph } from '../../model/editorGraph.ts';
 import { parseEdges } from '../../model/diagramSource.ts';

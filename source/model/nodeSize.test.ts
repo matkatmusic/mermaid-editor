@@ -26,12 +26,6 @@ function test_parse_editor_graph_stores_the_size_on_the_node(): void {
 test("test_parse_editor_graph_stores_the_size_on_the_node", test_parse_editor_graph_stores_the_size_on_the_node);
 
 // Obsolete: a props line is JSON, and a broken one throws (no try/catch rule) instead of becoming a "Line N" problem.
-// test("test_parse_editor_graph_reports_a_malformed_size_line", () => {
-//   const { problems } = parseEditorGraph(`${BASE}\n%% ==size==: B_A wide 154`);
-//   assert.equal(problems.length, 1);
-//   assert.ok(problems[0].startsWith('Line 5:'), problems[0]);
-//   assert.ok(problems[0].includes('size line'), problems[0]);
-// });
 
 function parseBrokenPropsLine(): void {
     parseEditorGraph(`${getBaseSource()}\n%% ==props==: {"blockId":"B_A","width":wide,"height":154}`);

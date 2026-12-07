@@ -6,15 +6,7 @@ import { registerBrowserHooks } from "../../browserHarness.ts";
 import { KeyName, Modifier, dispatchMouseClickOnNode } from "../../realInput.ts";
 import { getAllArrows, getDiagramText, openDiagram, dispatchDeleteKeyPress, readBodyLines, readDrawnArrows, readMenuRemoveTexts, removeChoiceByButton } from "./nodeRemovalHelpers.ts";
 
-// const CHOICE_REFUSAL = 'Use "Remove choices" on the decision to remove a choice.';
-// const CHOICE_REFUSAL = 'Select one choice to use "Remove choice", or use "Remove choices" on the decision.';
 
-// test("test_the_two_remove_buttons_are_disabled_for_a_selected_choice", async () => {
-//     await openDiagram();
-//     await selectEditorNode("Q_CHOICE_ASK_NO");
-//     const buttons = await executeExpression(`[...document.querySelectorAll('#nodeInspectorButtonsRow button[data-action^="remove"]')].map((button) => [button.disabled, button.title])`);
-//     assert.deepEqual(buttons, [[true, CHOICE_REFUSAL], [true, CHOICE_REFUSAL]]);
-// });
 
 async function assertSelectedChoiceShowsOnlyTheRemoveChoiceItem() {
     await openDiagram();

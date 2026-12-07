@@ -30,11 +30,8 @@ function createFakeDomModule(fakes: FakeZoomObjects) {
 
 function createFakeStateModule(fakes: FakeZoomObjects) {
     return {
-        // state: fakes.fakeState,
         getState: () => fakes.fakeState,
-        // MAX_MAIN_ZOOM: 400,
         getMaxMainZoom: () => 400,
-        // MIN_MAIN_ZOOM: 5,
         getMinMainZoom: () => 5,
     };
 }

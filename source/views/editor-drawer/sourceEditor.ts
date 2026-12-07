@@ -2,7 +2,6 @@
 import { basicSetup, EditorView } from 'codemirror';
 import { indentWithTab } from '@codemirror/commands';
 import { Annotation, Compartment, EditorState, Prec, Transaction, type Extension } from '@codemirror/state';
-// import { Decoration, keymap, type DecorationSet, type ViewUpdate } from '@codemirror/view';
 import { keymap, lineNumbers, type BlockInfo, type ViewUpdate } from '@codemirror/view';
 import { getClickedWord } from './sourceClick.ts';
 import { SourceEditorAccessors } from './sourceEditorAccessors.ts';
@@ -14,9 +13,7 @@ import { getChangedMiddleReplacement } from './sourceTextReplacement.ts';
 
 // viewer.js is a plain script: the library's function getSelection(root) and window.getSelection are one global. This line replaces both.
 // ponytail: valid only while the editor is not in a shadow root; load viewer.js in its own scope if another browser name breaks.
-// window.getSelection = () => document.getSelection();
 
-// const programWrite = Annotation.define<boolean>();
 
 export class SourceEditor extends SourceEditorAccessors {
     private static readonly programWrite = Annotation.define<boolean>();
@@ -48,7 +45,6 @@ export class SourceEditor extends SourceEditorAccessors {
             SelectedLineState.getInstance().field,
             this.readOnlyCompartment.of(EditorState.readOnly.of(false)),
             ...this.getUpdateListenerExtensions(),
-            // lineNumbers({ domEventHandlers: { click: (_view, line) => this.dispatchLineNumberClick(line) } }),
             lineNumbers({ domEventHandlers: { click: (_view, line) => this.dispatchLineNumberClick(line), mouseover: (_view, line, event) => this.dispatchLineNumberHover(line, event) } }),
             EditorView.domEventHandlers({ click: (event, view) => this.dispatchWordClick(event, view) }),
         ];

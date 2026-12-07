@@ -1,6 +1,5 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-// import { computeHashPort } from "./browser-harness.ts";
 import { spawn, spawnSync, type ChildProcess } from "node:child_process";
 import { once } from "node:events";
 import { mkdtempSync, writeFileSync } from "node:fs";
@@ -32,7 +31,6 @@ function writeEmptySettingsFile(): string {
 
 function spawnSmallBrowserTestRun(): ChildRun {
     const emptySettingsPath = writeEmptySettingsFile();
-    // const child = spawn("node", ["--test", "tests/multi-line-definition-error.test.ts"], { env: childEnvironment });
     const child = spawn("bun", [`--config=${emptySettingsPath}`, "test", "./tests/model/multiLineDefinitionError.test.ts"], { env: createEnvironmentWithoutSharedStart() });
     const run: ChildRun = { child, output: "", closed: false };
     function appendChunkToOutput(chunk: Buffer): void {
@@ -68,7 +66,6 @@ async function test_registerBrowserHooks_fails_with_the_full_command_without_glo
     const [exitCode] = await childClose;
     assert.notEqual(exitCode, 0);
     // Step 4: the output holds the command that works.
-    // assert.ok(run.output.includes("--test-global-setup=tests/global-browser-setup.ts"), run.output);
     assert.ok(run.output.includes("bun test <file>"), run.output);
     // Step 5: no server and no Chrome started.
     assert.deepEqual(startedCommands, []);
@@ -77,12 +74,3 @@ async function test_registerBrowserHooks_fails_with_the_full_command_without_glo
 test("test_registerBrowserHooks_fails_with_the_full_command_without_global_setup", { timeout: 60_000 }, test_registerBrowserHooks_fails_with_the_full_command_without_global_setup);
 
 // Disabled for task #128: computeHashPort is unused. Lost: no test shows that it gives a stable port in its range, or different ports for different file names.
-// test("test_compute_hash_port_is_stable_and_stays_inside_the_range", () => {
-//   const first = computeHashPort("example.test.ts", 20000, 10000);
-//   assert.equal(computeHashPort("example.test.ts", 20000, 10000), first);
-//   assert.ok(first >= 20000 && first < 30000);
-// });
-//
-// test("test_compute_hash_port_gives_different_files_different_ports", () => {
-//   assert.notEqual(computeHashPort("a.test.ts", 20000, 10000), computeHashPort("b.test.ts", 20000, 10000));
-// });

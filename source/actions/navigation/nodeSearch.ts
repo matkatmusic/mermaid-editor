@@ -1,9 +1,7 @@
 import { isCommandKeyHeld } from '../../model/keyNames.ts';
-// import { codeBox, diagramBox, outputBox, searchInput } from '../../app/dom.ts';
 import { codeBox, diagramBox, outputBox, searchClearBtn, searchInput, searchNextBtn, searchPreviousBtn } from '../../app/dom.ts';
 import { selectEditorNode } from '../edit/editorActions.ts';
 import { render } from '../../views/main-diagram/render.ts';
-// import { moveNodeToViewportCenter } from './decision-nav.ts';
 import { moveNodeToViewportCenter } from '../../views/main-diagram/zoom.ts';
 import { isNodeDrawn } from './filteredRouteViewState.ts';
 import { findShownMatchIndex, findSourceMatches } from '../../model/sourceSearch.ts';
@@ -13,9 +11,6 @@ import { updateSearchControls } from '../../views/header-bar/searchControls.ts';
 import { hideNotInDiagramPopup, openNotInDiagramPopup } from '../../views/main-diagram/notInDiagramPopup.ts';
 import { findNodeIdOfSearchMatch } from './nodeSearchMatch.ts';
 
-// let searchMatches: SearchMatch[] = [];
-// let searchIndex = 0;
-// let searchRunId = 0;
 class SearchState {
     private static readonly instance: SearchState = new SearchState();
 
@@ -111,7 +106,6 @@ function selectNextSearchMatch() {
     moveSearchSelection(1);
 }
 
-// function focusSearchOnCmdF(event: KeyboardEvent) {
 function selectSearchInputOnCmdF(event: KeyboardEvent) {
     const isCommandHeld = isCommandKeyHeld(event);
     if (!isCommandHeld)

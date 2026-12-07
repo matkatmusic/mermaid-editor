@@ -9,7 +9,6 @@ export async function loadSource(source: string) {
     await setEditorSource(source);
     // The overlay scrollbar of #output covers text at the pane edge, so elementFromPoint there returns #output.
     await executeExpression("document.getElementById('output').style.scrollbarWidth = 'none'");
-    // await waitMilliseconds(1500);
 }
 export interface TextLineReport { nodeId: string; text: string; problems: string[] }
 export interface TextLineMeasurement { nodeCount: number; lineCount: number; reports: TextLineReport[] }

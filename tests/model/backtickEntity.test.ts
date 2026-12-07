@@ -1,7 +1,6 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../browserHarness.ts";
-// import { executeExpression, send, waitMilliseconds } from "../cdp.ts";
 import { executeExpression, send } from "../cdp.ts";
 import { openEditorDrawer, resetEditorFixture, setEditorSource } from "../editorHelpers.ts";
 import { dispatchMouseClickOnNode, KeyName, dispatchKeyPress } from "../realInput.ts";
@@ -17,7 +16,6 @@ function getFileLabel(): string {
 async function loadFixture() {
     await resetEditorFixture();
     await setEditorSource('flowchart TD\n  B_A["Alpha"]\n  B_B["Beta"]\n  B_A --> B_B');
-    // await waitMilliseconds(500);
 }
 
 async function insertNodeTextAndPressEnter(id: string, text: string) {
@@ -26,11 +24,9 @@ async function insertNodeTextAndPressEnter(id: string, text: string) {
     await send("Input.insertText", { text });
     await dispatchKeyPress(KeyName.Enter);
     await executeExpression("window.editorActionPromise");
-    // await waitMilliseconds(500);
 }
 
 async function getCodeSpanTexts(selector: string): Promise<string[]> {
-    // return JSON.parse(await executeExpression(`JSON.stringify([...document.querySelectorAll('${selector} code')].map((code) => code.textContent))`));
     return JSON.parse(await executeExpression<string>(`JSON.stringify([...document.querySelectorAll('${selector} code')].map((code) => code.textContent))`)) as string[];
 }
 
@@ -39,7 +35,6 @@ async function assertTypedBackticksAreSavedAsEntitiesAndTheFileParses() {
     await loadFixture();
     await insertNodeTextAndPressEnter("B_A", getUserLabel());
     // The file holds #96; for every backtick.
-    // const lines: string[] = (await executeExpression("codeBox.value")).split("\n");
     const lines: string[] = (await executeExpression<string>("codeBox.value")).split("\n");
     assert.ok(lines.includes(`  B_A["${getFileLabel()}"]`), lines.join("|"));
     // The editor shows no error and Mermaid parses the file text as it is.
@@ -54,7 +49,6 @@ async function assertSavedBacktickEntitiesShowAsCodeSpansAndAsBackticksInNodeTex
     assert.deepEqual(await getCodeSpanTexts('#diagram [id*="flowchart-B_A-"]'), ["if (i < puzzle.size())"]);
     // The phone block shows the same code span.
     await dispatchMouseClickOnNode("B_A");
-    // await waitMilliseconds(300);
     assert.deepEqual(await getCodeSpanTexts('#phoneDiagram [data-node-id="B_A"]'), ["if (i < puzzle.size())"]);
     // The Node text box shows backticks and a real line break, not #96;.
     assert.equal(await executeExpression("document.getElementById('nodeTextInput').value"), getUserLabel());
@@ -73,7 +67,6 @@ async function assertSavingTheSameNodeTextAgainLeavesTheFileIdentical() {
 async function assertBacktickInTheMiddleOfNodeTextIsSavedAsAnEntity() {
     await loadFixture();
     await insertNodeTextAndPressEnter("B_A", "Use `x` now");
-    // const lines: string[] = (await executeExpression("codeBox.value")).split("\n");
     const lines: string[] = (await executeExpression<string>("codeBox.value")).split("\n");
     assert.ok(lines.includes('  B_A["Use #96;x#96; now"]'), lines.join("|"));
     assert.deepEqual(await getCodeSpanTexts('#diagram [id*="flowchart-B_A-"]'), ["x"]);
@@ -82,7 +75,6 @@ async function assertBacktickInTheMiddleOfNodeTextIsSavedAsAnEntity() {
 async function assertFileLabelWithRawBackticksStillShowsACodeSpanUntilItIsSaved() {
     await resetEditorFixture();
     await setEditorSource('flowchart TD\n  B_A["`code` first"]\n  B_B["Beta"]\n  B_A --> B_B');
-    // await waitMilliseconds(500);
     assert.deepEqual(await getCodeSpanTexts('#diagram [id*="flowchart-B_A-"]'), ["code"]);
     await dispatchMouseClickOnNode("B_A");
     assert.equal(await executeExpression("document.getElementById('nodeTextInput').value"), "`code` first");

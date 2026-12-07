@@ -63,7 +63,6 @@ async function assertClickingADeclinedOptionRevertsToThatBranch() {
 
 async function assertUndoDecisionPopsTheLastAnswerAndGreysOutWithNoAnswers() {
     // Obsolete: the undo button now stays on screen, disabled.
-    // assert.equal(await executeExpression("!!document.querySelector('#phoneDiagram [data-undo]')"), false);
     assert.equal(await executeExpression("document.querySelector('#phoneTopBar [data-undo]').disabled"), true);
     await dispatchPhoneChoiceClick("Q_CHOICE_THEM_DONE_SPEAKING_Y");
     assert.equal(await executeExpression("!!document.querySelector('#phoneTopBar [data-undo]')"), true);
@@ -71,7 +70,6 @@ async function assertUndoDecisionPopsTheLastAnswerAndGreysOutWithNoAnswers() {
     await dispatchPhoneElementClick("#phoneDiagram [data-undo]");
     assert.deepEqual(await readPhonePath(), []);
     // Obsolete: the undo button now stays on screen, disabled.
-    // assert.equal(await executeExpression("!!document.querySelector('#phoneDiagram [data-undo]')"), false);
     assert.equal(await executeExpression("document.querySelector('#phoneTopBar [data-undo]').disabled"), true);
 }
 
@@ -81,9 +79,6 @@ async function assertPhoneResetDecisionsClearsEveryAnswer() {
     await dispatchPhoneElementClick("#phoneTopBar [data-reset-decisions]");
     assert.deepEqual(await readPhonePath(), []);
     // Obsolete: the top bar now stays on screen with all buttons disabled.
-    // assert.equal(await executeExpression("!!document.querySelector('#phoneTopBar')"), false);
-    // Obsolete: Write path stays enabled while the phone shows a block.
-    // assert.equal(await executeExpression("document.querySelectorAll('#phoneTopBar button:disabled').length"), 3);
     assert.equal(await executeExpression("document.querySelector('#phoneTopBar [data-undo]').disabled"), true);
     assert.equal(await executeExpression("document.querySelector('#phoneTopBar [data-reset-decisions]').disabled"), true);
     assert.equal(await executeExpression("document.querySelector('#phoneTopBar [data-write-path]').disabled"), false);
@@ -128,7 +123,6 @@ function registerPhoneHistoryTests() {
     registerBrowserHooks(import.meta.url, resetLoadedPhonePath);
     test("test_clicking_a_declined_option_reverts_to_that_branch", assertClickingADeclinedOptionRevertsToThatBranch);
     // Obsolete name: the top bar is now greyed out, not hidden.
-    // test("test_undo_decision_pops_the_last_answer_and_hides_with_no_answers", async () => {
     test("test_undo_decision_pops_the_last_answer_and_greys_out_with_no_answers", assertUndoDecisionPopsTheLastAnswerAndGreysOutWithNoAnswers);
     test("test_phone_reset_decisions_clears_every_answer", assertPhoneResetDecisionsClearsEveryAnswer);
     test("test_answering_a_main_view_focused_decision_rebuilds_the_phone_path_to_it", assertAnsweringAMainViewFocusedDecisionRebuildsThePhonePathToIt);

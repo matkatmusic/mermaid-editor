@@ -1,7 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../../browserHarness.ts";
-// import { executeExpression, waitForRender, waitMilliseconds } from "../../cdp.ts";
 import { executeAndWaitForRender, executeExpression } from "../../cdp.ts";
 import { openEditorDrawer } from "../../editorHelpers.ts";
 import { isNodeInMainView, searchState, resetSearchTestState, setSearchQuery } from "../../searchHelpers.ts";
@@ -63,8 +62,6 @@ async function assertEachSearchKeypressRerunsTheSearchAndJumpsToTheNewFirstHit()
     await setSearchQuery('s');
     assert.equal((await searchState()).selected, 'B_START');
     // Step: two fast keypresses end on the hit of the last keypress, not on a stale earlier hit.
-    // await executeExpression(`(() => { const input = document.getElementById('searchInput'); input.value = 'st'; input.dispatchEvent(new Event('input', { bubbles: true })); input.value = 'se'; input.dispatchEvent(new Event('input', { bubbles: true })); })()`);
-    // await waitMilliseconds(600);
     await executeAndWaitForRender(executeTwoFastKeypresses);
     assert.equal((await searchState()).selected, 'Q_SECOND');
 }

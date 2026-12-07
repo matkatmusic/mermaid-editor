@@ -1,11 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseEditorGraph } from './editorGraphParse.ts';
-// import { buildSubsetSource } from './subsetSource.ts';
-// import { buildPathSource, buildSubsetSource } from './subsetSource.ts';
-// import { buildDownstreamSource, buildOnePathSource, buildPathSource, buildSubsetSource } from './subsetSource.ts';
 import { buildPathSource, buildSubsetSource } from './subsetSource.ts';
-// import type { Edge } from '../app/dom.ts';
 import type { Edge } from './editorTypes.ts';
 
 function getSourceBlockLines(): string[] {

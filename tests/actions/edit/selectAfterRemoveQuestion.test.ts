@@ -19,13 +19,9 @@ function getOneQuestionSource(): string {
 }
 
 // Disabled: a choice cannot be removed alone.
-// test.skip('test_remove_choice_selects_the_question', async () => {
 async function assertRemoveChoiceSelectsTheQuestion() {
     await resetEditorToSource(getOneQuestionSource());
     await dispatchMouseClickOnNode('Q_CHOICE_ASK_NO');
-    // await executeButtonClick('removeChoiceBtn');
-    // await executeExpression(`document.querySelector('[data-action="remove-choice"]').click()`);
-    // await waitForEditorAction();
     await triggerInspectorAction('remove-choice');
     assert.equal(await readSelectedId(), 'Q_ASK');
 }
@@ -34,8 +30,6 @@ async function assertRemoveChoicesSelectsAndCentersTheQuestion() {
     await resetEditorToSource(getTallQuestionSource());
     await dispatchMouseClickOnNode('Q_ASK');
     await setMainViewScrollTop(0);
-    // await executeExpression(`document.querySelector('[data-action="remove-choices"]').click()`);
-    // await waitForEditorAction();
     await triggerInspectorAction('remove-choices');
     assert.equal(await readSelectedId(), 'Q_ASK');
     assert.ok(await measureVerticalOffsetFromPaneCenter('Q_ASK') < 5);

@@ -1,5 +1,4 @@
 import type { EditorGraph, EditorNode } from '../../model/editorTypes.ts';
-// import { chosenAnswers, phonePath, state } from '../../app/state.ts';
 import { getChosenAnswers, getPhonePath, getState } from '../../app/state.ts';
 import { diagramBox, nextDecisionBtn, outputBox, phoneDiagramBox, previousDecisionBtn } from '../../app/dom.ts';
 import { applyPathHighlight } from '../../views/main-diagram/renderHelpers.ts';
@@ -56,13 +55,11 @@ export function updateDecisionCounter(graph: EditorGraph) {
     const decisions = listDecisionNodes(graph);
     if (decisions.length === 0) {
         state.currentDecisionId = null;
-        // decisionCounter.textContent = '0 / 0';
         writeDecisionCounter(0, 0);
         return decisions;
     }
     selectCurrentDecisionIfMissing(decisions);
     const current = findCurrentDecisionNumber(decisions);
-    // decisionCounter.textContent = `${current} / ${decisions.length}`;
     writeDecisionCounter(current, decisions.length);
     return decisions;
 }

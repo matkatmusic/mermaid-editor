@@ -19,7 +19,6 @@ async function assertClickingAQuestionOpensADecisionBlockInspector() {
     assert.ok(placement.width > 0);
     assert.equal(placement.atDrawerEdge, true);
     // The widget now sits below #output, not at the content top.
-    // assert.equal(placement.atContentTop, true);
 }
 
 async function assertClickingABlockOpensAStaticBlockInspector() {
@@ -48,15 +47,12 @@ async function assertInspectorIsFixedWhileScrollingAndTracksTheEditorDrawer() {
     assert.equal(afterScroll.left, initial.left);
     assert.equal(afterScroll.top, initial.top);
     assert.equal(afterScroll.atDrawerEdge, true, JSON.stringify(afterScroll));
-    // assert.equal(afterScroll.atContentTop, true);
     // Step: toggling the drawer moves the inspector horizontally to its new edge.
     await executeExpression("document.getElementById('drawerToggle').click()");
     const afterDrawerToggle = await getInspectorPlacement();
     assert.notEqual(afterDrawerToggle.left, initial.left);
     // The widget's height now follows its width, because its buttons wrap.
-    // assert.equal(afterDrawerToggle.top, initial.top);
     assert.equal(afterDrawerToggle.atDrawerEdge, true);
-    // assert.equal(afterDrawerToggle.atContentTop, true);
     await resetDiagramHeightAndScroll();
 }
 
@@ -80,8 +76,6 @@ async function assertDoubleClickingANodeFocusesAndSelectsTheTextInput() {
     // Step: double-click the LetGo block node.
     await dispatchNodeDblclick("B_LetGo");
     // Step: the Text input is focused and its whole value is selected.
-    // const focus = await executeExpression(`JSON.stringify((() => {
-    // })())`).then(JSON.parse);
     const focusJson = await executeExpression<string>(`JSON.stringify((() => {
     const input = document.getElementById('nodeTextInput');
     return { focused: document.activeElement === input, start: input.selectionStart, end: input.selectionEnd, length: input.value.length };

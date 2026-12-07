@@ -23,13 +23,11 @@ function getDisplaySource() {
 async function initDisplayTest() {
     await resetEditorFixture();
     await setEditorSource(getDisplaySource());
-    // await waitMilliseconds(500);
 }
 
 async function assertDestinationListShowsQuotEntityAsAQuoteAndBrFormsAsASpace() {
     await initDisplayTest();
     await dispatchMouseClickOnNode("Q_CHOICE_ASK_YES");
-    // await waitMilliseconds(300);
     const optionTexts: string[] = JSON.parse(await executeExpression("JSON.stringify([...document.querySelectorAll('#destinationSelect option')].map((option) => option.textContent))"));
     assert.ok(optionTexts.includes('Say "hi" (B_START)'), optionTexts.join("|"));
     assert.ok(optionTexts.includes("One Two Three Four (B_MID)"), optionTexts.join("|"));
@@ -39,7 +37,6 @@ async function assertWalkBackWindowShowsQuotEntityAsAQuoteAndBrFormsAsASpace() {
     await initDisplayTest();
     // Step: B_MID has two parents, the Yes choice and the No choice, so Walk back asks which one.
     await dispatchMouseClickOnNode("B_MID");
-    // await waitMilliseconds(300);
     await executeExpression("document.getElementById('walkBackBtn').click()");
     const buttonTexts: string[] = JSON.parse(await executeExpression("JSON.stringify([...document.querySelectorAll('#walkBackChoices button')].map((button) => button.textContent))"));
     await executeExpression("document.getElementById('walkBackCancelBtn').click()");
@@ -58,11 +55,8 @@ function getPhoneViewExpression() {
 async function assertPhoneViewShowsQuotEntityAsAQuoteAndEveryBrFormAsALineBreak() {
     await resetEditorFixture();
     await setEditorSource(['flowchart TD', '  B_START["Say #quot;hi#quot;"]', '  B_MID["One<br>Two<br/>Three<br />Four"]', '  B_START --> B_MID'].join("\n"));
-    // await waitMilliseconds(500);
     // Step: a click on B_MID makes the phone show the path to it, with B_MID as the last block.
     await dispatchMouseClickOnNode("B_MID");
-    // await waitMilliseconds(500);
-    // const phone = JSON.parse(await executeExpression(`JSON.stringify((() => {
     const phone: { breaks: number; blockText: string; startText: string } = JSON.parse(await executeExpression(getPhoneViewExpression()));
     assert.equal(phone.breaks, 3);
     assert.equal(phone.blockText.split("\n").length, 4);

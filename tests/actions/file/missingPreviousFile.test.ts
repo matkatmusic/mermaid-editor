@@ -4,7 +4,6 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { registerBrowserHooks, SERVER_PORT } from "../../browserHarness.ts";
-// import { executeExpression, send, waitForExpression, waitForFunction, waitMilliseconds } from "../../cdp.ts";
 import { executeExpression, send, waitForExpression, waitForFunction } from "../../cdp.ts";
 
 // Each new page counts its open server reads, so a test can wait until the old page has none.
@@ -56,12 +55,8 @@ async function launchPageAgain(tabFile: PreviousFile | null, lastOpenedFile: Pre
         await executeExpression("sessionStorage.removeItem('tabOpenedFile')");
     // The old page's watcher reads its diagram late, and that read writes the last-opened file.
     await executeExpression("state.watcher?.close()");
-    // await waitMilliseconds(300);
     await waitForExpression("window.openReadCount === 0");
     writeFileSync(getLastOpenedFilePath(), JSON.stringify(lastOpenedFile));
-    // await send("Page.reload");
-    // await waitMilliseconds(300);
-    // await waitForFunction("loadDiagram");
     await loadPageAgain();
 }
 
@@ -89,7 +84,6 @@ async function assertPageShowsOpenAFile() {
     // Step: the message is in the center of the main diagram area.
     await assertOpenFileMessageIsCentered();
     // // Step: the diagram menu lists the diagrams, so the user can pick one.
-    // await waitForExpression("document.getElementById('diagramSelect').options.length > 1");
 }
 
 async function assertNewTabShowsOpenAFileWhenLastOpenedFileIsDeleted() {
@@ -128,7 +122,6 @@ async function assertLoadingADiagramRemovesOpenAFile() {
 }
 
 function registerMissingPreviousFileTests() {
-    // registerBrowserHooks(import.meta.url);
     registerBrowserHooks(import.meta.url, launchPageThatCountsItsReads);
     test("test_a_new_tab_shows_open_a_file_when_the_last_opened_file_is_deleted", assertNewTabShowsOpenAFileWhenLastOpenedFileIsDeleted);
     test("test_a_new_tab_shows_open_a_file_when_the_last_opened_diagram_is_deleted", assertNewTabShowsOpenAFileWhenLastOpenedDiagramIsDeleted);

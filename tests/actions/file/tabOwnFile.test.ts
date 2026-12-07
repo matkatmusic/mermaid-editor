@@ -39,22 +39,18 @@ async function createTwoFilesTheServerMayUse(): Promise<TwoFiles> {
 async function openEachFileInItsOwnTab(files: TwoFiles, tabB: SecondPage) {
     await executeExpression(getShowOpenedFileExpression(files.file1));
     await tabB.evaluate(getShowOpenedFileExpression(files.file2));
-    // await waitMilliseconds(1000);
     await waitForWatchersOfBothTabs(tabB);
 }
 
 async function assertEachTabShowsItsOwnFile(files: TwoFiles, tabB: SecondPage) {
     assert.match(await executeExpression("codeBox.value"), /B_FILE_ONE/);
-    // assert.equal(await executeExpression("document.getElementById('status').textContent"), files.file1);
     assert.equal(await executeExpression("document.getElementById('currentFileName').title"), files.file1);
     assert.match(await tabB.evaluate("codeBox.value"), /B_FILE_TWO/);
-    // assert.equal(await tabB.evaluate("document.getElementById('status').textContent"), files.file2);
     assert.equal(await tabB.evaluate("document.getElementById('currentFileName').title"), files.file2);
 }
 
 async function assertEditSavedInTabAWritesOnlyFile1(files: TwoFiles) {
     await executeExpression("codeBox.value += '\\n  B_EDIT_IN_A[\"edit\"]'; document.getElementById('saveBtn').click()");
-    // await waitMilliseconds(800);
     await waitForExpression(`document.getElementById('status').textContent === ${JSON.stringify('Saved ' + files.file1)}`);
     assert.match(readFileSync(files.file1, "utf8"), /B_EDIT_IN_A/);
     assert.doesNotMatch(readFileSync(files.file2, "utf8"), /B_EDIT_IN_A/);
@@ -62,7 +58,6 @@ async function assertEditSavedInTabAWritesOnlyFile1(files: TwoFiles) {
 
 async function assertChangeOfFile2OnDiskReachesTabBOnly(files: TwoFiles, tabB: SecondPage) {
     writeFileSync(files.file2, 'flowchart TD\n  B_FILE_TWO_CHANGED["changed on disk"]\n');
-    // await waitMilliseconds(1000);
     // the negative assert on tab A stays after it
     await waitForExpression("codeBox.value.includes('B_FILE_TWO_CHANGED')", 5000, tabB.evaluate);
     assert.match(await tabB.evaluate("codeBox.value"), /B_FILE_TWO_CHANGED/);
@@ -94,12 +89,10 @@ async function assertEachTabKeepsShowsAndSavesItsOwnOpenedFile() {
 async function openOneFileInBothTabs(file: string, tabB: SecondPage) {
     await executeExpression(getShowOpenedFileExpression(file));
     await tabB.evaluate(getShowOpenedFileExpression(file));
-    // await waitMilliseconds(1000);
     await waitForWatchersOfBothTabs(tabB);
 }
 
 async function waitForNewTextInBothTabs(tabB: SecondPage) {
-    // await waitMilliseconds(1000);
     await waitForExpression("codeBox.value.includes('B_SHARED_AFTER')");
     await waitForExpression("codeBox.value.includes('B_SHARED_AFTER')", 5000, tabB.evaluate);
 }

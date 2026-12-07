@@ -40,7 +40,6 @@ async function loadZoomWithFakePage(fakePage: FakeZoomPage) {
         return state;
     }
     function createFakeStateModule() {
-        // return { state };
         return { getState };
     }
     installZoomMocks(fakePage);

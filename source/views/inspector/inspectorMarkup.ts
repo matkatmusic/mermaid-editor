@@ -3,7 +3,6 @@ import { getInspectorMultiNodeStyle } from './inspectorMultiNodeStyle.ts';
 import { InspectorBodyMarkup } from './inspectorBodyMarkup.ts';
 import { InspectorRetiredTemplateMarkup } from './inspectorRetiredTemplateMarkup.ts';
 
-// export { inspectorMarkup, inspectorRetiredTemplateMarkup };
 
 export function getInspectorStyle(): string {
     return `${getInspectorSingleNodeStyle()}\n${getInspectorMultiNodeStyle()}`;

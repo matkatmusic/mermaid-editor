@@ -2,7 +2,6 @@ import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { registerBrowserHooks } from '../../browserHarness.ts';
 import { openEditorDrawer } from '../../editorHelpers.ts';
-// import { PATH_VIEW_SOURCE, dispatchMouseClickAndWaitForRender, readErrorLog, readShownNodeIds } from '../../path-view-helpers.ts';
 import { FilteredRouteViewChoice, selectFilteredRouteView, dispatchMouseClickAndWaitForRender } from '../../filteredRouteViewHelpers.ts';
 import { getAllNodeIds, getNoNodeIds, assertShown, assertViewIsOff, dispatchMouseClickOnFilterNode, isDisabled, readJson, readTogglePressed, loadFullDiagramAndSelectDownstreamView } from './filteredRouteViewDownstreamHelpers.ts';
 
@@ -67,7 +66,6 @@ async function assertResetButtonClearsTheHistory() {
 async function assertDownstreamToggleOffRestoresTheFullDiagram() {
     await loadFullDiagramAndSelectDownstreamView();
     await dispatchMouseClickOnFilterNode('B_YES');
-    // await dispatchMouseClickAndWaitForRender('#downstreamViewBtn');
     await selectFilteredRouteView(FilteredRouteViewChoice.All);
     await assertShown(getAllNodeIds());
     await assertViewIsOff();

@@ -1,7 +1,6 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../../browserHarness.ts";
-// import { executeExpression, waitMilliseconds } from "../../cdp.ts";
 import { openEditorDrawer } from "../../editorHelpers.ts";
 import { dispatchMouseClickOnNode, KeyName, Modifier, dispatchKeyPress } from "../../realInput.ts";
 import { resetEditorToThreeBlocks, getBadgeState } from "./multiSelectBadgeState.ts";

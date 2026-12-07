@@ -1,7 +1,6 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { registerBrowserHooks, SERVER_PORT } from "../../browserHarness.ts";
-// import { executeExpression, waitForRender, waitMilliseconds } from "../../cdp.ts";
 import { executeExpression, waitForExpression, waitForRender } from "../../cdp.ts";
 
 function getDiagramsUrl(): string {
@@ -71,7 +70,6 @@ async function assertWritePathWithNoAnswerWritesTheShownBlocks() {
     await executeResetClick();
     assert.equal(await executeExpression("document.querySelector('#phoneTopBar [data-write-path]').disabled"), false);
     await executeExpression("document.querySelector('#phoneTopBar [data-write-path]').click()");
-    // await waitMilliseconds(500);
     await waitForExpression(`document.getElementById('status').textContent === 'Wrote accountability-path-2.mmd'`);
     // Step: the third write in this file's server folder is path 2, with no decisions.
     const pathSource = await readDiagramSource("accountability-path-2.mmd");

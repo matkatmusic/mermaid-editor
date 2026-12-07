@@ -5,15 +5,6 @@ import { executeExpression, waitForExpression } from "../../cdp.ts";
 import { openEditorDrawer } from "../../editorHelpers.ts";
 import { getOneStartNodeText, getStartPrompt, getTwoStartNodesText, dispatchPhoneNodeClick, listPhoneNodeIds, openDiagramText, readPhoneText } from "./phoneClickPathHelpers.ts";
 
-// test("test_phone_shows_start_prompt_when_the_diagram_has_two_start_nodes_and_nothing_was_clicked", async () => {
-//   // Scenario: two start nodes and no phone path; the phone shows the greyed top bar and the prompt, with no nodes.
-//   await openDiagramText(TWO_START_NODES);
-//   // The screen now also holds the greyed top bar.
-//   // assert.equal(await readPhoneText(), START_PROMPT);
-//   assert.equal(await executeExpression("document.getElementById('phoneStartPrompt').textContent"), START_PROMPT);
-//   assert.equal(await executeExpression("document.querySelectorAll('#phoneTopBar button:disabled').length"), 3);
-//   assert.deepEqual(await listPhoneNodeIds(), []);
-// });
 
 async function test_assertFileOpenShowsFirstStartNodeAndNoPrompt(): Promise<void> {
     // Scenario: the file saves the first start node as its selected block; the load starts the phone walk there.
@@ -51,7 +42,6 @@ async function test_assertResetIsEnabledAfterStartBlockChosenAndBringsBackStartP
     await dispatchPhoneNodeClick("B_LAUNCH");
     assert.equal(await executeExpression("document.querySelector('#phoneTopBar [data-reset-decisions]').disabled"), false);
     await executeExpression("document.querySelector('#phoneTopBar [data-reset-decisions]').click()");
-    // await waitMilliseconds(800);
     await waitForExpression("document.getElementById('phoneStartPrompt') !== null");
     assert.equal(await executeExpression("document.getElementById('phoneStartPrompt').textContent"), getStartPrompt());
     assert.equal(await executeExpression("document.querySelector('#phoneTopBar [data-reset-decisions]').disabled"), true);

@@ -3,7 +3,6 @@ import { getIdPattern } from './editorSubgraphLine.ts';
 import { getClassLinePattern } from './classLines.ts';
 import { findSubgraph } from './subgraph.ts';
 
-// const INVISIBLE_LINK_LINE_RE = /^\s*[A-Za-z0-9_]+\s*~~~/;
 // A leading "<", or a leading "x" or "o" after a space, is part of the link.
 function getLinkHeadPattern(): string {
     return '(?:<|(?<=\\s)[xo](?=[-=.]))?';
@@ -93,24 +92,9 @@ export function buildSubgraphRenamedSource(graph: EditorGraph, oldId: string, ne
     lines[subgraph.lineIndex] = lines[subgraph.lineIndex].replace(subgraphKeywordRegex, keywordPrefixer);
     // // An arrow end is at the start of its line or after an arrow.
     // // const arrowEnd = new RegExp(`(^\\s*|-->\\s*)${oldId}(?![A-Za-z0-9_])`, 'g');
-    // const arrowEnd = new RegExp(`(^\\s*|(?:-->|~~~)\\s*)${oldId}(?![A-Za-z0-9_])`, 'g');
-    // const arrowLineIndexes = new Set<number>();
-    // // The graph does not hold invisible links (~~~), so their lines are found here.
-    // for (const [lineIndex, line] of lines.entries()) {
-    //     if (INVISIBLE_LINK_LINE_RE.test(line))
-    //         arrowLineIndexes.add(lineIndex);
-    // }
-    // for (const edge of graph.allEdges) {
-    //     if (edge.from === oldId)
-    //         arrowLineIndexes.add(edge.lineIndex);
-    //     if (edge.to === oldId)
-    //         arrowLineIndexes.add(edge.lineIndex);
-    // }
-    // for (const lineIndex of arrowLineIndexes)
     //     lines[lineIndex] = lines[lineIndex].replace(arrowEnd, (_, before) => before + newId);
     for (const [lineIndex, line] of lines.entries())
         lines[lineIndex] = buildLineWithRenamedLinkEnds(line, oldId, newId);
-    // const styleTarget = new RegExp(`^(\\s*style\\s+)${oldId}(?![A-Za-z0-9_])`);
     const styleTarget = new RegExp(`^(\\s*style\\s+)${oldId}(?![A-Za-z0-9_-])`);
     for (const [lineIndex, line] of lines.entries())
         lines[lineIndex] = line.replace(styleTarget, keywordPrefixer);

@@ -28,7 +28,6 @@ export function createFakeDomModule() {
 }
 
 export function createFakeStateModule() {
-    // return { state: { filteredRouteView: null } };
     const fakeState = { filteredRouteView: null };
     function getFakeState() {
         return fakeState;

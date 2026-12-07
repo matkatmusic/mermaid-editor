@@ -32,7 +32,6 @@ async function assertOneUndoTakesAMergeBack() {
 async function assertTwoFastPushesOfTheMergeButtonAreOneStep() {
     await loadLinesAndSelectNodes(getDetached(),"B_A", "B_B", "B_C");
     const lengthBefore = await readHistoryLength();
-    // await executeExpression("multiMergeBtn.click(); multiMergeBtn.click(); editorActionPromise");
     await openActionMenuOnSelection();
     await executeExpression("(() => { const item = document.querySelector('#viewportMenu button[data-menu-action=\"merge-node\"]'); item.click(); item.click(); })(); editorActionPromise");
     assert.deepEqual(await readBodyLines(), getChain());
@@ -42,8 +41,6 @@ async function assertTwoFastPushesOfTheMergeButtonAreOneStep() {
 async function assertMergeItemIsHidden(lines: readonly string[], ids: readonly string[], refusal: string) {
     const [firstId, ...moreIds] = ids;
     await loadLinesAndSelectNodes([...lines], firstId, ...moreIds);
-    // assert.deepEqual(await readButton("multiMergeBtn"), [true, true, refusal]);
-    // assert.equal((await readButton("multiMergeBtn"))[0], false, refusal);
     assert.equal(await isActionMenuItemShown("merge-node"), false, refusal);
 }
 
@@ -68,10 +65,6 @@ function registerMergeUndoAndDoublePushTests() {
     test("test_two_fast_pushes_of_the_merge_button_are_one_step", assertTwoFastPushesOfTheMergeButtonAreOneStep);
 
     // Disabled: the menu items have no tooltip (task 188).
-    // test("test_the_merge_button_tells_which_node_goes_into_the_middle", async () => {
-    //     await loadLinesAndSelectNodes(getDetached(),"B_A", "B_B", "B_C");
-    //     assert.deepEqual(await readButton("multiMergeBtn"), [true, false, "Merge: put B_B between B_A and B_C"]);
-    // });
 }
 
 function registerMergeItemHiddenTests() {
@@ -83,16 +76,10 @@ function registerMergeItemHiddenTests() {
         ["two_nodes_that_have_parents", [...getNodes(), '  B_Q["Q"]', "  B_P --> B_A", "  B_Q --> B_B", "  B_A --> B_C", "  B_B --> B_C"], ["B_A", "B_B", "B_C"], "Merge needs a node without a parent: B_A and B_B both have one"],
         ["a_choice", [...getNodes(), '  Q_CHOICE_A_YES["Yes"]', "  Q_CHOICE_A_YES --> B_C", "  B_B --> B_C"], ["Q_CHOICE_A_YES", "B_B", "B_C"], "Merge does not work with a choice"],
     ] as const) {
-        // test(`test_the_merge_button_is_off_for_${name}`, async () => {
         test(`test_the_merge_item_is_hidden_for_${name}`, assertMergeItemIsHidden.bind(null, lines, ids, refusal));
     }
 
     // Disabled: the panel has no action buttons (task 188).
-    // test("test_every_multiple_node_button_lies_inside_the_inspector", async () => {
-    //     await loadLinesAndSelectNodes(getChain(),"B_A", "B_B");
-    //     const outsideIds = await executeExpression<string[]>("(() => { const panel = nodeInspector.getBoundingClientRect(); return [...document.querySelectorAll('#multiNodeButtons button')].filter((button) => button.checkVisibility()).filter((button) => { const box = button.getBoundingClientRect(); return box.bottom > panel.bottom || box.right > panel.right; }).map((button) => button.id || button.dataset.action); })()");
-    //     assert.deepEqual(outsideIds, []);
-    // });
 }
 
 function registerMultiNodeMergeTests() {

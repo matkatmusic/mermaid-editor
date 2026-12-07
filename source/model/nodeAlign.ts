@@ -15,12 +15,6 @@ export function parseAlignLine(line: string): NodeAlign | null {
 }
 
 export function getNodeAlign(lines: string[], id: string): NodeAlign {
-    // for (const line of lines) {
-    //     const align = parseAlignLine(line);
-    //     if (align?.id === id)
-    //         return align;
-    // }
-    // return { id, justification: 'center', alignment: 'center' };
     const props = getNodeProps(lines, id);
     return { id, justification: props.justification ?? getDefaultJustification(lines, id), alignment: props.alignment ?? 'center' };
 }
@@ -41,30 +35,13 @@ export function getDefaultJustification(lines: string[], id: string): Justificat
     return 'center';
 }
 
-// export function buildAlignLine(id: string, justification: Justification, alignment: Alignment) {
-//     return `${ALIGN_PREFIX} ${id} ${justification} ${alignment}`;
-// }
 
 export function buildSourceWithoutNodeAlign(source: string, id: string) {
-    // const keptLines: string[] = [];
-    // for (const line of source.split('\n')) {
-    //     const align = parseAlignLine(line);
-    //     const isOldLineOfNode = align?.id === id;
-    //     if (!isOldLineOfNode)
-    //         keptLines.push(line);
-    // }
-    // return keptLines.join('\n');
     return buildSourceWithNodeProps(source, id, { alignment: undefined, justification: undefined });
 }
 
 // Sets a node's text alignment; centre and centre is the default, so it has no fields.
 export function buildSourceWithNodeAlign(source: string, id: string, justification: Justification, alignment: Alignment) {
-    // const sourceWithoutOldLine = buildSourceWithoutNodeAlign(source, id);
-    // const isDefault = justification === 'center' && alignment === 'center';
-    // if (isDefault)
-    //     return sourceWithoutOldLine;
-    // const body = sourceWithoutOldLine.replace(/\s+$/, '');
-    // return `${body}\n${buildAlignLine(id, justification, alignment)}`;
     // A code fence block writes each value only when it differs from what the block shows without it.
     const isCodeFenceBlock = getDefaultJustification(source.split('\n'), id) === 'left';
     if (isCodeFenceBlock) {

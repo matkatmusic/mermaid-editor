@@ -1,5 +1,4 @@
 import { codeBox, nodeNameInput } from '../../app/dom.ts';
-// import { state } from '../../app/state.ts';
 import { getState } from '../../app/state.ts';
 import { applyEditorSource, appendEditorAction } from './editorActions.ts';
 import { getEditorGraph } from '../../model/editorGraph.ts';
@@ -31,16 +30,10 @@ export function blockMoveWhileNodeNameIsInvalid() {
     const isNameBoxInvalid = isNodeNameBoxInvalid();
     if (!isNameBoxInvalid)
         return false;
-    // inspectorNotice.textContent = 'Fix the bad Node Name first.';
-    // inspectorNotice.hidden = false;
-    // clearTimeout(hideNoticeTimer);
-    // hideNoticeTimer = setTimeout(hideInspectorNotice, 4000);
     renderInspectorNotice('Fix the bad Node Name first.');
     return true;
 }
 
-// export function commitNodeName(oldId = state.selectedEditorNodeId, name = nodeNameInput.value) {
-// export function renameNodeOrSubgraphToTypedName(oldId = state.selectedEditorNodeId ?? state.selectedSubgraphId, name = nodeNameInput.value) {
 export function renameNodeOrSubgraphToTypedName(oldId = getState().selectedEditorNodeId ?? getState().selectedSubgraphId, name = nodeNameInput.value) {
     if (!oldId)
         return;

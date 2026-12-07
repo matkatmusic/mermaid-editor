@@ -26,7 +26,6 @@ function createFakeDomModuleFactory(calls: string[], drawerClosed: boolean) {
 
 function createFakeStateModuleFactory(options: { selectedNodeId?: string; selectedSubgraphId?: string }) {
     return function createFakeStateModule() {
-        // return { state: { selectedEditorNodeId: options.selectedNodeId ?? null, selectedSubgraphId: options.selectedSubgraphId ?? null } };
         const state = { selectedEditorNodeId: options.selectedNodeId ?? null, selectedSubgraphId: options.selectedSubgraphId ?? null };
         return { getState: () => state };
     };

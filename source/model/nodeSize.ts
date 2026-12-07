@@ -73,10 +73,6 @@ function buildUnsizedLabelLine(declaration: RegExpMatchArray, labelMargin: strin
     const [, indent, id, open, label, close] = declaration;
     // Without a size line the label is as big as its text; only its line justification shows.
     let style = `margin:${labelMargin}`;
-    // if (align) {
-    //     if (align.justification !== 'center')
-    //         style += `;text-align:${align.justification}`;
-    // }
     if (justification !== 'center')
         style += `;text-align:${justification}`;
     return `${indent}${id}${open}"<div style='${style}'>${label}</div>"${close}`;
@@ -93,7 +89,6 @@ function getWrapperSize(size: NodeSize, isHexagon: boolean) {
 function buildSizedLabelLine(declaration: RegExpMatchArray, size: NodeSize, align: NodeAlign | undefined, labelMargin: string, justification: Justification) {
     const [, indent, id, open, label, close] = declaration;
     const wrapperSize = getWrapperSize(size, open === '{{');
-    // const justification = align?.justification ?? 'center';
     const alignment = align?.alignment ?? 'center';
     const style = `display:flex;align-items:${getFlexAlignItems()[alignment]};justify-content:${getFlexJustifyContent()[justification]};width:max(${wrapperSize.width}px,25ch);min-height:max(${wrapperSize.height}px,2lh);white-space:normal;margin:${labelMargin}`;
     const labelOpen = justification === 'center' ? '<div>' : `<div style='text-align:${justification}'>`;
@@ -103,7 +98,6 @@ function buildSizedLabelLine(declaration: RegExpMatchArray, size: NodeSize, alig
 function buildWrappedLine(line: string, layoutProps: NodeLayoutProps) {
     const declaration = line.match(getDeclarationPattern());
     if (!declaration) {
-        // wrappedLines.push(line);
         return buildDiamondLineKeepingSpaces(line);
     }
     const [, , id, open, label] = declaration;
@@ -118,8 +112,6 @@ function buildWrappedLine(line: string, layoutProps: NodeLayoutProps) {
 // Only the render path uses this text. Each size wrapper is at least 25 "0" characters wide and 2 rows high.
 export function buildSourceWithSizeWrappers(source: string) {
     const lines = source.split('\n');
-    // if (sizes.size === 0 && aligns.size === 0)
-    //     return source;
     const layoutProps = collectNodeLayoutProps(lines);
     const wrappedLines: string[] = [];
     for (const line of lines)

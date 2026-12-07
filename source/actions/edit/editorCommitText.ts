@@ -1,5 +1,4 @@
 import { applyEditorSource, appendEditorAction, selectEditorNode } from './editorActions.ts';
-// import { state } from '../../app/state.ts';
 import { getState } from '../../app/state.ts';
 import { replaceDeclarationInLine } from '../../model/sourceEditIds.ts';
 import { encodeLabelLineBreaks, encodeLabelQuotes } from '../../model/editorLabelText.ts';
@@ -19,9 +18,6 @@ async function applySubgraphTitle(graph: EditorGraph, id: string, text: string) 
     await applyEditorSource(buildSubgraphTitledSource(graph.lines, subgraph, label));
 }
 
-// export function updateNodeText(id = state.selectedEditorNodeId, text = nodeTextInput.value.trim()) {
-// export function updateNodeText(id = state.selectedEditorNodeId ?? state.selectedSubgraphId, text = nodeTextInput.value.trim()) {
-// export function updateNodeText(id = state.selectedEditorNodeId ?? state.selectedSubgraphId, text = nodeTextInput.value) {
 export function updateNodeText(id = getState().selectedEditorNodeId ?? getState().selectedSubgraphId, text = nodeTextInput.value) {
     const state = getState();
     if (!id)
@@ -49,8 +45,6 @@ function selectNodeAfterTextUpdate(id: string, advance: { choiceId: string } | n
 async function applyNodeTextUpdate(id: string, text: string, advance: { choiceId: string } | null, focusDestination: boolean) {
     const graph = getEditorGraph();
     const node = graph.nodes.get(id);
-    // if (!node)
-    //   return;
     if (!node) {
         await applySubgraphTitle(graph, id, text);
         return;

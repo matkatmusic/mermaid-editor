@@ -1,7 +1,6 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../browserHarness.ts";
-// import { executeExpression, waitMilliseconds } from "../cdp.ts";
 import { executeExpression } from "../cdp.ts";
 import { openEditorDrawer, resetEditorFixture, setEditorSource } from "../editorHelpers.ts";
 
@@ -35,7 +34,6 @@ function createFixtureSource(): string {
 async function loadFixture() {
     await resetEditorFixture();
     await setEditorSource(createFixtureSource());
-    // await waitMilliseconds(500);
 }
 
 function getCollectTextRectsScript(): string {
@@ -65,7 +63,6 @@ function getMainDiagramScript(): string {
 }
 
 async function measureMainDiagram(): Promise<MainDiagramMeasurement> {
-    // const measured = JSON.parse(await executeExpression(`JSON.stringify((() => {
     return JSON.parse(await executeExpression<string>(getMainDiagramScript()));
 }
 

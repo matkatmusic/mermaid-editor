@@ -7,7 +7,6 @@ import { dispatchNodeClick, openEditorDrawer } from "../../editorHelpers.ts";
 function getArrowDiagramName() {
     return "subgraph-arrows.mmd";
 }
-// const ARROW_DIAGRAM = `flowchart TD
 //   B_Start["Start"]
 //   subgraph group [The group]
 //     B_One["One"]

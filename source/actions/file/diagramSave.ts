@@ -1,8 +1,6 @@
 import { codeBox } from '../../app/dom.ts';
 import { isCommandKeyHeld } from '../../model/keyNames.ts';
-// import { state } from '../../app/state.ts';
 import { getState } from '../../app/state.ts';
-// import { loadList, resetEditorHistory, setStatus } from '../../views/header-bar/diagramIo.ts';
 import { loadList, setStatus } from '../../views/header-bar/diagramIo.ts';
 import { addSubgraphPrefixesToSaveText } from '../edit/editorSubgraphRename.ts';
 import { addPendingSave, removePendingSave,setLastSavedDiagramText } from './diagramSaveState.ts';
@@ -54,7 +52,6 @@ async function saveToLoadedPath(): Promise<boolean> {
         return false;
     const devicePrefix = await writeTextToLoadedPath();
     setLastSavedDiagramText(codeBox.value);
-    // setStatus('Saved ' + state.loadedPath);
     setStatus('Saved ' + devicePrefix + state.loadedPath);
     return true;
 }
@@ -86,15 +83,6 @@ function updateWatcherAfterSave(name: string) {
     }
 }
 
-// let name = state.currentName;
-// if (!name) {
-//   name = prompt('Name this diagram (letters, numbers, - and _ only):');
-//   if (!name)
-//     return;
-//   const hasMmdExtension = name.endsWith('.mmd');
-//   if (!hasMmdExtension)
-//     name += '.mmd';
-// }
 async function saveToCurrentName() {
     const state = getState();
     const name = state.currentName!;
@@ -130,7 +118,6 @@ export async function saveDiagram() {
 }
 
 function saveOnCmdS(event: KeyboardEvent) {
-    // if (!event.metaKey)
     const isCommandHeld = isCommandKeyHeld(event);
     if (!isCommandHeld)
         return;

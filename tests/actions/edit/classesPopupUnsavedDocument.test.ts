@@ -25,7 +25,6 @@ async function waitForClassAction() {
 }
 
 async function listPopupClassNames(): Promise<string[]> {
-    // return JSON.parse(await executeExpression("JSON.stringify([...document.querySelectorAll('#classesList .classes-row')].map(row => row.dataset.className))"));
     return JSON.parse(await executeExpression<string>("JSON.stringify([...document.querySelectorAll('#classesList .classes-row')].map(row => row.dataset.className))")) as string[];
 }
 
@@ -71,7 +70,6 @@ async function setNewFillOnAlphaRowInPopup() {
 }
 
 async function readRecolorResult() {
-    // const result = JSON.parse(await executeExpression(`JSON.stringify({ ... })`));
     return JSON.parse(await executeExpression<string>(`JSON.stringify({
         oldRowStillShown: window.rowBeforeRecolor.isConnected,
         sourceHasNewFill: codeBox.value.includes('classDef alpha fill:#123456'),

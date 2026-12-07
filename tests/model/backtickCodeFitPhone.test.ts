@@ -34,7 +34,6 @@ function createFixtureSource(): string {
 async function loadFixture() {
     await resetEditorFixture();
     await setEditorSource(createFixtureSource());
-    // await waitMilliseconds(500);
 }
 
 function getCollectTextRectsScript(): string {
@@ -63,7 +62,6 @@ function getPhoneBlockScript(): string {
 }
 
 async function measurePhoneBlock(): Promise<PhoneBlockMeasurement> {
-    // const measured = JSON.parse(await executeExpression(`JSON.stringify((() => {
     return JSON.parse(await executeExpression<string>(getPhoneBlockScript()));
 }
 
@@ -98,7 +96,6 @@ function assertPhoneBlockTextInsideBox(measured: PhoneBlockMeasurement) {
 async function assertPhoneBlockTextSitsInsideBlock() {
     await loadFixture();
     await dispatchMouseClickOnNode("B_PUZZLE_ADD_GIT_COMMITS");
-    // await waitMilliseconds(500);
     const measured = await measurePhoneBlock();
     logPhoneBlockFit(measured);
     assert.equal(measured.codeCount, 2);

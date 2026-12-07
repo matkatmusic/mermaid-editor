@@ -59,7 +59,6 @@ async function assertDownstreamViewShowsNoPathButtons() {
     await dispatchMouseClickOnFilterNode('B_YES');
     assert.equal(await executeExpression("document.getElementById('filteredRouteViewControls').hidden"), true);
     // The view menu replaced the rule "one view disables the button of the other view".
-    // assert.equal(await isDisabled('#onePathViewBtn'), true);
 }
 
 async function assertFilterClickSelectsTheBlock() {
@@ -72,7 +71,6 @@ async function assertCommandClickSelectsTheBlockAndDoesNotFilter() {
     await loadFullDiagramAndSelectDownstreamView();
     await executeExpression('selectEditorNode(null)');
     await dispatchMouseClickOnNode('B_YES', Modifier.Meta);
-    // await waitMilliseconds(600);
     assert.deepEqual(await readJson('filteredRouteView.clickedIds'), []);
     await assertShown(getAllNodeIds());
     assert.equal(await executeExpression("document.querySelectorAll('#diagram .editor-selected').length"), 1);

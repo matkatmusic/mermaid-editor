@@ -1,7 +1,4 @@
-// import { applyEditorSource, selectEditorNode } from './editor-actions.ts';
-// import { appendEditorAction, applyEditorSource, selectEditorNode } from './editor-actions.ts';
 import { applyEditorSource, selectEditorNode } from './editorActions.ts';
-// import { addDecisionBlockMenuBtn, addStaticBlockMenuBtn } from '../../app/dom.ts';
 import { getEditorGraph } from '../../model/editorGraph.ts';
 import { setInspectorTextFocus } from '../../views/inspector/nodeInspectorFocus.ts';
 import { buildChoiceId, getNextEditorId } from '../../model/sourceEditIds.ts';
@@ -33,13 +30,3 @@ export async function addStandaloneDecisionBlock() {
 }
 
 // The menu table in viewport-menu.ts runs these two functions.
-// function addDecisionBlockFromMenu() {
-//   appendEditorAction(addStandaloneDecisionBlock);
-// }
-//
-// function addStaticBlockFromMenu() {
-//   appendEditorAction(addStandaloneStaticBlock);
-// }
-//
-// addDecisionBlockMenuBtn.addEventListener('click', addDecisionBlockFromMenu);
-// addStaticBlockMenuBtn.addEventListener('click', addStaticBlockFromMenu);

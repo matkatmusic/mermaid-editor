@@ -1,11 +1,9 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../../browserHarness.ts";
-// import { executeExpression, send, waitForRender } from "../../cdp.ts";
 import { executeExpression, send, waitForExpression, waitForRender } from "../../cdp.ts";
 import { openEditorDrawer, resetEditorFixture, setEditorSource } from "../../editorHelpers.ts";
 
-// registerBrowserHooks(import.meta.url, openEditorDrawer);
 
 function getBadLineNumber(): number {
     return 62;
@@ -13,7 +11,6 @@ function getBadLineNumber(): number {
 
 // 60 valid blocks, then a bad last line, so the bad line is far below the first screen.
 function buildSourceWithBadLastLine(): string {
-    // const declarations = Array.from({ length: 60 }, (_, index) => `  B_N${index}["N${index}"]`);
     const declarations: string[] = [];
     for (let index = 0; index < 60; index++)
         declarations.push(`  B_N${index}["N${index}"]`);
@@ -27,7 +24,6 @@ async function loadErrorLinkFixture() {
 }
 
 async function dispatchMouseClickOnLink(containerId: string) {
-    // const center = JSON.parse(await executeExpression(`JSON.stringify((() => {
     const center: { x: number; y: number } = JSON.parse(await executeExpression<string>(`JSON.stringify((() => {
     const rect = document.querySelector('#${containerId} button[data-line="${getBadLineNumber()}"]').getBoundingClientRect();
     return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
@@ -37,9 +33,7 @@ async function dispatchMouseClickOnLink(containerId: string) {
     await waitForRender();
 }
 
-// async function readSourceSelection() {
 async function readSourceSelection(): Promise<{ activeId: string; selectedText: string; lineText: string; isDrawerOpen: boolean; scrollTop: number }> {
-    // return JSON.parse(await executeExpression(`JSON.stringify({
     return JSON.parse(await executeExpression<string>(`JSON.stringify({
     activeId: document.activeElement.id,
     selectedText: codeBox.value.slice(codeBox.selectionStart, codeBox.selectionEnd),
@@ -60,7 +54,6 @@ async function assertClickingLineLinkInErrorLogFocusesSourceEditorAndSelectsThat
     await dispatchMouseClickOnLink("errorLog");
     const selection = await readSourceSelection();
     // The focused element is inside the source editor.
-    // assert.equal(selection.activeId, "code");
     assert.equal(await executeExpression("document.getElementById('code').contains(document.activeElement)"), true);
     assert.equal(selection.selectedText, selection.lineText);
 }

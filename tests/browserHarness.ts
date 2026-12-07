@@ -4,22 +4,12 @@ import assert from "node:assert/strict";
 import { cpSync, readdirSync, rmSync } from "node:fs";
 import { basename, join } from "node:path";
 import { closeCdp, closeCdpPage, openCdp, executeExpression, send, waitMilliseconds, waitForFunction, waitForExpression } from "./cdp.ts";
-// import { EDITOR_FIXTURE_NAME, editorFixtureSource } from "./fixtures.ts";
 
 // eslint-disable-next-line no-restricted-syntax -- 61 files import SERVER_PORT by name and are outside this job
 export let SERVER_PORT: number = Number(process.env.SHARED_SERVER_PORT);
-// let CDP_PORT: number;
 
-// let serverProc: ChildProcess;
-// let chromeProc: ChildProcess;
 
 // // ponytail: hash-derived port per test file name, so test files never share ports.
-// export function computeHashPort(fileName: string, base: number, range: number): number {
-//   let hash = 0;
-//   for (let i = 0; i < fileName.length; i++)
-//     hash = (hash * 31 + fileName.charCodeAt(i)) >>> 0;
-//   return base + (hash % range);
-// }
 
 // Gives every test file the same diagrams the first file saw: removes files tests created, restores files tests changed.
 function resetSharedDiagramsDir(diagramsCopyDir: string) {
@@ -66,7 +56,6 @@ async function openCdpPageAtServer(serverPort: number, cdpPort: number) {
 
 async function waitForRaiseIssueInCodeBox(): Promise<string> {
     const start = Date.now();
-    // let codeValue = await executeExpression("codeBox.value");
     let codeValue = await executeExpression<string>("codeBox.value");
     while (true) {
         const isWithinWait = Date.now() - start < 5000;
@@ -75,7 +64,6 @@ async function waitForRaiseIssueInCodeBox(): Promise<string> {
         if (!keepWaiting)
             break;
         await waitMilliseconds(100);
-        // codeValue = await executeExpression("codeBox.value");
         codeValue = await executeExpression<string>("codeBox.value");
     }
     return codeValue;
@@ -87,36 +75,19 @@ async function initSetup(fileName: string) {
     SERVER_PORT = Number(process.env.SHARED_SERVER_PORT);
     const cdpPort = Number(process.env.SHARED_CDP_PORT);
     resetSharedDiagramsDir(sharedDiagramsDir);
-    // if (sharedDiagramsDir) {
-    //   SERVER_PORT = Number(process.env.SHARED_SERVER_PORT);
-    //   CDP_PORT = Number(process.env.SHARED_CDP_PORT);
-    //   resetSharedDiagramsDir(sharedDiagramsDir);
-    // } else {
-    //   SERVER_PORT = Number(process.env.SERVER_PORT) || computeHashPort(fileName, 20000, 10000);
-    //   CDP_PORT = Number(process.env.CDP_PORT) || computeHashPort(fileName, 30000, 10000);
-    //   const session = await startServerAndChrome(SERVER_PORT, CDP_PORT);
-    //   serverProc = session.serverProc;
-    //   chromeProc = session.chromeProc;
-    // }
 
     await openCdpPageAtServer(SERVER_PORT, cdpPort);
     // Step: on a fresh page load, the default diagram is already showing.
     const codeValue = await waitForRaiseIssueInCodeBox();
-    // assert.ok(codeValue.includes("RAISE_ISSUE"));
     const lastOpenedReply = await (await fetch(`http://localhost:${SERVER_PORT}/api/last-opened`)).text();
     assert.ok(codeValue.includes("RAISE_ISSUE"), `last opened: ${lastOpenedReply.slice(0, 200)}\ncode box: ${codeValue.slice(0, 200)}`);
     await executeExpression("loadDiagram('accountability.mmd')");
-    // await waitMilliseconds(300);
 }
 
 function clearSetupFailure() {}
 
 async function closeBrowserSession(setupDone: Promise<void>) {
     await setupDone.catch(clearSetupFailure); // after() can run before before() finishes when no test matches
-    // if (serverProc) {
-    //   const restoreFixture = fetch(`http://localhost:${SERVER_PORT}/api/diagrams/${EDITOR_FIXTURE_NAME}`, { method: "PUT", body: editorFixtureSource, signal: AbortSignal.timeout(2000) });
-    //   await restoreFixture.catch(clearSetupFailure);
-    // }
     await stopPageRequests();
     closeCdp();
     if (process.env.SHARED_DIAGRAMS_DIR)

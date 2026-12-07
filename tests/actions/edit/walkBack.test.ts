@@ -34,7 +34,6 @@ async function loadWalkBackDiagram() {
     const source = getWalkBackSource();
     await fetch(`http://localhost:${SERVER_PORT}/api/diagrams/walk-back-demo.mmd`, { method: "PUT", body: source });
     await executeExpression("loadDiagram('walk-back-demo.mmd')");
-    // await waitMilliseconds(500);
 }
 
 async function assertOneParentIsSelectedWithNoModal() {

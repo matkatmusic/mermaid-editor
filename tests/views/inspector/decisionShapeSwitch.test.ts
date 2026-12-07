@@ -5,9 +5,7 @@ import { executeExpression, waitMilliseconds } from "../../cdp.ts";
 import { openEditorDrawer, resetEditorFixture, setEditorSource } from "../../editorHelpers.ts";
 import { dispatchMouseClickOnNode, Modifier } from "../../realInput.ts";
 
-// registerBrowserHooks(import.meta.url, openEditorDrawer);
 
-// const SOURCE = [
 function getFixtureNodeLines(): string[] {
     return [
         "flowchart TD",
@@ -38,9 +36,7 @@ function getFixtureSource(): string {
 async function loadFixtureAndSelect(id: string) {
     await resetEditorFixture();
     await setEditorSource(getFixtureSource());
-    // await waitMilliseconds(600);
     await dispatchMouseClickOnNode(id);
-    // await waitMilliseconds(300);
 }
 
 interface SwitchState {
@@ -49,8 +45,6 @@ interface SwitchState {
 }
 
 async function readSwitchState(): Promise<SwitchState> {
-    // return JSON.parse(await executeExpression(`JSON.stringify((() => {
-    // })())`));
     return JSON.parse(await executeExpression<string>(`JSON.stringify((() => {
         const row = document.getElementById('decisionShapeRow');
         const rect = row.getBoundingClientRect();
@@ -88,7 +82,6 @@ async function assertSwitchKnobIsOnTheHexagonSideForADoubleBraceDecision() {
 async function assertSwitchIsHiddenWhileSeveralNodesAreSelected() {
     await loadFixtureAndSelect("Q_HEX");
     await dispatchMouseClickOnNode("Q_DIAMOND", Modifier.Meta);
-    // await waitMilliseconds(300);
     assert.equal((await readSwitchState()).isShown, false);
 }
 

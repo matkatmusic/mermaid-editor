@@ -61,9 +61,6 @@ function assertGetNodeAlignReturnsCentreAndCentreWhenTheNodeHasNoLine(): void {
 
 test("test_get_node_align_returns_centre_and_centre_when_the_node_has_no_line", assertGetNodeAlignReturnsCentreAndCentreWhenTheNodeHasNoLine);
 
-// test("test_build_align_line_writes_the_format_the_parser_reads", () => {
-//   assert.equal(buildAlignLine('B_A', 'left', 'bottom'), '%% ==align==: B_A left bottom');
-// });
 
 function assertBuildSourceWithNodeAlignAddsTheLineAboveTheDeclaration(): void {
     const expected = ['flowchart TD', `  ${getALeftBottomLine()}`, '  B_A["A"]', '  B_B["B"]', '  B_A --> B_B'].join('\n');

@@ -56,7 +56,6 @@ B_COMPLETED_CREATE_AND_POPULATE_NONREPLAYED_PUZZLES["non-replayed puzzles built 
   %% ==note==: uses the #9 algorithm from "/Users/matkatmusicllc/Desktop/claude code src/RevEng/plans/engineV3-user-loops.md"
   B_COMPLETED_SCRIPT_REPLAYS_OF_PUZZLES["script event replays completed for each file"]
   B_COMPLETED_SOLVED_ALL_PUZZLES["all puzzles solved"]
-  %% ---- gap A: B_START to B_COMPLETED_FILE_RECONSTRUCTION_LIST ----
   B_START --> Q_JSONLS_GIVEN
   Q_JSONLS_GIVEN{{"Was one or more JSONL folder passed in?"}}
   Q_CHOICE_JSONLS_GIVEN_YES["Yes"]
@@ -103,7 +102,6 @@ B_COMPLETED_CREATE_AND_POPULATE_NONREPLAYED_PUZZLES["non-replayed puzzles built 
   class Q_JSONLS_GIVEN,Q_SNAPSHOTS_GIVEN,Q_GIT_FOLDER_GIVEN,Q_GIT_HASH_GIVEN,Q_NO_GIT_NO_JSONL_NO_DISK,Q_MORE_FILES_TO_CHECK_TO_INCLUDE Decision
   class B_ALL_INPUTS_KNOWN,B_USE_GIVEN_GIT_HASH,B_DERIVE_GIT_HASH,B_USE_GIVEN_GIT_FOLDER,B_DERIVE_GIT_FOLDER,B_USE_GIVEN_SNAPSHOTS,B_DERIVE_SNAPSHOTS,B_USE_GIVEN_JSONLS,B_DERIVE_JSONLS,B_NEW_4 information
   class B_COLLECT_FILE_NAMES_INTO_LIST,B_BUILD_GIT_BEACON_LAYER,B_COLLECT_SNAPSHOT_BEACONS,B_COLLECT_FULL_FILE_READS,B_COLLECT_FULL_EDITS,B_COLLECT_PARTIAL_EDITS,B_COLLECT_BASH_PARTIAL_SCRIPT_READS,B_COLLECT_SCRIPT_WRITES,B_ADVANCE_TO_NEXT_NEWEST_NON_SCRIPT_EVENT,B_MISSING_SO_EXCLUDE_FROM_PROCESSING Action
-  %% ---- gap B: B_COMPLETED_FILE_RECONSTRUCTION_LIST to B_COMPLETED_SORTING_FILES_TO_RECONSTRUCT ----
   B_ANSWER_THREE_QUESTIONS_PER_FILE["Answer 3 Yes/No questions for this file: in git? in JSONL? on disk?"]
   B_PUT_FILES_INTO_EIGHT_GROUPS["Put this file into 1 of the 8 groups, based on its 3 answers"]
   B_SORT_EACH_FILE_INTO_GROUPS["#96;for( i = 0; i < candidateFiles.size(); ++i ) { ...#96;"]
@@ -112,7 +110,6 @@ B_COMPLETED_CREATE_AND_POPULATE_NONREPLAYED_PUZZLES["non-replayed puzzles built 
   class Q_CHOICE_NO_GIT_NO_JSONL_NO_DISK_N,Q_CHOICE_MORE_FILES_TO_CHECK_TO_INCLUDE_Y Yes-path
   class Q_CHOICE_NO_GIT_NO_JSONL_NO_DISK_Y,Q_CHOICE_MORE_FILES_TO_CHECK_TO_INCLUDE_N No-path
   class B_ANSWER_THREE_QUESTIONS_PER_FILE,B_PUT_FILES_INTO_EIGHT_GROUPS,B_BUILD_GIT_BEACON_LAYER,B_COLLECT_SNAPSHOT_BEACONS,B_COLLECT_FULL_FILE_READS,B_COLLECT_FULL_EDITS,B_COLLECT_PARTIAL_EDITS,B_COLLECT_BASH_PARTIAL_SCRIPT_READS,B_COLLECT_SCRIPT_WRITES,B_ADVANCE_TO_NEXT_NEWEST_NON_SCRIPT_EVENT,B_MISSING_SO_EXCLUDE_FROM_PROCESSING Action
-  %% ---- gap C: B_COMPLETED_SORTING_FILES_TO_RECONSTRUCT to B_COMPLETED_CREATE_AND_POPULATE_NONREPLAYED_PUZZLES ----
   B_CREATE_INVERSE_PER_FILE_REPO["Create the inverse-per-file-repo of this file. The first capture is the on-disk state of this file"]
   B_COLLECT_EVENTS_OF_FILE["Collect the events of this file from git and from the JSONLs, sort by timestamp (newest first), and into layers for order-of-processing"]
   B_TAKE_NEXT_INCLUDED_FILE["Take the next included file:<br/>#96;for( file in filesToReconstruct ) { ...#96;"]
@@ -123,12 +120,10 @@ B_COMPLETED_CREATE_AND_POPULATE_NONREPLAYED_PUZZLES["non-replayed puzzles built 
   B_COLLECT_SCRIPT_WRITES --> Q_MORE_INCLUDED_FILES_WITHOUT_PUZZLE
   Q_MORE_INCLUDED_FILES_WITHOUT_PUZZLE --> Q_CHOICE_MORE_INCLUDED_FILES_WITHOUT_PUZZLE_YES --> B_TAKE_NEXT_INCLUDED_FILE
   Q_MORE_INCLUDED_FILES_WITHOUT_PUZZLE --> Q_CHOICE_MORE_INCLUDED_FILES_WITHOUT_PUZZLE_NO --> B_COMPLETED_CREATE_AND_POPULATE_NONREPLAYED_PUZZLES
-%% class B_TAKE_NEXT_INCLUDED_FILE Action
   class Q_MORE_INCLUDED_FILES_WITHOUT_PUZZLE,Q_NO_GIT_NO_JSONL_NO_DISK,Q_MORE_FILES_TO_CHECK_TO_INCLUDE Decision
   class Q_CHOICE_MORE_INCLUDED_FILES_WITHOUT_PUZZLE_YES,Q_CHOICE_NO_GIT_NO_JSONL_NO_DISK_N,Q_CHOICE_MORE_FILES_TO_CHECK_TO_INCLUDE_Y Yes-path
   class Q_CHOICE_MORE_INCLUDED_FILES_WITHOUT_PUZZLE_NO,Q_CHOICE_NO_GIT_NO_JSONL_NO_DISK_Y,Q_CHOICE_MORE_FILES_TO_CHECK_TO_INCLUDE_N No-path
   class B_CREATE_INVERSE_PER_FILE_REPO,B_COLLECT_EVENTS_OF_FILE,B_BUILD_GIT_BEACON_LAYER,B_COLLECT_SNAPSHOT_BEACONS,B_COLLECT_FULL_FILE_READS,B_COLLECT_FULL_EDITS,B_COLLECT_PARTIAL_EDITS,B_COLLECT_BASH_PARTIAL_SCRIPT_READS,B_COLLECT_SCRIPT_WRITES,B_ADVANCE_TO_NEXT_NEWEST_NON_SCRIPT_EVENT,B_MISSING_SO_EXCLUDE_FROM_PROCESSING Action
-  %% ---- gap D: B_COMPLETED_CREATE_AND_POPULATE_NONREPLAYED_PUZZLES to B_COMPLETED_NON_SCRIPT_REPLAYS_OF_PUZZLES ----
   B_TAKE_NEXT_FILE_FOR_RANGES["Take the next included file:<br/>#96;for( file in filesToReconstruct ) { ...#96;"]
   B_SPLIT_PUZZLE_INTO_RANGES["List the beacons of this file, newest first. A beacon is a puzzle node with known full bytes. A range goes from one beacon to the next older beacon<br/>#96;file.beacons = getBeacons(puzzle);#96;<br/>#96;i = 1;#96;"]
   B_TAKE_NEXT_RANGE_OF_FILE["Start the replay of this range at the bytes of the older beacon, before the oldest event<br/>#96;bytes = rangeEnd.bytes;#96;<br/>#96;eventIndex = rangeEvents.size();#96;"]
@@ -182,11 +177,9 @@ B_COMPLETED_CREATE_AND_POPULATE_NONREPLAYED_PUZZLES["non-replayed puzzles built 
   class Q_MORE_EVENTS_IN_RANGE,Q_NO_GIT_NO_JSONL_NO_DISK,Q_MORE_FILES_TO_CHECK_TO_INCLUDE Decision
   class Q_CHOICE_MORE_EVENTS_IN_RANGE_YES,Q_CHOICE_NO_GIT_NO_JSONL_NO_DISK_N,Q_CHOICE_MORE_FILES_TO_CHECK_TO_INCLUDE_Y Yes-path
   class Q_CHOICE_MORE_EVENTS_IN_RANGE_NO,Q_CHOICE_NO_GIT_NO_JSONL_NO_DISK_Y,Q_CHOICE_MORE_FILES_TO_CHECK_TO_INCLUDE_N No-path
-%% class B_TAKE_NEXT_RANGE_OF_FILE Action
   class Q_MORE_RANGES_FOR_FILE,Q_NO_GIT_NO_JSONL_NO_DISK,Q_MORE_FILES_TO_CHECK_TO_INCLUDE Decision
   class Q_CHOICE_MORE_RANGES_FOR_FILE_YES,Q_CHOICE_NO_GIT_NO_JSONL_NO_DISK_N,Q_CHOICE_MORE_FILES_TO_CHECK_TO_INCLUDE_Y Yes-path
   class Q_CHOICE_MORE_RANGES_FOR_FILE_NO,Q_CHOICE_NO_GIT_NO_JSONL_NO_DISK_Y,Q_CHOICE_MORE_FILES_TO_CHECK_TO_INCLUDE_N No-path
-  %% ---- gap E: B_COMPLETED_NON_SCRIPT_REPLAYS_OF_PUZZLES to B_COMPLETED_SCRIPT_REPLAYS_OF_PUZZLES ----
   B_PICK_NEXT_SCRIPT_RUN["Take the script runs, newest first. Pick the first one whose input files all have known bytes"]
   B_REPLAY_SCRIPT_RUN_IN_DOCKER["Replay the script run in the docker sandbox"]
   Q_SCRIPT_BYTES_EQUAL_NEWER_BEACON{{"Do the bytes that the script made, plus the edits after it, equal the bytes of the next newer beacon?"}}
@@ -202,7 +195,6 @@ B_COMPLETED_CREATE_AND_POPULATE_NONREPLAYED_PUZZLES["non-replayed puzzles built 
   class Q_CHOICE_SCRIPT_BYTES_EQUAL_NEWER_BEACON_YES,Q_CHOICE_NO_GIT_NO_JSONL_NO_DISK_N,Q_CHOICE_MORE_FILES_TO_CHECK_TO_INCLUDE_Y Yes-path
   class Q_CHOICE_SCRIPT_BYTES_EQUAL_NEWER_BEACON_NO,Q_CHOICE_NO_GIT_NO_JSONL_NO_DISK_Y,Q_CHOICE_MORE_FILES_TO_CHECK_TO_INCLUDE_N No-path
 class B_TAKE_NEXT_RANGE_OF_FILE,B_TAKE_NEXT_INCLUDED_FILE,B_SORT_EACH_FILE_INTO_GROUPS,B_BUILD_RANGE_FOR_FILE loop-start
-%% class B_TAKE_NEXT_RANGE_OF_FILE loop-start
 %% ==size==: Q_JSONLS_GIVEN 441 118
   B_COLLECT_SNAPSHOT_BEACONS["Layer 2: Collect the snapshot beacons from the JSONLs, sorted newest to oldest, insert into puzzle at correct timestamp<br/>#96;snapshotBeacons = getSnapshotBeacons(jsonls, file);#96;<br/>#96;snapshotBeacons.sort(newestToOldest);#96;<br/>#96;for( snapshotEvent in snapshotBeacons)#96;<br/>#96;puzzle.insertSorted(snapshotEvent, SortType::ByTimestamp, snapshotEvent.timestamp);#96;"]
   B_COLLECT_FULL_FILE_READS["Layer 3: collect full file reads from JSONL tool call events (including Bash() events that read a file), sorted newest to oldest, insert into puzzle at correct timestamp<br/>#96;fullFileReads = getFullFileReads(jsonls, file);#96;<br/>#96;fullFileReads.sort(newestToOldest);#96;<br/>#96;for( fullFileReadEvent in fullFileReads)#96;<br/>#96;puzzle.insertSorted(fullFileReadEvent, SortType::ByTimestamp, fullFileReadEvent.timestamp);#96;"]

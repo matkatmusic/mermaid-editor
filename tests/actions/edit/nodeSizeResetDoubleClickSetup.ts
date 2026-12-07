@@ -16,7 +16,6 @@ export function getSourceText(): string {
 export async function loadSource(extraLines: string[]) {
     await resetEditorFixture();
     await setEditorSource([getSourceText(), ...extraLines].join("\n"));
-    // await waitMilliseconds(700);
 }
 export function containsLineIncluding(lines: string[], text: string): boolean {
     for (const line of lines) {
@@ -48,9 +47,7 @@ export async function dispatchDoubleClickWithMouse(point: Point) {
         await waitMilliseconds(40);
     }
     await executeExpression("window.editorActionPromise");
-    // await waitMilliseconds(700);
 }
 export async function readSourceLines(): Promise<string[]> {
-    // return (await executeExpression("codeBox.value")).split("\n");
     return (await executeExpression<string>("codeBox.value")).split("\n");
 }

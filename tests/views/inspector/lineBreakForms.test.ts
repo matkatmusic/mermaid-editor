@@ -25,9 +25,7 @@ function createAssertNodeTextBoxShowsLineBreak(form: string, id: string, label: 
     async function assertNodeTextBoxShowsLineBreak() {
         await resetEditorFixture();
         await setEditorSource(buildSource());
-        // await waitMilliseconds(500);
         await dispatchMouseClickOnNode(id);
-        // await waitMilliseconds(300);
         assert.equal(await executeExpression("document.getElementById('nodeTextInput').value"), label.replace(form, "\n"));
     }
     return assertNodeTextBoxShowsLineBreak;
@@ -37,9 +35,7 @@ function createAssertNotesBoxShowsLineBreak(form: string, index: number, label: 
     async function assertNotesBoxShowsLineBreak() {
         await resetEditorFixture();
         await setEditorSource(buildSource());
-        // await waitMilliseconds(500);
         await dispatchMouseClickOnNode(`B_N${index}`);
-        // await waitMilliseconds(300);
         assert.equal(await executeExpression("document.getElementById('nodeNotesInput').value"), label.replace(form, "\n"));
     }
     return assertNotesBoxShowsLineBreak;
@@ -48,15 +44,11 @@ function createAssertNotesBoxShowsLineBreak(form: string, index: number, label: 
 async function assertSaveOfNodeTextWithBrSpaceSlashFormWritesBrSlash() {
     await resetEditorFixture();
     await setEditorSource(buildSource());
-    // await waitMilliseconds(500);
     await dispatchMouseClickOnNode("B_C");
-    // await waitMilliseconds(300);
     await executeExpression("(() => { const box = document.getElementById('nodeTextInput'); box.focus(); box.setSelectionRange(box.value.length, box.value.length); })()");
     await send("Input.insertText", { text: "!" });
     await dispatchKeyPress(KeyName.Enter);
     await executeExpression("window.editorActionPromise");
-    // await waitMilliseconds(500);
-    // const lines: string[] = (await executeExpression("codeBox.value")).split("\n");
     const lines: string[] = (await executeExpression<string>("codeBox.value")).split("\n");
     assert.ok(lines.includes('  B_C["Five<br/>Six!"]'), lines.join("|"));
 }
@@ -64,15 +56,11 @@ async function assertSaveOfNodeTextWithBrSpaceSlashFormWritesBrSlash() {
 async function assertSaveOfNoteWithBrFormWritesBrSlash() {
     await resetEditorFixture();
     await setEditorSource(buildSource());
-    // await waitMilliseconds(500);
     await dispatchMouseClickOnNode("B_N0");
-    // await waitMilliseconds(300);
     await executeExpression("(() => { const box = document.getElementById('nodeNotesInput'); box.focus(); box.setSelectionRange(box.value.length, box.value.length); })()");
     await send("Input.insertText", { text: "!" });
     await dispatchKeyPress(KeyName.Enter);
     await executeExpression("window.editorActionPromise");
-    // await waitMilliseconds(500);
-    // const lines: string[] = (await executeExpression("codeBox.value")).split("\n");
     const lines: string[] = (await executeExpression<string>("codeBox.value")).split("\n");
     assert.ok(lines.includes('  %% ==props==: {"blockId":"B_N0","note":"One<br/>Two!"}'), lines.join("|"));
 }

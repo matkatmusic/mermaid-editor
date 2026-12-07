@@ -8,8 +8,6 @@ import { triggerInspectorAction } from "../../inspectorHelpers.ts";
 import { fillClassEditor, openClassPickerNew } from "../../classHelpers.ts";
 
 async function getStartNodeColors() {
-    // const colors = await executeExpression(`JSON.stringify((() => {
-    //   })())`).then(JSON.parse);
     const colorsJson = await executeExpression<string>(`JSON.stringify((() => {
     const rect = document.querySelector('#diagram [id*="flowchart-B_Start-"] rect');
     return { regular: getComputedStyle(rect).fill, phone: document.querySelector('#phoneDiagram [data-node-id="B_Start"]').style.background };
@@ -56,8 +54,6 @@ async function assertClassPickerCreatesAndAssignsAClassAndRecolorsBothViews() {
 }
 
 async function getClassPickerState() {
-    // const picker = await executeExpression(`JSON.stringify({
-    //   })`).then(JSON.parse);
     const pickerJson = await executeExpression<string>(`JSON.stringify({
     label: document.getElementById('classPickerLabel').textContent,
     swatch: document.getElementById('classPickerSwatch').style.background,
@@ -69,7 +65,6 @@ async function assertClassPickerAlwaysShowsTheNodesActualClass() {
     // Scenario: this is the bug being fixed - the picker must read the node's real class, not stale state.
     await resetEditorFixture();
     await executeExpression(`loadDiagram(${JSON.stringify(getScrollFixtureName())})`);
-    // await waitMilliseconds(500);
     // Step: B_SELF_RESTATE_ISSUE is classed "action" in accountability.mmd's classDef lines.
     await dispatchNodeClick("B_SELF_RESTATE_ISSUE");
     const picker = await getClassPickerState();
@@ -98,8 +93,6 @@ async function assertAssigningAClassToANewlyInsertedDecisionColorsIt() {
 }
 
 async function getStripedNodeFills() {
-    // const stripes = await executeExpression(`JSON.stringify((() => {
-    //   })())`).then(JSON.parse);
     const stripesJson = await executeExpression<string>(`JSON.stringify((() => {
     const oneRect = document.querySelector('#diagram [id*="flowchart-B_ONE-"] rect');
     const twoRect = document.querySelector('#diagram [id*="flowchart-B_TWO-"] rect');

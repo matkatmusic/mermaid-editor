@@ -1,10 +1,8 @@
 
 import assert from 'node:assert/strict';
-// import { executeExpression, waitMilliseconds } from '../../cdp.ts';
 import { executeAndWaitForRender, executeExpression } from '../../cdp.ts';
 import { resetEditorFixture, setEditorSource } from '../../editorHelpers.ts';
 import { dispatchMouseClickOnNode } from '../../realInput.ts';
-// import { PATH_VIEW_SOURCE, dispatchMouseClickAndWaitForRender, readErrorLog, readShownNodeIds } from '../../path-view-helpers.ts';
 import { getFilteredRouteViewSource,FilteredRouteViewChoice, selectFilteredRouteView, dispatchMouseClickAndWaitForRender } from '../../filteredRouteViewHelpers.ts';
 
 function getLoopBlockLines(): string[] {
@@ -42,29 +40,23 @@ export function getLoopSource(): string {
 export async function loadFullDiagram(source: string = getFilteredRouteViewSource()) {
     await resetEditorFixture();
     await setEditorSource(source);
-    // await waitMilliseconds(500);
 }
 
 export async function enableOnePathView(source: string = getFilteredRouteViewSource()) {
     await loadFullDiagram(source);
-    // await dispatchMouseClickAndWaitForRender('#onePathViewBtn');
     await selectFilteredRouteView(FilteredRouteViewChoice.OnePath);
 }
 
 export async function enableDownstreamView() {
     await loadFullDiagram();
-    // await dispatchMouseClickAndWaitForRender('#downstreamViewBtn');
     await selectFilteredRouteView(FilteredRouteViewChoice.Downstream);
 }
 
 export async function dispatchMouseClickOnBlock(id: string) {
     await dispatchMouseClickOnNode(id);
-    // await waitMilliseconds(600);
 }
 
 export async function dispatchPhoneClick(selector: string) {
-    // await executeExpression(`document.querySelector('#phoneDiagram ${selector}').click()`);
-    // await waitMilliseconds(800);
     function executePhoneClick() {
         return executeExpression(`document.querySelector('#phoneDiagram ${selector}').click()`);
     }
@@ -83,10 +75,7 @@ export function getRevertToNoSelector(): string {
     return '[data-revert$=":Q_CHOICE_ASK_NO"]';
 }
 
-// function readJson(expression: string) {
 export function readJson<Shape>(expression: string): Promise<Shape> {
-    // return executeExpression(`JSON.stringify(${expression})`).then(JSON.parse);
-    // return executeExpression<string>(`JSON.stringify(${expression})`).then(JSON.parse);
     function parseJsonAsShape(json: string) {
         return JSON.parse(json) as Shape;
     }

@@ -5,7 +5,6 @@ import { executeExpression, waitForEditorAction, waitForRender, waitForTwoFrames
 import { executeAndWaitForRender, executeAndWaitForScrollEnd, waitForExpression } from "./cdpWaits.ts";
 import { openEditorDrawer, resetEditorFixture, setEditorSource } from "./editorHelpers.ts";
 
-// const TALL_SOURCE = ["flowchart TD", ...Array.from({ length: 40 }, (_unused, index) => `  N${index} --> N${index + 1}`)].join("\n");
 function getTallSource() {
     const lines = ["flowchart TD"];
     for (let index = 0; index <= 40; index++) {
@@ -37,7 +36,6 @@ async function assertWaitForExpressionThrowsWithTheExpressionAfterTheTimeout() {
 
 function launchNewRenderFromEditorSource() {
     // The action edits the source and starts a drawing without waiting for it.
-    // return executeExpression("codeBox.value = 'flowchart TD\\n  A[One] --> B[Two]'; render(); true");
     return executeExpression("codeBox.value = 'flowchart TD\\n  B_ONE[One]\\n  B_TWO[Two]\\n  B_ONE --> B_TWO'; render(); true");
 }
 

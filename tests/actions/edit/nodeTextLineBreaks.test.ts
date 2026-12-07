@@ -34,7 +34,6 @@ async function assertNodeTextBoxShowsBrAsALineBreakAndASecondEditDoesNotDoubleIt
     // Step: select another node, then select B_A again.
     await dispatchMouseClickOnNode("B_B");
     await dispatchMouseClickOnNode("B_A");
-    // await waitMilliseconds(300);
     assert.equal(await executeExpression("document.getElementById('nodeTextInput').value"), "One\nTwo");
     // Step: add "!" at the end and write.
     await executeExpression("(() => { const box = document.getElementById('nodeTextInput'); box.focus(); box.setSelectionRange(box.value.length, box.value.length); })()");

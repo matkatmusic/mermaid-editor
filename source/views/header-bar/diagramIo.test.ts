@@ -21,14 +21,12 @@ function createFakeDomModule() {
 }
 
 function createFakeStateModule() {
-    // return { state: { currentName: null as string | null, loadedPath: null as string | null } };
     const state = { currentName: null as string | null, loadedPath: null as string | null };
     return { getState: () => state };
 }
 
 async function loadFakesAndDiagramIo() {
     const fakeDom = await import("../../app/dom.ts") as unknown as ReturnType<typeof createFakeDomModule>;
-    // const { state: fakeState } = await import("../../app/state.ts") as unknown as ReturnType<typeof createFakeStateModule>;
     const { getState } = await import("../../app/state.ts") as unknown as ReturnType<typeof createFakeStateModule>;
     const fakeState = getState();
     const diagramIo = await import("./diagramIo.ts");

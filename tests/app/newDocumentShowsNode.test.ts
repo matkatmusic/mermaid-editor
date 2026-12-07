@@ -1,9 +1,7 @@
 import { afterEach, describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../browserHarness.ts";
-// import { executeExpression, waitMilliseconds } from "../cdp.ts";
 import { executeAndWaitForRender, executeExpression } from "../cdp.ts";
-// import { openEditorDrawer, resetEditorFixture } from "../editor-helpers.ts";
 import { openEditorDrawer, resetEditorFixture, stopTypingBurst } from "../editorHelpers.ts";
 
 function executeNewButtonClickExpression() {
@@ -12,8 +10,6 @@ function executeNewButtonClickExpression() {
 
 async function executeNewButtonClickAfterReset() {
     await resetEditorFixture();
-    // await executeExpression("document.getElementById('newBtn').click()");
-    // await waitMilliseconds(1000);
     await executeAndWaitForRender(executeNewButtonClickExpression);
 }
 
@@ -28,7 +24,6 @@ interface MeasuredBox { left: number; right: number; top: number; bottom: number
 interface MeasuredNodeAndVisibleArea { node: MeasuredBox; visible: MeasuredBox }
 
 async function measureNodeAndVisibleArea(): Promise<MeasuredNodeAndVisibleArea> {
-    // const measured = JSON.parse(await executeExpression(`JSON.stringify((() => {
     return JSON.parse(await executeExpression(`JSON.stringify((() => {
         const output = document.getElementById('output');
         const outputRect = output.getBoundingClientRect();
@@ -76,7 +71,6 @@ async function getHitNodeIdsAtEachNodeCenter(): Promise<string[]> {
 async function assertADiagramWithTwoUnconnectedNodesDrawsBothNodes() {
     await resetEditorFixture();
     await executeExpression("codeBox.value = 'flowchart TD\\n  B_ONE[One]\\n  B_TWO[Two]'; codeBox.dispatchEvent(new Event('input')); render()");
-    // await waitMilliseconds(1000);
     const hitNodeIds = await getHitNodeIdsAtEachNodeCenter();
     assert.equal(hitNodeIds.length, 2);
     for (const hitNodeId of hitNodeIds) {

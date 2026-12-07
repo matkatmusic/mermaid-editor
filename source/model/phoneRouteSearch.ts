@@ -18,7 +18,6 @@ export function findRouteIdsToNode(nodeId: string, edges: Edge[], graph: EditorG
     throw new Error(`No route leads from a start block to ${nodeId}`);
 }
 
-// function findAnswersFromRoot(root: string, questionId: string, edges: Edge[], graph: EditorGraph): string[] | undefined {
 export function findAnswersFromRoot(root: string, questionId: string, edges: Edge[], graph: EditorGraph): string[] | undefined {
     return findWalkFromRoot(root, questionId, edges, graph)?.answers;
 }
@@ -37,7 +36,6 @@ function pushChoiceSteps(queue: WalkStep[], step: WalkStep, edges: Edge[], graph
 }
 
 function findWalkFromRoot(root: string, questionId: string, edges: Edge[], graph: EditorGraph): { answers: string[]; routeIds: string[] } | undefined {
-    // const queue: { nodeId: string | undefined; answers: string[] }[] = [{ nodeId: root, answers: [] }];
     const queue: WalkStep[] = [{ nodeId: root, answers: [], routeIds: [] }];
     const visited = new Set<string>();
     for (let i = 0; i < queue.length; i++) {

@@ -1,9 +1,6 @@
 import type { EditorNode } from './editorTypes.ts';
 
 // Retired by task 87 change: both decision shapes stay valid, so nothing rewrites { } to {{ }}.
-// export function buildSourceWithHexagonDecisions(source: string) {
-//   return source.split('\n').map((line) => line.replace(/^(\s*Q_[A-Za-z0-9_]*)\{(?!\{)(.*)\}(\s*)$/, '$1{{$2}}$3')).join('\n');
-// }
 
 export function getDeclarationSuffix(node: EditorNode) {
     if (node.kind === 'question')

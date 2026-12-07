@@ -1,9 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-// import { registerBrowserHooks } from "../../browser-harness.ts";
 import { SERVER_PORT, registerBrowserHooks } from "../../browserHarness.ts";
-// import { executeExpression, waitForRender, waitMilliseconds } from "../../cdp.ts";
-// import { executeAndWaitForRender, executeExpression, waitForExpression, waitForRender, waitMilliseconds } from "../../cdp.ts";
 import { executeAndWaitForRender, executeExpression, send, waitForExpression, waitForFunction, waitForRender } from "../../cdp.ts";
 import { openEditorDrawer } from "../../editorHelpers.ts";
 
@@ -73,26 +70,20 @@ function setDarkModeOn() {
 
 async function renderPastDecisionInPhoneDiagram(): Promise<void> {
     await executeExpression("loadDiagram('accountability.mmd')");
-    // await waitMilliseconds(500);
     await executeExpression("document.getElementById('resetBtn').click()");
     await waitForRender();
     await executeExpression(`document.querySelector('#phoneDiagram [data-choose="Q_CHOICE_THEM_DONE_SPEAKING_Y"]').dispatchEvent(new MouseEvent('click', { bubbles: true }))`);
-    // await waitMilliseconds(400);
     await waitForExpression("document.querySelector('#phoneDiagram .phone-decision-past') !== null");
 }
 
 async function test_assertMaskedDecisionColorFollowsDarkMode(): Promise<void> {
     await renderPastDecisionInPhoneDiagram();
     await setDarkMode(true);
-    // await waitMilliseconds(400);
     assert.equal(await getMaskColor(), 'rgba(255, 255, 255, 0.55)');
     await setDarkMode(false);
-    // await waitMilliseconds(400);
     assert.equal(await getMaskColor(), 'rgba(0, 0, 0, 0.55)');
     await executeExpression("document.getElementById('resetBtn').click()");
     await waitForRender();
-    // await setDark(true);
-    // await waitMilliseconds(400);
     await executeAndWaitForRender(setDarkModeOn);
 }
 

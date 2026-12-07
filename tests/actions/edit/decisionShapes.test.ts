@@ -1,7 +1,6 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../../browserHarness.ts";
-// import { executeExpression, send, waitForRender, waitMilliseconds } from "../../cdp.ts";
 import { executeExpression, send } from "../../cdp.ts";
 import { openEditorDrawer } from "../../editorHelpers.ts";
 import { dispatchMouseClickOnNode, KeyName, dispatchKeyPress } from "../../realInput.ts";
@@ -9,7 +8,6 @@ import { triggerInspectorAction } from "../../inspectorHelpers.ts";
 import { loadFixture } from "./decisionShapesFixture.ts";
 
 async function readSourceLines(): Promise<string[]> {
-    // return (await executeExpression("codeBox.value")).split("\n");
     return (await executeExpression<string>("codeBox.value")).split("\n");
 }
 
@@ -19,7 +17,6 @@ async function setNodeTextAndPressEnter(id: string, text: string) {
     await send("Input.insertText", { text });
     await dispatchKeyPress(KeyName.Enter);
     await executeExpression("window.editorActionPromise");
-    // await waitMilliseconds(500);
 }
 
 async function countShapePoints(id: string): Promise<number> {
@@ -53,7 +50,6 @@ async function assertRenameKeepsEachDecisionInItsOwnShape() {
         await send("Input.insertText", { text: id.replace("Q_", "") + "2" });
         await dispatchKeyPress(KeyName.Enter);
         await executeExpression("window.editorActionPromise");
-        // await waitMilliseconds(500);
         assert.ok((await readSourceLines()).includes(expectedLine), expectedLine);
     }
 }
@@ -61,10 +57,7 @@ async function assertRenameKeepsEachDecisionInItsOwnShape() {
 async function assertNewDecisionAfterBlockIsWrittenAsHexagon() {
     await loadFixture();
     await dispatchMouseClickOnNode("B_END");
-    // await executeExpression("document.querySelector('#nodeInspectorActions [data-action=\"insert-decision-after\"]').click()");
-    // await executeExpression("window.editorActionPromise");
     await triggerInspectorAction("insert-decision-after");
-    // await waitMilliseconds(500);
     const sourceLines = await readSourceLines();
     const newDecisionLines: string[] = [];
     for (const line of sourceLines) {

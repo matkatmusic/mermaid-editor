@@ -1,7 +1,3 @@
-// import { watch } from "node:fs";
-// import { watch, type FSWatcher } from "node:fs";
-// import { renameSync, watch, type FSWatcher } from "node:fs";
-// import { renameSync, statSync } from "node:fs";
 import { statSync, type Stats } from "node:fs";
 
 type FileFacts = Stats;

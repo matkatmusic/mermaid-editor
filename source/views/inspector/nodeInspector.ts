@@ -1,15 +1,10 @@
 
-// import { INSPECTOR_TITLES } from '../../model/editor-types.ts';
-// import { CHOICE_REMOVAL_REFUSAL, INSPECTOR_TITLES } from '../../model/editor-types.ts';
 import type { EditorGraph, EditorNode } from '../../model/editorTypes.ts';
 import { getEditorGraph } from '../../model/editorGraph.ts';
-// import { decisionShapeRow, decisionShapeSwitch, nodeKindChoiceBox, nodeKindQuestionBox, nodeKindStaticBox, nodeNameInput, nodeParentLabel, destinationRow, destinationSelect, nodeAlignRow, nodeClassRow, nodeInspector, nodeInspectorActions, nodeInspectorControls, nodeInspectorDismissBtn, nodeInspectorRemovalPreview, nodeInspectorTitle, nodeNotesInput, nodeNotesRow, nodeTextInput, walkBackBtn } from '../../app/dom.ts';
 import { decisionShapeRow, nodeAlignRow, nodeInspector, nodeInspectorActions, nodeInspectorControls, nodeInspectorRemovalPreview, nodeNotesInput, nodeTextInput, walkBackBtn, nodeLevelSelect } from '../../app/dom.ts';
-// import { nodeKindRow } from '../../app/dom.ts';
 import { nodeKindRow } from '../../app/dom.ts';
 import { renderMultiNodeInspector } from './multiNodeInspector.ts';
 import { findSubgraph } from '../../model/subgraph.ts';
-// import { state } from '../../app/state.ts';
 import { getState } from '../../app/state.ts';
 import { renderNodeAlignFields, renderNodeKindFields, renderNodeNameFields, renderNodeRowVisibility } from './nodeInspectorFields.ts';
 import { clearInspectorFocus, updateNodeInspectorPosition } from './nodeInspectorFocus.ts';
@@ -45,7 +40,6 @@ function hideInspectorWithoutGraph() {
 
 function renderInspectorForGraph(graph: EditorGraph) {
     const state = getState();
-    // renderMultiNodeInspector(isMultiSelection);
     renderMultiNodeInspector(graph);
     if (state.multiSelectedNodeIds.length >= 2) {
         renderMultiSelectionInspector();
@@ -54,7 +48,6 @@ function renderInspectorForGraph(graph: EditorGraph) {
     if (state.selectedSubgraphId) {
         const subgraph = findSubgraph(graph.lines, state.selectedSubgraphId);
         if (subgraph) {
-            // renderSubgraphInspector(subgraph);
             renderSubgraphInspector(subgraph, graph);
             return;
         }
@@ -97,7 +90,6 @@ function clearInspectorWithoutNode() {
 function renderNodeActionsPanel(graph: EditorGraph, node: EditorNode, previewing: boolean) {
     nodeInspectorRemovalPreview.hidden = !previewing;
     nodeInspectorActions.hidden = previewing;
-    // walkBackBtn.hidden = previewing;
     nodeInspectorControls.hidden = previewing;
     if (previewing) {
         applyInspectorExtraHeight();

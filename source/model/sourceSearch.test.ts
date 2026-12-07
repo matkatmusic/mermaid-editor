@@ -1,11 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-// import { findNodeIdAtMatch, findShownMatchIndex, findSourceMatches } from "./sourceSearch.ts";
 import { findNodeIdAtMatch, findShownMatchIndex, findSourceMatches } from "./sourceSearch.ts";
 import { parseEditorGraph } from "./editorGraphParse.ts";
 
-// const SOURCE = 'flowchart TD\n    B_A["Start"] --> B_B["End"]';
 function getSource() {
     return 'flowchart TD\n    B_A["Start"]\n    B_B["End"]';
 }

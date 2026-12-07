@@ -1,7 +1,6 @@
 import { decodeLabelLineBreaks, decodeLabelQuotes } from './editorLabelText.ts';
 
 export function getNodeTextFieldText(label: string) {
-    // return decodeLabelLineBreaks(decodeLabelQuotes(label));
     return decodeLabelQuotes(decodeLabelLineBreaks(label));
 }
 

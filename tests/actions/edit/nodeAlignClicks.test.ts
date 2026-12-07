@@ -36,13 +36,11 @@ async function assertUndoAndRedoOfAnAlignClickRestoreTheLineAndThePressedButtons
     await dispatchMouseClickOnAlignButton("justification", "right");
     assert.deepEqual(await readAlignLines(), ['  %% ==props==: {"blockId":"B_START","alignment":"center","justification":"right"}']);
     await executeExpression("window.applyEditorUndo(); window.editorActionPromise");
-    // await waitMilliseconds(500);
     assert.deepEqual(await readAlignLines(), []);
     // An undo clears the selection, as for every other inspector edit; select the block again to read its buttons.
     await selectBlockWithMouse("B_START");
     assert.deepEqual((await readPressedButtons()).sort(), ["center", "center"]);
     await executeExpression("window.applyEditorRedo(); window.editorActionPromise");
-    // await waitMilliseconds(500);
     assert.deepEqual(await readAlignLines(), ['  %% ==props==: {"blockId":"B_START","alignment":"center","justification":"right"}']);
     await selectBlockWithMouse("B_START");
     assert.deepEqual((await readPressedButtons()).sort(), ["center", "right"]);

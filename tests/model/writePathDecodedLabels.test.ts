@@ -1,7 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { registerBrowserHooks, SERVER_PORT } from "../browserHarness.ts";
-// import { executeExpression, waitForRender, waitMilliseconds } from "../cdp.ts";
 import { executeExpression, waitForExpression, waitForRender } from "../cdp.ts";
 import { resetEditorFixture, setEditorSource } from "../editorHelpers.ts";
 
@@ -44,13 +43,10 @@ async function assertDecisionCommentLinesInAWrittenPathShowRealBackticksAndQuote
     // Scenario: labels hold #96; and #quot; in the file; the path file comment must show ` and ".
     await resetEditorFixture();
     await setEditorSource(buildSource());
-    // await waitMilliseconds(500);
     await executeExpression("document.querySelector('#phoneDiagram [data-choose=\"Q_CHOICE_A_Y\"]').dispatchEvent(new MouseEvent('click', { bubbles: true }))");
     await waitForRender();
     await executeExpression("document.querySelector('#phoneTopBar [data-write-path]').dispatchEvent(new MouseEvent('click', { bubbles: true }))");
-    // await waitMilliseconds(500);
     await waitForExpression(`document.getElementById('status').textContent.startsWith('Wrote ')`);
-    // const names: string[] = await fetch(`http://localhost:${SERVER_PORT}/api/diagrams`).then((response) => response.json());
     const names = await fetchDiagramNames();
     const pathName = findPathName(names);
     assert.ok(pathName, JSON.stringify(names));

@@ -8,7 +8,6 @@ import { getSource,executeMouseDrag, getNodeScreenBox, loadSource, dispatchMouse
 type OutlineRect = { left: number; width: number } | null;
 
 async function readOutlineRect(): Promise<OutlineRect> {
-    // const outline = JSON.parse(await executeExpression(`JSON.stringify((() => {
     return JSON.parse(await executeExpression(`JSON.stringify((() => {
         const outline = document.getElementById('nodeResizeOutline');
         if (!outline) return null;
@@ -39,7 +38,6 @@ async function assertOneDragIsOneHistoryEntryAndUndoRestoresOldSize() {
     await executeMouseDrag({ x: box.right - 2, y: middleY }, { x: box.right - 2 + 80, y: middleY });
     assert.equal(await readSizeLine("B_START"), '%% ==props==: {"blockId":"B_START","width":380,"height":100}');
     await executeExpression("window.applyEditorUndo(); window.editorActionPromise");
-    // await waitMilliseconds(500);
     assert.equal(await readSizeLine("B_START"), '%% ==props==: {"blockId":"B_START","width":300,"height":100}');
     const restored = await readNodeSize("B_START");
     assert.ok(Math.abs(restored.width - before.width) < 1.5, JSON.stringify({ before, restored }));

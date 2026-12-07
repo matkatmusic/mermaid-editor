@@ -49,7 +49,6 @@ async function assertNotesBoxShowsBrAsALineBreakAfterReselectingAndASecondEditDo
     await dispatchEnterKeyAndWaitForEditorWrite();
     await dispatchMouseClickOnNode("B_B");
     await dispatchMouseClickOnNode("B_A");
-    // await waitMilliseconds(300);
     assert.equal(await executeExpression("document.getElementById('nodeNotesInput').value"), "One\nTwo");
     await executeExpression("(() => { const box = document.getElementById('nodeNotesInput'); box.focus(); box.setSelectionRange(box.value.length, box.value.length); })()");
     await send("Input.insertText", { text: "!" });

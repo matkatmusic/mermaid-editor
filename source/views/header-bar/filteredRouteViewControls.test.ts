@@ -21,7 +21,6 @@ function installModuleMocksWithFakeValues(fakeDom: ReturnType<typeof createFakeD
         return fakeDom;
     }
     function createStateModule() {
-        // return { state: { filteredRouteView, loadedPath, functionsOnly: false } };
         const state = { filteredRouteView, loadedPath, functionsOnly: false };
         function getState() {
             return state;

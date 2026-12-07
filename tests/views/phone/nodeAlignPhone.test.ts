@@ -20,7 +20,6 @@ function getDiagramSource(): string {
 }
 
 async function executeJustificationButtonMouseClick(justification: string) {
-    // const center = JSON.parse(await executeExpression(`JSON.stringify((() => {
     const center: { x: number; y: number } = JSON.parse(await executeExpression(`JSON.stringify((() => {
         const button = document.querySelector('#nodeAlignRow button[data-justification="${justification}"]');
         button.scrollIntoView({ block: 'center', inline: 'center' });
@@ -41,7 +40,6 @@ async function assertABlockWithNoAlignLineHasCentredTextInThePhoneView() {
     // Step: three-node diagram with no align line.
     await resetEditorFixture();
     await setEditorSource(getDiagramSource());
-    // await waitMilliseconds(600);
     // Step: the block row and the question row of the phone view keep the present look: centred text.
     assert.equal(await readPhoneTextAlign("B_START"), "center");
     assert.equal(await readPhoneTextAlign("Q_A"), "center");
@@ -50,7 +48,6 @@ async function assertABlockWithNoAlignLineHasCentredTextInThePhoneView() {
 async function assertJustifyLeftAndRightMovePhoneViewTextOfABlockAndAQuestion() {
     await resetEditorFixture();
     await setEditorSource(getDiagramSource());
-    // await waitMilliseconds(600);
     // Step: select the block with the mouse and click "Justify left" with the mouse.
     await dispatchMouseClickOnNode("B_START");
     await executeJustificationButtonMouseClick("left");

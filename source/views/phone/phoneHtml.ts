@@ -1,12 +1,8 @@
 import { codeBox, phoneDiagramBox } from '../../app/dom.ts';
 import './phoneResize.ts';
-// import type { Edge } from '../../app/dom.ts';
 import type { Edge } from '../../model/editorTypes.ts';
 import type { EditorGraph } from '../../model/editorTypes.ts';
-// import { phonePath, state } from '../../app/state.ts';
 import { getPhonePath, getState } from '../../app/state.ts';
-// import { isPhoneAwaitingStartNode, isPhoneShowingHistory, type Row } from './phone-render.ts';
-// import { findRoots, isPhoneAwaitingStartNode, isPhoneShowingHistory, type Row } from '../../model/phoneRender.ts';
 import { isPhoneAwaitingStartNode, isPhoneShowingHistory } from '../../model/phoneRender.ts';
 import { buildRows } from '../../model/phoneRows.ts';
 import { refreshPhoneClassIndex } from './phoneNodeAppearance.ts';
@@ -33,8 +29,6 @@ function registerPhoneNodeNameCopy() {
 }
 
 function renderPhoneStartPrompt(edges: Edge[], graph: EditorGraph) {
-    // phoneDiagramBox.innerHTML = '<div id="phoneStartPrompt">Select a starting node to walk a path through that diagram</div>';
-    // phoneDiagramBox.innerHTML = `${buildTopBarHtml(graph, 0)}<div id="phoneStartPrompt">Select a starting node to walk a path through that diagram</div>`;
     phoneDiagramBox.innerHTML = `${buildTopBarHtml(edges, graph, 0)}<div id="phoneStartPrompt">Select a starting node to walk a path through that diagram</div>`;
 }
 
@@ -60,12 +54,9 @@ function markRecentlyClickedPhoneNode() {
 function isStartPromptShown(edges: Edge[], graph: EditorGraph) {
     const state = getState();
     const phonePath = getPhonePath();
-    // if (isPhoneShowingHistory()) {
     const isHistoryShown = isPhoneShowingHistory(state);
     if (!isHistoryShown)
         return false;
-    // if (isPhoneAwaitingStartNode(edges)) {
-    // if (isPhoneAwaitingStartNode(edges, phonePath, state.phoneStartNodeId)) {
     return isPhoneAwaitingStartNode(edges, graph, phonePath, state.phoneStartNodeId);
 }
 

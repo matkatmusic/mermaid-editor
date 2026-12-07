@@ -72,12 +72,6 @@ test("test_parse_editor_graph_reports_an_inline_declaration_on_an_edge", assertI
 test("test_parse_editor_graph_reports_a_block_that_leads_to_more_than_one_node", assertBlockLeadingToTwoNodesIsReported);
 
 // Obsolete: a note is now linked to a block by the id in the note line, not by its position.
-// test("test_parse_editor_graph_reads_the_note_lines_above_a_declaration", () => {
-//   const source = 'flowchart TD\n  %% ==note==: a\n  %% ==note==: b\n  B_A["A"]\n  %% hi\n  B_B["B"]';
-//   const { graph } = parseEditorGraph(source);
-//   assert.equal(graph.nodes.get("B_A")!.note, "a\nb");
-//   assert.equal(graph.nodes.get("B_B")!.note, "");
-// });
 
 function assertPropsLineIsReadAnywhereInTheFile() {
     const source = 'flowchart TD\n  %% ==props==: {"blockId":"B_B","note":"for b"}\n  B_A["A"]\n  B_B["B"]\n  %% ==props==: {"blockId":"B_A","width":240,"height":80,"note":"a"}';

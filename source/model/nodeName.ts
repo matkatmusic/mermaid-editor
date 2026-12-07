@@ -62,21 +62,6 @@ export function getSubgraphNamePart(id: string) {
 }
 
 // // A subgraph id needs no Q_ or B_ prefix.
-// export function checkSubgraphId(graph: EditorGraph, oldId: string, newId: string): NameCheck {
-//     const characterError = findNameCharacterError(newId);
-//     if (characterError)
-//         return { error: characterError };
-//     if (newId === oldId)
-//         return { fullId: newId };
-//     const isUsedByBlock = graph.nodes.has(newId);
-//     const isUsedBySubgraph = listSubgraphIds(graph.lines).has(newId);
-//     if (isUsedByBlock || isUsedBySubgraph)
-//         return { error: `error: ${newId} is already used` };
-//     return { fullId: newId };
-// }
-// const characterError = findNameCharacterError(name);
-// if (characterError)
-//     return { error: characterError };
 // An unchanged name gives the id that the next save gives. It can hold a "-" from the file, so it comes first.
 export function validateSubgraphId(graph: EditorGraph, oldId: string, name: string): NameCheck {
     const isNameUnchanged = name === getSubgraphNamePart(oldId);
@@ -95,17 +80,6 @@ export function validateSubgraphId(graph: EditorGraph, oldId: string, name: stri
 }
 
 export function validateNodeName(graph: EditorGraph, node: EditorNode, name: string): NameCheck {
-    // if (name === '')
-    //   return { error: 'error: node name cannot be empty' };
-    // const illegalCharacters: string[] = [];
-    // for (const character of name) {
-    //   const isLegal = /[A-Za-z0-9_]/.test(character);
-    //   const label = character === ' ' ? 'space' : character;
-    //   if (!isLegal && !illegalCharacters.includes(label))
-    //     illegalCharacters.push(label);
-    // }
-    // if (illegalCharacters.length > 0)
-    //   return { error: `error: node names cannot contain ${illegalCharacters.join(', ')}` };
     const characterError = findNameCharacterError(name);
     if (characterError)
         return { error: characterError };

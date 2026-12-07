@@ -1,17 +1,9 @@
-// import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { writeFileSync } from "node:fs";
-// import { basename, join } from "node:path";
 import { join } from "node:path";
-// import { computeHashPort, registerBrowserHooks, SERVER_PORT } from "./browser-harness.ts";
-// import { executeExpression, send, waitForFunction, waitMilliseconds } from "../../cdp.ts";
-// import { executeAndWaitForRender, executeExpression, send, waitForExpression, waitForFunction, waitMilliseconds } from "../../cdp.ts";
 import { SERVER_PORT } from "../../browserHarness.ts";
 import { executeExpression, send, waitForExpression, waitMilliseconds } from "../../cdp.ts";
 import { type PageConnection, openSocket,receivePendingSend, sendToPage, executeInPage } from "./tabOwnFileHelpersConnection.ts";
 
-// const CDP_PORT = Number(process.env.SHARED_CDP_PORT) || Number(process.env.CDP_PORT) || computeHashPort(basename(import.meta.url), 30000, 10000);
-// const CDP_PORT = Number(process.env.SHARED_CDP_PORT);
-// const SHARED_DIAGRAMS_DIR = process.env.SHARED_DIAGRAMS_DIR!;
 function getCdpPort(): number {
     return Number(process.env.SHARED_CDP_PORT);
 }
@@ -21,7 +13,6 @@ function getSharedDiagramsDir(): string {
 }
 
 export interface SecondPage {
-    // evaluate: (expression: string) => Promise<any>;
     evaluate: (expression: string) => Promise<string>;
     close: () => Promise<void>;
 }
@@ -32,7 +23,6 @@ interface PageTarget {
 }
 
 // A failed assertion must not leave a tab connection open, or the test process never exits.
-// const openedPages: SecondPage[] = [];
 class OpenedSecondPages {
     private static instance: OpenedSecondPages | undefined = undefined;
     public pages: SecondPage[] = [];
@@ -46,8 +36,6 @@ class OpenedSecondPages {
 }
 
 async function createSecondPageTarget(): Promise<PageTarget> {
-    // const target = await (await fetch(`http://localhost:${CDP_PORT}/json/new?about:blank`, { method: "PUT" })).json();
-    // const target = await (await fetch(`http://localhost:${CDP_PORT}/json/new?about:blank`, { method: "PUT" })).json() as { id: string; webSocketDebuggerUrl: string };
     // A new window, not a new tab: a new tab hides the first page, and Chrome stops the frames of a hidden page.
     const { targetId } = await send<{ targetId: string }>("Target.createTarget", { url: "about:blank", newWindow: true });
     return { id: targetId, webSocketDebuggerUrl: `ws://localhost:${getCdpPort()}/devtools/page/${targetId}` };
@@ -87,7 +75,6 @@ export async function openSecondPage(): Promise<SecondPage> {
     OpenedSecondPages.getInstance().pages.push(page);
     await initSecondPage(connection);
     await waitForLoadDiagramFunction(evaluate);
-    // await waitMilliseconds(800);
     await waitForExpression('state.watcher !== null', 5000, evaluate); // evaluate is the second page's own function
     return page;
 }
@@ -102,16 +89,11 @@ export async function refreshFirstPage() {
     // The mark is gone on the new page, so the wait cannot pass on the old page.
     await executeExpression("window.isBeforeReload = true");
     await send("Page.reload");
-    // await waitMilliseconds(300);
-    // await waitForFunction("loadDiagram");
-    // await waitMilliseconds(1000);
     await waitForExpression("!window.isBeforeReload && typeof loadDiagram === 'function' && state.watcher?.readyState === 1");
 }
 
 // The server accepts only paths from the Open dialog or the last-opened file; this seeds the second source.
 export async function setServerLastOpenedPath(path: string, runBeforeRequest: () => Promise<unknown> = async () => {}) {
-    // writeFileSync(join(SHARED_DIAGRAMS_DIR, ".last-opened.json"), JSON.stringify({ path }));
-    // await fetch(`http://localhost:${SERVER_PORT}/api/last-opened`);
     // A page's GET of a named diagram writes the same file, so seed again until the server answers with this path.
     for (let attempt = 0; attempt < 20; attempt++) {
         writeFileSync(join(getSharedDiagramsDir(), ".last-opened.json"), JSON.stringify({ path }));

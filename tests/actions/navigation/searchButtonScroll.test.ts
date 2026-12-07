@@ -1,7 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../../browserHarness.ts";
-// import { waitMilliseconds } from "../../cdp.ts";
 import { executeAndWaitForRender, waitForTwoFrames } from "../../cdp.ts";
 import { openEditorDrawer, selectEditorNode, setEditorSource, resetEditorFixture } from "../../editorHelpers.ts";
 import { dispatchClickWithMouse } from "../../filteredRouteViewHelpers.ts";
@@ -31,9 +30,6 @@ async function setUpTallSearch() {
 }
 
 async function dispatchSearchButtonClickAndSettle(selector: string) {
-    // await dispatchClickWithMouse(selector);
-    // A later drawing can undo the scroll, so look only after the newest drawing is on the page.
-    // await waitMilliseconds(1500);
     const dispatchClick = () => dispatchClickWithMouse(selector);
     await executeAndWaitForRender(dispatchClick);
     await waitForTwoFrames();

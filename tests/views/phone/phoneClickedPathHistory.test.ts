@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { registerBrowserHooks } from "../../browserHarness.ts";
-// import { executeExpression, send, waitMilliseconds } from "../../cdp.ts";
 import { executeAndWaitForRender, executeAndWaitForScrollEnd, executeExpression, send } from "../../cdp.ts";
 import { dispatchNodeClick, openEditorDrawer, resetEditorFixture } from "../../editorHelpers.ts";
 import { assertHistoryShowsClickedQuestionAndChosenAnswer, getChosenChoiceId, getClickedQuestionId, measureVisibleHistory } from "./phoneClickedPathHistoryHelpers.ts";
@@ -29,7 +28,6 @@ function getShortWindowHeight(): number {
 async function openPuzzleSolverRules() {
     await resetEditorFixture();
     await executeExpression(`renderOpenedFile('/tmp/puzzle-solver-rules.mmd', ${JSON.stringify(readPuzzleSolverRules())})`);
-    // await waitMilliseconds(1500);
 }
 
 async function dispatchClickOnClickedQuestion() {
@@ -49,21 +47,15 @@ async function executeChosenChoiceClickAndWaitForRender() {
 }
 
 async function executeChooseAfterAndWaitForScrollEnd() {
-    // await executeAndWaitForScrollEnd('#output', () => executeAndWaitForRender(() => executeExpression(`document.querySelector('#phoneDiagram button[data-choose="${getChosenChoiceId()}"]').dispatchEvent(new MouseEvent('click', { bubbles: true }))`)));
     await executeAndWaitForScrollEnd('#output', executeChosenChoiceClickAndWaitForRender);
 }
 
 async function executeQuestionClickThenChooseAfter() {
-    // await dispatchNodeClick(CLICKED_QUESTION_ID);
-    // await waitMilliseconds(1000);
     await executeAndWaitForRender(dispatchClickOnClickedQuestion);
-    // await executeExpression(`document.querySelector('#phoneDiagram button[data-choose="${CHOSEN_CHOICE_ID}"]').dispatchEvent(new MouseEvent('click', { bubbles: true }))`);
-    // await waitMilliseconds(1000);
     await executeChooseAfterAndWaitForScrollEnd();
 }
 
 async function measureChoiceGeometry(): Promise<ChoiceGeometry> {
-    // const choiceGeometry = JSON.parse(await executeExpression(`JSON.stringify((() => {
     return JSON.parse(await executeExpression<string>(`JSON.stringify((() => {
         const phone = document.getElementById('phoneOutput').getBoundingClientRect();
         const screenBottom = phone.bottom - parseFloat(getComputedStyle(document.getElementById('phoneOutput')).borderBottomWidth);
@@ -73,7 +65,6 @@ async function measureChoiceGeometry(): Promise<ChoiceGeometry> {
 }
 
 async function readPhoneHistoryIds(): Promise<string[]> {
-    // const idsAfterClick = await executeExpression("JSON.stringify([...document.querySelectorAll('#phoneHistory [data-node-id]')].map(el => el.dataset.nodeId))").then(JSON.parse);
     const idsJson = await executeExpression<string>("JSON.stringify([...document.querySelectorAll('#phoneHistory [data-node-id]')].map(el => el.dataset.nodeId))");
     return JSON.parse(idsJson) as string[];
 }
@@ -99,8 +90,6 @@ async function assertClickingADecisionWithManyBlocksKeepsChoicesInsidePhoneScree
     // Step: a short window; click a decision whose six lead-in blocks are shown above it (task 82 picture).
     await send("Emulation.setDeviceMetricsOverride", { width: 1500, height: getShortWindowHeight(), deviceScaleFactor: 1, mobile: false });
     await openPuzzleSolverRules();
-    // await dispatchNodeClick("Q_PUZZLE_ANY_EVENT_LEFT");
-    // await waitMilliseconds(1000);
     await executeAndWaitForRender(dispatchClickOnAnyEventLeftQuestion);
     const choiceGeometry = await measureChoiceGeometry();
     await send("Emulation.setDeviceMetricsOverride", { width: 1500, height: getNormalWindowHeight(), deviceScaleFactor: 1, mobile: false });

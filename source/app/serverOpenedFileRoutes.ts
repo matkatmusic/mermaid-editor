@@ -1,4 +1,3 @@
-// import { LAST_OPENED_FILE } from "./serverPaths.ts";
 import { getLastOpenedFile } from "./serverPaths.ts";
 import { writeFileByRename } from "./serverSave.ts";
 import { getDeviceHeaders, readMountTable } from "./networkDevice.ts";
@@ -6,10 +5,6 @@ import { createOpenedFileChangeStream } from "./serverOpenedFileWatch.ts";
 
 type RouteHandler = (req: Request, url: URL) => Promise<Response>;
 
-// let openedFilePath = null; // one path for every tab: a second tab's Open File redirected the first tab's saves
-// Paths the server itself got from the native Open File dialog or the last-opened file. A page may only name a path in this set.
-// const allowedOpenedPaths = new Set();
-// const allowedOpenedPaths = new Set<string>();
 class AllowedOpenedPaths {
     private static instance: AllowedOpenedPaths | undefined = undefined;
     private readonly paths = new Set<string>();
@@ -31,7 +26,6 @@ class AllowedOpenedPaths {
     }
 }
 
-// function getRequestedOpenedPath(url) {
 function getRequestedOpenedPath(url: URL) {
     const requestedPath = url.searchParams.get("path");
     if (requestedPath === null)
@@ -55,11 +49,6 @@ function createOpenFileDialogFailureResponse(stderr: string): Response {
     throw new Error(stderr);
 }
 
-// openedFilePath = path;
-// await Bun.write(LAST_OPENED_FILE, JSON.stringify({ path }));
-// const temporaryPath = `${LAST_OPENED_FILE}.${crypto.randomUUID()}.tmp`;
-// await Bun.write(temporaryPath, JSON.stringify({ path }));
-// renameSync(temporaryPath, LAST_OPENED_FILE);
 async function openFileFromDialog(): Promise<Response> {
     const dialog = await spawnOpenFileDialog();
     if (dialog.exitCode !== 0)
@@ -71,10 +60,6 @@ async function openFileFromDialog(): Promise<Response> {
     return Response.json({ path, text: await Bun.file(path).text() });
 }
 
-// const saved = await lastOpened.json();
-// const saved: { name?: string; path: string } = await lastOpened.json();
-// openedFilePath = saved.path;
-// if (!(await Bun.file(saved.path).exists())) return new Response(null, { status: 204 });
 // exists() keeps the size of the file it saw; a new file object reads the full file that is there now.
 // The page shows "Open a file" for a file that is gone.
 async function readLastOpenedFile(): Promise<Response> {
@@ -92,7 +77,6 @@ async function readLastOpenedFile(): Promise<Response> {
     return Response.json({ path: saved.path, text: await Bun.file(saved.path).text() });
 }
 
-// return new Response(Bun.file(openedFilePath));
 async function readOpenedFile(_req: Request, url: URL): Promise<Response> {
     const openedFilePath = getRequestedOpenedPath(url);
     if (openedFilePath === null)
@@ -111,8 +95,6 @@ async function openOpenedFileWatch(_req: Request, url: URL): Promise<Response> {
     return new Response(createOpenedFileChangeStream(openedFilePath), { headers });
 }
 
-// await Bun.write(openedFilePath, await req.text());
-// return new Response("OK");
 async function writeOpenedFile(req: Request, url: URL): Promise<Response> {
     const openedFilePath = getRequestedOpenedPath(url);
     if (openedFilePath === null)

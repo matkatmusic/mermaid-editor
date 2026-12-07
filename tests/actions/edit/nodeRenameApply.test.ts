@@ -8,7 +8,6 @@ import { countWholeWord, getMoodSource, openSourceAndSelect, readSource, dispatc
 
 async function assertRealTabRenamesABlockEverywhereInOneUndoStepAndKeepsItSelected() {
     await openSourceAndSelect(getMoodSource(), "B_END");
-    // const historyBefore = await executeExpression("editorHistory.length");
     const historyBefore = await executeExpression<number>("editorHistory.length");
     await dispatchNodeNameThenKeyPress("FINISH", KeyName.Tab);
     const source = await readSource();
@@ -49,7 +48,6 @@ async function assertClickAwayFromNodeNameAppliesTheRename() {
     await dispatchNodeNameKeystrokes("FINISH");
     await dispatchMouseClickOnNode("B_START");
     await executeExpression("window.editorActionPromise");
-    // await waitMilliseconds(800);
     const source = await readSource();
     assert.equal(countWholeWord(source, "B_END"), 0);
     assert.equal(countWholeWord(source, "B_FINISH"), 4);

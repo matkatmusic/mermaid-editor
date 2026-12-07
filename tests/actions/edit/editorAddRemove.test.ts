@@ -10,7 +10,6 @@ async function assertAddQuestionAfterTerminalBlockCreatesTwoChoices() {
     // Step: select the terminal block "Have the conversation" and add a question after it.
     await selectEditorNode("B_HaveConvo");
     await executeEditorAction("addQuestionAfter");
-    // const source = await executeExpression("codeBox.value");
     const source = await executeExpression<string>("codeBox.value");
     // Step: the new question is spliced in with two default choices.
     assert.ok(source.includes("B_HaveConvo --> Q_NEW_1"));
@@ -27,7 +26,6 @@ async function assertAddQuestionInMiddleSplicesEachFormerSuccessor() {
     // Step: select the start node and add a question after it.
     await selectEditorNode("B_Start");
     await executeEditorAction("addQuestionAfter");
-    // const source = await executeExpression("codeBox.value");
     const source = await executeExpression<string>("codeBox.value");
     // Step: the new question sits between Start and the former successor Q1, reached by both choices.
     assert.ok(source.includes("B_Start --> Q_NEW_1"));
@@ -42,7 +40,6 @@ async function assertAddBlockAfterTerminalBlock() {
     // Step: select the terminal block "Let it go" and add a block after it.
     await selectEditorNode("B_LetGo");
     await executeEditorAction("addBlockAfter");
-    // const source = await executeExpression("codeBox.value");
     const source = await executeExpression<string>("codeBox.value");
     // Step: the new block is appended after it.
     assert.ok(source.includes("B_LetGo --> B_NEW_1"));
@@ -55,7 +52,6 @@ async function assertAddBlockInMiddleSplicesTheEdge() {
     // Step: select the start node and add a block after it.
     await selectEditorNode("B_Start");
     await executeEditorAction("addBlockAfter");
-    // const source = await executeExpression("codeBox.value");
     const source = await executeExpression<string>("codeBox.value");
     // Step: the new block sits between Start and the former successor Q1.
     assert.ok(source.includes("B_Start --> B_NEW_1"));
@@ -69,7 +65,6 @@ async function assertRemoveBlockDeletesTheSelectedTerminalBlock() {
     // Step: select the terminal block "Let it go" and remove it.
     await selectEditorNode("B_LetGo");
     await executeEditorAction("removeBlock");
-    // const source = await executeExpression("codeBox.value");
     const source = await executeExpression<string>("codeBox.value");
     // Step: its declaration and every inbound edge are gone; it has no successors, so nothing is reconnected.
     assert.ok(!source.includes('B_LetGo["Let it go"]'));
@@ -83,16 +78,13 @@ async function assertRemoveBlockDeletesTheSelectedBlockAndReconnectsItsNeighbors
     // Step: splice a new static block between B_Start and Q_Q1 so it has one predecessor and one successor.
     await selectEditorNode("B_Start");
     await executeEditorAction("addBlockAfter");
-    // let source = await executeExpression("codeBox.value");
     let source = await executeExpression<string>("codeBox.value");
-    // const splicedId = source.match(/B_Start --> (B_NEW_\d+)/)[1];
     const splicedId = source.match(/B_Start --> (B_NEW_\d+)/)![1];
     assert.ok(source.includes(`${splicedId} --> Q_Q1`));
     assert.ok(!source.includes("B_Start --> Q_Q1"));
     // Step: remove the spliced block; its one predecessor reconnects straight to its one successor.
     await selectEditorNode(splicedId);
     await executeEditorAction("removeBlock");
-    // source = await executeExpression("codeBox.value");
     source = await executeExpression<string>("codeBox.value");
     assert.ok(!source.includes(`${splicedId}["New block"]`));
     assert.ok(source.includes("B_Start --> Q_Q1"));
@@ -103,9 +95,7 @@ async function assertRemoveChoiceOrphansItsDownstreamPath() {
     await resetEditorFixture();
     // Step: remove Q1's existing "No" choice node; its downstream path (Let it go) is orphaned, not deleted.
     await selectEditorNode("Q_CHOICE_Q1_NEW2");
-    // await executeEditorAction("removeChoice");
     await triggerInspectorAction("remove-choice");
-    // const source = await executeExpression("codeBox.value");
     const source = await executeExpression<string>("codeBox.value");
     assert.ok(!source.includes('Q_CHOICE_Q1_NEW2["No"]'));
     assert.ok(source.includes('B_LetGo["Let it go"]'));
@@ -118,7 +108,6 @@ async function assertAddChoiceNormalizesTheFirstLabelledQuestionBranch() {
     await setEditorSource('flowchart TD\n  B_START["Start"]\n  Q_Q1{"Can I be calm?"}\n  B_LETGO["Let it go"]\n  B_START --> Q_Q1\n  Q_Q1 -- "No" --> B_LETGO');
     await selectEditorNode("Q_Q1");
     await executeEditorAction("addChoice");
-    // const source = await executeExpression("codeBox.value");
     const source = await executeExpression<string>("codeBox.value");
     assert.ok(source.includes('Q_CHOICE_Q1_NO["No"]'));
     assert.ok(source.includes("Q_Q1 --> Q_CHOICE_Q1_NO"));
@@ -135,7 +124,6 @@ function registerEditorAddRemoveTests() {
     test("test_remove_block_deletes_the_selected_terminal_block", assertRemoveBlockDeletesTheSelectedTerminalBlock);
     test("test_remove_block_deletes_the_selected_block_and_reconnects_its_neighbors", assertRemoveBlockDeletesTheSelectedBlockAndReconnectsItsNeighbors);
     // Disabled: a choice cannot be removed alone.
-    // test.skip("test_remove_choice_orphans_its_downstream_path", assertRemoveChoiceOrphansItsDownstreamPath);
     test("test_remove_choice_orphans_its_downstream_path", assertRemoveChoiceOrphansItsDownstreamPath);
     test("test_add_choice_normalizes_the_first_labelled_question_branch", assertAddChoiceNormalizesTheFirstLabelledQuestionBranch);
 }

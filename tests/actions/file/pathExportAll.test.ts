@@ -1,7 +1,6 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { registerBrowserHooks, SERVER_PORT } from "../../browserHarness.ts";
-// import { executeExpression, waitForRender, waitMilliseconds } from "../../cdp.ts";
 import { executeExpression, waitForExpression, waitForRender } from "../../cdp.ts";
 
 interface WhileWritingState {
@@ -20,13 +19,11 @@ async function readDiagramText(name: string): Promise<string> {
 }
 
 async function listDiagramNames(): Promise<string[]> {
-    // const names: string[] = await fetch(`http://localhost:${SERVER_PORT}/api/diagrams`).then((r) => r.json());
     const response = await fetch(`http://localhost:${SERVER_PORT}/api/diagrams`);
     return (await response.json()) as string[];
 }
 
 async function readStateWhileWriting(): Promise<WhileWritingState> {
-    // const whileWriting = await executeExpression("document.getElementById('exportAllPathsBtn').click(), JSON.stringify({ isReadOnly: document.getElementById('code').readOnly, walkBackInert: !!document.getElementById('walkBackBtn').closest('[inert]'), nodeTextInert: !!document.getElementById('nodeTextInput').closest('[inert]') })").then(JSON.parse);
     const json = await executeExpression<string>("document.getElementById('exportAllPathsBtn').click(), JSON.stringify({ isReadOnly: codeBox.readOnly, walkBackInert: !!document.getElementById('walkBackBtn').closest('[inert]'), nodeTextInert: !!document.getElementById('nodeTextInput').closest('[inert]') })");
     return JSON.parse(json) as WhileWritingState;
 }
@@ -78,7 +75,6 @@ async function assertExportedFilesAreNumberedAndStatusReportsTheCount() {
     }
     assert.deepEqual(pathNames, ["loop-demo-path-0.mmd", "loop-demo-path-1.mmd"]);
     assert.equal(await executeExpression("document.getElementById('status').textContent"), "Wrote 2 paths");
-    // assert.equal(await executeExpression("document.getElementById('code').readOnly"), false);
     assert.equal(await executeExpression("codeBox.readOnly"), false);
 }
 

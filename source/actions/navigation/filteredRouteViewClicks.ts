@@ -7,7 +7,6 @@ import type { FilteredRouteView } from '../../model/filteredRouteViewModel.ts';
 import { isViewLimitingEdits } from '../../model/filteredRouteViewModel.ts';
 import { addFilterClick } from '../../model/filteredRouteViewModelFilterClick.ts';
 import { render } from '../../views/main-diagram/render.ts';
-// import { phonePath, state } from '../../app/state.ts';
 import { getPhonePath, getState } from '../../app/state.ts';
 import { findParentNodeId } from '../../model/graphSlice.ts';
 
@@ -80,10 +79,6 @@ function clearPhoneAnswers() {
     clearPhoneFocus();
 }
 
-// onePathViewBtn.addEventListener('click', toggleOnePathView);
-// downstreamViewBtn.addEventListener('click', toggleDownstreamView);
-// backDownstreamViewBtn.addEventListener('click', removeLastFilterClick);
-// resetDownstreamViewBtn.addEventListener('click', resetDownstreamFilter);
 export function registerFilteredRouteViewClickListeners() {
     backDownstreamViewBtn.addEventListener('click', removeLastFilterClick);
     resetDownstreamViewBtn.addEventListener('click', resetDownstreamFilter);

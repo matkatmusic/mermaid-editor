@@ -27,7 +27,6 @@ function getFakeState(fakes: FakeHistoryObjects) {
 }
 
 function createFakeStateModule(fakes: FakeHistoryObjects) {
-    // return { state: fakes.fakeState };
     return { getState: getFakeState.bind(null, fakes) };
 }
 

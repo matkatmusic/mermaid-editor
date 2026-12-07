@@ -1,8 +1,6 @@
 import { getEditorGraph } from '../../model/editorGraph.ts';
-// import { getNodeNamePart, getParentQuestionId, showNameCheck } from '../../actions/edit/editorRename.ts';
 import { validateNodeName, validateSubgraphId } from '../../model/nodeName.ts';
 import type { NameCheck } from '../../model/nodeName.ts';
-// import { state } from '../../app/state.ts';
 import { getState } from '../../app/state.ts';
 import { nodeCopyIdBtn, nodeInspector, nodeNameCheck, nodeNameInput } from '../../app/dom.ts';
 

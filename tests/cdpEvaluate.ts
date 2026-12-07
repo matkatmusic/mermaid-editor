@@ -1,9 +1,6 @@
 import { send, type PageException } from "./cdpConnection.ts";
 
-// export async function executeExpression(expression: string) {
 export async function executeExpression<Value = unknown>(expression: string): Promise<Value> {
-    // const { result } = await send("Runtime.evaluate", {
-    // const { result } = await send<{ result: { value: Value } }>("Runtime.evaluate", {
     const { result, exceptionDetails } = await send<{ result: { value: Value } } & PageException>("Runtime.evaluate", {
         expression,
         awaitPromise: true,

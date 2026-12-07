@@ -28,21 +28,17 @@ async function resetFetchToRealFetch() {
 
 async function openFileWithRunningWatcher(file: string) {
     await executeExpression(`renderOpenedFile(${JSON.stringify(file)}, ${JSON.stringify(readFileSync(file, "utf8"))})`);
-    // await waitMilliseconds(800);
     await waitForExpression('state.watcher.readyState === 1');
 }
 
 async function triggerHeldReloadByChangingFile(file: string, changedText: string) {
     await installOpenedFileReloadHold();
     writeFileSync(file, changedText);
-    // await waitMilliseconds(800);
     await waitForExpression("window.heldReloads.length >= 1");
     assert.equal(await executeExpression("window.heldReloads.length"), 1);
 }
 
 async function dispatchNewButtonClick() {
-    // await executeExpression("document.getElementById('newBtn').click()");
-    // await waitMilliseconds(500);
     await executeExpression("document.getElementById('newBtn').click()");
 }
 

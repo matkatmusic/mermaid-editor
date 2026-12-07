@@ -11,16 +11,12 @@ async function assertTheLinkItemAddsOneArrow(firstId: string, secondId: string) 
     await selectNodesAfterLoadingFixtureDiagram(firstId, secondId);
     const arrowsBefore = await readArrows();
     const lengthBefore = await readHistoryLength();
-    // await clickAndWait("#multiLinkBtn");
     await triggerInspectorAction("link-nodes");
     assert.deepEqual((await readArrows()).sort(), [...arrowsBefore, `${firstId} --> ${secondId}`].sort());
     assert.equal(await readHistoryLength(), lengthBefore + 1);
     assert.equal(await executeExpression("document.getElementById('multiNodeIdList').value"), `${firstId}\n${secondId}`);
 }
 
-// function readLinkButtonPictureAndTooltip() {
-//     return executeExpression<[boolean, string]>("[document.querySelector('#multiLinkBtn svg .cross') !== null, document.getElementById('multiLinkBtn').title]");
-// }
 
 function getArrowsWithoutOneAddingOne(arrowsBefore: string[], arrowToRemove: string, arrowToAdd: string): string[] {
     const expected: string[] = [];
@@ -36,7 +32,6 @@ function getArrowsWithoutOneAddingOne(arrowsBefore: string[], arrowToRemove: str
 async function assertTheLinkItemReplacesTheArrowOutOfAStaticBlock() {
     await selectNodesAfterLoadingFixtureDiagram("B_ONE", "B_FOUR");
     const arrowsBefore = await readArrows();
-    // await clickAndWait("#multiLinkBtn");
     await triggerInspectorAction("link-nodes");
     const expected = getArrowsWithoutOneAddingOne(arrowsBefore, "B_ONE --> B_TWO", "B_ONE --> B_FOUR");
     assert.deepEqual((await readArrows()).sort(), expected.sort());
@@ -47,22 +42,16 @@ async function assertTheLinkItemReplacesTheArrowOutOfAStaticBlock() {
 async function assertTheLinkItemReplacesTheArrowOutOfAChoice() {
     await selectNodesAfterLoadingFixtureDiagram("Q_CHOICE_A_YES", "B_ONE");
     const arrowsBefore = await readArrows();
-    // await clickAndWait("#multiLinkBtn");
     await triggerInspectorAction("link-nodes");
     const expected = getArrowsWithoutOneAddingOne(arrowsBefore, "Q_CHOICE_A_YES --> Q_B", "Q_CHOICE_A_YES --> B_ONE");
     assert.deepEqual((await readArrows()).sort(), expected.sort());
 }
 
 // Disabled: the Link item has no picture and no tooltip.
-// test("test_the_link_button_shows_the_replace_picture_for_a_choice_with_an_arrow_out", async () => {
-//     await selectNodesAfterLoadingFixtureDiagram("Q_CHOICE_A_YES", "B_ONE");
-//     assert.deepEqual(await readLinkButtonPictureAndTooltip(), [true, "Link: replaces the arrow Q_CHOICE_A_YES --> Q_B"]);
-// });
 
 async function assertOneUndoTakesAReplacedArrowBack() {
     await selectNodesAfterLoadingFixtureDiagram("B_ONE", "B_FOUR");
     const arrowsBefore = await readArrows();
-    // await clickAndWait("#multiLinkBtn");
     await triggerInspectorAction("link-nodes");
     assert.ok(!(await readArrows()).includes("B_ONE --> B_TWO"));
     await dispatchClickAndWaitForEditorAction("#editorUndoBtn");
@@ -70,10 +59,6 @@ async function assertOneUndoTakesAReplacedArrowBack() {
 }
 
 // Disabled: the Link item has no picture and no tooltip.
-// test("test_the_link_button_shows_the_replace_picture_for_a_static_block_with_an_arrow_out", async () => {
-//     await selectNodesAfterLoadingFixtureDiagram("B_ONE", "B_FOUR");
-//     assert.deepEqual(await readLinkButtonPictureAndTooltip(), [true, "Link: replaces the arrow B_ONE --> B_TWO"]);
-// });
 
 async function countArrowsEqualTo(wantedArrow: string): Promise<number> {
     let matchCount = 0;
@@ -94,14 +79,6 @@ async function assertTwoFastClicksOfTheLinkItemAddTheArrowOneTime() {
 }
 
 // Disabled: the Link item has no picture and no tooltip.
-// for (const [name, firstId, secondId] of [["a_decision_selected_first", "Q_A", "Q_B"]] as const) {
-//     test(`test_the_link_button_shows_the_add_picture_for_${name}`, async () => {
-//         await selectNodesAfterLoadingFixtureDiagram("B_ONE", "B_FOUR");
-//         await dispatchMouseClickOnNode(firstId);
-//         await dispatchMouseClickOnNode(secondId, Modifier.Meta);
-//         assert.deepEqual(await readLinkButtonPictureAndTooltip(), [false, "Link: add an arrow from the first selected node to the second"]);
-//     });
-// }
 
 async function assertAShiftClickOnASecondNodeAddsNoArrow() {
     await selectNodesAfterLoadingFixtureDiagram("Q_A");

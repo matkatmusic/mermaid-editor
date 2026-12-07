@@ -3,7 +3,6 @@ import { getEditorGraph } from '../../model/editorGraph.ts';
 import { renderNodeInspector } from '../../views/inspector/nodeInspector.ts';
 import { findUndoDecisionId, isViewLimitingEdits, type FilteredRouteView } from '../../model/filteredRouteViewModel.ts';
 import { render } from '../../views/main-diagram/render.ts';
-// import { state } from '../../app/state.ts';
 import { getState } from '../../app/state.ts';
 import { getChoicesOf, findParentNodeId } from '../../model/graphSlice.ts';
 import { saveEditorViewState } from '../file/editorViewState.ts';

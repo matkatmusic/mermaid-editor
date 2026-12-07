@@ -11,7 +11,6 @@ function createFakeDom(selectedSubgraphId: string | null) {
     const fakeNodeCopyIdBtn = { hidden: false, dataset: {} as Record<string, string> };
     const fakeNodeNameInput = { value: "", selectionStart: 0, selectionEnd: 0, setSelectionRange: mock(applyNothing), addEventListener: mock(applyNothing) };
     const domModule = { nodeCopyIdBtn: fakeNodeCopyIdBtn, nodeInspector: { hidden: false }, nodeNameCheck: fakeNodeNameCheck, nodeNameInput: fakeNodeNameInput };
-    // const stateModule = { state: { selectedSubgraphId, selectedEditorNodeId: null } };
     const fakeState = { selectedSubgraphId, selectedEditorNodeId: null };
     function getFakeState() {
         return fakeState;

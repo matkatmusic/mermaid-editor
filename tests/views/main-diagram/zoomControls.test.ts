@@ -19,7 +19,6 @@ async function executeZoomButtonClick(buttonId: string) {
 }
 
 async function readMainDiagramDimensions() {
-    // const dimensions = () => executeExpression(`JSON.stringify((() => {
     const json = await executeExpression<string>(`JSON.stringify((() => {
     const regularSvg = document.querySelector('#diagram svg');
     return {
@@ -59,7 +58,6 @@ async function assertHeaderZoomControlsResizeOnlyTheMainDiagram() {
     await resetEditorFixture();
     await executeZoomButtonClick('zoomResetBtn');
     const initial = await readMainDiagramDimensions();
-    // assert.deepEqual(initial.buttons, ['zoomInBtn', 'zoomOutBtn', 'zoomResetBtn']);
     assert.deepEqual(initial.buttons, ['zoomInBtn', 'zoomOutBtn', 'zoomToFitBtn', 'zoomResetBtn']);
     assert.equal(initial.level, '100%');
     await assertZoomInGrowsOnlyTheMainDiagram(initial);
@@ -67,7 +65,6 @@ async function assertHeaderZoomControlsResizeOnlyTheMainDiagram() {
 }
 
 async function readRegularViewScale() {
-    // const scales = () => executeExpression(`JSON.stringify((() => {
     const json = await executeExpression<string>(`JSON.stringify((() => {
     const svg = document.querySelector('#diagram svg');
     return { regular: Number.parseFloat(svg.style.height) / svg.viewBox.baseVal.height };

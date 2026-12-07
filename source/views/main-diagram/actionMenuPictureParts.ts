@@ -4,13 +4,6 @@ export enum PictureColor {
     Pink = "pink",
     Teal = "teal",
 }
-// export const PictureColor = {
-//     Green: "green",
-//     Blue: "blue",
-//     Pink: "pink",
-//     Teal: "teal",
-// } as const;
-// export type PictureColor = (typeof PictureColor)[keyof typeof PictureColor];
 
 function getColorFills(): Record<PictureColor, string> {
     return {

@@ -1,24 +1,8 @@
-// import { codeBox, diagramBox, nextDecisionBtn, outputBox, previousDecisionBtn, searchInput, zoomInBtn, zoomOutBtn } from '../../app/dom.ts';
-// import { codeBox, isDiagramViewTarget, isTextBoxTarget } from '../../app/dom.ts';
 import { isDiagramViewTarget, isTextBoxTarget } from '../../app/dom.ts';
 import { removeNodesAndConnectParentsToChild, removeNodesAndDisconnectChild } from './editorRemove.ts';
-// import { moveNodeToViewportCenter } from '../navigation/decision-nav.ts';
-// import { state } from '../../app/state.ts';
-// import { saveEditorViewState } from '../file/editorViewState.ts';
-// import { applyEditorSource, executeEditorAction, selectEditorNode } from './editor-actions.ts';
-// import { executeEditorAction, selectEditorNode } from './editor-actions.ts';
-// import { applyRemovalAndSelectNeighbor } from './editorRemoveSelect.ts';
-// import { parseEditorGraph } from '../../model/editorGraphParse.ts';
 import { applyEditorRedo, applyEditorUndo } from './editorHistory.ts';
 import { getSelectedNodeIds } from './editorMultiselect.ts';
 import { isCommandKeyHeld } from '../../model/keyNames.ts';
-// import { refuseMoveWhileNodeNameIsInvalid } from './editorRename.ts';
-// import { buildBlockRemovedSource, buildChoiceRemovedSource } from './editorRemove.ts';
-// import { buildQuestionRemovedSource } from './editorRemoveQuestion.ts';
-// import { buildSourceWithNodesRemoved } from '../../model/source-edit.ts';
-// import { refuseEditInPathView } from './path-view.ts';
-// import { isNodeDrawn, refuseEditInPathView } from '../navigation/path-view.ts';
-// import { refuseEditInPathView } from '../navigation/path-view.ts';
 
 function getSelectedIdsForDeleteKey(event: KeyboardEvent): string[] {
     const isDeleteKey = event.key === 'Delete' || event.key === 'Backspace';
@@ -36,19 +20,6 @@ function removeSelectedNodesOnDeleteKey(event: KeyboardEvent) {
         return;
     event.preventDefault();
     // // One refused node stops the whole delete.
-    // for (const id of selectedIds) {
-    //   if (refuseEditInPathView('removeNode', id))
-    //     return;
-    // }
-    // // const newSource = buildSourceWithNodesRemoved(selectedIds);
-    // const newSource = buildSourceWithNodesRemoved(codeBox.value, selectedIds);
-    // // Clear selection before committing so the saved metadata doesn't point at a removed node.
-    // selectEditorNode(null);
-    // // executeEditorAction(() => applyEditorSource(newSource));
-    // const lastClickedId = selectedIds[selectedIds.length - 1];
-    // executeEditorAction(() => applyRemovalAndSelectNeighbor(newSource, lastClickedId));
-    // Command on macOS, Control on Windows and Linux.
-    // const isCommandKey = event.metaKey || event.ctrlKey;
     const isCommandHeldOnDelete = isCommandKeyHeld(event);
     if (isCommandHeldOnDelete)
         removeNodesAndDisconnectChild(selectedIds);
@@ -57,7 +28,6 @@ function removeSelectedNodesOnDeleteKey(event: KeyboardEvent) {
 }
 
 function isUndoRedoKeyOutsideTextBox(event: KeyboardEvent): boolean {
-    // if (!event.metaKey)
     const isCommandHeld = isCommandKeyHeld(event);
     if (!isCommandHeld)
         return false;

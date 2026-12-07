@@ -22,13 +22,11 @@ async function sendQueryToSearchBoxAndWaitForRender(query: string) {
 
 async function triggerSearchButtonClick(id: string) {
     await executeExpression(`document.getElementById('${id}').click()`);
-    // await waitMilliseconds(500);
 }
 
 async function assertSearchCountsEverySourceOccurrenceAsOneMatch() {
     // Scenario: Q_FIRST appears on its definition line and on three edge lines.
     await resetSearchTestState();
-    // await sendQueryToSearchBox("q_first");
     await sendQueryToSearchBoxAndWaitForRender("q_first");
     assert.equal((await searchState()).counter, "1 / 4");
 }
@@ -36,7 +34,6 @@ async function assertSearchCountsEverySourceOccurrenceAsOneMatch() {
 async function assertSearchMatchOnNodeDefinitionLineSelectsAndCentersNode() {
     // Scenario: the first "q_second" is on the definition line of Q_SECOND.
     await resetSearchTestState();
-    // await sendQueryToSearchBox("q_second");
     await sendQueryToSearchBoxAndWaitForRender("q_second");
     assert.equal((await searchState()).selected, "Q_SECOND");
     assert.equal(await isNodeInMainView("Q_SECOND"), true);
@@ -45,7 +42,6 @@ async function assertSearchMatchOnNodeDefinitionLineSelectsAndCentersNode() {
 async function assertSearchMatchInsideEdgeLineSelectsNodeContainingMatch() {
     // Scenario: the second "q_first" is inside the Q_FIRST part of an edge line, not the line's first node.
     await resetSearchTestState();
-    // await sendQueryToSearchBox("q_first");
     await sendQueryToSearchBoxAndWaitForRender("q_first");
     await triggerSearchButtonClick("searchNextBtn");
     assert.equal((await searchState()).counter, "2 / 4");
@@ -55,7 +51,6 @@ async function assertSearchMatchInsideEdgeLineSelectsNodeContainingMatch() {
 async function assertSearchMatchOutsideEveryNodePartSelectsFirstNodeOfLine() {
     // Scenario: "-->" is in no node part, so the first "-->" line selects its first node, B_START.
     await resetSearchTestState();
-    // await sendQueryToSearchBox("-->");
     await sendQueryToSearchBoxAndWaitForRender("-->");
     assert.equal((await searchState()).selected, "B_START");
 }

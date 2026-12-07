@@ -2,8 +2,6 @@ import { afterEach, expect, mock, test } from "bun:test";
 import type { Edge } from "./editorTypes.ts";
 
 function createFakeStateModule() {
-    // return {
-    //     state: {
     const state = {
         phoneFocusNodeId: null as string | null,
         phoneFocusUsesDecisionContext: false,
@@ -11,9 +9,6 @@ function createFakeStateModule() {
         phoneStartNodeId: null as string | null,
         functionsOnly: false,
     };
-    //     },
-    //     phonePath: [],
-    // };
     const phonePath: string[] = [];
     function getState() {
         return state;
@@ -25,7 +20,6 @@ function createFakeStateModule() {
 }
 
 async function loadModulesAfterStateMock() {
-    // const { state } = await import("../app/state.ts");
     const { getState } = await import("../app/state.ts");
     const state = getState();
     const { parseEditorGraph } = await import("./editorGraphParse.ts");
@@ -34,7 +28,6 @@ async function loadModulesAfterStateMock() {
 }
 
 async function resetFakeState() {
-    // const { state } = await import("../app/state.ts");
     const { getState } = await import("../app/state.ts");
     const state = getState();
     state.phoneFocusNodeId = null;

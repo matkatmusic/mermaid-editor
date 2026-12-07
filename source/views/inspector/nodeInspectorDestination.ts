@@ -1,9 +1,7 @@
 import type { EditorGraph, EditorNode } from '../../model/editorTypes.ts';
 import { destinationRow, destinationSelect, nodeInspectorDismissBtn } from '../../app/dom.ts';
-// import { NEW_DECISION_DESTINATION, NEW_STATIC_DESTINATION, state } from '../../app/state.ts';
 import { getNewDecisionDestination, getNewStaticDestination, getState } from '../../app/state.ts';
 import { findOutgoingDestination } from '../../model/sourceEditIds.ts';
-// import { decodeLabelLineBreaks, decodeLabelQuotes, getOneLineLabel } from '../../model/editorParse.ts';
 import { getOneLineLabel } from '../../model/editorLabelText.ts';
 import { isViewLimitingEdits } from '../../model/filteredRouteViewModel.ts';
 
@@ -47,7 +45,6 @@ export function renderNodeDestination(node: EditorNode, graph: EditorGraph) {
     const hasDestination = node.kind !== 'question';
     destinationRow.hidden = !hasDestination;
     // A filtered route view does not allow a new destination.
-    // if (state.pathView)
     const isLimitingEdits = isViewLimitingEdits(state.filteredRouteView);
     if (isLimitingEdits)
         destinationRow.hidden = true;

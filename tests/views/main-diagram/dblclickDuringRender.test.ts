@@ -1,7 +1,6 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../../browserHarness.ts";
-// import { executeExpression, send, waitMilliseconds } from "../../cdp.ts";
 import { executeAndWaitForRender, executeExpression, send, waitMilliseconds } from "../../cdp.ts";
 import { openEditorDrawer, resetEditorFixture, setEditorSource } from "../../editorHelpers.ts";
 import { getSearchFixtureSource } from "../../fixtures.ts";
@@ -21,7 +20,6 @@ async function setSlowMermaidRender() {
 }
 
 async function findMiddleNodeCenter(): Promise<MousePoint> {
-    // const center = JSON.parse(await executeExpression(`JSON.stringify((() => {
     const center: MousePoint = JSON.parse(await executeExpression(`JSON.stringify((() => {
     const node = document.querySelector('#diagram [id*="flowchart-B_MIDDLE-"]');
     node.scrollIntoView({ block: 'center', inline: 'center' });
@@ -40,7 +38,6 @@ async function sendMouseRelease(center: MousePoint, clickCount: number) {
 }
 
 async function readNodeTextSelection(): Promise<NodeTextSelection> {
-    // const selection = JSON.parse(await executeExpression(`JSON.stringify({
     const selection: NodeTextSelection = JSON.parse(await executeExpression(`JSON.stringify({
     activeId: document.activeElement.id,
     value: document.getElementById('nodeTextInput').value,
@@ -57,8 +54,6 @@ async function sendClickThenHeldSecondPress(center: MousePoint) {
     await waitMilliseconds(40);
     await sendMousePress(center, 2);
     await waitMilliseconds(300);
-    // await releaseMouse(2);
-    // await waitMilliseconds(600);
     async function sendSecondMouseRelease() {
         await sendMouseRelease(center, 2);
     }
@@ -77,7 +72,6 @@ async function executeDoubleClickDuringRenderTest() {
     // Scenario: the first click re-renders the diagram; a render that ends during the second press blocks dblclick.
     await resetEditorFixture();
     await setEditorSource(getSearchFixtureSource());
-    // await waitMilliseconds(500);
     // Step: make every Mermaid render 150 ms slower, so the first click's render ends about 200 ms later.
     await setSlowMermaidRender();
     const center = await findMiddleNodeCenter();

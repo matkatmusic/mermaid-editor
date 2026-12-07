@@ -1,6 +1,4 @@
-// import { accessSync, chmodSync, constants, lstatSync, readlinkSync, realpathSync, renameSync, statSync } from "node:fs";
 import { accessSync, chmodSync, constants, lstatSync, readlinkSync, realpathSync, renameSync, statSync } from "node:fs";
-// import { resolve } from "node:path";
 import { dirname, resolve } from "node:path";
 
 // A save through a link writes the target, also when the target is missing.
@@ -50,9 +48,7 @@ export async function writeFileByRename(path: string, text: string) {
 }
 
 // A reader must never get a half file: write a new file next to the target, then rename it into place.
-// async function writeFileByRename(path: string, text: string) {
 async function replaceFileByRename(targetPath: string, text: string) {
-    // const targetPath = findLinkTarget(path);
     const targetFacts = statSync(targetPath, { throwIfNoEntry: false });
     // A rename also replaces a read-only file, so refuse that here.
     if (targetFacts)

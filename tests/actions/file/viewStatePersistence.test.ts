@@ -1,15 +1,12 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { registerBrowserHooks, SERVER_PORT } from "../../browserHarness.ts";
-// import { executeExpression, waitForRender, waitMilliseconds } from "../../cdp.ts";
 import { executeExpression, waitForRender, waitForExpression } from "../../cdp.ts";
-// import { openEditorDrawer, resetEditorFixture, dispatchNodeClick } from "../../editor-helpers.ts";
 import { openEditorDrawer, resetEditorFixture, dispatchNodeClick, stopTypingBurst } from "../../editorHelpers.ts";
 import { getEditorFixtureName, getSearchFixtureSource } from "../../fixtures.ts";
 
 function readTrailerNodeId(sourceText: string): string | null {
     const trailerMatch = sourceText.match(/^%% (\{.*\})$/m);
-    // return JSON.parse(trailerMatch![1]).lastSelectedNodeId;
     const trailer: { fileFormatVersion: number; lastSelectedNodeId: string | null; outputScrollLeft: number; outputScrollTop: number; mainZoomPercent: number } = JSON.parse(trailerMatch![1]);
     return trailer.lastSelectedNodeId;
 }
@@ -23,7 +20,6 @@ async function assertClickWritesNodeId() {
     await executeExpression("window.selectEditorNode('B_START'); window.selectEditorNode(null)");
     // Step: click the node Q_SECOND.
     await dispatchNodeClick("Q_SECOND");
-    // await waitMilliseconds(700);
     await waitForExpression(`fetch('/api/diagrams/${getEditorFixtureName()}').then((response) => response.text()).then((text) => text.includes('"lastSelectedNodeId":"Q_SECOND"'))`);
     // Step: the trailer in the drawer text names Q_SECOND.
     assert.equal(readTrailerNodeId(await executeExpression("codeBox.value")), "Q_SECOND");
@@ -39,7 +35,6 @@ async function assertPathOpenedFileRestoresView() {
     const trailer = `\n%%%%====\n%% DO NOT MODIFY - AUTOMATICALLY GENERATED DURING EVERY SAVE\n%% ${JSON.stringify({ lastSelectedNodeId: "B_SELF_LISTEN", outputScrollLeft: 0, outputScrollTop: 40, mainZoomPercent: 100 })}\n%%%%====`;
     // Step: show the text as a path-opened file.
     await executeExpression(`window.renderOpenedFile('/tmp/restore-test.mmd', ${JSON.stringify(diagramText + trailer)})`);
-    // await waitMilliseconds(1500);
     // Step: the diagram can scroll at least 40 pixels, so the saved scroll is reachable.
     assert.equal(await executeExpression("document.getElementById('output').scrollHeight - document.getElementById('output').clientHeight >= 40"), true);
     // Step: the saved node is selected and the saved scroll is applied.

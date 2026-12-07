@@ -1,5 +1,4 @@
 import { codeBox } from '../../app/dom.ts';
-// import { state } from '../../app/state.ts';
 import { getState } from '../../app/state.ts';
 import { renderNodeInspector } from '../../views/inspector/nodeInspector.ts';
 import { renderEditorSelection } from '../../views/main-diagram/renderHelpers.ts';
@@ -19,9 +18,6 @@ function filterDrawnNodeIds(ids: string[]) {
 // applyEditorSource ends with an empty selection; the panel keeps its blocks.
 export async function applySourceAndKeepSelection(source: string, ids: string[]) {
     await applyEditorSource(source);
-    // state.multiSelectedNodeIds = ids;
-    // A view can leave out a selected block after the change.
-    // state.multiSelectedNodeIds = ids.filter(isNodeDrawn);
     const drawnIds = filterDrawnNodeIds(ids);
     if (drawnIds.length <= 1) {
         selectEditorNode(drawnIds[0] ?? null);

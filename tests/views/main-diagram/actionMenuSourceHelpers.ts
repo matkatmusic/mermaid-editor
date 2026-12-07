@@ -1,4 +1,3 @@
-// import { SERVER_PORT } from "../../browser-harness.ts";
 import { executeExpression, send } from "../../cdp.ts";
 import { writeFixtureOnDisk } from "../../editorHelpers.ts";
 import { getEditorFixtureName } from "../../fixtures.ts";
@@ -36,7 +35,6 @@ export function getAddBlocks() {
 
 export async function loadSourceIntoEditor(source: string) {
     await send("Emulation.setDeviceMetricsOverride", { width: 1500, height: 1000, deviceScaleFactor: 1, mobile: false });
-    // await fetch(`http://localhost:${SERVER_PORT}/api/diagrams/${EDITOR_FIXTURE_NAME}`, { method: "PUT", body: source });
     await writeFixtureOnDisk(source);
     await executeExpression(`loadDiagram(${JSON.stringify(getEditorFixtureName())})`);
     // The page keeps the selection and the open menu of the test before.

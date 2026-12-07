@@ -27,7 +27,6 @@ function assertNewDecisionHasYesAndNoChoices(source: string) {
 async function assertUndoRestoresFixtureSource() {
     await executeExpression('window.applyEditorUndo(); window.editorActionPromise');
     // Task 157: an open now moves the view, so the saved view state differs from the fixture.
-    // assert.equal(await executeExpression('codeBox.value'), loadEditorFixtureSource());
     const undoneSource = await executeExpression<string>('codeBox.value');
     assert.equal(splitEditorMetadata(undoneSource).source, splitEditorMetadata(loadEditorFixtureSource()).source);
 }
@@ -46,7 +45,6 @@ async function assertInsertStaticBeforeSplicesIncomingEdgesWithTheirLabels() {
     // Step: every former incoming edge is redirected to the new block.
     assertIncomingEdgesRedirectedTo(source, 'B_NEW_1', 'B_LetGo');
     // Step: "Let it go" still exists (a new predecessor was spliced in front of it), so it stays selected.
-    // assert.equal((await readInspectorState()).hidden, true);
     assert.equal((await readInspectorState()).hidden, false);
     // Step: it is a single history entry.
     assert.equal(await executeExpression('editorHistory.length'), historyBefore + 1);
@@ -67,7 +65,6 @@ async function assertInsertStaticBeforeRootNodeBecomesNewRoot() {
     assert.ok(source.includes('B_NEW_1 --> B_Start'));
     assert.ok(source.includes('B_Start["Something happened.<br/>Say something, or let it go?"]'));
     // Step: "Start" still exists (a new predecessor became the root instead), so it stays selected.
-    // assert.equal((await readInspectorState()).hidden, true);
     assert.equal((await readInspectorState()).hidden, false);
     assert.equal(await executeExpression('editorHistory.length'), historyBefore + 1);
     await assertUndoRestoresFixtureSource();
@@ -87,7 +84,6 @@ async function assertInsertDecisionBeforeAddsOneLeadingChoiceAndSplicesIncomingE
     // Step: every former incoming edge is redirected to the new Decision.
     assertIncomingEdgesRedirectedTo(source, 'Q_NEW_1', 'B_LetGo');
     // Step: "Let it go" still exists (a new Decision was spliced in front of it), so it stays selected.
-    // assert.equal((await readInspectorState()).hidden, true);
     assert.equal((await readInspectorState()).hidden, false);
     assert.equal(await executeExpression('editorHistory.length'), historyBefore + 1);
     // Step: undo restores the original source exactly.

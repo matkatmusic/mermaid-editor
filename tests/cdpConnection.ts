@@ -1,5 +1,3 @@
-// const pending = new Map<number, (value: any) => void>();
-// const pending = new Map<number, (value: unknown) => void>();
 interface PendingSend {
     method: string;
     resolve: (value: unknown) => void;
@@ -38,14 +36,10 @@ function reportUnansweredSend(id: number, method: string, reject: (error: Error)
         reject(new Error(`CDP ${method} got no reply within 15000ms`));
 }
 
-// export function send(method: string, params: Record<string, unknown> = {}) {
 export function send<Result = unknown>(method: string, params: Record<string, unknown> = {}) {
-    // return new Promise<any>((resolve, reject) => {
     return new Promise<Result>((resolve, reject) => {
         const connection = CdpConnection.getInstance();
         const id = connection.nextId++;
-        // pending.set(id, resolve);
-        // pending.set(id, resolve as (value: unknown) => void);
         connection.pending.set(id, { method, resolve: resolve as (value: unknown) => void, reject });
         setTimeout(reportUnansweredSend, 15000, id, method, reject).unref();
         connection.ws!.send(JSON.stringify({ id, method, params }));
@@ -79,7 +73,6 @@ interface CdpMessage extends PageEvent {
 
 function applyAnswerToPendingSend(message: CdpMessage) {
     const connection = CdpConnection.getInstance();
-    // pending.get(message.id)!(message.result);
     const sent = connection.pending.get(message.id)!;
     connection.pending.delete(message.id);
     if (message.error)
@@ -90,9 +83,6 @@ function applyAnswerToPendingSend(message: CdpMessage) {
 
 function receiveMessage(event: MessageEvent) {
     const connection = CdpConnection.getInstance();
-    // const message = JSON.parse(event.data as string);
-    // const message = JSON.parse(event.data as string) as { id: number; result: unknown };
-    // const message = JSON.parse(event.data as string) as { id: number; result: unknown } & PageEvent;
     const message = JSON.parse(event.data as string) as CdpMessage;
     storePageEvent(message);
     const hasId = !!message.id;
@@ -105,7 +95,6 @@ function receiveMessage(event: MessageEvent) {
 export async function openCdp(cdpPort: number) {
     const connection = CdpConnection.getInstance();
     const targetResponse = await fetch(`http://localhost:${cdpPort}/json/new?about:blank`, { method: "PUT" });
-    // const target = await targetResponse.json();
     const target = await targetResponse.json() as { id: string; webSocketDebuggerUrl: string };
     connection.targetId = target.id;
     const ws = new WebSocket(target.webSocketDebuggerUrl);

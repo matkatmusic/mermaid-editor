@@ -14,8 +14,6 @@ export function isCommandKeyHeld(event: KeyboardEvent | MouseEvent) {
 
 // Takes a key text with the Mac key names and gives it the names of the user's operating system.
 export function getPlatformKeyText(macKeyText: string) {
-    // const isWindowsOrLinux = /Windows|Linux/.test(navigator.userAgent);
-    // if (!isWindowsOrLinux)
     const onWindowsOrLinux = isWindowsOrLinux();
     if (!onWindowsOrLinux)
         return macKeyText;

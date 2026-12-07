@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { registerBrowserHooks } from "../../browserHarness.ts";
-// import { executeExpression, waitMilliseconds } from "../../cdp.ts";
 import { executeAndWaitForRender, executeExpression } from "../../cdp.ts";
 import { dispatchNodeClick, openEditorDrawer, resetEditorFixture } from "../../editorHelpers.ts";
 
@@ -12,12 +11,10 @@ function readPuzzleSolverRules(): string {
 }
 
 async function listPhoneNodeIds(): Promise<string[]> {
-    // return executeExpression("JSON.stringify([...document.querySelectorAll('#phoneDiagram [data-node-id]')].map(el => el.dataset.nodeId))").then(JSON.parse);
     return executeExpression<string>("JSON.stringify([...document.querySelectorAll('#phoneDiagram [data-node-id]')].map(el => el.dataset.nodeId))").then(JSON.parse);
 }
 
 async function listPhoneChoiceButtonIds(): Promise<string[]> {
-    // return executeExpression("JSON.stringify([...document.querySelectorAll('#phoneDiagram button[data-choose]')].map(button => button.dataset.choose))").then(JSON.parse);
     return executeExpression<string>("JSON.stringify([...document.querySelectorAll('#phoneDiagram button[data-choose]')].map(button => button.dataset.choose))").then(JSON.parse);
 }
 

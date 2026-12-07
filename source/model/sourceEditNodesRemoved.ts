@@ -25,17 +25,13 @@ function buildSourceWithNodeRemoved(source: string, id: string): string {
     if (!node)
         return source;
     if (node.kind === 'question') {
-        // const choices = graph.edges.filter((edge) => edge.from === id).map((edge) => edge.to);
         return buildQuestionRemovedSource(graph, id, getChoiceIds(graph, id), 0);
     }
     // else if (node.kind === 'choice')
-    //   source = buildChoiceRemovedSource(graph, id);
     return buildBlockRemovedSource(graph, id);
 }
 
-// function buildSourceWithNodesRemoved(ids: string[]) {
 export function buildSourceWithNodesRemoved(source: string, ids: string[]): string {
-    // let source = codeBox.value;
     for (const id of ids)
         source = buildSourceWithNodeRemoved(source, id);
     return source;

@@ -22,7 +22,6 @@ function getColorShareStep() {
     return (1 - getLowestLevelColorShare()) / (getHighestLevel() - 1);
 }
 // // The badge font at level n is this size plus n px.
-// const BADGE_BASE_FONT_PX = 9;
 
 // A quoted or plain text in [ ], { }, {{ }} or ([ ]).
 function getDeclarationPattern() {
@@ -89,8 +88,6 @@ export function selectLevelTextColor(backgrounds: Rgb[]): Rgb {
 
 // The look is in mainDiagramMarkup.ts: Mermaid reads "#fff;" in a label as an entity.
 function buildLevelBadge(level: number) {
-    // const style = `display:block;width:fit-content;margin:0 auto 2px;padding:0 5px;border:1px solid #fff;border-radius:8px;background:#1a1a1a;color:#fff;font-size:${BADGE_BASE_FONT_PX + level}px;font-weight:bold;line-height:1.3;white-space:nowrap`;
-    // return `<div class='level-badge' style='${style}'>⇧${level}</div>`;
     return `<div class='level-badge level-badge-${level}'>⇧${level}</div>`;
 }
 

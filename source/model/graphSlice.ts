@@ -1,7 +1,4 @@
-// import { codeBox } from '../app/dom.ts';
-// import type { Edge } from '../app/dom.ts';
 import type { Edge } from './editorTypes.ts';
-// import { phonePath, state } from '../app/state.ts';
 import { getChoicesOf } from './routeEdges.ts';
 import type { PhoneViewState } from './phoneRender.ts';
 
@@ -70,7 +67,6 @@ function findRootNodeId(edges: Edge[]) {
 function getStartingIds(edges: Edge[], view: PhoneViewState, answers: string[], focusNodeId: string | null) {
     if (focusNodeId)
         return [focusNodeId];
-    // const last = state.functionsOnly ? undefined : state.phonePreviewChoiceId ?? phonePath[phonePath.length - 1];
     const last = view.functionsOnly ? undefined : view.phonePreviewChoiceId ?? answers[answers.length - 1];
     if (last)
         return [findParentNodeId(last, edges), last];
@@ -92,11 +88,8 @@ function appendLinearPath(ids: string[], edges: Edge[]) {
     }
 }
 
-// export function sliceIds(edges: Edge[]) {
 export function getSliceIds(edges: Edge[], view: PhoneViewState, answers: string[]) {
-    // const focusNodeId = state.functionsOnly ? null : state.phoneFocusNodeId;
     const focusNodeId = view.functionsOnly ? null : view.phoneFocusNodeId;
-    // const hasFocusedDecisionContext = focusNodeId !== null && state.phoneFocusUsesDecisionContext;
     const hasFocusedDecisionContext = focusNodeId !== null && view.phoneFocusUsesDecisionContext;
     if (hasFocusedDecisionContext)
         return getContextualDecisionSliceIds(focusNodeId, edges);
@@ -104,9 +97,7 @@ export function getSliceIds(edges: Edge[], view: PhoneViewState, answers: string
     return appendLinearPath(startingIds, edges);
 }
 
-// export function siblingIds(ids: string[], edges: Edge[]) {
 export function findSiblingIds(ids: string[], edges: Edge[], view: PhoneViewState, answers: string[]) {
-    // const hasDecisionContext = state.phoneFocusUsesDecisionContext || state.phonePreviewChoiceId || phonePath.length;
     const hasDecisionContext = view.phoneFocusUsesDecisionContext || view.phonePreviewChoiceId || answers.length;
     if (!hasDecisionContext)
         return [];
@@ -121,14 +112,6 @@ export function findSiblingIds(ids: string[], edges: Edge[], view: PhoneViewStat
     return found;
 }
 
-// export function choicesOf(id: string, edges: Edge[]) {
-//   const found = [];
-//   for (const [from, to] of edges) {
-//     if (from === id)
-//       found.push(to);
-//   }
-//   return found;
-// }
 // Callers still import it from here.
 export { getChoicesOf };
 

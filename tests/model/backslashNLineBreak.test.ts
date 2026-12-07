@@ -37,14 +37,11 @@ function getDecisionSource() {
 async function loadSource(source: string) {
     await resetEditorFixture();
     await setEditorSource(source);
-    // await waitMilliseconds(500);
 }
 
 async function assertPhoneBlockRowDrawsALiteralBackslashNAsALineBreak() {
     await loadSource(getBlockSource());
     await dispatchMouseClickOnNode("B_B");
-    // await waitMilliseconds(500);
-    // const phone = JSON.parse(await executeExpression(`JSON.stringify((() => {
     const phone: { breaks: number; lines: string[]; text: string } = JSON.parse(await executeExpression(`JSON.stringify((() => {
         const block = document.querySelector('#phoneDiagram [data-node-id="B_A"]');
         // return { breaks: block.querySelectorAll('br').length, lines: block.innerText.split('\\n'), text: block.textContent };
@@ -59,8 +56,6 @@ async function assertPhoneBlockRowDrawsALiteralBackslashNAsALineBreak() {
 async function assertPhoneQuestionRowAndChoiceButtonsDrawALiteralBackslashNAsALineBreak() {
     await loadSource(getDecisionSource());
     await dispatchMouseClickOnNode("Q_ASK");
-    // await waitMilliseconds(500);
-    // const phone = JSON.parse(await executeExpression(`JSON.stringify((() => {
     const phone: { questionBreaks: number; questionLines: string[]; buttonBreaks: number[]; buttonLines: string[][] } = JSON.parse(await executeExpression(`JSON.stringify((() => {
         const question = document.querySelector('#phoneDiagram .phone-question');
         const buttons = [...document.querySelectorAll('#phoneDiagram .phone-choice')];
@@ -76,7 +71,6 @@ async function assertPhoneQuestionRowAndChoiceButtonsDrawALiteralBackslashNAsALi
 async function assertDestinationListAndWalkBackWindowShowALiteralBackslashNAsASpace() {
     await loadSource(getDecisionSource());
     await dispatchMouseClickOnNode("B_END");
-    // await waitMilliseconds(300);
     const optionTexts: string[] = JSON.parse(await executeExpression("JSON.stringify([...document.querySelectorAll('#destinationSelect option')].map((option) => option.textContent))"));
     assert.ok(optionTexts.includes(`${getFirstLine()} ${getSecondLine()} (Q_ASK)`), optionTexts.join("|"));
     await executeExpression("document.getElementById('walkBackBtn').click()");
@@ -88,32 +82,26 @@ async function assertDestinationListAndWalkBackWindowShowALiteralBackslashNAsASp
 async function assertNodeTextBoxShowsALiteralBackslashNAsALineBreak() {
     await loadSource(getBlockSource());
     await dispatchMouseClickOnNode("B_A");
-    // await waitMilliseconds(300);
     assert.equal(await executeExpression("document.getElementById('nodeTextInput').value"), `${getFirstLine()}\n${getSecondLine()}`);
 }
 
 async function assertEnterWithoutAChangeLeavesALiteralBackslashNInTheFile() {
     await loadSource(getBlockSource());
     await dispatchMouseClickOnNode("B_A");
-    // await waitMilliseconds(300);
     const before = await executeExpression("codeBox.value");
     await executeExpression("document.getElementById('nodeTextInput').focus()");
     await dispatchKeyPress(KeyName.Enter);
     await executeExpression("window.editorActionPromise");
-    // await waitMilliseconds(500);
     assert.equal(await executeExpression("codeBox.value"), before);
 }
 
 async function assertAnEditWritesTheLineBreakBackAsBackslashNNotBr() {
     await loadSource(getBlockSource());
     await dispatchMouseClickOnNode("B_A");
-    // await waitMilliseconds(300);
     await executeExpression("(() => { const box = document.getElementById('nodeTextInput'); box.focus(); box.setSelectionRange(box.value.length, box.value.length); })()");
     await send("Input.insertText", { text: "!" });
     await dispatchKeyPress(KeyName.Enter);
     await executeExpression("window.editorActionPromise");
-    // await waitMilliseconds(500);
-    // const lines: string[] = (await executeExpression("codeBox.value")).split("\n");
     const lines: string[] = (await executeExpression<string>("codeBox.value")).split("\n");
     assert.ok(lines.includes(`  B_A["${getLabel()}!"]`), lines.join("|"));
 }

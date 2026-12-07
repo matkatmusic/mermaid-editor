@@ -1,26 +1,15 @@
-// import { multiNodeIdList, multiNodeInspector, nodeInspector } from '../../app/dom.ts';
-// import { multiClassPickerBtn, multiClassPickerLabel, multiClassPickerList, multiClassPickerSwatch, multiDecisionShapeRow, multiDecisionShapeSwitch, multiLinkBtn, multiNodeAlignRow,multiNodeClassRow, multiNodeIdList, multiNodeInspector, multiNodeLevelSelect, multiSwapBtn, nodeAlignRow, nodeInspector, nodeLevelSelect } from '../../app/dom.ts';
 import { multiClassPickerBtn, multiClassPickerList, multiNodeAlignRow, multiNodeIdList, multiNodeInspector, multiNodeLevelSelect, nodeAlignRow, nodeInspector, nodeLevelSelect } from '../../app/dom.ts';
-// import { state } from '../../app/state.ts';
 import { getState } from '../../app/state.ts';
-// import type { EditorGraph } from '../../model/editor-types.ts';
 import { CHOICE_REMOVAL_REFUSAL, type EditorGraph, type EditorNode } from '../../model/editorTypes.ts';
 import { multiNodeButtons } from '../../app/dom.ts';
 import { setClassPickerListPositionInsideWindow } from './nodeInspectorClass.ts';
 import { findClassNamesOfNodes, findCommonNodeProperty, renderAlignButtons, renderClassPicker, renderDecisionShape, renderLevelSelect } from './multiNodeInspectorFields.ts';
 import { getActionIcons } from './actionIcons.ts';
-// import { findArrowReplacedByLink } from '../../actions/edit/editor-connect.ts';
 import { findArrowReplacedByLink, isAlreadyLinked } from '../../actions/edit/editorConnect.ts';
-// import { findDetachMove, type ArrowMove } from '../../actions/edit/editor-connect.ts';
-// import { multiDetachBtn } from '../../app/dom.ts';
 import { findDetachMove, findMergeMove, type ArrowMove } from '../../actions/edit/editorDetachMerge.ts';
-// import { multiDetachBtn, multiMergeBtn } from '../../app/dom.ts';
 import { buildSourceWithNodesSwapped } from '../../model/sourceEditSwap.ts';
 
 // The panel uses the level choices and the align buttons of the single-node inspector.
-// multiNodeLevelSelect.innerHTML = nodeLevelSelect.innerHTML;
-// for (const buttonRow of nodeAlignRow.querySelectorAll('.align-button-row'))
-//     multiNodeAlignRow.append(buttonRow.cloneNode(true));
 function initMultiNodeInspector() {
     if (multiNodeInspector.dataset.isSetUp)
         return;
@@ -52,7 +41,6 @@ function renderPanelVisibility(isMultiSelection: boolean) {
 }
 
 // The panel lies over the single-node inspector, which keeps its place hidden: both have one height.
-// export function renderMultiNodeInspector(isMultiSelection: boolean) {
 export function renderMultiNodeInspector(graph: EditorGraph) {
     initMultiNodeInspector();
     const state = getState();
@@ -69,49 +57,8 @@ export function renderMultiNodeInspector(graph: EditorGraph) {
     renderDecisionShape(nodes, kind);
     renderClassPicker(source, classNames, kind);
     // Task 188: the graph actions are in the right-click menu (viewport-menu.ts), so the panel has no action buttons.
-    // const hasChoice = nodes.some((node) => node.kind === 'choice');
-    // for (const button of multiNodeButtons.querySelectorAll<HTMLButtonElement>('button[data-action]')) {
-    //     button.disabled = hasChoice;
-    //     button.title = hasChoice ? CHOICE_REMOVAL_REFUSAL : button.getAttribute('aria-label')!;
-    // }
-    // const isPair = nodes.length === 2;
-    // // multiSwapBtn.hidden = !(isPair && kind === 'block');
-    // multiSwapBtn.hidden = true;
-    // if (isPair) {
-    //     // A swap of two blocks with no arrows changes nothing.
-    //     if (kind === 'block')
-    //         multiSwapBtn.hidden = buildSourceWithNodesSwapped(graph, nodes[0].id, nodes[1].id) === source;
-    // }
-    // multiLinkBtn.hidden = !isPair;
-    // if (isPair)
-    //     renderLinkButton(graph, nodes[0].id, nodes[1].id);
-    // const ids = nodes.map((node) => node.id);
-    // renderArrowMoveButton(multiDetachBtn, findDetachMove(graph, ids));
-    // renderArrowMoveButton(multiMergeBtn, findMergeMove(graph, ids));
 }
 
-// function renderArrowMoveButton(button: HTMLButtonElement, move: ArrowMove | string) {
-//     // A button that cannot work for the selection is hidden, not off.
-//     button.hidden = typeof move === 'string';
-//     // button.disabled = typeof move === 'string';
-//     // button.title = typeof move === 'string' ? move : move.tooltip;
-//     if (typeof move !== 'string')
-//         button.title = move.tooltip;
-// }
-//
-// function renderLinkButton(graph: EditorGraph, fromId: string, toId: string) {
-//     const replacedArrow = findArrowReplacedByLink(graph, fromId, toId);
-//     const iconName = replacedArrow ? 'link-nodes-replace' : 'link-nodes';
-//     multiLinkBtn.querySelector('svg')!.innerHTML = ACTION_ICONS[iconName];
-//     multiLinkBtn.title = replacedArrow
-//         ? `Link: replaces the arrow ${replacedArrow.from} --> ${replacedArrow.to}`
-//         : 'Link: add an arrow from the first selected node to the second';
-//     const isLinked = isAlreadyLinked(graph, fromId, toId);
-//     multiLinkBtn.hidden = isLinked;
-//     // multiLinkBtn.disabled = isLinked;
-//     // if (isLinked)
-//     //     multiLinkBtn.title = `${fromId} is already linked to ${toId}`;
-// }
 
 function toggleMultiClassPickerList() {
     multiClassPickerList.hidden = !multiClassPickerList.hidden;
@@ -125,5 +72,3 @@ function closeMultiClassPickerOnOutsideClick(event: MouseEvent) {
         multiClassPickerList.hidden = true;
 }
 
-// multiClassPickerBtn.addEventListener('click', toggleMultiClassPickerList);
-// document.addEventListener('click', closeMultiClassPickerOnOutsideClick);

@@ -1,6 +1,5 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-// import { executeExpression, waitMilliseconds } from "../../cdp.ts";
 import { executeExpression } from "../../cdp.ts";
 import { resetEditorFixture } from "../../editorHelpers.ts";
 import { dispatchMouseClickOnNode } from "../../realInput.ts";
@@ -32,11 +31,9 @@ export async function openDiagramText(text: string) {
     await resetEditorFixture();
     await executeExpression("window.capturedErrors = []; window.addEventListener('error', (event) => window.capturedErrors.push(String(event.message))); window.addEventListener('unhandledrejection', (event) => window.capturedErrors.push('rejection: ' + String(event.reason && event.reason.message || event.reason)));");
     await executeExpression(`renderOpenedFile('/tmp/phone-click-path.mmd', ${JSON.stringify(text)})`);
-    // await waitMilliseconds(1000);
 }
 
 export async function listPhoneNodeIds(): Promise<string[]> {
-    // return executeExpression("JSON.stringify([...document.querySelectorAll('#phoneDiagram [data-node-id]')].map(el => el.dataset.nodeId))").then(JSON.parse);
     return executeExpression<string>("JSON.stringify([...document.querySelectorAll('#phoneDiagram [data-node-id]')].map(el => el.dataset.nodeId))").then(JSON.parse);
 }
 
@@ -46,5 +43,4 @@ export async function readPhoneText(): Promise<string> {
 
 export async function dispatchPhoneNodeClick(id: string) {
     await dispatchMouseClickOnNode(id);
-    // await waitMilliseconds(500);
 }

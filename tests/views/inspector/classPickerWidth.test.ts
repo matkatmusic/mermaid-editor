@@ -1,7 +1,6 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../../browserHarness.ts";
-// import { executeExpression, waitMilliseconds } from "../../cdp.ts";
 import { executeExpression } from "../../cdp.ts";
 import { openEditorDrawer, resetEditorFixture, selectEditorNode, setEditorSource } from "../../editorHelpers.ts";
 import { getSearchFixtureSource } from "../../fixtures.ts";
@@ -16,8 +15,6 @@ interface ClassPickerMeasurements {
 }
 
 async function measureClassPicker(longClassName: string): Promise<ClassPickerMeasurements> {
-    // await waitMilliseconds(200);
-    // const measurements = JSON.parse(await executeExpression(`JSON.stringify({
     const measurementsJson = await executeExpression<string>(`JSON.stringify({
     buttonWidth: document.getElementById('classPickerBtn').getBoundingClientRect().width,
     listWidth: document.getElementById('classPickerList').getBoundingClientRect().width,

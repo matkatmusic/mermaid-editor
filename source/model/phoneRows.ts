@@ -1,8 +1,5 @@
-// import type { Edge } from '../app/dom.ts';
 import type { Edge } from './editorTypes.ts';
 import type { EditorGraph, EditorNodeKind } from './editorTypes.ts';
-// import { state } from '../app/state.ts';
-// import { phonePath, state } from '../app/state.ts';
 import { getPhonePath, getState } from '../app/state.ts';
 import { findSiblingIds, getSliceIds } from './graphSlice.ts';
 import { buildHistoryRows, type Row } from './phoneHistoryRows.ts';
@@ -61,8 +58,6 @@ function findLastEarlierQuestionId(ids: string[], graph: EditorGraph): string | 
 function buildFocusRows(edges: Edge[], graph: EditorGraph, focusNodeId: string): Row[] {
     const state = getState();
     const phonePath = getPhonePath();
-    // const ids = sliceIds(edges);
-    // const siblings = siblingIds(ids, edges);
     const ids = getSliceIds(edges, state, phonePath);
     const siblings = findSiblingIds(ids, edges, state, phonePath);
     return buildRowsFromIdSequence(ids, graph, focusNodeId, ids[1], siblings);
@@ -71,8 +66,6 @@ function buildFocusRows(edges: Edge[], graph: EditorGraph, focusNodeId: string):
 function buildPreviewRows(edges: Edge[], graph: EditorGraph): Row[] {
     const state = getState();
     const phonePath = getPhonePath();
-    // const ids = sliceIds(edges);
-    // const siblings = siblingIds(ids, edges);
     const ids = getSliceIds(edges, state, phonePath);
     const siblings = findSiblingIds(ids, edges, state, phonePath);
     const activeId = findLastEarlierQuestionId(ids, graph);
@@ -88,6 +81,5 @@ export function buildRows(edges: Edge[], graph: EditorGraph): Row[] {
     const hasPreviewChoice = !state.functionsOnly && !!state.phonePreviewChoiceId;
     if (hasPreviewChoice)
         return buildPreviewRows(edges, graph);
-    // return buildHistoryRows(edges, graph);
     return buildHistoryRows(edges, graph, phonePath, state.phoneStartNodeId);
 }

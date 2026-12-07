@@ -61,7 +61,6 @@ async function assertLastOpenedAnswersNotFoundForDeletedFile() {
     const missingPath = join(mkdtempSync(join(tmpdir(), "last-opened-missing-")), "gone.mmd");
     writeFileSync(lastOpenedFile, JSON.stringify({ path: missingPath }));
     // Step: the server answers as when nothing is opened, so the page loads its start diagram.
-    // assert.equal((await fetch(`${baseUrl}/api/last-opened`)).status, 204);
     // Step: the server answers "not found", so the page shows "Open a file".
     assert.equal((await fetch(`${baseUrl}/api/last-opened`)).status, 404);
     // Step: later test files do not see this path.
@@ -78,5 +77,4 @@ test("test_server_sends_the_page_shell", assertServerSendsPageShell);
 
 test("last-opened returns the name of the diagram fetched last", assertLastOpenedReturnsLastFetchedName);
 
-// test("test_last_opened_answers_that_nothing_is_opened_when_the_opened_file_is_deleted",
 test("test_last_opened_answers_not_found_when_the_opened_file_is_deleted", assertLastOpenedAnswersNotFoundForDeletedFile);

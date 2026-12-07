@@ -1,11 +1,9 @@
 import { codeBox } from '../../app/dom.ts';
-// import { state } from '../../app/state.ts';
 import { getState } from '../../app/state.ts';
 import { applyTypeMetadata, buildSourceInCurrentFileFormat, splitEditorMetadata } from '../../model/editorMetadata.ts';
 import { render } from '../../views/main-diagram/render.ts';
 import { resetEditorHistory } from '../edit/editorHistory.ts';
 import { DiagramSaveState, setLastSavedDiagramText } from './diagramSaveState.ts';
-// import { rewriteDecisionsAsHexagons } from './editor-actions.ts';
 
 class DeclinedDiskTextMemory {
     private static instance = new DeclinedDiskTextMemory();
@@ -48,14 +46,12 @@ async function refreshEditorFromDisk(source: EventSource, diskUrl: string) {
     // A deleted file: the editor keeps its text.
     if (diagramResponse.status === 404)
         return;
-    // const text = buildSourceInCurrentFileFormat(await diagramResponse.text());
     const diskText = await diagramResponse.text();
     const text = buildSourceInCurrentFileFormat(diskText);
     const isRefreshUnneeded = isStaleWatcherOrOwnSave(source, versionAtFetchStart, saveInFlightAtFetchStart, diskText, text);
     if (isRefreshUnneeded)
         return;
     applyDiskTextToEditor(text);
-    // await rewriteDecisionsAsHexagons();
 }
 
 function isStaleWatcherOrOwnSave(source: EventSource, versionAtFetchStart: number, saveInFlightAtFetchStart: boolean, diskText: string, text: string): boolean {

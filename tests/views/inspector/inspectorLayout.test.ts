@@ -14,7 +14,6 @@ async function setDrawerState(drawerState: string) {
         await executeExpression("document.getElementById('drawer').classList.contains('closed') || document.getElementById('drawerToggle').click()");
     else if (isClosed)
         await executeExpression("document.getElementById('drawerToggle').click()");
-    // await waitMilliseconds(300);
 }
 
 function assertLabelsShareOneFont(measured: Measured) {
@@ -44,8 +43,6 @@ function assertRow3HoldsClassAndDestinationBelowRow2(measured: Measured) {
     assert.ok(measured.classPicker.right <= measured.destination.left);
     assert.ok(Math.abs(measured.classPicker.top - measured.destination.top) <= 12);
     // Task 193: row 4 (the buttons) is gone.
-    // const row3Bottom = Math.max(measured.classPicker.bottom, measured.destination.bottom);
-    // assert.ok(row3Bottom <= measured.firstAction.top + 1, `row 3 bottom ${row3Bottom}px, row 4 top ${measured.firstAction.top}px`);
 }
 
 async function assertInspectorRowsRunInOrder(drawerState: string) {
@@ -76,11 +73,9 @@ test("test_walk_back_button_sits_on_the_remove_button_line_and_has_a_tooltip", a
   const measured = await selectChoiceAndMeasure();
   assert.ok(measured.firstAction.height > 0);
   // Step: measure the Walk back button, the Remove button and the Destination picker.
-  // const walkBack = JSON.parse(await executeExpression(`JSON.stringify((() => {
   const walkBack: { walkBackTop: number; removeTop: number; isInActionsRow: boolean; isInDestinationRow: boolean; title: string } = JSON.parse(await executeExpression<string>(`JSON.stringify((() => {
     const walkBackBtn = document.getElementById('walkBackBtn');
     // A choice has the "Remove choice" button in the place of the Remove button.
-    // const removeBtn = document.querySelector('#nodeInspectorActions button[data-action="remove"]');
     const removeBtn = document.querySelector('#nodeInspectorActions button[data-action="remove-choice"]');
     return {
       walkBackTop: walkBackBtn.getBoundingClientRect().top, removeTop: removeBtn.getBoundingClientRect().top,

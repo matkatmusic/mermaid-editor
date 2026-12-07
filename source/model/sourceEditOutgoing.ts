@@ -17,7 +17,6 @@ function collectRestoredEndpointDeclarations(edge: EditorGraph['allEdges'][numbe
 
 function collectOutgoingRemovalAndRestoredDeclarations(id: string, graph: EditorGraph, removedLineIndexes: Set<number>, newLines: string[]) {
     const restoredIds = new Set<string>();
-    // for (const edge of graph.edges) {
     for (const edge of graph.allEdges) {
         if (edge.from !== id)
             continue;
@@ -27,7 +26,6 @@ function collectOutgoingRemovalAndRestoredDeclarations(id: string, graph: Editor
 }
 
 function collectKeptEdgeLines(id: string, graph: EditorGraph, removedLineIndexes: Set<number>, newLines: string[]) {
-    // for (const edge of graph.edges) {
     for (const edge of graph.allEdges) {
         const isOnRemovedLine = removedLineIndexes.has(edge.lineIndex);
         const isKept = isOnRemovedLine && edge.from !== id;

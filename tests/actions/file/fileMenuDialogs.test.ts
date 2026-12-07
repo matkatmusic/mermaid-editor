@@ -77,19 +77,14 @@ function parseSaveDialogResult(text: string) {
 
 async function openFileThenSaveTwiceAfterNew() {
     await executeExpression(getInstallFakeSaveDialogsScript());
-    // await new Promise(r => setTimeout(r, 300));
     await waitForExpression("!!document.querySelector('#diagram [id*=\"flowchart-B_OPENED-\"]')");
     await executeExpression("document.getElementById('saveBtn').click()");
-    // await new Promise(r => setTimeout(r, 200));
     await waitForExpression("document.getElementById('status').textContent === 'Saved /tmp/opened.mmd'");
     await executeExpression(getRecordSavesAfterOpenAndClickNewScript());
-    // await new Promise(r => setTimeout(r, 200));
     await waitForExpression("!!document.querySelector('#diagram [id*=\"flowchart-B_NEW-\"]')");
     await executeExpression("document.getElementById('saveBtn').click()");
-    // await new Promise(r => setTimeout(r, 200));
     await waitForExpression("document.getElementById('status').textContent === 'Saved picked.mmd'");
     await executeExpression("document.getElementById('saveBtn').click()");
-    // await new Promise(r => setTimeout(r, 200));
     await waitForExpression("writes.length === 3");
 }
 

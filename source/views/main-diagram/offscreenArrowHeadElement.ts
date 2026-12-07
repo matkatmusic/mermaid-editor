@@ -28,7 +28,6 @@ export function buildArrowHead(path: SVGPathElement, length: number, marker: SVG
     const head = document.createElementNS('http://www.w3.org/2000/svg', 'path');
     copyMarkerPathLook(head, marker.querySelector('path')!);
     head.setAttribute('transform', `translate(${point.x} ${point.y}) rotate(${angleDegrees}) scale(${scale}) translate(${-marker.refX.baseVal.value} ${-marker.refY.baseVal.value})`);
-    // head.setAttribute('pointer-events', 'none');
     head.setAttribute('data-edge-id', path.getAttribute('data-id')!);
     return head;
 }

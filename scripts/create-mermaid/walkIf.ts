@@ -9,9 +9,7 @@ function addDiamondAndChoiceBoxes(outcome: WalkOutcome, conditionText: string, d
         outcome.firstBoxId = diamondId;
     }
     outcome.boxLines.push(`${diamondId}{"if( ${convertLabelToEscapedText(conditionText)} )"}`);
-    // outcome.boxLines.push(`${yesId}["if( ${convertLabelToEscapedText(conditionText)} ): TRUE"]`);
     outcome.boxLines.push(`${yesId}["TRUE"]`);
-    // outcome.boxLines.push(`${noId}["if( ${convertLabelToEscapedText(conditionText)} ): FALSE"]`);
     outcome.boxLines.push(`${noId}["FALSE"]`);
 }
 

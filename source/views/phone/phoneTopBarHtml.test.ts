@@ -5,7 +5,6 @@ import type { Edge, EditorGraph } from '../../model/editorTypes.ts';
 
 // Loaded here: a static import links the page elements before the first file replaces them.
 async function loadTopBarModules() {
-    // const { phonePath, state } = await import('../../app/state.ts');
     const { getPhonePath, getState } = await import('../../app/state.ts');
     const phonePath = getPhonePath();
     const state = getState();

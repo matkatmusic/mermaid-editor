@@ -11,7 +11,6 @@ function getCenterTolerancePixels(): number {
 
 async function moveMainViewToBottom() {
     await executeExpression("(() => { const outputBox = document.getElementById('output'); outputBox.scrollTo({ left: 0, top: outputBox.scrollHeight, behavior: 'instant' }); })()");
-    // await waitMilliseconds(300);
 }
 
 async function measurePhoneView(id: string): Promise<{ rowIds: string[]; clickedRowTop: number }> {
@@ -23,7 +22,6 @@ async function measurePhoneView(id: string): Promise<{ rowIds: string[]; clicked
 
 // Clicks the phone row with the mouse; returns the Phone view from just before the click.
 async function executePhoneRowMouseClick(id: string) {
-    // const center = JSON.parse(await executeExpression(`JSON.stringify((() => {
     const center: { x: number; y: number } = JSON.parse(await executeExpression(`JSON.stringify((() => {
         const row = document.querySelector('#phoneDiagram [data-node-id="${id}"]');
         row.scrollIntoView({ block: 'center', inline: 'center' });
@@ -46,7 +44,6 @@ async function executePhoneRowMouseClickAndWaitForRenderAndScrollEnd(id: string)
     await executeAndWaitForScrollEnd("#output", executeMouseClickAndWaitForRender);
 }
 
-// async function measureCenterOffsetBetweenBlockAndMainView(id: string) {
 async function measureCenterOffsetBetweenBlockAndMainView(id: string): Promise<{ horizontal: number; vertical: number }> {
     return JSON.parse(await executeExpression(`JSON.stringify((() => {
         const outputRect = document.getElementById('output').getBoundingClientRect();
@@ -72,10 +69,6 @@ function buildChoiceDiagram(choiceId: string): string {
 async function openChoiceDiagramAndAnswerDecision(choiceId: string) {
     await resetEditorFixture();
     await executeExpression(`renderOpenedFile('/tmp/phone-chosen-choice-click.mmd', ${JSON.stringify(buildChoiceDiagram(choiceId))})`);
-    // await waitMilliseconds(1000);
-    // Answer the decision with a real click on the choice button.
-    // await clickPhoneRowWithMouse(choiceId);
-    // await waitMilliseconds(1500);
     await executePhoneRowMouseClickAndWaitForRenderAndScrollEnd(choiceId);
     assert.equal(await executeExpression(`document.querySelectorAll('#phoneDiagram .phone-choice-chosen[data-node-id="${choiceId}"]').length`), 1);
 }
@@ -104,7 +97,6 @@ async function assertClickingTheChosenChoiceButtonCentersAndSelectsThatChoice() 
     // Click the green chosen button with a real mouse.
     await executePhoneRowMouseClick(choiceId);
     await waitMilliseconds(1500);
-    // await executeAndWaitForScrollEnd('#output', () => clickPhoneRowWithMouse(choiceId));
     await assertChoiceIsCenteredAndStillChosen(choiceId);
 }
 

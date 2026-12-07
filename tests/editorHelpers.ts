@@ -12,11 +12,9 @@ export async function openEditorDrawer() {
 }
 
 export async function getNodeIds() {
-    // const json = await executeExpression(
     const json = await executeExpression<string>(
         "JSON.stringify(Array.from(document.querySelectorAll('#phoneDiagram [data-node-id]')).map(el => el.dataset.nodeId).sort())"
     );
-    // return JSON.parse(json);
     return JSON.parse(json) as string[];
 }
 
@@ -29,10 +27,6 @@ export async function writeFixtureOnDisk(source: string) {
 
 export async function resetEditorFixture() {
     // Scenario: put the editor fixture back to its original bytes and load it fresh in web view.
-    // await fetch(`http://localhost:${SERVER_PORT}/api/diagrams/${getEditorFixtureName()}`, {
-    //     method: "PUT",
-    //     body: loadEditorFixtureSource(),
-    // });
     await writeFixtureOnDisk(loadEditorFixtureSource());
     await executeExpression(
         `loadDiagram(${JSON.stringify(getEditorFixtureName())})`
@@ -74,7 +68,6 @@ export async function dispatchNodeDblclick(id: string) {
 
 // Set the text for a test: the undo history restarts and the text is not a typed undo step.
 export async function setEditorSource(source: string) {
-    // await executeExpression(`codeBox.value = ${JSON.stringify(source)}; codeBox.dispatchEvent(new Event('input')); render()`);
     await executeExpression(`codeBox.value = ${JSON.stringify(source)}; codeBox.dispatchEvent(new Event('input')); clearTimeout(typingBurstTimer); typingBurstTimer = undefined; editorHistory = [codeBox.value]; editorHistoryIndex = 0; render()`);
 }
 
@@ -87,31 +80,8 @@ export async function getOutputScrollTop() {
     return executeExpression("document.getElementById('output').scrollTop");
 }
 
-// export async function measureSourceLineBounds(lineIndex: number) {
 export async function measureSourceLineBounds(lineIndex: number): Promise<{ top: number; bottom: number; lineHeight: number }> {
     // // Measure one soft-wrapped source line with a hidden copy of the textarea text.
-    // // return executeExpression(`JSON.stringify((() => {
-    // return executeExpression<string>(`JSON.stringify((() => {
-    //   const style = getComputedStyle(codeBox);
-    //   const mirror = document.createElement('div');
-    //   for (const name of ['fontFamily', 'fontSize', 'lineHeight', 'letterSpacing', 'tabSize', 'paddingTop', 'paddingBottom', 'paddingLeft', 'paddingRight', 'borderLeftWidth', 'borderRightWidth', 'boxSizing'])
-    //     mirror.style[name] = style[name];
-    //   mirror.style.position = 'absolute';
-    //   mirror.style.visibility = 'hidden';
-    //   mirror.style.width = codeBox.clientWidth + 'px';
-    //   mirror.style.whiteSpace = 'pre-wrap';
-    //   mirror.style.overflowWrap = 'break-word';
-    //   const lines = codeBox.value.split('\\n');
-    //   mirror.textContent = lines.slice(0, ${lineIndex}).map((line) => line + '\\n').join('');
-    //   const marker = document.createElement('span');
-    //   marker.textContent = lines[${lineIndex}] || '.';
-    //   mirror.appendChild(marker);
-    //   document.body.appendChild(mirror);
-    //   const top = marker.offsetTop;
-    //   const bottom = top + marker.offsetHeight;
-    //   mirror.remove();
-    //   return { top, bottom, lineHeight: parseFloat(style.lineHeight) || parseFloat(style.fontSize) * 1.2 };
-    // })())`).then(JSON.parse);
     // Top and bottom of one source line, measured from the top of the editor text.
     return executeExpression<string>(`JSON.stringify((() => {
     const text = codeBox.value.split('\\n')[${lineIndex}];
@@ -124,6 +94,5 @@ export async function measureSourceLineBounds(lineIndex: number): Promise<{ top:
 
 export async function findNodeLineIndex(id: string) {
     // The declaration line is the first line that starts with the id followed by [, { or (.
-    // return executeExpression(`codeBox.value.split('\\n').findIndex((line) => { const trimmed = line.trim(); return trimmed.startsWith(${JSON.stringify(id)}) && '[{('.includes(trimmed.charAt(${id.length})); })`);
     return executeExpression<number>(`codeBox.value.split('\\n').findIndex((line) => { const trimmed = line.trim(); return trimmed.startsWith(${JSON.stringify(id)}) && '[{('.includes(trimmed.charAt(${id.length})); })`);
 }

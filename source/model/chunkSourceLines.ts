@@ -119,8 +119,6 @@ export function appendStubLines(lines: string[], shown: Set<string>, keptPairs: 
 
 export function appendUnchosenLines(lines: string[], siblings: string[]) {
     if (siblings.length) {
-        // lines.push('classDef unchosen fill:#eee,stroke:#bbb,color:#999');
-        // lines.push(darkModeToggle.checked ? 'classDef unchosen fill:#3a3a3a,stroke:#666,color:#777' : 'classDef unchosen fill:#eee,stroke:#bbb,color:#999');
         lines.push('classDef unchosen fill:#eee,stroke:#bbb,color:#999');
         lines.push(`class ${siblings.join(',')} unchosen`);
     }

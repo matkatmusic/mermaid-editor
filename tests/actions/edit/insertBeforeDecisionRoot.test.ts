@@ -14,7 +14,6 @@ async function assertInsertDecisionBeforeRootNodeBecomesNewRoot() {
     const source = await executeExpression<string>('codeBox.value');
     assertNewDecisionHasOneLeadingChoiceInto(source, 'B_Start');
     // Step: "Start" still exists (a new Decision became the root instead), so it stays selected.
-    // assert.equal((await readInspectorState()).hidden, true);
     assert.equal((await readInspectorState()).hidden, false);
     await assertEditorSourceIsSavedAndValid();
 }

@@ -20,11 +20,9 @@ export interface Gaps { left: number; right: number; top: number; bottom: number
 export async function loadSource(source: string) {
     await resetEditorFixture();
     await setEditorSource(source);
-    // await waitMilliseconds(600);
 }
 
 async function readSourceLines(): Promise<string[]> {
-    // return (await executeExpression("codeBox.value")).split("\n");
     return (await executeExpression<string>("codeBox.value")).split("\n");
 }
 
@@ -41,7 +39,6 @@ export async function readAlignLines(): Promise<string[]> {
 }
 
 export async function dispatchMouseClickOnAlignButton(attributeName: "justification" | "alignment", value: string) {
-    // const center = JSON.parse(await executeExpression(`JSON.stringify((() => {
     const center: { x: number; y: number } = JSON.parse(await executeExpression(`JSON.stringify((() => {
         const button = document.querySelector('#nodeAlignRow button[data-${attributeName}="${value}"]');
         button.scrollIntoView({ block: 'center', inline: 'center' });
@@ -100,5 +97,4 @@ export async function readLineLeftEdges(id: string): Promise<{ first: number; la
 
 export async function selectBlockWithMouse(id: string) {
     await dispatchMouseClickOnNode(id);
-    // await waitMilliseconds(300);
 }

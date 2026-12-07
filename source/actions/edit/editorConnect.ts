@@ -1,13 +1,5 @@
-// import { state } from '../../app/state.ts';
-// import { getEditorGraph } from '../../model/editorGraph.ts';
-// import { setEditorActionPromise } from '../../model/editor-metadata.ts';
-// import { setEditorActionPromise } from './editor-actions.ts';
-// import { buildSourceWithLinesReplaced } from '../../model/source-edit.ts';
 import { buildSourceWithLinesReplaced } from '../../model/sourceEditLinesReplaced.ts';
 import { replaceOutgoing } from '../../model/sourceEditOutgoing.ts';
-// import { applyEditorSource, selectEditorNode } from './editor-actions.ts';
-// import { refuseEditInPathView } from '../navigation/path-view.ts';
-// import type { EditorGraph } from '../../model/editor-types.ts';
 import type { EditorEdge, EditorGraph } from '../../model/editorTypes.ts';
 import type { ArrowMove } from './editorDetachMerge.ts';
 
@@ -18,8 +10,6 @@ export function buildSourceWithArrowAdded(graph: EditorGraph, fromId: string, to
 
 // A static block leads to one node, so a link from it replaces its arrow to another node.
 export function findArrowReplacedByLink(graph: EditorGraph, fromId: string, toId: string) {
-    // const isStaticBlock = graph.nodes.get(fromId)!.kind === 'block';
-    // if (!isStaticBlock)
     // A choice leads to one node too. Only a decision leads to many.
     const isDecision = graph.nodes.get(fromId)!.kind === 'question';
     if (isDecision)
@@ -83,21 +73,3 @@ export function buildSourceWithArrowMoved(graph: EditorGraph, move: ArrowMove) {
 }
 
 // Shift-click linking is off: the Link button of the multiple-node inspector adds an arrow.
-// export function connectNodesWithShiftClick(clickedId: string) {
-//   // A view blocks both shift-clicks, also the first one that only selects.
-//   if (refuseEditInPathView('connectNodes', null))
-//     return;
-//   const fromId = state.selectedEditorNodeId;
-//   if (!fromId) {
-//     selectEditorNode(clickedId);
-//     return;
-//   }
-//   if (fromId === clickedId)
-//     return;
-//   // if (refuseEditInPathView('connectNodes', null))
-//   //   return;
-//   // state.connectFromNodeId = null;
-//   const graph = getEditorGraph();
-//   const newLines = [`  ${fromId} --> ${clickedId}`];
-//   setEditorActionPromise(applyEditorSource(buildSourceWithLinesReplaced(graph, new Set<number>(), newLines)));
-// }

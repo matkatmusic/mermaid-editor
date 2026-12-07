@@ -26,7 +26,6 @@ export function replaceDeclarationInLine(line: string, id: string, newToken: str
 }
 
 export function findOutgoingDestination(id: string, graph: EditorGraph) {
-    // for (const edge of graph.edges) {
     for (const edge of graph.allEdges) {
         const isOutgoing = edge.from === id;
         if (isOutgoing)

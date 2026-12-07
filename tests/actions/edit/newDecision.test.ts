@@ -36,12 +36,9 @@ async function assertChoosingNewDecisionAgainGivesSameSourceAndFocus(fixture: st
 async function assertNewDecisionButtonAndDestinationOptionHaveIdenticalSourceAndInitialFocus() {
     const fixture = 'flowchart TD\n  B_A["A"]\n  B_B["B"]\n  B_C["C"]\n  B_D["D"]\n  B_A --> B_B --> B_C --> B_D';
     await openFixtureWithNodeBSelected(fixture);
-    // const buttonHistoryLength = await executeExpression('editorHistory.length');
     const buttonHistoryLength = await executeExpression<number>('editorHistory.length');
     // The Add decision after button is gone: the destination list is the one way to add a decision after.
-    // await triggerInspectorAction('add-decision-after');
     await selectDestination('new-decision');
-    // const buttonSource = await executeExpression('codeBox.value');
     const buttonSource = await executeExpression<string>('codeBox.value');
     assertNewDecisionIsInsertedAfterNodeB(buttonSource);
     assert.deepEqual(await readInspectorFocus(), { activeId: 'nodeTextInput', selectedId: 'Q_NEW_1' });
@@ -55,11 +52,9 @@ async function assertNewDecisionTextEnterCommitsTheNewDecision() {
     await setEditorSource('flowchart TD\n  B_START["Start"]');
     await dispatchNodeClick('B_START');
     await selectDestination('new-decision');
-    // const historyBeforeText = await executeExpression('editorHistory.length');
     const historyBeforeText = await executeExpression<number>('editorHistory.length');
     await executeExpression(`(() => { const input = document.getElementById('nodeTextInput'); input.value = 'Decide next'; input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); })()`);
     await executeExpression('window.editorActionPromise');
-    // const source = await executeExpression('codeBox.value');
     const source = await executeExpression<string>('codeBox.value');
     assert.ok(source.includes('Q_NEW_1{{"Decide next"}}'));
     assert.ok(source.includes('Q_NEW_1 --> Q_CHOICE_NEW_1_Y'));
@@ -83,10 +78,8 @@ async function assertAddChoiceOnInspectorAppendsANewTerminalChoiceWithoutTouchin
     await resetEditorFixture();
     await setEditorSource('flowchart TD\n  Q_Q{"Q"}\n  Q_CHOICE_Q_A["A"]\n  B_END["End"]\n  Q_Q --> Q_CHOICE_Q_A\n  Q_CHOICE_Q_A --> B_END');
     await dispatchNodeClick('Q_Q');
-    // const beforeCount = await executeExpression('getEditorGraph().edges.filter(e => e.from === "Q_Q").length');
     const beforeCount = await executeExpression<number>('getEditorGraph().edges.filter(e => e.from === "Q_Q").length');
     await triggerInspectorAction('add-choice');
-    // const source = await executeExpression('codeBox.value');
     const source = await executeExpression<string>('codeBox.value');
     assertAddChoiceAppendsTerminalChoiceAndKeepsExistingChoice(source);
     const afterCount = await executeExpression('getEditorGraph().edges.filter(e => e.from === "Q_Q").length');
@@ -98,7 +91,6 @@ async function assertAddChoiceOnInspectorSelectsTheNewChoice() {
     await resetEditorFixture();
     await setEditorSource('flowchart TD\n  B_START["Start"]\n  Q_DECISION{"Q"}\n  Q_CHOICE_DECISION_YES["Yes"]\n  B_END["End"]\n  B_START --> Q_DECISION\n  Q_DECISION --> Q_CHOICE_DECISION_YES\n  Q_CHOICE_DECISION_YES --> B_END');
     await dispatchNodeClick('Q_DECISION');
-    // const historyBefore = await executeExpression('editorHistory.length');
     const historyBefore = await executeExpression<number>('editorHistory.length');
     await triggerInspectorAction('add-choice');
     // Step: the inspector is open and the new choice is the selected node.
@@ -106,7 +98,6 @@ async function assertAddChoiceOnInspectorSelectsTheNewChoice() {
     assert.equal(state.hidden, false);
     assert.equal(state.text, 'New choice');
     assert.equal((await readInspectorFocus()).selectedId, 'Q_CHOICE_DECISION_NEW');
-    // const source = await executeExpression('codeBox.value');
     const source = await executeExpression<string>('codeBox.value');
     assert.ok(source.includes('Q_CHOICE_DECISION_NEW["New choice"]'));
     assert.ok(source.includes('Q_DECISION --> Q_CHOICE_DECISION_NEW'));

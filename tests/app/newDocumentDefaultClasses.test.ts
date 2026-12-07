@@ -1,7 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../browserHarness.ts";
-// import { executeExpression, waitForRender, waitMilliseconds } from "../cdp.ts";
 import { executeAndWaitForRender, executeExpression, waitForRender } from "../cdp.ts";
 import { openEditorDrawer, resetEditorFixture } from "../editorHelpers.ts";
 import { dispatchMouseClickOnNode } from "../realInput.ts";
@@ -25,8 +24,6 @@ function triggerNewButtonClick() {
 
 async function openNewDocument() {
     await resetEditorFixture();
-    // await executeExpression("document.getElementById('newBtn').click()");
-    // await waitMilliseconds(1000);
     // An edit in a new document opens the save window; here the user closes it with no choice.
     await executeExpression("window.showSaveFilePicker = async () => { throw new DOMException('closed with no choice', 'AbortError'); }");
     await executeAndWaitForRender(triggerNewButtonClick);
@@ -68,7 +65,6 @@ async function assertNewDocumentWithDefaultClassesRendersWithoutAnErrorAndShowsI
 async function assertClassPickerOfNewDocumentListsTheDefaultClassNamesInOrder() {
     await openNewDocument();
     await dispatchMouseClickOnNode("B_NEW");
-    // await waitMilliseconds(300);
     const names: string[] = JSON.parse(await executeExpression("JSON.stringify([...document.querySelectorAll('#classPickerList [data-class-name]')].map((row) => row.dataset.className))"));
     assert.deepEqual(names, ["information", "Decision", "Yes-path", "No-path", "Checkpoint", "Action", "Question", "Answer"]);
 }
@@ -76,7 +72,6 @@ async function assertClassPickerOfNewDocumentListsTheDefaultClassNamesInOrder() 
 async function selectClassOfNewDocumentsNode(className: string) {
     await openNewDocument();
     await dispatchMouseClickOnNode("B_NEW");
-    // await waitMilliseconds(300);
     await executeExpression("document.getElementById('classPickerBtn').click()");
     await executeExpression(`document.querySelector('#classPickerList [data-class-name="${className}"]').click()`);
     await executeExpression("window.editorActionPromise");

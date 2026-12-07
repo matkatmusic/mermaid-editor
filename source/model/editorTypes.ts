@@ -3,7 +3,6 @@ export type EditorNodeKind = 'question' | 'block' | 'choice';
 
 // eslint-disable-next-line no-restricted-syntax -- more than 100 files import this value by name
 export const INSPECTOR_TITLES: Record<EditorNodeKind, string> = { question: 'Decision block', block: 'static block', choice: 'choice block' };
-// export const CHOICE_REMOVAL_REFUSAL = 'Use "Remove choices" on the decision to remove a choice.';
 // eslint-disable-next-line no-restricted-syntax -- more than 100 files import this value by name
 export const CHOICE_REMOVAL_REFUSAL = 'Select one choice to use "Remove choice", or use "Remove choices" on the decision.';
 
@@ -21,9 +20,6 @@ export interface EditorNode {
     level?: number;
 }
 
-// export const NOTE_PREFIX = '%% ==note==:';
-// export const SIZE_PREFIX = '%% ==size==:';
-// export const ALIGN_PREFIX = '%% ==align==:';
 // eslint-disable-next-line no-restricted-syntax -- more than 100 files import this value by name
 export const PROPS_PREFIX = '%% ==props==:';
 

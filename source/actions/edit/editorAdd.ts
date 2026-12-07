@@ -1,19 +1,14 @@
-// import { state } from '../../app/state.ts';
 import { getState } from '../../app/state.ts';
 import { getEditorGraph } from '../../model/editorGraph.ts';
 import { getDeclarationSuffix } from '../../model/editorParse.ts';
-// import { setEditorActionPromise } from '../../model/editor-metadata.ts';
-// import { appendInlineDecl, buildChoiceId, buildSourceWithLinesReplaced, getNextEditorId } from '../../model/source-edit.ts';
 import { appendInlineDecl } from '../../model/sourceEditInlineDeclarations.ts';
 import { buildChoiceId, getChoiceSuffixFromLabel, getNextEditorId } from '../../model/sourceEditIds.ts';
 import { buildSourceWithLinesReplaced } from '../../model/sourceEditLinesReplaced.ts';
-// import { applyEditorSource } from './editor-actions.ts';
 import { applyEditorSource, setEditorActionPromise } from './editorActions.ts';
 import type { EditorEdge, EditorGraph } from '../../model/editorTypes.ts';
 
 function getOutgoingEdges(graph: EditorGraph, nodeId: string): EditorEdge[] {
     const outgoingEdges: EditorEdge[] = [];
-    // for (const edge of graph.edges) {
     for (const edge of graph.allEdges) {
         if (edge.from !== nodeId)
             continue;
@@ -91,7 +86,6 @@ export function addBlockAfter() {
 }
 
 function findLabelledEdgeFrom(graph: EditorGraph, questionId: string): EditorEdge | undefined {
-    // for (const edge of graph.edges) {
     for (const edge of graph.allEdges) {
         const isFromQuestion = edge.from === questionId;
         const hasLabel = !!edge.label;

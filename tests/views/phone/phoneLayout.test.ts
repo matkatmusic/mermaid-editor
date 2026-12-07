@@ -39,8 +39,6 @@ async function assertBothPanesRenderWithoutToggle() {
     const layout = await executeExpression<string>(getSplitLayoutScript()).then(parseSplitLayout);
     assert.equal(layout.hasToggle, false);
     // The phone area is now only as wide as the phone, so there is no fixed 65/35 split.
-    // assert.ok(Math.abs(layout.workspaceShare - 0.65) < 0.02);
-    // assert.ok(Math.abs(layout.phoneShare - 0.35) < 0.02);
     const phoneExtraWidthIsNotNegative = layout.phoneExtraWidth >= 0;
     const phoneExtraWidthIsUnderThirty = layout.phoneExtraWidth < 30;
     const phoneExtraWidthIsSmall = phoneExtraWidthIsNotNegative && phoneExtraWidthIsUnderThirty;

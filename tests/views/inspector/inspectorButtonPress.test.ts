@@ -66,16 +66,8 @@ function getStaysShift() {
 }
 
 // Disabled: the inspector has no action buttons (task 188).
-// test("test_a_held_picture_button_moves_2px_right_and_down", async () => {
-//     await selectBlock("B_B");
-//     assert.deepEqual(await measureShiftWhileHeldAndAfterRelease('#nodeInspectorActions button[data-action="remove"]'), getMovesAndReturnsShift());
-// });
 
 // Disabled: the press move belongs to the inspector button rows, and Walk back is in the header (task 193).
-// test("test_a_held_walk_back_button_moves_2px_right_and_down", async () => {
-//     await selectBlock("B_B");
-//     assert.deepEqual(await measureShiftWhileHeldAndAfterRelease("#walkBackBtn"), getMovesAndReturnsShift());
-// });
 
 async function assertHeldAlignButtonMovesAndReturns() {
     await selectBlock("B_B");

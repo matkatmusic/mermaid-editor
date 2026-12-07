@@ -38,13 +38,10 @@ async function assertClickOnAMainViewBlockKeepsThePhoneViewOnTheShownPath() {
 
 async function assertPhoneClickOnABlockOutsideTheViewRaisesNoError() {
     await enableOnePathView();
-    // await executeExpression("window.capturedErrors = []; window.addEventListener('error', (event) => window.capturedErrors.push(String(event.message)));");
     await executeExpression("window.capturedErrors = []; window.addEventListener('error', (event) => window.capturedErrors.push(String(event.message))); window.addEventListener('unhandledrejection', (event) => window.capturedErrors.push(String(event.reason)));");
     // The phone shows only drawn blocks, so the row for a hidden block is made by hand.
     await executeExpression("(() => { const row = document.createElement('div'); row.className = 'phone-block'; row.dataset.nodeId = 'B_NO'; document.getElementById('phoneDiagram').append(row); row.click(); })()");
-    // await waitMilliseconds(500);
     await waitForTwoFrames();
-    // assert.deepEqual(await readJson('window.capturedErrors'), []);
     assert.deepEqual(await readJson<string[]>('window.capturedErrors'), []);
 }
 
@@ -65,21 +62,7 @@ async function assertPhoneRevertTapInAViewMovesTheMainViewToThatPath() {
     assert.equal(await readErrorLog(), '');
 }
 
-// test('test_phone_undo_tap_in_the_one_path_view_keeps_the_shown_path', async () => {
-//     await enableOnePathView();
-//     await dispatchPhoneClick('[data-undo]');
-//     assert.equal(await readPathLabel(), 'Path 0x00');
-//     assert.deepEqual(await readPhoneIds('.phone-choice-chosen'), ['Q_CHOICE_ASK_YES']);
-//     assert.equal(await readErrorLog(), '');
-// });
 
-// test('test_phone_reset_tap_in_the_one_path_view_keeps_the_shown_path', async () => {
-//     await enableOnePathView();
-//     await dispatchPhoneClick('[data-reset-decisions]');
-//     assert.equal(await readPathLabel(), 'Path 0x00');
-//     assert.deepEqual(await readPhoneIds('.phone-choice-chosen'), ['Q_CHOICE_ASK_YES']);
-//     assert.equal(await readErrorLog(), '');
-// });
 
 async function assertPhoneUndoInTheOnePathViewSetsTheLastAnsweredDigitTo0() {
     await enableOnePathViewAtLastPath();
@@ -110,7 +93,6 @@ async function assertPhoneUndoIsGreyedOutInTheOnePathViewWhenEveryDecisionDigitI
     await enableOnePathView();
     assert.equal(await isPhoneButtonDisabled('[data-undo]'), true);
     // Obsolete: every digit is 0, so there is nothing to reset.
-    // assert.equal(await isPhoneButtonDisabled('[data-reset-decisions]'), false);
     assert.equal(await isPhoneButtonDisabled('[data-reset-decisions]'), true);
     assert.equal(await isPhoneButtonDisabled('[data-write-path]'), false);
 }

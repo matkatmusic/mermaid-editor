@@ -31,10 +31,6 @@ function buildClassRowHtml(def: ClassDef) {
     // With no picked color, level 1 is the dark shade of the fill and level 5 is the fill.
     const levelOneColor = def.level1 ?? buildHexColor(computeLevelShade(readRgb(def.fill), 1));
     const levelFiveColor = def.level5 ?? def.fill;
-    // <label class="classes-level">Level 1 <input type="color" class="classes-level1" data-level-key="${LevelColorKey.Lowest}" value="${levelOneColor}"></label>
-    // <label class="classes-level">Level 5 <input type="color" class="classes-level5" data-level-key="${LevelColorKey.Highest}" value="${levelFiveColor}"></label>
-    // <input type="color" class="classes-level1" aria-label="Level 1" data-level-key="${LevelColorKey.Lowest}" value="${levelOneColor}">
-    // <input type="color" class="classes-level5" aria-label="Level 5" data-level-key="${LevelColorKey.Highest}" value="${levelFiveColor}">
     const levelsCheckedAttribute = def.isLevelsOff ? '' : 'checked';
     // visibility, not display: the hidden pickers keep their columns under the headers.
     const levelPickerStyle = def.isLevelsOff ? 'visibility: hidden' : '';
@@ -47,8 +43,6 @@ export function renderClassesDialog() {
     const rowHtmlParts: string[] = [];
     for (const def of defs)
         rowHtmlParts.push(buildClassRowHtml(def));
-    // classesList.innerHTML = rowHtmlParts.join('');
-    // const headerHtml = '<div class="classes-header"><span></span><span></span><span>Level 1</span><span>Level 5</span></div>';
     const headerHtml = '<div class="classes-header"><span>fill</span><span>stroke</span><span>Levels</span><span>Level 1</span><span>Level 5</span></div>';
     classesList.innerHTML = headerHtml + rowHtmlParts.join('');
     classesError.textContent = '';

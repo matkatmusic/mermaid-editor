@@ -1,4 +1,3 @@
-// import { state } from '../../app/state.ts';
 import { getState } from '../../app/state.ts';
 import { applyEditorSource, executeEditorAction, selectEditorNode } from './editorActions.ts';
 import { codeBox } from '../../app/dom.ts';
@@ -21,14 +20,6 @@ function applyHistoryEntry() {
     return applyEditorSource(state.editorHistory[state.editorHistoryIndex], { recordHistory: false });
 }
 
-// export function applyEditorUndo() {
-//   if (state.editorHistoryIndex <= 0)
-//     return;
-//   state.editorHistoryIndex--;
-//   // Clear selection before committing so the re-stamped metadata doesn't leak the current selection into the restored history entry.
-//   selectEditorNode(null);
-//   executeEditorAction(applyHistoryEntry);
-// }
 export function applyEditorUndo() {
     executeEditorAction(applyUndoOneStep);
 }
@@ -40,8 +31,6 @@ async function applyUndoOneStep() {
         return;
     // state.editorHistoryIndex--;
     // Text that Mermaid cannot read has no step of its own: this Undo removes only that text.
-    // const isReadable = await mermaid.parse(codeBox.value, { suppressErrors: true });
-    // const isReadable = await mermaid.parse(buildSourceWithEmptyTextsNamed(codeBox.value), { suppressErrors: true });
     const isReadable = await isTextReadable(codeBox.value);
     if (isReadable)
         state.editorHistoryIndex--;
@@ -50,7 +39,6 @@ async function applyUndoOneStep() {
     await applyHistoryEntry();
 }
 
-// const TYPING_BURST_END_MILLISECONDS = 1000;
 
 function getTypingBurstEndMilliseconds() {
     return 1000;
@@ -69,8 +57,6 @@ export async function saveTypingBurstToEditorHistory() {
         return;
     clearTypingBurst();
     const text = codeBox.value;
-    // const isReadable = await mermaid.parse(text, { suppressErrors: true });
-    // const isReadable = await mermaid.parse(buildSourceWithEmptyTextsNamed(text), { suppressErrors: true });
     const isReadable = await isTextReadable(text);
     // A key or a load during the check changes the text.
     if (codeBox.value !== text)
@@ -96,7 +82,6 @@ function closeTypingBurst() {
 
 function renderCodeBoxEdit() {
     const state = getState();
-    // resetEditorHistory(codeBox.value);
     clearTimeout(state.typingBurstTimer);
     state.typingBurstTimer = setTimeout(closeTypingBurst, getTypingBurstEndMilliseconds());
     selectEditorNode(null);
@@ -122,14 +107,6 @@ export function resetEditorHistory(text: string) {
     selectEditorNode(null);
 }
 
-// export function applyEditorRedo() {
-//   if (state.editorHistoryIndex >= state.editorHistory.length - 1)
-//     return;
-//   state.editorHistoryIndex++;
-//   // Clear selection before committing so the re-stamped metadata doesn't leak the current selection into the restored history entry.
-//   selectEditorNode(null);
-//   executeEditorAction(applyHistoryEntry);
-// }
 export function applyEditorRedo() {
     executeEditorAction(applyRedoOneStep);
 }

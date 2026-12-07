@@ -63,7 +63,6 @@ function assertParseClassDefsReadsTheLevelColors(): void {
 
 function assertTheDrawingTextHasNoLevelColors(): void {
     const classLine = getClassLine();
-    // assert.equal(buildSourceWithoutClassLevelColors(`flowchart TD\n${classLine},level1:#000000,level5:#ffffff`), `flowchart TD\n${classLine}`);
     assert.equal(buildSourceWithoutClassLevelKeys(`flowchart TD\n${classLine},level1:#000000,level5:#ffffff`), `flowchart TD\n${classLine}`);
 }
 

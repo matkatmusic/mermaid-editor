@@ -17,13 +17,10 @@ export function parsePropsLine(line: string): NodeProps | null {
     const isPropsLine = trimmed.startsWith(PROPS_PREFIX);
     if (!isPropsLine)
         return null;
-    // return JSON.parse(trimmed.slice(PROPS_PREFIX.length));
     return JSON.parse(trimmed.slice(PROPS_PREFIX.length)) as NodeProps;
 }
 
 // The keys are named one by one so every line has the same key order; JSON leaves out an undefined value.
-// export function buildPropsLine({ blockId, alignment, justification, width, height, note }: NodeProps) {
-//     return `${PROPS_PREFIX} ${JSON.stringify({ blockId, alignment, justification, width, height, note })}`;
 export function buildPropsLine({ blockId, level, alignment, justification, width, height, note }: NodeProps) {
     return `${PROPS_PREFIX} ${JSON.stringify({ blockId, level, alignment, justification, width, height, note })}`;
 }

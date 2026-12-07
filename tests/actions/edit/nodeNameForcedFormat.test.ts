@@ -9,9 +9,7 @@ async function selectBlockA() {
     const source = 'flowchart TD\n  B_A["Alpha"]\n  B_B["Beta"]\n  B_A --> B_B';
     await resetEditorFixture();
     await setEditorSource(source);
-    // await waitMilliseconds(500);
     await dispatchMouseClickOnNode("B_A");
-    // await waitMilliseconds(300);
 }
 
 async function sendTextToNodeNameBox(text: string) {
@@ -41,7 +39,6 @@ async function assertEnterRenamesNodeToCapitalsWithUnderscores() {
     await sendTextToNodeNameBox("my node");
     await dispatchKeyPress(KeyName.Enter);
     await executeExpression("window.editorActionPromise");
-    // await waitMilliseconds(500);
     const source: string = await executeExpression("codeBox.value");
     assert.ok(source.includes('  B_MY_NODE["Alpha"]'), source);
     assert.ok(!source.includes("B_A["), source);

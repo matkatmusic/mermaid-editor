@@ -45,8 +45,6 @@ async function assertRemoveChoiceKeepsTheOtherArrowOfItsChainLine() {
 async function assertRemoveChoicesKeepsTheOtherArrowOfAChainLine() {
     await openLines([...getOneDecision(), '  Q_ASK --> Q_CHOICE_ASK_YES', '  Q_CHOICE_ASK_YES --> B_C --> B_D']);
     await selectEditorNode("Q_ASK");
-    // await executeExpression(`document.querySelector('#nodeInspectorButtonsRow button[data-action="remove-choices"]').click()`);
-    // await waitForEditorAction();
     await triggerInspectorAction("remove-choices");
     assert.deepEqual(await readArrowLines(), ['  B_C --> B_D']);
 }

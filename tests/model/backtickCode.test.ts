@@ -41,11 +41,9 @@ function getBacktickSource(): string {
 async function loadBacktickDiagram() {
     await resetEditorFixture();
     await setEditorSource(getBacktickSource());
-    // await waitMilliseconds(500);
 }
 
 async function measureMainDiagramCodeSpan(): Promise<MainDiagramMeasurement> {
-    // const measured = JSON.parse(await executeExpression(`JSON.stringify((() => {
     return JSON.parse(await executeExpression(`JSON.stringify((() => {
         const node = document.querySelector('#diagram [id*="flowchart-B_A-"]');
         const codes = [...node.querySelectorAll('code')];
@@ -83,7 +81,6 @@ async function assertMainDiagramShowsBackticksAsCodeSpan() {
 }
 
 async function measureLoneBacktickNode(): Promise<LoneBacktickMeasurement> {
-    // const measured = JSON.parse(await executeExpression(`JSON.stringify((() => {
     return JSON.parse(await executeExpression(`JSON.stringify((() => {
         const node = document.querySelector('#diagram [id*="flowchart-B_B-"]');
         return { codeCount: node.querySelectorAll('code').length, nodeText: node.textContent.trim() };
@@ -99,16 +96,12 @@ async function assertSingleBacktickStaysAsItIs() {
 
 async function assertFileAndNodeTextBoxKeepRawBackticks() {
     await loadBacktickDiagram();
-    // assert.ok((await executeExpression("codeBox.value")).includes('B_A["Use `bytes` and `count` here"]'));
     assert.ok((await executeExpression<string>("codeBox.value")).includes('B_A["Use `bytes` and `count` here"]'));
     await dispatchMouseClickOnNode("B_A");
-    // await waitMilliseconds(300);
     assert.equal(await executeExpression("document.getElementById('nodeTextInput').value"), "Use `bytes` and `count` here");
 }
 
 async function measurePhoneDiagramCodeSpan(): Promise<PhoneDiagramMeasurement> {
-    // await waitMilliseconds(500);
-    // const measured = JSON.parse(await executeExpression(`JSON.stringify((() => {
     return JSON.parse(await executeExpression(`JSON.stringify((() => {
         const block = document.querySelector('#phoneDiagram [data-node-id="B_A"]');
         const codes = [...block.querySelectorAll('code')];

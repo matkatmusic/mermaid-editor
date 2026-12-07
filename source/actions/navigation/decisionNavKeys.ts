@@ -1,4 +1,3 @@
-// import { state } from '../../app/state.ts';
 import { getState } from '../../app/state.ts';
 import { codeBox, diagramBox, isDiagramViewTarget, isTextBoxTarget, nextDecisionBtn, outputBox, previousDecisionBtn } from '../../app/dom.ts';
 import { parseEditorGraph } from '../../model/editorGraphParse.ts';
@@ -36,7 +35,6 @@ function findDrawnNeighborId(selectedId: string, isArrowDown: boolean): string |
     const { graph, problems } = parseEditorGraph(codeBox.value);
     if (problems.length)
         throw new Error(problems.join('; '));
-    // const neighborEdge = isArrowDown
     //   ? graph.edges.find((edge) => edge.from === selectedId)
     //   : graph.edges.find((edge) => edge.to === selectedId);
     // A view leaves some blocks out; the arrow keys skip them.

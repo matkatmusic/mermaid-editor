@@ -1,17 +1,10 @@
-// import { state } from '../../app/state.ts';
 import { getState } from '../../app/state.ts';
 
-// declare global {
-//     interface Window {
-//         showSaveFilePicker(options: { suggestedName: string; types: { description: string; accept: Record<string, string[]> }[] }): Promise<FileSystemFileHandle>;
-//     }
-// }
 
 interface SaveFilePickerWindow extends Window {
     showSaveFilePicker(options: { suggestedName: string; types: { description: string; accept: Record<string, string[]> }[] }): Promise<FileSystemFileHandle>;
 }
 
-// export const MMD_FILE_TYPES = [{ description: 'Mermaid diagram', accept: { 'text/plain': ['.mmd'] } }];
 export function getMmdFileTypes() {
     return [{ description: 'Mermaid diagram', accept: { 'text/plain': ['.mmd'] } }];
 }
@@ -23,9 +16,6 @@ function isMissingFileChoice(error: unknown): boolean {
     return isUserCancel || isWindowRefused;
 }
 
-// state.openedFileHandle = await (window as any).showSaveFilePicker({ suggestedName: 'diagram.mmd', types: MMD_FILE_TYPES });
-// if (!isUserCancel)
-// console.log('User canceled Save');
 export async function selectSaveFileHandle(): Promise<boolean> {
     const state = getState();
     try {

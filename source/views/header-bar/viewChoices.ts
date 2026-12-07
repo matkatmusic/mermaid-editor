@@ -1,5 +1,4 @@
 // The phone button and the two font size pickers: choices that each diagram file saves.
-// import { state } from '../../app/state.ts';
 import { getState } from '../../app/state.ts';
 import { DEFAULT_DRAWER_FONT_SIZE_PX, DEFAULT_INSPECTOR_FONT_SIZE_PX } from '../../model/editorTypes.ts';
 import type { EditorMetadata } from '../../model/editorTypes.ts';

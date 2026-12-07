@@ -77,7 +77,6 @@ export function createFakeDomModule() {
 }
 
 export function createFakeStateModule() {
-    // return { state: DiagramWatcherTestHarness.getInstance().fakeState };
     return { getState: getFakeState };
 }
 

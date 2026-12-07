@@ -1,7 +1,5 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-// import { send, executeExpression, waitMilliseconds } from "../../cdp.ts";
-// import { send, executeExpression, executeAndWaitForRender, executeAndWaitForScrollEnd } from "../../cdp.ts";
 import { send, executeExpression, executeAndWaitForScrollEnd } from "../../cdp.ts";
 import { registerBrowserHooks } from "../../browserHarness.ts";
 import { openEditorDrawer, resetEditorFixture } from "../../editorHelpers.ts";
@@ -30,17 +28,14 @@ function buildLongChainDiagram(): string {
 async function openLongChainDiagram() {
     await resetEditorFixture();
     await executeExpression(`renderOpenedFile('/tmp/phone-block-click-center.mmd', ${JSON.stringify(buildLongChainDiagram())})`);
-    // await waitMilliseconds(1000);
 }
 
 async function moveMainViewToTop() {
     await executeExpression("(() => { const outputBox = document.getElementById('output'); outputBox.scrollTo({ left: 0, top: 0, behavior: 'instant' }); })()");
-    // await waitMilliseconds(300);
 }
 
 async function moveMainViewToBottom() {
     await executeExpression("(() => { const outputBox = document.getElementById('output'); outputBox.scrollTo({ left: 0, top: outputBox.scrollHeight, behavior: 'instant' }); })()");
-    // await waitMilliseconds(300);
 }
 
 async function measurePhoneView(id: string): Promise<{ rowIds: string[]; clickedRowTop: number }> {
@@ -52,7 +47,6 @@ async function measurePhoneView(id: string): Promise<{ rowIds: string[]; clicked
 
 // Clicks the phone row with the mouse; returns the Phone view from just before the click.
 async function executePhoneRowMouseClick(id: string) {
-    // const center = JSON.parse(await executeExpression(`JSON.stringify((() => {
     const center: { x: number; y: number } = JSON.parse(await executeExpression(`JSON.stringify((() => {
         const row = document.querySelector('#phoneDiagram [data-node-id="${id}"]');
         row.scrollIntoView({ block: 'center', inline: 'center' });
@@ -74,7 +68,6 @@ async function executePhoneRowMouseClickAndWaitForScrollEnd(id: string) {
     return clickRecord.phoneViewBefore;
 }
 
-// async function measureCenterOffsetBetweenBlockAndMainView(id: string) {
 async function measureCenterOffsetBetweenBlockAndMainView(id: string): Promise<{ horizontal: number; vertical: number }> {
     return JSON.parse(await executeExpression(`JSON.stringify((() => {
         const outputRect = document.getElementById('output').getBoundingClientRect();
@@ -92,7 +85,6 @@ async function openLongChainWithBlockOffCenter() {
     // The block starts far from the center of the main view.
     const offsetBefore = await measureCenterOffsetBetweenBlockAndMainView(getClickedBlockId());
     assert.ok(Math.abs(offsetBefore.vertical) > 200, `block must start off center, vertical offset was ${offsetBefore.vertical}`);
-    // assert.deepEqual(await getHighlightedNodeIds(), []);
     // The load selects the first starting block.
     assert.deepEqual(await getHighlightedNodeIds(), ["B_STEP_1"]);
 }
@@ -115,8 +107,6 @@ async function assertClickingAPhoneBlockRowCentersThatBlock() {
     // Scenario: scroll the main view away from B_STEP_20, then click its phone row to center it.
     await openLongChainWithBlockOffCenter();
     // Click the phone row with a real mouse, then wait for the smooth scroll to end.
-    // const phoneViewBefore = await clickPhoneRowWithMouse(CLICKED_BLOCK_ID);
-    // await waitMilliseconds(1500);
     const phoneViewBefore = await executePhoneRowMouseClickAndWaitForScrollEnd(getClickedBlockId());
     await assertClickedBlockIsCenteredInMainView();
     await assertClickedBlockIsSelectedAndInspected();
@@ -130,8 +120,6 @@ async function assertClickingAPhoneBlockRowScrollsMainViewBackUpToCenterThatBloc
     await moveMainViewToBottom();
     const offsetBefore = await measureCenterOffsetBetweenBlockAndMainView(getClickedBlockId());
     assert.ok(offsetBefore.vertical < -200, `block must start above the center, vertical offset was ${offsetBefore.vertical}`);
-    // await clickPhoneRowWithMouse(CLICKED_BLOCK_ID);
-    // await waitMilliseconds(1500);
     await executePhoneRowMouseClickAndWaitForScrollEnd(getClickedBlockId());
     const offsetAfter = await measureCenterOffsetBetweenBlockAndMainView(getClickedBlockId());
     assert.ok(Math.abs(offsetAfter.vertical) <= getCenterTolerancePixels(), `vertical offset was ${offsetAfter.vertical}`);

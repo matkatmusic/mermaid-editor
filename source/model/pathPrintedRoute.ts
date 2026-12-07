@@ -45,18 +45,14 @@ function setRouteChoiceDigits(diagram: PathDiagram, routeIds: string[], digits: 
 }
 
 // The path number whose walk starts with the route, or null when no number draws it.
-// export function findRouteDigits(diagram: PathDiagram, routeIds: string[]): number[] {
 export function findRouteDigits(diagram: PathDiagram, routeIds: string[]): number[] | null {
     const digits = listZeroDigits(diagram, routeIds);
     setRouteChoiceDigits(diagram, routeIds, digits);
-    // const noNumber = `No path number draws this route: ${routeIds.join(' ')}`;
     if (digits[0] === -1)
-        // throw new Error(noNumber);
         return null;
     const { pathIds } = computeDigitPath(diagram, digits);
     for (const [place, id] of routeIds.entries()) {
         if (pathIds[place] !== id)
-            // throw new Error(noNumber);
             return null;
     }
     return digits;

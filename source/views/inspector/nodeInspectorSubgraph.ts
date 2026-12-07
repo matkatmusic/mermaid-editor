@@ -2,7 +2,6 @@ import type { EditorGraph } from '../../model/editorTypes.ts';
 import { validateSubgraphId, getSubgraphNamePart } from '../../model/nodeName.ts';
 import { destinationRow, nodeClassRow, nodeInspector, nodeInspectorActions, nodeInspectorControls, nodeInspectorDismissBtn, nodeInspectorRemovalPreview, nodeInspectorTitle, nodeKindRow, nodeLevelRow, nodeNameInput, nodeNotesRow, nodeTextInput } from '../../app/dom.ts';
 import type { Subgraph } from '../../model/subgraph.ts';
-// import { decodeLabelLineBreaks, decodeLabelQuotes } from '../../model/editorParse.ts';
 import { getNodeTextFieldText } from '../../model/blockText.ts';
 import { renderClassPicker } from './nodeInspectorClass.ts';
 import { renderNameCheck } from './nodeInspectorNameCheck.ts';
@@ -10,13 +9,11 @@ import { updateNodeInspectorPosition } from './nodeInspectorFocus.ts';
 import { applyInspectorExtraHeight } from './inspectorResize.ts';
 
 // A subgraph has only a name (its id) and a text (its title).
-// function renderSubgraphInspector(subgraph: Subgraph) {
 function hideSubgraphInspectorRows() {
     nodeKindRow.hidden = true;
     nodeNotesRow.hidden = true;
     nodeLevelRow.hidden = true;
     destinationRow.hidden = true;
-    // walkBackBtn.hidden = true;
     nodeInspectorActions.hidden = true;
     nodeInspectorRemovalPreview.hidden = true;
 }
@@ -24,11 +21,8 @@ function hideSubgraphInspectorRows() {
 function setSubgraphInspectorFields(subgraph: Subgraph, graph: EditorGraph) {
     nodeInspectorTitle.textContent = 'Subgraph';
     nodeInspectorDismissBtn.textContent = 'Close';
-    // nodeNameInput.value = subgraph.id;
-    // showNameCheck({ fullId: subgraph.id });
     nodeNameInput.value = getSubgraphNamePart(subgraph.id);
     renderNameCheck(validateSubgraphId(graph, subgraph.id, nodeNameInput.value));
-    // nodeTextInput.value = decodeLabelLineBreaks(decodeLabelQuotes(subgraph.label));
     nodeTextInput.value = getNodeTextFieldText(subgraph.label);
     nodeTextInput.style.textAlign = '';
 }
@@ -36,7 +30,6 @@ function setSubgraphInspectorFields(subgraph: Subgraph, graph: EditorGraph) {
 export function renderSubgraphInspector(subgraph: Subgraph, graph: EditorGraph) {
     nodeInspector.hidden = false;
     hideSubgraphInspectorRows();
-    // nodeClassRow.hidden = true;
     nodeClassRow.hidden = false;
     renderClassPicker(subgraph);
     nodeInspectorControls.hidden = false;

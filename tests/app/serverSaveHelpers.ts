@@ -7,7 +7,6 @@ interface ReplyLog {
 }
 
 function getSaveMilliseconds() {
-    // return 10_000;
     return 2_000;
 }
 

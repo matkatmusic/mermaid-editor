@@ -84,13 +84,6 @@ function buildWordPattern(renames: Map<string, string>): RegExp {
 }
 
 function renameSourceLine(line: string, renames: Map<string, string>, wordPattern: RegExp): string {
-    // const isNoteLine = line.trimStart().startsWith(NOTE_PREFIX);
-    // renamedLines.push(isNoteLine ? line : line.replace(wordPattern, (word) => renames.get(word)!));
-    // const note = parseNoteLine(line);
-    // if (note) {
-    //   renamedLines.push(line.replace(`[${note.id}]`, `[${renames.get(note.id) ?? note.id}]`));
-    //   continue;
-    // }
     const props = parsePropsLine(line);
     if (props) {
         const indent = line.match(/^\s*/)![0];

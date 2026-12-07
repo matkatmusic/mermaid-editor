@@ -3,7 +3,6 @@ import { readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { parseEditorGraph } from '../model/editorGraphParse.ts';
 import { buildSourceWithPropsLines } from '../model/fileFormat.ts';
-// import { buildSourceWithOneClassPerClassDef } from '../model/class-source.ts';
 import { buildSourceWithClassLinesForClassMarks } from '../model/classMarkConversion.ts';
 import { buildSourceWithOneClassPerClassDef } from '../model/classDefLines.ts';
 import { buildPathDiagram, parsePathNumber } from '../model/pathDiagram.ts';
@@ -16,14 +15,12 @@ type EditorGraph = ReturnType<typeof parseEditorGraph>['graph'];
 type PathDiagram = ReturnType<typeof buildPathDiagram>;
 
 function getUsage() {
-    // const USAGE = 'Usage: bun printPath.ts <diagram.mmd> --path 0x01A [--to <blockId>] [--includeAfter]';
     return 'Usage: bun printPath.ts <diagram.mmd> --path 0x01A [--to <blockId> [--fromLevel <1 to 5>]] [--includeAfter]';
 }
 
 function parsePrintPathOptions() {
     return parseArgs({
         allowPositionals: true,
-        // options: { path: { type: 'string' }, to: { type: 'string' }, includeAfter: { type: 'boolean' } },
         options: { path: { type: 'string' }, to: { type: 'string' }, includeAfter: { type: 'boolean' }, fromLevel: { type: 'string' } },
     });
 }
@@ -48,8 +45,6 @@ function validatePrintPathOptions(options: PrintPathOptions) {
 
 function readConvertedGraph(file: string) {
     // The conversion turns the lines of an old file format into the lines that the parser reads today.
-    // const { graph, problems } = parseEditorGraph(buildSourceWithPropsLines(readFileSync(file, 'utf8')));
-    // const { graph, problems } = parseEditorGraph(buildSourceWithPropsLines(buildSourceWithOneClassPerClassDef(readFileSync(file, 'utf8'))));
     const { graph, problems } = parseEditorGraph(buildSourceWithPropsLines(buildSourceWithClassLinesForClassMarks(buildSourceWithOneClassPerClassDef(readFileSync(file, 'utf8')))));
     if (problems.length)
         throw new Error(problems.join('\n'));
@@ -98,7 +93,6 @@ function main() {
     const digits = parsePathNumber(values.path!, diagram);
     if (values.to !== undefined)
         validateKnownBlock(graph, values.to);
-    // const routeIds = findPrintedRoute(diagram, digits, values.to);
     let routeIds = findPrintedRoute(diagram, digits, values.to);
     if (values.fromLevel !== undefined)
         routeIds = trimRouteToFromLevel(graph, routeIds, values);

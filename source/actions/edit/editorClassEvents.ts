@@ -1,5 +1,4 @@
 import { classEditorCreateBtn, classEditorDialog, classEditorError, classEditorFill, classEditorName, classEditorStroke, classPickerBtn, classPickerList, classesDialog, codeBox } from '../../app/dom.ts';
-// import { setEditorActionPromise } from '../../model/editor-metadata.ts';
 import { setEditorActionPromise } from './editorActions.ts';
 import { createClass, setNodeClass } from './classDefs.ts';
 import { findClassDef } from '../../model/classLookup.ts';

@@ -7,11 +7,6 @@ export function getViewportMenuStyle(): string {
 }
 
 // The items come from the table in viewport-menu.ts when the menu opens.
-// export const viewportMenuMarkup = `<div id="viewportMenu" role="menu" hidden>
-//   <button id="addDecisionBlockMenuBtn" type="button" role="menuitem">Add Decision Block</button>
-//   <button id="addStaticBlockMenuBtn" type="button" role="menuitem">Add Static Block</button>
-// </div>`;
-// export const viewportMenuMarkup = `<div id="viewportMenu" role="menu" hidden></div>`;
 // The picture box beside the menu shows the picture of the hovered item.
 function getViewportMenuMarkup(): string {
     return `<div id="viewportMenu" role="menu" hidden></div><div id="actionMenuPicture" hidden></div>`;

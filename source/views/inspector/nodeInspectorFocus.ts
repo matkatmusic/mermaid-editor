@@ -2,16 +2,7 @@ import { destinationInput, nodeInspector, nodeTextInput, outputBox } from '../..
 
 export function updateNodeInspectorPosition() {
     // The widget now sits in the page layout under #output.
-    // if (nodeInspector.hidden)
-    //   return;
-    // const drawerRect = drawer.getBoundingClientRect();
-    // const mainRect = mainBox.getBoundingClientRect();
-    // nodeInspector.style.width = '';
-    // nodeInspector.style.left = drawerRect.right + 'px';
-    // nodeInspector.style.top = mainRect.top + 'px';
 }
-// outputBox.addEventListener('scroll', updateNodeInspectorPosition);
-// window.addEventListener('resize', updateNodeInspectorPosition);
 export function registerInspectorPositionListeners() {
     outputBox.addEventListener('scroll', updateNodeInspectorPosition);
     window.addEventListener('resize', updateNodeInspectorPosition);

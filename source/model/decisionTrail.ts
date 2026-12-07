@@ -1,4 +1,3 @@
-// import type { Edge } from '../app/dom.ts';
 import type { Edge } from './editorTypes.ts';
 
 function listNextNodes(edges: Edge[], node: string) {
@@ -30,7 +29,6 @@ function moveTrailForward(node: string, edges: Edge[], chosenAnswers: Set<string
     return chosen;
 }
 
-// export function findTrail(edges: Edge[]) {
 export function findTrail(edges: Edge[], chosenAnswers: Set<string>) {
     const bright = new Set<string>();
     const visited = new Set<string>();

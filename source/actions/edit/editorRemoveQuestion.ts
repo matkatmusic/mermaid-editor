@@ -1,10 +1,6 @@
-// import { state } from '../../app/state.ts';
 import { getState } from '../../app/state.ts';
-// import type { EditorGraph } from '../../model/editor-types.ts';
 import { getEditorGraph } from '../../model/editorGraph.ts';
-// import { appendInlineDecl, buildSourceWithLinesReplaced } from '../../model/source-edit.ts';
 import { buildQuestionRemovedSource } from '../../model/sourceEditRemoveQuestion.ts';
-// import { applyEditorSource, executeEditorAction, selectEditorNode, renderRemovalPreview } from './editor-actions.ts';
 import { executeEditorAction, selectEditorNode, renderRemovalPreview } from './editorActions.ts';
 import { applyRemovalAndSelectNeighbor } from './editorRemoveSelect.ts';
 import { nodeActions } from '../../app/dom.ts';
@@ -57,7 +53,6 @@ export function applyQuestionRemoval() {
         selectEditorNode(null);
     const newSource = buildQuestionRemovedSource(graph, questionId, choices, index);
     function applyRemovedQuestionSource() {
-    // return applyEditorSource(newSource);
         return applyRemovalAndSelectNeighbor(newSource, questionId, choices[index]);
     }
     executeEditorAction(applyRemovedQuestionSource);

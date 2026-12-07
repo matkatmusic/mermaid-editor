@@ -4,7 +4,6 @@ import { parseClassDefs } from '../../model/classLines.ts';
 import { findClassDef, findClassOfNode } from '../../model/classLookup.ts';
 
 // A block or a subgraph: the picker needs only the id.
-// export function renderClassPicker(node: EditorNode) {
 export function renderClassPicker(node: Pick<EditorNode, 'id'>) {
     const source = codeBox.value;
     const className = findClassOfNode(source, node.id);
@@ -29,7 +28,6 @@ export function buildClassPickerRows(source: string) {
     return rows;
 }
 
-// function placeClassPickerListInsideWindow() {
 export function setClassPickerListPositionInsideWindow(classPickerBtn: HTMLElement, classPickerList: HTMLElement) {
     classPickerList.style.maxHeight = 'none';
     const listHeight = classPickerList.scrollHeight + 2;
@@ -46,7 +44,6 @@ export function setClassPickerListPositionInsideWindow(classPickerBtn: HTMLEleme
 function toggleClassPickerList() {
     classPickerList.hidden = !classPickerList.hidden;
     if (!classPickerList.hidden)
-    // placeClassPickerListInsideWindow();
         setClassPickerListPositionInsideWindow(classPickerBtn, classPickerList);
 }
 function clearClassPickerOnOutsideClick(event: MouseEvent) {

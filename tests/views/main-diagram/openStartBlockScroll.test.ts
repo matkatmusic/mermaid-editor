@@ -119,11 +119,6 @@ async function assertOpenWithSavedBlockKeepsSavedScrollPosition() {
 }
 
 function registerSavedScrollTests() {
-    // test('test_open_with_no_saved_block_restores_a_saved_scroll_that_is_not_zero', async () => {
-    //     await openDiagram(ONE_START_BODY, NO_SELECTION_SCROLLED);
-    //     assert.equal(await executeExpression("document.getElementById('output').scrollLeft"), 300);
-    //     assert.equal(await executeExpression("document.getElementById('output').scrollTop"), 200);
-    // });
     test('test_open_with_no_saved_block_and_a_saved_scroll_shows_the_starting_block', assertOpenWithNoSavedBlockAndSavedScrollShowsStartingBlock);
     test('test_open_with_a_saved_block_that_is_gone_and_a_saved_scroll_shows_the_starting_block', assertOpenWithGoneSavedBlockAndSavedScrollShowsStartingBlock);
     test('test_open_file_of_the_puzzle_rules_with_no_saved_block_shows_its_first_starting_block', assertOpenFileOfPuzzleRulesWithNoSavedBlockShowsFirstStartingBlock);

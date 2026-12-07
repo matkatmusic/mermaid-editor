@@ -9,6 +9,3 @@ export function parseNoteLine(line: string): NodeNote | null {
 }
 
 // The editor writes the note in the props line; parseNoteLine stays so file-format.ts can read old files.
-// export function buildNoteLine(id: string, noteText: string) {
-//     return `%% ==note:[${id}]==: ${noteText}`;
-// }

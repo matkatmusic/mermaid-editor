@@ -14,7 +14,6 @@ function getLoopEdges(): string[][] {
 }
 
 async function listPathIdsInBrowser(edges: string[][]): Promise<string[][]> {
-    // const paths = await executeExpression(`JSON.stringify(listAllPathIds(${JSON.stringify(edges)}))`).then(JSON.parse);
     const json = await executeExpression<string>(`JSON.stringify(listAllPathIds(${JSON.stringify(edges)}))`);
     return JSON.parse(json) as string[][];
 }

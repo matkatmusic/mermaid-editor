@@ -12,12 +12,10 @@ async function assertInlineQuestionTextEditPersists() {
     await dispatchNodeClick("Q_Q1");
     await executeExpression("(() => { const input = document.getElementById('nodeTextInput'); input.value = 'Can I stay calm?'; input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); })()");
     await executeExpression("window.editorActionPromise");
-    // const source = await executeExpression("codeBox.value");
     const source = await executeExpression<string>("codeBox.value");
     // Step: the question's declaration is rewritten with brace syntax.
     assert.ok(source.includes('Q_Q1{"Can I stay calm?"}'));
     // Step: the edited node stays selected; the inspector keeps showing it after the commit.
-    // assert.equal((await readInspectorState()).hidden, true);
     assert.equal((await readInspectorState()).hidden, false);
     await assertEditorSourceIsSavedAndValid();
 }
@@ -28,7 +26,6 @@ async function assertInlineStaticBlockTextEditPersists() {
     await dispatchNodeClick("B_LetGo");
     await executeExpression("(() => { const input = document.getElementById('nodeTextInput'); input.value = 'Pause the conversation'; input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); })()");
     await executeExpression("window.editorActionPromise");
-    // const source = await executeExpression("codeBox.value");
     const source = await executeExpression<string>("codeBox.value");
     // Step: the block's declaration is rewritten with rectangle syntax.
     assert.ok(source.includes('B_LetGo["Pause the conversation"]'));
@@ -41,7 +38,6 @@ async function executeQuestionRemovalCancelAfterCyclingPath() {
     await executeEditorAction("removeQuestion");
     await executeExpression("document.getElementById('nextRemovalPathBtn').click()");
     await executeExpression("document.getElementById('cancelRemoveQuestionBtn').click()");
-    // let source = await executeExpression("codeBox.value");
     const source = await executeExpression<string>("codeBox.value");
     assert.ok(source.includes('Q_Q1{"Can I be calm?"}'));
 }
@@ -53,7 +49,6 @@ async function executeQuestionRemovalConfirmAfterCyclingPath(): Promise<string> 
     await executeExpression("document.getElementById('nextRemovalPathBtn').click()");
     await executeExpression("document.getElementById('confirmRemoveQuestionBtn').click()");
     await executeExpression("window.editorActionPromise");
-    // source = await executeExpression("codeBox.value");
     const source = await executeExpression<string>("codeBox.value");
     // Step: Q1 is gone, and the source is saved to disk and parses cleanly.
     assert.ok(!source.includes('Q_Q1{"Can I be calm?"}'));
@@ -70,13 +65,11 @@ function readResponseText(response: Response): Promise<string> {
 async function assertUndoAndRedoRestoreAndRemoveQuestion() {
     // Step: undo brings Q1 back.
     await executeExpression("window.applyEditorUndo(); window.editorActionPromise");
-    // source = await executeExpression("codeBox.value");
     const sourceAfterUndo = await executeExpression<string>("codeBox.value");
     assert.ok(sourceAfterUndo.includes('Q_Q1{"Can I be calm?"}'));
 
     // Step: redo removes it again.
     await executeExpression("window.applyEditorRedo(); window.editorActionPromise");
-    // source = await executeExpression("codeBox.value");
     const sourceAfterRedo = await executeExpression<string>("codeBox.value");
     assert.ok(!sourceAfterRedo.includes('Q_Q1{"Can I be calm?"}'));
 }

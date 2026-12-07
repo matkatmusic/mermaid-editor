@@ -1,6 +1,5 @@
 import { codeBox } from '../../app/dom.ts';
 import { applyEditorSource } from './editorActions.ts';
-// import { buildSourceWithAssignedClass, buildSourceWithClassColors, buildSourceWithClassLevelColor, buildSourceWithCreatedClass, buildSourceWithDeletedClass, buildSourceWithRenamedClass } from '../../model/class-source.ts';
 import { buildSourceWithAssignedClass } from '../../model/classAssignment.ts';
 import { buildSourceWithClassColors, buildSourceWithClassLevelColor, buildSourceWithClassLevelsToggle } from '../../model/classDefStyles.ts';
 import { buildSourceWithCreatedClass, buildSourceWithDeletedClass, buildSourceWithRenamedClass } from '../../model/classDefLines.ts';
