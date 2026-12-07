@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseJsonStringArray } from './filtered-route-view-downstream-helpers.ts';
+import { parseJsonStringArray } from './filteredRouteViewDownstreamHelpers.ts';
 
 function assertParseJsonStringArrayReturnsTheListOfStrings() {
     // Action: parse a JSON text that holds two ids.

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { isIsolatedTestSource, splitTestFilesIntoGroups } from "./run-test-groups.ts";
+import { isIsolatedTestSource, splitTestFilesIntoGroups } from "./runTestGroups.ts";
 
 function assertIsIsolatedTestSourceFindsFilesThatReplaceModulesOrGlobals() {
     // Step: a file that replaces a module or a global must run in its own global object.

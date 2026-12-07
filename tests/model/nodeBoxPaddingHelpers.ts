@@ -1,5 +1,5 @@
 import { executeExpression } from "../cdp.ts";
-import { resetEditorFixture, setEditorSource } from "../editor-helpers.ts";
+import { resetEditorFixture, setEditorSource } from "../editorHelpers.ts";
 export function getSixtyCharacters(): string {
     const repeatedWords = "abcdefghi ".repeat(6);
     const trimmedWords = repeatedWords.trim();

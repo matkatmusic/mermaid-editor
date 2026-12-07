@@ -9,7 +9,7 @@ import { SourceEditorAccessors } from './source-editor-accessors.ts';
 import { removeTextSelectionAndPassKey } from './sourceEscapeKey.ts';
 import { getFirstMatchOfChangedQuery } from './source-find-match.ts';
 import { sourceHighlighting } from './source-highlight.ts';
-import { selectedLineEffect, selectedLineField } from './source-selected-line.ts';
+import { selectedLineEffect, selectedLineField } from './sourceSelectedLine.ts';
 import { getChangedMiddleReplacement } from './sourceTextReplacement.ts';
 
 // viewer.js is a plain script: the library's function getSelection(root) and window.getSelection are one global. This line replaces both.

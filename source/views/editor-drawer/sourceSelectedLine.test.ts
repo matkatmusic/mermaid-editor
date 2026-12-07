@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { EditorState } from "@codemirror/state";
-import { selectedLineEffect, selectedLineField } from "./source-selected-line.ts";
+import { selectedLineEffect, selectedLineField } from "./sourceSelectedLine.ts";
 
 function getDecoratedLineStarts(editorState: EditorState): number[] {
     const lineStarts: number[] = [];

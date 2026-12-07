@@ -1,10 +1,10 @@
 import { parseEditorGraph } from './editorGraphParse.ts';
 import { encodeLabelLineBreaks } from './editorLabelText.ts';
-import { parseAlignLine } from './node-align.ts';
+import { parseAlignLine } from './nodeAlign.ts';
 import { parseNoteLine } from './nodeNote.ts';
 import { buildSourceWithNodeProps } from './nodeProps.ts';
 import type { NodeProps } from './nodeProps.ts';
-import { parseSizeLine } from './node-size-lines.ts';
+import { parseSizeLine } from './nodeSizeLines.ts';
 
 export function getFileFormatVersion() {
     return 2;

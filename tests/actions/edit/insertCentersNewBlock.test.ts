@@ -1,12 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { registerBrowserHooks } from "../../browser-harness.ts";
+import { registerBrowserHooks } from "../../browserHarness.ts";
 // import { executeExpression, waitMilliseconds } from "../../cdp.ts";
 import { executeExpression } from "../../cdp.ts";
-import { dispatchNodeClick, openEditorDrawer, resetEditorFixture, setEditorSource } from "../../editor-helpers.ts";
+import { dispatchNodeClick, openEditorDrawer, resetEditorFixture, setEditorSource } from "../../editorHelpers.ts";
 // import { triggerInspectorAction } from "../../inspectorHelpers.ts";
 import { selectDestination, triggerInspectorAction } from "../../inspectorHelpers.ts";
-import { dispatchClickOnActionMenuItemByText, triggerRightClickOnNodeWithMouse } from "../../action-menu-helpers.ts";
+import { dispatchClickOnActionMenuItemByText, triggerRightClickOnNodeWithMouse } from "../../actionMenuHelpers.ts";
 
 function buildTallChain(): string {
     const lines: string[] = ['flowchart TD'];

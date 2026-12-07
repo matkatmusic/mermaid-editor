@@ -5,7 +5,7 @@ import { parseEditorGraph } from "./editorGraphParse.ts";
 import { validateSubgraphId } from "./node-name.ts";
 import { buildSubgraphRenamedSource } from "./subgraphRename.ts";
 import { buildSubgraphPrefixedSource, findSubgraphPrefixRenames } from "./subgraphPrefix.ts";
-import { parseRoutingGraph } from "./function-routing-parse.ts";
+import { parseRoutingGraph } from "./functionRoutingParse.ts";
 
 function buildPrefixedText(text: string) {
     return buildSubgraphPrefixedSource(text, findSubgraphPrefixRenames(text.split("\n")));

@@ -1,7 +1,7 @@
 import type { EditorGraph } from './editor-types.ts';
 import { parseEditorGraph } from './editorGraphParse.ts';
 import { parsePropsLine } from './nodeProps.ts';
-import { isCommented } from './class-lines.ts';
+import { isCommented } from './classLines.ts';
 
 export interface SearchMatch { start: number; end: number }
 

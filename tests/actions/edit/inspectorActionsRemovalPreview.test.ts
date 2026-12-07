@@ -1,8 +1,8 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { registerBrowserHooks } from "../../browser-harness.ts";
+import { registerBrowserHooks } from "../../browserHarness.ts";
 import { executeExpression } from "../../cdp.ts";
-import { dispatchNodeClick, openEditorDrawer, resetEditorFixture } from "../../editor-helpers.ts";
+import { dispatchNodeClick, openEditorDrawer, resetEditorFixture } from "../../editorHelpers.ts";
 import { triggerInspectorAction, readInspectorState } from "../../inspectorHelpers.ts";
 
 function parseRemovalPreviewState(json: string) {

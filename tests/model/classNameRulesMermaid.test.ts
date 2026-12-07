@@ -1,8 +1,8 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { registerBrowserHooks } from "../browser-harness.ts";
+import { registerBrowserHooks } from "../browserHarness.ts";
 import { executeExpression } from "../cdp.ts";
-import { resetEditorFixture } from "../editor-helpers.ts";
+import { resetEditorFixture } from "../editorHelpers.ts";
 import { findClassNameProblem } from "../../source/model/classNameRules.ts";
 
 function getReservedWords(): string[] {

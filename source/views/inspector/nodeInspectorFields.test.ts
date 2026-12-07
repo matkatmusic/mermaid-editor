@@ -1,8 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { registerBrowserHooks } from "../../../tests/browser-harness.ts";
+import { registerBrowserHooks } from "../../../tests/browserHarness.ts";
 import { executeExpression, waitForRender } from "../../../tests/cdp.ts";
-import { dispatchNodeClick, openEditorDrawer, resetEditorFixture, setEditorSource } from "../../../tests/editor-helpers.ts";
+import { dispatchNodeClick, openEditorDrawer, resetEditorFixture, setEditorSource } from "../../../tests/editorHelpers.ts";
 
 async function selectNodeInSource(id: string) {
     const source = 'flowchart TD\n  B_A["Alpha"]\n  Q_D{"Pick?"}\n  B_A --> Q_D';

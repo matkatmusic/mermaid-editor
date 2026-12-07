@@ -1,9 +1,9 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { registerBrowserHooks } from "../../browser-harness.ts";
+import { registerBrowserHooks } from "../../browserHarness.ts";
 import { executeExpression, send } from "../../cdp.ts";
-import { openEditorDrawer, resetEditorFixture, setEditorSource } from "../../editor-helpers.ts";
-import { dispatchMouseClickOnNode, getHighlightedNodeIds, KeyName, Modifier, dispatchKeyPress } from "../../real-input.ts";
+import { openEditorDrawer, resetEditorFixture, setEditorSource } from "../../editorHelpers.ts";
+import { dispatchMouseClickOnNode, getHighlightedNodeIds, KeyName, Modifier, dispatchKeyPress } from "../../realInput.ts";
 
 function getMacUserAgent() {
     return "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36";

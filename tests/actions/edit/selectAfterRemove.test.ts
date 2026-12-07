@@ -1,9 +1,9 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { registerBrowserHooks } from '../../browser-harness.ts';
-import { openEditorDrawer, selectEditorNode } from '../../editor-helpers.ts';
-import { dispatchMouseClickOnNode, KeyName, Modifier, dispatchKeyPress } from '../../real-input.ts';
-import { getTallChainSource, resetEditorToSource, executeButtonClick, setMainViewScrollTop, readSelectedId, measureVerticalOffsetFromPaneCenter } from './select-after-remove-setup.ts';
+import { registerBrowserHooks } from '../../browserHarness.ts';
+import { openEditorDrawer, selectEditorNode } from '../../editorHelpers.ts';
+import { dispatchMouseClickOnNode, KeyName, Modifier, dispatchKeyPress } from '../../realInput.ts';
+import { getTallChainSource, resetEditorToSource, executeButtonClick, setMainViewScrollTop, readSelectedId, measureVerticalOffsetFromPaneCenter } from './selectAfterRemoveSetup.ts';
 
 // B_X has two parents. The text lists B_LONG_2 first; the shortest route to B_X goes through B_SHORT.
 function getTwoParentsSource(): string {

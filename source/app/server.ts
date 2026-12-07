@@ -1,10 +1,10 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { replaceMermaidSettingsReader } from "./mermaid-script.ts";
+import { replaceMermaidSettingsReader } from "./mermaidScript.ts";
 import { buildViewerBundle } from "./serverBuild.ts";
 import { dispatchDiagramRoutes } from "./serverDiagramRoutes.ts";
 import { dispatchOpenedFileRoutes } from "./serverOpenedFileRoutes.ts";
-import { EDITOR_DIR, VIEWER_BUNDLE_PATH } from "./server-paths.ts";
+import { EDITOR_DIR, VIEWER_BUNDLE_PATH } from "./serverPaths.ts";
 
 function getFlagValue(flagName: string, defaultValue: string): string {
     const flagIndex = process.argv.indexOf(flagName);

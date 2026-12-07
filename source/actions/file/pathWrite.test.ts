@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { registerBrowserHooks } from "../../../tests/browser-harness.ts";
+import { registerBrowserHooks } from "../../../tests/browserHarness.ts";
 import { executeExpression, waitForExpression, waitForRender } from "../../../tests/cdp.ts";
 
 async function test_canceling_the_folder_picker_writes_nothing_and_keeps_no_folder() {

@@ -2,7 +2,7 @@ import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { SERVER_PORT, registerBrowserHooks } from "../../browser-harness.ts";
+import { SERVER_PORT, registerBrowserHooks } from "../../browserHarness.ts";
 import { executeExpression } from "../../cdp.ts";
 import { getEditorFixtureName } from "../../fixtures.ts";
 

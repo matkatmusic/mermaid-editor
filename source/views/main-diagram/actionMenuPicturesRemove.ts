@@ -1,4 +1,4 @@
-import { PictureColor, createArrow, createBigArrow, createBlock, createCross, createDiamond, createDownArrow, createPicture } from './action-menu-picture-parts.ts';
+import { PictureColor, createArrow, createBigArrow, createBlock, createCross, createDiamond, createDownArrow, createPicture } from './actionMenuPictureParts.ts';
 
 // Before: a selected decision and its green choices. After: the choices leave, dashed arrows remain.
 export function createRemoveChoicesPicture(): string {

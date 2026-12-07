@@ -1,12 +1,12 @@
 import type { Edge } from '../../model/editor-types.ts';
 import { getEditorGraph } from '../../model/editorGraph.ts';
 import { renderNodeInspector } from '../../views/inspector/node-inspector.ts';
-import { findUndoDecisionId, isViewLimitingEdits, type FilteredRouteView } from '../../model/filtered-route-view-model.ts';
+import { findUndoDecisionId, isViewLimitingEdits, type FilteredRouteView } from '../../model/filteredRouteViewModel.ts';
 import { render } from '../../views/main-diagram/render.ts';
 import { state } from '../../app/state.ts';
 import { getChoicesOf, findParentNodeId } from '../../model/graphSlice.ts';
 import { saveEditorViewState } from '../file/editorViewState.ts';
-import { selectEditorNode } from '../edit/editor-actions.ts';
+import { selectEditorNode } from '../edit/editorActions.ts';
 import { isNodeDrawn } from './filteredRouteViewState.ts';
 import { clearPhoneFocus, filterDownstreamView, resetDownstreamFilter, removeLastFilterClick } from './filteredRouteViewClicks.ts';
 

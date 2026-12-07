@@ -1,8 +1,8 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { registerBrowserHooks } from "../../browser-harness.ts";
+import { registerBrowserHooks } from "../../browserHarness.ts";
 import { executeExpression } from "../../cdp.ts";
-import { openEditorDrawer } from "../../editor-helpers.ts";
+import { openEditorDrawer } from "../../editorHelpers.ts";
 import { openDiagram } from "./phonePastTextContrastHelpers.ts";
 
 async function assertChoiceCountIsEasyToReadInLightSetting() {

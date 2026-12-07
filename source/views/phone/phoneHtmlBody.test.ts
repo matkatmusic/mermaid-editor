@@ -1,6 +1,6 @@
 import { test } from "bun:test";
 import assert from "node:assert/strict";
-import { assertPhoneHtmlScenariosPassInOwnProcess, fakePhoneDiagramBox, isPhoneHtmlTestChild, renderOneQuestionPhone, resetFakes } from "./phone-html-test-fakes.ts";
+import { assertPhoneHtmlScenariosPassInOwnProcess, fakePhoneDiagramBox, isPhoneHtmlTestChild, renderOneQuestionPhone, resetFakes } from "./phoneHtmlTestFakes.ts";
 
 function assertPhoneShowsOpenQuestionInFooterInOwnProcess() {
     if (!isPhoneHtmlTestChild)

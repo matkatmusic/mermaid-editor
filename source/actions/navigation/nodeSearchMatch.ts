@@ -3,7 +3,7 @@ import { codeBox } from '../../app/dom.ts';
 import { selectMatchInSourceEditor } from '../../views/editor-drawer/sourceLines.ts';
 // import { findNodeIdAtMatch, findShownMatchIndex, findSourceMatches } from '../../model/sourceSearch.ts';
 import { findNodeIdAtMatch } from '../../model/sourceSearch.ts';
-import { findNoBlockReason } from '../../model/not-in-diagram-reason.ts';
+import { findNoBlockReason } from '../../model/notInDiagramReason.ts';
 import type { SearchMatch } from '../../model/sourceSearch.ts';
 import { hideNotInDiagramPopup, openNotInDiagramPopup } from '../../views/main-diagram/notInDiagramPopup.ts';
 

@@ -1,9 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { registerBrowserHooks } from "../../browser-harness.ts";
+import { registerBrowserHooks } from "../../browserHarness.ts";
 import { executeExpression, send, waitForEditorAction } from "../../cdp.ts";
-import { openEditorDrawer } from "../../editor-helpers.ts";
-import { Modifier } from "../../real-input.ts";
+import { openEditorDrawer } from "../../editorHelpers.ts";
+import { Modifier } from "../../realInput.ts";
 import { getSource,dispatchMouseDrag, getHexagonScreenBox, loadSource, moveMouse, readHexagonSize, readSizeLine } from "./nodeResizeHexagonHelpers.ts";
 
 async function assertDraggingTheTopFlatEdgeChangesOnlyTheHeight() {

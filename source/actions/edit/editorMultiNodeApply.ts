@@ -3,7 +3,7 @@ import { state } from '../../app/state.ts';
 import { renderNodeInspector } from '../../views/inspector/node-inspector.ts';
 import { renderEditorSelection } from '../../views/main-diagram/renderHelpers.ts';
 import { isNodeDrawn } from '../navigation/filteredRouteViewState.ts';
-import { appendEditorAction, applyEditorSource, selectEditorNode } from './editor-actions.ts';
+import { appendEditorAction, applyEditorSource, selectEditorNode } from './editorActions.ts';
 
 function filterDrawnNodeIds(ids: string[]) {
     const drawnIds: string[] = [];

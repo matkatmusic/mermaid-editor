@@ -1,10 +1,10 @@
 import { afterEach, describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { registerBrowserHooks } from "../browser-harness.ts";
+import { registerBrowserHooks } from "../browserHarness.ts";
 // import { executeExpression, waitMilliseconds } from "../cdp.ts";
 import { executeAndWaitForRender, executeExpression } from "../cdp.ts";
 // import { openEditorDrawer, resetEditorFixture } from "../editor-helpers.ts";
-import { openEditorDrawer, resetEditorFixture, stopTypingBurst } from "../editor-helpers.ts";
+import { openEditorDrawer, resetEditorFixture, stopTypingBurst } from "../editorHelpers.ts";
 
 function executeNewButtonClickExpression() {
     return executeExpression("document.getElementById('newBtn').click()");

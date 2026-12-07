@@ -1,6 +1,6 @@
 import type { EditorNode } from './editor-types.ts';
-import { parseRoutingGraph } from './function-routing-parse.ts';
-import type { Edge, RoutingGraph } from './function-routing-parse.ts';
+import { parseRoutingGraph } from './functionRoutingParse.ts';
+import type { Edge, RoutingGraph } from './functionRoutingParse.ts';
 
 // const SIGNATURE = /^[A-Za-z_$][A-Za-z0-9_$]*\(.*\)/;
 

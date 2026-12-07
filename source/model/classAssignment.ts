@@ -1,4 +1,4 @@
-import { CLASS_LINE_RE, isCommented } from './class-lines.ts';
+import { CLASS_LINE_RE, isCommented } from './classLines.ts';
 import { buildLineWithoutClassMarks } from './classMarks.ts';
 
 function listIdsExcept(ids: string[], nodeId: string) {

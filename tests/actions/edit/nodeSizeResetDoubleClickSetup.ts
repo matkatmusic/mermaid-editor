@@ -1,5 +1,5 @@
 import { executeExpression, send, waitMilliseconds } from "../../cdp.ts";
-import { resetEditorFixture, setEditorSource } from "../../editor-helpers.ts";
+import { resetEditorFixture, setEditorSource } from "../../editorHelpers.ts";
 
 export function getSourceText(): string {
     return [

@@ -1,8 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { registerBrowserHooks } from "../../../tests/browser-harness.ts";
+import { registerBrowserHooks } from "../../../tests/browserHarness.ts";
 import { executeExpression } from "../../../tests/cdp.ts";
-import { selectMultiNodeLevel, readGraphValues, readHistoryLength, selectNodesAfterLoadingFixtureDiagram } from "../../../tests/views/inspector/multi-node-actions-helpers.ts";
+import { selectMultiNodeLevel, readGraphValues, readHistoryLength, selectNodesAfterLoadingFixtureDiagram } from "../../../tests/views/inspector/multiNodeActionsHelpers.ts";
 
 async function test_apply_node_edits_as_one_step_makes_one_undo_step_for_three_blocks(): Promise<void> {
     // Scenario: one level choice for three selected blocks adds one history entry.

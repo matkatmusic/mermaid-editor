@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 // import { executeExpression, send, waitForRender, waitMilliseconds } from "../../cdp.ts";
 import { executeExpression, send, waitForRender } from "../../cdp.ts";
-import { resetEditorFixture, setEditorSource } from "../../editor-helpers.ts";
-import { Modifier } from "../../real-input.ts";
+import { resetEditorFixture, setEditorSource } from "../../editorHelpers.ts";
+import { Modifier } from "../../realInput.ts";
 
 export function getSource(): string {
     return [

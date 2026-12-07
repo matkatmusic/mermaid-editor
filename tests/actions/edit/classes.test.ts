@@ -1,9 +1,9 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { registerBrowserHooks, SERVER_PORT } from "../../browser-harness.ts";
+import { registerBrowserHooks, SERVER_PORT } from "../../browserHarness.ts";
 import { executeExpression, waitForRender, waitMilliseconds } from "../../cdp.ts";
 import { getEditorFixtureName, getScrollFixtureName, loadEditorFixtureSource } from "../../fixtures.ts";
-import { dispatchNodeClick, openEditorDrawer, resetEditorFixture, setEditorSource } from "../../editor-helpers.ts";
+import { dispatchNodeClick, openEditorDrawer, resetEditorFixture, setEditorSource } from "../../editorHelpers.ts";
 import { triggerInspectorAction } from "../../inspectorHelpers.ts";
 import { fillClassEditor, openClassPickerNew } from "../../classHelpers.ts";
 

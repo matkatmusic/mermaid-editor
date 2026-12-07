@@ -1,10 +1,10 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { registerBrowserHooks } from '../../browser-harness.ts';
+import { registerBrowserHooks } from '../../browserHarness.ts';
 import { executeExpression } from '../../cdp.ts';
-import { openEditorDrawer } from '../../editor-helpers.ts';
-import { FilteredRouteViewChoice, selectFilteredRouteView } from '../../filtered-route-view-helpers.ts';
-import { loadFilteredRouteViewSource, readErrorLog, readShownEdgeIds, readShownNodeIds } from '../../filtered-route-view-helpers.ts';
+import { openEditorDrawer } from '../../editorHelpers.ts';
+import { FilteredRouteViewChoice, selectFilteredRouteView } from '../../filteredRouteViewHelpers.ts';
+import { loadFilteredRouteViewSource, readErrorLog, readShownEdgeIds, readShownNodeIds } from '../../filteredRouteViewHelpers.ts';
 import { getFirstPathNodeIds, getHiddenDetailSource, readProperty, readText, enableOnePathViewForSource } from './filteredRouteViewOnePathHelpers.ts';
 
 async function assertOnePathToggleDrawsOnlyTheBlocksOfTheFirstPath() {

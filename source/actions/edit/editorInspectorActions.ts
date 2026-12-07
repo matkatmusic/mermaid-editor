@@ -1,17 +1,17 @@
 import { destinationSelect, nodeInspectorActions } from '../../app/dom.ts';
-import { selectEditorNode, setEditorActionPromise } from './editor-actions.ts';
+import { selectEditorNode, setEditorActionPromise } from './editorActions.ts';
 import { getEditorGraph } from '../../model/editorGraph.ts';
 import { NEW_DECISION_DESTINATION, NEW_STATIC_DESTINATION, state } from '../../app/state.ts';
 import { addBlockAfter, addChoice, addQuestionAfter } from './editorAdd.ts';
 import { insertDecisionBefore, insertStaticBefore } from './editorInsertBefore.ts';
 import { removeBlock, removeChoice, removeChoices, removeNodesAndDisconnectChild } from './editorRemove.ts';
 import { applyQuestionRemoval, clearQuestionRemoval, moveRemovalPreview, removeQuestion } from './editorRemoveQuestion.ts';
-import { applyEditorRedo, applyEditorUndo } from './editor-history.ts';
+import { applyEditorRedo, applyEditorUndo } from './editorHistory.ts';
 import { applyDestination, applyDestinationSelection } from './editorCommit.ts';
 import { addChoiceOnDecision } from './editorAddChoiceOnDecision.ts';
 import { insertDecisionAfterNode } from './editorInsertDecisionAfter.ts';
 import { insertStaticAfterNode } from './editorInsertStaticAfter.ts';
-import { isViewLimitingEdits } from '../../model/filtered-route-view-model.ts';
+import { isViewLimitingEdits } from '../../model/filteredRouteViewModel.ts';
 
 function clearEditorSelection() {
     selectEditorNode(null);

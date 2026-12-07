@@ -1,11 +1,11 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { registerBrowserHooks } from "../../browser-harness.ts";
+import { registerBrowserHooks } from "../../browserHarness.ts";
 import { executeExpression } from "../../cdp.ts";
 import { loadEditorFixtureSource } from "../../fixtures.ts";
-import { assertEditorSourceIsSavedAndValid, dispatchNodeClick, executeEditorAction, openEditorDrawer, resetEditorFixture } from "../../editor-helpers.ts";
+import { assertEditorSourceIsSavedAndValid, dispatchNodeClick, executeEditorAction, openEditorDrawer, resetEditorFixture } from "../../editorHelpers.ts";
 import { triggerInspectorAction, readInspectorState } from "../../inspectorHelpers.ts";
-import { splitEditorMetadata } from "../../../source/model/editor-metadata.ts";
+import { splitEditorMetadata } from "../../../source/model/editorMetadata.ts";
 import { assertNewDecisionHasOneLeadingChoiceInto } from "./insertBeforeAssertions.ts";
 
 function assertIncomingEdgesRedirectedTo(source: string, newNodeId: string, targetId: string) {

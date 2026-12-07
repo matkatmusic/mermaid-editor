@@ -1,13 +1,13 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { registerBrowserHooks, SERVER_PORT } from '../../browser-harness.ts';
+import { registerBrowserHooks, SERVER_PORT } from '../../browserHarness.ts';
 // import { executeExpression, waitMilliseconds } from '../../cdp.ts';
 import { executeExpression, waitForExpression } from '../../cdp.ts';
-import { openEditorDrawer } from '../../editor-helpers.ts';
-import { isActionMenuItemDisabled } from '../../action-menu-helpers.ts';
+import { openEditorDrawer } from '../../editorHelpers.ts';
+import { isActionMenuItemDisabled } from '../../actionMenuHelpers.ts';
 // import { PATH_VIEW_SOURCE, dispatchMouseClickAndWaitForRender, readErrorLog, readShownNodeIds } from '../../path-view-helpers.ts';
-import { getFilteredRouteViewSource,FilteredRouteViewChoice, selectFilteredRouteView, dispatchMouseClickAndWaitForRender } from '../../filtered-route-view-helpers.ts';
-import { dispatchMouseClickOnFilterNode, isSourceReadOnly, selectBlock, loadFullDiagramAndSelectDownstreamView } from './filtered-route-view-downstream-helpers.ts';
+import { getFilteredRouteViewSource,FilteredRouteViewChoice, selectFilteredRouteView, dispatchMouseClickAndWaitForRender } from '../../filteredRouteViewHelpers.ts';
+import { dispatchMouseClickOnFilterNode, isSourceReadOnly, selectBlock, loadFullDiagramAndSelectDownstreamView } from './filteredRouteViewDownstreamHelpers.ts';
 
 async function assertDownstreamViewRefusesToRemoveASelectedBlockThatAnotherRuleBlocks() {
     await loadFullDiagramAndSelectDownstreamView();

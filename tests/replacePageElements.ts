@@ -27,7 +27,7 @@ function createPageStandIn(): unknown {
 
 function buildPageElementStandIns(): Record<string, unknown> {
     const standIns: Record<string, unknown> = {};
-    for (const fileName of ["dom.ts", "dom-inspector-elements.ts"]) {
+    for (const fileName of ["dom.ts", "domInspectorElements.ts"]) {
         const sourceText = readFileSync(join(import.meta.dirname, "..", "source", "app", fileName), "utf8");
         for (const match of sourceText.matchAll(/^export (?:const|function) (\w+)/gm))
             standIns[match[1]] = createPageStandIn();

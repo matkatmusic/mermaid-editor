@@ -1,8 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { registerBrowserHooks } from "../../../tests/browser-harness.ts";
+import { registerBrowserHooks } from "../../../tests/browserHarness.ts";
 import { executeExpression } from "../../../tests/cdp.ts";
-import { buildDiagram, selectSubgraphWithMouse, countSelectedSubgraphs, getInspectorFields, getSavedDiagram, loadDiagramText, fillNameInputAndPressEnter } from "../../../tests/views/inspector/subgraph-prefix-helpers.ts";
+import { buildDiagram, selectSubgraphWithMouse, countSelectedSubgraphs, getInspectorFields, getSavedDiagram, loadDiagramText, fillNameInputAndPressEnter } from "../../../tests/views/inspector/subgraphPrefixHelpers.ts";
 
 async function assertCommitSubgraphIdRenamesTheSubgraphAndEveryUseOfIt() {
     // Scenario: a valid new name changes the subgraph id in the text.

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { registerBrowserHooks, SERVER_PORT } from "../../browser-harness.ts";
+import { registerBrowserHooks, SERVER_PORT } from "../../browserHarness.ts";
 // import { executeExpression, send, waitForExpression, waitForFunction, waitMilliseconds } from "../../cdp.ts";
 import { executeExpression, send, waitForExpression, waitForFunction } from "../../cdp.ts";
 

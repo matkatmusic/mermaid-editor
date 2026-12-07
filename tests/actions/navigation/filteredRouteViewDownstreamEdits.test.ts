@@ -1,12 +1,12 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { registerBrowserHooks } from '../../browser-harness.ts';
+import { registerBrowserHooks } from '../../browserHarness.ts';
 // import { executeExpression, waitMilliseconds } from '../../cdp.ts';
 import { executeExpression, waitForEditorAction } from '../../cdp.ts';
-import { openEditorDrawer } from '../../editor-helpers.ts';
+import { openEditorDrawer } from '../../editorHelpers.ts';
 // import { PATH_VIEW_SOURCE, dispatchMouseClickAndWaitForRender, readErrorLog, readShownNodeIds } from '../../path-view-helpers.ts';
-import { dispatchMouseClickAndWaitForRender, readErrorLog, readShownNodeIds } from '../../filtered-route-view-helpers.ts';
-import { ALL_NODE_IDS, assertViewIsOff, dispatchMouseClickOnFilterNode, readJson, readTogglePressed, renameSelectedBlock, triggerInspectorActionByName, selectBlock, loadFullDiagramAndSelectDownstreamView } from './filtered-route-view-downstream-helpers.ts';
+import { dispatchMouseClickAndWaitForRender, readErrorLog, readShownNodeIds } from '../../filteredRouteViewHelpers.ts';
+import { ALL_NODE_IDS, assertViewIsOff, dispatchMouseClickOnFilterNode, readJson, readTogglePressed, renameSelectedBlock, triggerInspectorActionByName, selectBlock, loadFullDiagramAndSelectDownstreamView } from './filteredRouteViewDownstreamHelpers.ts';
 
 describe('filtered route view downstream edits', registerHooksAndTests);
 

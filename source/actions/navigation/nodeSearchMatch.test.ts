@@ -1,8 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { registerBrowserHooks } from "../../../tests/browser-harness.ts";
+import { registerBrowserHooks } from "../../../tests/browserHarness.ts";
 import { executeExpression, waitForRender } from "../../../tests/cdp.ts";
-import { openEditorDrawer, resetEditorFixture, setEditorSource } from "../../../tests/editor-helpers.ts";
+import { openEditorDrawer, resetEditorFixture, setEditorSource } from "../../../tests/editorHelpers.ts";
 
 async function test_search_match_in_a_comment_line_shows_the_comment_reason(): Promise<void> {
     // Scenario: the only match is in a comment line, so no block can take the match.

@@ -1,9 +1,9 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { registerBrowserHooks } from "../../browser-harness.ts";
+import { registerBrowserHooks } from "../../browserHarness.ts";
 // import { executeExpression, waitMilliseconds } from "../../cdp.ts";
 import { executeExpression, waitForTwoFrames } from "../../cdp.ts";
-import { openEditorDrawer } from "../../editor-helpers.ts";
+import { openEditorDrawer } from "../../editorHelpers.ts";
 import { type ScreenBox, executeMouseDrag, loadSource, readNodeSize } from "./nodeResizeHelpers.ts";
 
 function buildChainSource(): string {

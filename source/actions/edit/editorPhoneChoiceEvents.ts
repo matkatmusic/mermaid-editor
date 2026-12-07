@@ -1,12 +1,12 @@
 import { codeBox, diagramBox, outputBox, phoneDiagramBox } from '../../app/dom.ts';
-import { selectEditorNode } from './editor-actions.ts';
+import { selectEditorNode } from './editorActions.ts';
 import { getEditorGraph } from '../../model/editorGraph.ts';
 import { phonePath, state } from '../../app/state.ts';
 import { render } from '../../views/main-diagram/render.ts';
 // import { findAnswersLeadingTo, isPhoneShowingHistory, selectPhonePathToNode } from '../../model/phoneRender.ts';
 import { isPhoneShowingHistory } from '../../model/phoneRender.ts';
 import { findAnswersLeadingTo } from '../navigation/phonePathSelection.ts';
-import { parseEdges } from '../../model/diagram-source.ts';
+import { parseEdges } from '../../model/diagramSource.ts';
 import { findParentNodeId } from '../../model/graphSlice.ts';
 // import { writeChosenPath } from '../../model/pathExport.ts';
 import { writeChosenPath } from '../file/pathWrite.ts';

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { getHeaderBarStyle } from "./header-bar-style.ts";
+import { getHeaderBarStyle } from "./headerBarStyle.ts";
 
 function assertHeaderBarStyleHasHeaderAndKeyHintRowRules() {
     // Scenario: the style text has a rule for the header and a rule for the key hint row.

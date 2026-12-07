@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import ts from "typescript";
 import { appendForOfOrInStatement, appendForStatement } from "./walkForLoops.ts";
-import { createWalkContext, createWalkOutcome, parseStatements } from "../../tests/scripts/create-mermaid-test-helpers.ts";
+import { createWalkContext, createWalkOutcome, parseStatements } from "../../tests/scripts/createMermaidTestHelpers.ts";
 
 function test_assertForOfLoopsBodyBackToDiamondAndExitsThroughNoChoice(): void {
     const [statement] = parseStatements("for (const item of items) { use(item); }");

@@ -1,9 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { registerBrowserHooks } from "../../browser-harness.ts";
+import { registerBrowserHooks } from "../../browserHarness.ts";
 import { executeExpression, send } from "../../cdp.ts";
-import { openEditorDrawer } from "../../editor-helpers.ts";
-import { KeyName, dispatchKeyPress } from "../../real-input.ts";
+import { openEditorDrawer } from "../../editorHelpers.ts";
+import { KeyName, dispatchKeyPress } from "../../realInput.ts";
 import { replaceLineAndTypeNewTextThenTab } from "./nodeTextRealTabHelpers.ts";
 
 function listLinesThatHold(lines: string[], text: string): string[] {

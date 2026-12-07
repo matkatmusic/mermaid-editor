@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { getPhoneSidePathStyle } from "./phoneSidePathStyle.ts";
-import { getPhoneStyle } from "./phone-markup.ts";
+import { getPhoneStyle } from "./phoneMarkup.ts";
 
 function assertPhoneSidePathStyleIsLastPartOfPhoneStyle(): void {
     // The phone style ends with the side path style, which holds the side path selector.

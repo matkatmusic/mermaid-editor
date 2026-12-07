@@ -1,12 +1,12 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { registerBrowserHooks } from "../../browser-harness.ts";
+import { registerBrowserHooks } from "../../browserHarness.ts";
 // import { executeExpression, send, waitForRender, waitMilliseconds } from "../../cdp.ts";
 // import { executeAndWaitForRender, executeExpression, send, waitForRender } from "../../cdp.ts";
 import { executeAndWaitForRender, executeExpression, send, waitForExpression, waitForRender } from "../../cdp.ts";
-import { openEditorDrawer } from "../../editor-helpers.ts";
+import { openEditorDrawer } from "../../editorHelpers.ts";
 import { getSearchFixtureSource } from "../../fixtures.ts";
-import { searchState, resetSearchTestState } from "../../search-helpers.ts";
+import { searchState, resetSearchTestState } from "../../searchHelpers.ts";
 
 function getBrokenSource(): string {
     return getSearchFixtureSource() + "\n  Q_UNDECLARED --> B_START";

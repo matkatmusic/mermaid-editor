@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { executeExpression, send } from '../../cdp.ts';
-import { resetEditorFixture, setEditorSource } from '../../editor-helpers.ts';
-import { KeyName, dispatchKeyPress } from '../../real-input.ts';
-import { getFilteredRouteViewSource,FilteredRouteViewChoice, selectFilteredRouteView, readErrorLog, readShownNodeIds } from '../../filtered-route-view-helpers.ts';
+import { resetEditorFixture, setEditorSource } from '../../editorHelpers.ts';
+import { KeyName, dispatchKeyPress } from '../../realInput.ts';
+import { getFilteredRouteViewSource,FilteredRouteViewChoice, selectFilteredRouteView, readErrorLog, readShownNodeIds } from '../../filteredRouteViewHelpers.ts';
 
 export function getYesNodeIds(): string[] {
     return ['B_END', 'B_START', 'B_YES', 'Q_ASK', 'Q_CHOICE_ASK_YES'];

@@ -1,4 +1,4 @@
-import { CLASS_LINE_RE, isCommented, parseClassDefs } from './class-lines.ts';
+import { CLASS_LINE_RE, isCommented, parseClassDefs } from './classLines.ts';
 
 export function findClassDef(source: string, name: string) {
     for (const def of parseClassDefs(source)) {

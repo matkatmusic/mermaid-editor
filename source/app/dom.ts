@@ -1,10 +1,10 @@
-import './page-shell-on-load.ts';
+import './pageShellOnLoad.ts';
 import { SourceEditor } from '../views/editor-drawer/source-editor.ts';
 // import { LABEL_MARGIN_X } from '../model/node-size.ts';
 // declare const mermaid: any;
 // declare const mermaid: import('mermaid').Mermaid;
 
-export * from './dom-inspector-elements.ts';
+export * from './domInspectorElements.ts';
 
 // export const darkModeToggle = document.getElementById('darkModeToggle') as HTMLInputElement;
 export const lightDarkModeBtn = document.getElementById('lightDarkModeBtn') as HTMLButtonElement;

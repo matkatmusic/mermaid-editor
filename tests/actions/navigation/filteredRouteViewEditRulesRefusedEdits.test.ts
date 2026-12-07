@@ -1,11 +1,11 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { registerBrowserHooks } from '../../browser-harness.ts';
+import { registerBrowserHooks } from '../../browserHarness.ts';
 import { executeExpression, waitForEditorAction } from '../../cdp.ts';
-import { dispatchNodeClick, openEditorDrawer } from '../../editor-helpers.ts';
+import { dispatchNodeClick, openEditorDrawer } from '../../editorHelpers.ts';
 import { triggerInspectorAction } from '../../inspectorHelpers.ts';
-import { KeyName, Modifier, dispatchMouseClickOnNode, dispatchKeyPress } from '../../real-input.ts';
-import { dispatchClickOnActionMenuItemByText, triggerRightClickOnEmptySpaceWithMouse } from '../../action-menu-helpers.ts';
+import { KeyName, Modifier, dispatchMouseClickOnNode, dispatchKeyPress } from '../../realInput.ts';
+import { dispatchClickOnActionMenuItemByText, triggerRightClickOnEmptySpaceWithMouse } from '../../actionMenuHelpers.ts';
 import { assertDecisionSplicedWithOneChoice, loadFullDiagram, readNotice, readSource, selectBlock, enableOnePathView } from './filteredRouteViewEditRulesHelpers.ts';
 
 async function assertDestinationChangeIsRefusedInAView() {

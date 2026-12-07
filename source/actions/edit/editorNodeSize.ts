@@ -1,6 +1,6 @@
 import { codeBox } from '../../app/dom.ts';
-import { appendEditorAction, applyEditorSource } from './editor-actions.ts';
-import { buildSourceWithNodeSize, buildSourceWithoutNodeSize } from '../../model/node-size-lines.ts';
+import { appendEditorAction, applyEditorSource } from './editorActions.ts';
+import { buildSourceWithNodeSize, buildSourceWithoutNodeSize } from '../../model/nodeSizeLines.ts';
 import { getNodeProps } from '../../model/nodeProps.ts';
 export function setNodeSize(id: string, width: number, height: number) {
     async function applyNodeSize() {

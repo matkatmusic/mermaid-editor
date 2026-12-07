@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseRoutingGraph } from "./function-routing-parse.ts";
+import { parseRoutingGraph } from "./functionRoutingParse.ts";
 
 function assertParseRoutingGraphReadsHeaderLine(): void {
     // The flowchart line becomes the header.

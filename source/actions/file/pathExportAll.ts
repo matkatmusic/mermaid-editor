@@ -6,7 +6,7 @@ import type { Edge } from '../../model/editor-types.ts';
 // import { parseEdges } from './diagram-source.ts';
 // import { findUnusedChoices } from './path-view-model.ts';
 // import { findUnusedChoices, isViewLimitingEdits } from '../../model/path-view-model.ts';
-import { isViewLimitingEdits } from '../../model/filtered-route-view-model.ts';
+import { isViewLimitingEdits } from '../../model/filteredRouteViewModel.ts';
 import { listAllPathIds } from '../../model/pathWalk.ts';
 import { getEditorGraph } from '../../model/editorGraph.ts';
 import { setStatus } from '../../views/header-bar/diagramIo.ts';

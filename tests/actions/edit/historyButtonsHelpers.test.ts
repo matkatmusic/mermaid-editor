@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { registerBrowserHooks } from "../../browser-harness.ts";
-import { openEditorDrawer } from "../../editor-helpers.ts";
+import { registerBrowserHooks } from "../../browserHarness.ts";
+import { openEditorDrawer } from "../../editorHelpers.ts";
 import { openThreeBlocks, readBodyText, readIsBlockDrawn } from "./historyButtonsHelpers.ts";
 
 async function assertOpenThreeBlocksDrawsBlocksAAndBAndC() {

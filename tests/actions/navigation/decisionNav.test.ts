@@ -1,10 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { registerBrowserHooks } from "../../browser-harness.ts";
+import { registerBrowserHooks } from "../../browserHarness.ts";
 // import { executeExpression, waitForRender, waitMilliseconds } from "../../cdp.ts";
 import { executeAndWaitForRender, executeExpression, waitForRender } from "../../cdp.ts";
-import { isNodeInMainView } from "../../search-helpers.ts";
-import { dispatchNodeClick, openEditorDrawer, resetEditorFixture, setEditorSource } from "../../editor-helpers.ts";
+import { isNodeInMainView } from "../../searchHelpers.ts";
+import { dispatchNodeClick, openEditorDrawer, resetEditorFixture, setEditorSource } from "../../editorHelpers.ts";
 
 async function setTwoDecisionSource() {
     await resetEditorFixture();

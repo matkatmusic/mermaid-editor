@@ -1,4 +1,4 @@
-import { CLASSDEF_LINE_RE, CLASS_LINE_RE, isCommented } from './class-lines.ts';
+import { CLASSDEF_LINE_RE, CLASS_LINE_RE, isCommented } from './classLines.ts';
 
 function isClassNameList(names: string[]) {
     if (names.length < 2)

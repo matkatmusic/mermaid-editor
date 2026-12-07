@@ -1,9 +1,9 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { executeExpression, waitForEditorAction } from "../../cdp.ts";
-import { openEditorDrawer } from "../../editor-helpers.ts";
-import { registerBrowserHooks } from "../../browser-harness.ts";
-import { KeyName, Modifier, dispatchMouseClickOnNode } from "../../real-input.ts";
+import { openEditorDrawer } from "../../editorHelpers.ts";
+import { registerBrowserHooks } from "../../browserHarness.ts";
+import { KeyName, Modifier, dispatchMouseClickOnNode } from "../../realInput.ts";
 import { getAllArrows, getDiagramText, listLinesWithout, openDiagram, dispatchDeleteKeyPress, readBodyLines, readDrawnArrows, triggerDisconnectChildOnNode } from "./nodeRemovalHelpers.ts";
 
 // Disabled: the inspector has no action buttons (task 188).

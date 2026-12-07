@@ -1,10 +1,10 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { registerBrowserHooks } from '../browser-harness.ts';
+import { registerBrowserHooks } from '../browserHarness.ts';
 import { executeExpression, waitMilliseconds } from '../cdp.ts';
-import { openEditorDrawer } from '../editor-helpers.ts';
-import { dispatchMouseClickOnNode } from '../real-input.ts';
-import { loadFilteredRouteViewSource } from '../filtered-route-view-helpers.ts';
+import { openEditorDrawer } from '../editorHelpers.ts';
+import { dispatchMouseClickOnNode } from '../realInput.ts';
+import { loadFilteredRouteViewSource } from '../filteredRouteViewHelpers.ts';
 import { parseEditorGraph } from '../../source/model/editorGraphParse.ts';
 
 class RouteSources {

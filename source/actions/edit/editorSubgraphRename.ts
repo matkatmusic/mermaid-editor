@@ -1,6 +1,6 @@
 import { codeBox, nodeNameInput } from '../../app/dom.ts';
 import { state } from '../../app/state.ts';
-import { applyEditorSource, appendEditorAction } from './editor-actions.ts';
+import { applyEditorSource, appendEditorAction } from './editorActions.ts';
 import { getEditorGraph } from '../../model/editorGraph.ts';
 import { validateSubgraphId, getSubgraphNamePart, type NameCheck } from '../../model/node-name.ts';
 // import { buildSubgraphRenamedSource, findSubgraph } from '../../model/subgraph.ts';

@@ -1,10 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { registerBrowserHooks } from '../../browser-harness.ts';
+import { registerBrowserHooks } from '../../browserHarness.ts';
 import { executeExpression } from '../../cdp.ts';
-import { openEditorDrawer, resetEditorFixture } from '../../editor-helpers.ts';
-import { FilteredRouteViewChoice, selectFilteredRouteView } from '../../filtered-route-view-helpers.ts';
-import { getFilteredRouteViewSource,dispatchMouseClickAndWaitForRender, dispatchClickWithMouse, readShownNodeIds } from '../../filtered-route-view-helpers.ts';
+import { openEditorDrawer, resetEditorFixture } from '../../editorHelpers.ts';
+import { FilteredRouteViewChoice, selectFilteredRouteView } from '../../filteredRouteViewHelpers.ts';
+import { getFilteredRouteViewSource,dispatchMouseClickAndWaitForRender, dispatchClickWithMouse, readShownNodeIds } from '../../filteredRouteViewHelpers.ts';
 import { getAllNodeIds, assertViewIsOff, enableOnePathViewForSource } from './filteredRouteViewOnePathHelpers.ts';
 
 async function assertAllPathsChoiceClosesTheOnePathView() {

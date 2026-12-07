@@ -1,10 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { registerBrowserHooks } from '../../browser-harness.ts';
+import { registerBrowserHooks } from '../../browserHarness.ts';
 import { waitForExpression } from '../../cdp.ts';
-import { openEditorDrawer } from '../../editor-helpers.ts';
-import { FilteredRouteViewChoice, selectFilteredRouteView } from '../../filtered-route-view-helpers.ts';
-import { dispatchMouseClickAndWaitForRender, dispatchClickWithMouse } from '../../filtered-route-view-helpers.ts';
+import { openEditorDrawer } from '../../editorHelpers.ts';
+import { FilteredRouteViewChoice, selectFilteredRouteView } from '../../filteredRouteViewHelpers.ts';
+import { dispatchMouseClickAndWaitForRender, dispatchClickWithMouse } from '../../filteredRouteViewHelpers.ts';
 import { countShownBoxes, listPrintedIds, openDiagramFile, readCopiedTexts } from './filteredRouteViewCopyHelpers.ts';
 
 async function assertCopyCommandButtonsAreHiddenWithNoView() {

@@ -1,8 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { registerBrowserHooks, SERVER_PORT } from "../../browser-harness.ts";
+import { registerBrowserHooks, SERVER_PORT } from "../../browserHarness.ts";
 import { executeExpression, waitForRender, waitMilliseconds } from "../../cdp.ts";
-import { selectEditorNode } from "../../editor-helpers.ts";
+import { selectEditorNode } from "../../editorHelpers.ts";
 
 // B_MID has one parent; B_END has two, so the modal lists them in edge order.
 function getWalkBackNodeLines(): string[] {

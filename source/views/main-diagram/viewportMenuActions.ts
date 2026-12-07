@@ -1,4 +1,4 @@
-import { appendEditorAction } from '../../actions/edit/editor-actions.ts';
+import { appendEditorAction } from '../../actions/edit/editorActions.ts';
 import { executeInspectorAction } from '../../actions/edit/editorInspectorActions.ts';
 import { removeNodesAndConnectParentsToChild, removeNodesAndDisconnectChild } from '../../actions/edit/editorRemove.ts';
 import { blockEditInFilteredRouteView } from '../../actions/navigation/filteredRouteViewState.ts';

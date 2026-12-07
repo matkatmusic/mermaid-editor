@@ -1,6 +1,6 @@
 // import { applyEditorSource, selectEditorNode } from './editor-actions.ts';
 // import { appendEditorAction, applyEditorSource, selectEditorNode } from './editor-actions.ts';
-import { applyEditorSource, selectEditorNode } from './editor-actions.ts';
+import { applyEditorSource, selectEditorNode } from './editorActions.ts';
 // import { addDecisionBlockMenuBtn, addStaticBlockMenuBtn } from '../../app/dom.ts';
 import { getEditorGraph } from '../../model/editorGraph.ts';
 import { setInspectorTextFocus } from '../../views/inspector/nodeInspectorFocus.ts';

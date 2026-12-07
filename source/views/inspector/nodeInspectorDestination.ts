@@ -4,7 +4,7 @@ import { NEW_DECISION_DESTINATION, NEW_STATIC_DESTINATION, state } from '../../a
 import { findOutgoingDestination } from '../../model/sourceEditIds.ts';
 // import { decodeLabelLineBreaks, decodeLabelQuotes, getOneLineLabel } from '../../model/editorParse.ts';
 import { getOneLineLabel } from '../../model/editorLabelText.ts';
-import { isViewLimitingEdits } from '../../model/filtered-route-view-model.ts';
+import { isViewLimitingEdits } from '../../model/filteredRouteViewModel.ts';
 
 function addCandidateDestinationOptions(node: EditorNode, graph: EditorGraph, destination: string | null | undefined) {
     const candidates = Array.from(graph.nodes.values());

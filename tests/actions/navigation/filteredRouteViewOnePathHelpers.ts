@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { executeExpression } from '../../cdp.ts';
-import { FilteredRouteViewChoice, selectFilteredRouteView } from '../../filtered-route-view-helpers.ts';
-import { getFilteredRouteViewSource,loadFilteredRouteViewSource, readErrorLog } from '../../filtered-route-view-helpers.ts';
+import { FilteredRouteViewChoice, selectFilteredRouteView } from '../../filteredRouteViewHelpers.ts';
+import { getFilteredRouteViewSource,loadFilteredRouteViewSource, readErrorLog } from '../../filteredRouteViewHelpers.ts';
 import { getLoopSource } from './filteredRouteViewCopyHelpers.ts';
 
 export { getLoopSource };

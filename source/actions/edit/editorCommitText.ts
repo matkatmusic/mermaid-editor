@@ -1,4 +1,4 @@
-import { applyEditorSource, appendEditorAction, selectEditorNode } from './editor-actions.ts';
+import { applyEditorSource, appendEditorAction, selectEditorNode } from './editorActions.ts';
 import { state } from '../../app/state.ts';
 import { replaceDeclarationInLine } from '../../model/sourceEditIds.ts';
 import { encodeLabelLineBreaks, encodeLabelQuotes } from '../../model/editorLabelText.ts';

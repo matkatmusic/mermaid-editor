@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { parseSizeLine } from "./node-size-lines.ts";
+import { parseSizeLine } from "./nodeSizeLines.ts";
 
 function test_parse_size_line_reads_the_id_width_and_height(): void {
     // Scenario: one size line holds the node id, then the box width and height in px.

@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { executeExpression } from '../../cdp.ts';
-import { resetEditorFixture, setEditorSource } from '../../editor-helpers.ts';
+import { resetEditorFixture, setEditorSource } from '../../editorHelpers.ts';
 import { triggerInspectorAction } from '../../inspectorHelpers.ts';
-import { isActionMenuItemDisabled } from '../../action-menu-helpers.ts';
-import { getFilteredRouteViewSource,FilteredRouteViewChoice, selectFilteredRouteView, readErrorLog } from '../../filtered-route-view-helpers.ts';
+import { isActionMenuItemDisabled } from '../../actionMenuHelpers.ts';
+import { getFilteredRouteViewSource,FilteredRouteViewChoice, selectFilteredRouteView, readErrorLog } from '../../filteredRouteViewHelpers.ts';
 
 export async function loadFullDiagram() {
     await resetEditorFixture();

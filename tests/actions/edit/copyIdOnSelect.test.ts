@@ -1,11 +1,11 @@
 import { afterEach, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { registerBrowserHooks, SERVER_PORT } from '../../browser-harness.ts';
+import { registerBrowserHooks, SERVER_PORT } from '../../browserHarness.ts';
 import { executeExpression, send, waitForExpression, waitForFunction } from '../../cdp.ts';
-import { dispatchNodeClick, openEditorDrawer, resetEditorFixture, selectEditorNode, setEditorSource } from '../../editor-helpers.ts';
-import { dispatchMouseClickOnNode, Modifier } from '../../real-input.ts';
-import { dispatchClickWithMouse } from '../../filtered-route-view-helpers.ts';
-import { setSearchQuery } from '../../search-helpers.ts';
+import { dispatchNodeClick, openEditorDrawer, resetEditorFixture, selectEditorNode, setEditorSource } from '../../editorHelpers.ts';
+import { dispatchMouseClickOnNode, Modifier } from '../../realInput.ts';
+import { dispatchClickWithMouse } from '../../filteredRouteViewHelpers.ts';
+import { setSearchQuery } from '../../searchHelpers.ts';
 
 // All test files share one Chrome, so no test leaves the key behind.
 function removeStoredToggle() {

@@ -1,9 +1,9 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { registerBrowserHooks } from "../../browser-harness.ts";
+import { registerBrowserHooks } from "../../browserHarness.ts";
 import { executeExpression } from "../../cdp.ts";
-import { openEditorDrawer } from "../../editor-helpers.ts";
-import { BODY, loadSource, readPressedButtons, selectBlockWithMouse } from "./node-align-helpers.ts";
+import { openEditorDrawer } from "../../editorHelpers.ts";
+import { BODY, loadSource, readPressedButtons, selectBlockWithMouse } from "./nodeAlignHelpers.ts";
 
 async function assertInspectorShowsCentreForBlockWithoutAlignLine() {
     await loadSource(BODY);

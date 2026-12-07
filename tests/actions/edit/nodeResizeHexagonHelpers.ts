@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { executeExpression, send, waitForRender } from "../../cdp.ts";
-import { resetEditorFixture, setEditorSource } from "../../editor-helpers.ts";
+import { resetEditorFixture, setEditorSource } from "../../editorHelpers.ts";
 
 export function getBody(): string {
     return [

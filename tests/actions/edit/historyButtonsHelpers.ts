@@ -1,7 +1,7 @@
-import { SERVER_PORT } from "../../browser-harness.ts";
+import { SERVER_PORT } from "../../browserHarness.ts";
 import { executeAndWaitForRender, executeExpression, send, waitForEditorAction, waitForExpression } from "../../cdp.ts";
 import { getEditorFixtureName } from "../../fixtures.ts";
-import { dispatchMouseClickOnNode, KeyName, Modifier, dispatchKeyPress } from "../../real-input.ts";
+import { dispatchMouseClickOnNode, KeyName, Modifier, dispatchKeyPress } from "../../realInput.ts";
 
 function getThreeBlocksSource() {
     return 'flowchart TD\n  B_A["A"]\n  B_B["B"]\n  B_C["C"]\n  B_A --> B_B\n  B_B --> B_C';

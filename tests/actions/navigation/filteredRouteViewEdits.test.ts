@@ -1,10 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { registerBrowserHooks } from '../../browser-harness.ts';
+import { registerBrowserHooks } from '../../browserHarness.ts';
 import { executeAndWaitForRender, executeExpression } from '../../cdp.ts';
-import { openEditorDrawer } from '../../editor-helpers.ts';
-import { KeyName, dispatchMouseClickOnNode, dispatchKeyPress } from '../../real-input.ts';
-import { getFilteredRouteViewSource,dispatchMouseClickAndWaitForRender, readErrorLog } from '../../filtered-route-view-helpers.ts';
+import { openEditorDrawer } from '../../editorHelpers.ts';
+import { KeyName, dispatchMouseClickOnNode, dispatchKeyPress } from '../../realInput.ts';
+import { getFilteredRouteViewSource,dispatchMouseClickAndWaitForRender, readErrorLog } from '../../filteredRouteViewHelpers.ts';
 import { readSelectedId, selectBlock, setEditorSourceAndSelectOnePathView } from './filteredRouteViewEditsHelpers.ts';
 
 // A second decision that only the No path reaches.

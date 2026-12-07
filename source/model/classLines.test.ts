@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildStyleText, isCommented, moveClassLinesToEnd, parseClassDefs, parseStyleProps } from "./class-lines.ts";
+import { buildStyleText, isCommented, moveClassLinesToEnd, parseClassDefs, parseStyleProps } from "./classLines.ts";
 
 function assertClassLinesMoveToTheEnd(): void {
     const source = 'flowchart TD\n  class A pink\n  A[One]\n  B[Two]';

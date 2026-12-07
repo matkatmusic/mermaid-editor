@@ -1,10 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { registerBrowserHooks } from "../../browser-harness.ts";
+import { registerBrowserHooks } from "../../browserHarness.ts";
 // import { executeExpression, waitForRender, waitMilliseconds } from "../../cdp.ts";
 import { executeAndWaitForRender, executeExpression } from "../../cdp.ts";
-import { openEditorDrawer } from "../../editor-helpers.ts";
-import { isNodeInMainView, searchState, resetSearchTestState, setSearchQuery } from "../../search-helpers.ts";
+import { openEditorDrawer } from "../../editorHelpers.ts";
+import { isNodeInMainView, searchState, resetSearchTestState, setSearchQuery } from "../../searchHelpers.ts";
 
 async function assertSearchFieldSitsInTheMenuBarNextToTheFileMenu() {
     // Step: the page is loaded and the search field is inside the header menu bar.

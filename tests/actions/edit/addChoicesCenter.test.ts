@@ -2,9 +2,9 @@ import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { registerBrowserHooks } from "../../browser-harness.ts";
+import { registerBrowserHooks } from "../../browserHarness.ts";
 import { executeExpression, waitMilliseconds } from "../../cdp.ts";
-import { dispatchNodeClick, openEditorDrawer, resetEditorFixture, setEditorSource } from "../../editor-helpers.ts";
+import { dispatchNodeClick, openEditorDrawer, resetEditorFixture, setEditorSource } from "../../editorHelpers.ts";
 // import { triggerInspectorAction, readInspectorFocus } from "../../inspectorHelpers.ts";
 import { selectDestination, triggerInspectorAction, readInspectorFocus } from "../../inspectorHelpers.ts";
 

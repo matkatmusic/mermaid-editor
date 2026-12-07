@@ -1,5 +1,5 @@
 import { executeExpression } from "../cdp.ts";
-import { resetEditorFixture, setEditorSource } from "../editor-helpers.ts";
+import { resetEditorFixture, setEditorSource } from "../editorHelpers.ts";
 
 export function getBody(): string {
     return [

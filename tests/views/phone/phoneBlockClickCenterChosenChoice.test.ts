@@ -1,9 +1,9 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { send, executeExpression, executeAndWaitForRender, executeAndWaitForScrollEnd, waitMilliseconds } from "../../cdp.ts";
-import { registerBrowserHooks } from "../../browser-harness.ts";
-import { openEditorDrawer, resetEditorFixture } from "../../editor-helpers.ts";
-import { getHighlightedNodeIds } from "../../real-input.ts";
+import { registerBrowserHooks } from "../../browserHarness.ts";
+import { openEditorDrawer, resetEditorFixture } from "../../editorHelpers.ts";
+import { getHighlightedNodeIds } from "../../realInput.ts";
 
 function getCenterTolerancePixels(): number {
     return 20;

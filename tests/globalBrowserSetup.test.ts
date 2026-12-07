@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { formatProcessCountMessage } from "./global-browser-setup.ts";
+import { formatProcessCountMessage } from "./globalBrowserSetup.ts";
 
 function test_format_process_count_message_lists_each_server_and_chrome(): void {
     // Scenario: the message names the rule, then one line per found server and Chrome.

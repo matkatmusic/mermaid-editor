@@ -1,9 +1,9 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { registerBrowserHooks } from "../../browser-harness.ts";
+import { registerBrowserHooks } from "../../browserHarness.ts";
 import { executeAndWaitForRender, executeExpression, send, waitForRender } from "../../cdp.ts";
-import { openEditorDrawer } from "../../editor-helpers.ts";
-import { isNodeInMainView, searchState, resetSearchTestState } from "../../search-helpers.ts";
+import { openEditorDrawer } from "../../editorHelpers.ts";
+import { isNodeInMainView, searchState, resetSearchTestState } from "../../searchHelpers.ts";
 
 async function sendQueryToSearchBoxAndWaitForRender(query: string) {
     // Scenario: real keystrokes in the Search box, for a query whose last key starts a render.

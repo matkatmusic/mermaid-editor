@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { registerBrowserHooks, SERVER_PORT } from "../../../tests/browser-harness.ts";
+import { registerBrowserHooks, SERVER_PORT } from "../../../tests/browserHarness.ts";
 import { executeExpression, waitForExpression, waitForRender } from "../../../tests/cdp.ts";
 
 function getTwoPathSource(): string {

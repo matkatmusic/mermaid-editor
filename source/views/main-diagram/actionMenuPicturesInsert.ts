@@ -1,4 +1,4 @@
-import { PictureColor, createArrow, createBigArrow, createBlock, createDiamond, createDownArrow, createPicture } from './action-menu-picture-parts.ts';
+import { PictureColor, createArrow, createBigArrow, createBlock, createDiamond, createDownArrow, createPicture } from './actionMenuPictureParts.ts';
 
 interface DecisionInsertion {
     topColor: PictureColor;

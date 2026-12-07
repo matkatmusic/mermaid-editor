@@ -1,6 +1,6 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { registerBrowserHooks } from "./browser-harness.ts";
+import { registerBrowserHooks } from "./browserHarness.ts";
 import { send } from "./cdpConnection.ts";
 
 async function assertSendFailsWhenChromeRefusesTheCommand() {

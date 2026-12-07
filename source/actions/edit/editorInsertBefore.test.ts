@@ -1,9 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { registerBrowserHooks } from "../../../tests/browser-harness.ts";
+import { registerBrowserHooks } from "../../../tests/browserHarness.ts";
 import { executeExpression } from "../../../tests/cdp.ts";
-import { dispatchClickOnActionMenuItemByText, triggerRightClickOnNodeWithMouse } from "../../../tests/action-menu-helpers.ts";
-import { openEditorDrawer, resetEditorFixture, setEditorSource } from "../../../tests/editor-helpers.ts";
+import { dispatchClickOnActionMenuItemByText, triggerRightClickOnNodeWithMouse } from "../../../tests/actionMenuHelpers.ts";
+import { openEditorDrawer, resetEditorFixture, setEditorSource } from "../../../tests/editorHelpers.ts";
 import { readInspectorFocus } from "../../../tests/inspectorHelpers.ts";
 
 function getTwoBlocksSource(): string {

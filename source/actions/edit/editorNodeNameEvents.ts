@@ -3,7 +3,7 @@ import { isNodeNameBoxInvalid } from '../../views/inspector/nodeInspectorNameChe
 import { nodeAlignRow, nodeNameInput } from '../../app/dom.ts';
 import { state } from '../../app/state.ts';
 import { setNodeAlignment, setNodeJustification } from './editorNodeAlign.ts';
-import type { Alignment, Justification } from '../../model/node-align.ts';
+import type { Alignment, Justification } from '../../model/nodeAlign.ts';
 import { getIsPointerPressed } from './editorPointerPressed.ts';
 
 function setNodeAlignOnButtonClick(event: MouseEvent) {

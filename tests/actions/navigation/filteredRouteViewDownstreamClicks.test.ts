@@ -1,11 +1,11 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { registerBrowserHooks } from '../../browser-harness.ts';
+import { registerBrowserHooks } from '../../browserHarness.ts';
 import { executeExpression } from '../../cdp.ts';
-import { openEditorDrawer } from '../../editor-helpers.ts';
-import { readShownNodeIds } from '../../filtered-route-view-helpers.ts';
-import { Modifier, dispatchMouseClickOnNode } from '../../real-input.ts';
-import { ALL_NODE_IDS, NO_NODE_IDS, YES_NODE_IDS, assertShown, dispatchMouseClickOnFilterNode, loadFullDiagram, readJson, readTogglePressed, loadFullDiagramAndSelectDownstreamView } from './filtered-route-view-downstream-helpers.ts';
+import { openEditorDrawer } from '../../editorHelpers.ts';
+import { readShownNodeIds } from '../../filteredRouteViewHelpers.ts';
+import { Modifier, dispatchMouseClickOnNode } from '../../realInput.ts';
+import { ALL_NODE_IDS, NO_NODE_IDS, YES_NODE_IDS, assertShown, dispatchMouseClickOnFilterNode, loadFullDiagram, readJson, readTogglePressed, loadFullDiagramAndSelectDownstreamView } from './filteredRouteViewDownstreamHelpers.ts';
 
 async function assertBlockClickWithTheDownstreamToggleOffOnlySelectsTheBlock() {
     await loadFullDiagram();

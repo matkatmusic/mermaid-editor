@@ -1,6 +1,6 @@
 import { afterEach, describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { registerBrowserHooks } from "../../browser-harness.ts";
+import { registerBrowserHooks } from "../../browserHarness.ts";
 import { executeExpression } from "../../cdp.ts";
 import { getEditorFixtureName } from "../../fixtures.ts";
 import { closeOpenedSecondPages, openSecondPage, refreshFirstPage } from "./tabOwnFileHelpers.ts";

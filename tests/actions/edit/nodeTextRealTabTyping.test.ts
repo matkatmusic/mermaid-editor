@@ -1,10 +1,10 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { registerBrowserHooks } from "../../browser-harness.ts";
+import { registerBrowserHooks } from "../../browserHarness.ts";
 import { executeExpression, send } from "../../cdp.ts";
-import { openEditorDrawer, resetEditorFixture, setEditorSource } from "../../editor-helpers.ts";
+import { openEditorDrawer, resetEditorFixture, setEditorSource } from "../../editorHelpers.ts";
 import { getSearchFixtureSource } from "../../fixtures.ts";
-import { KeyName, dispatchKeyPress } from "../../real-input.ts";
+import { KeyName, dispatchKeyPress } from "../../realInput.ts";
 import { assertTypingInNodeTextThenTabUpdatesSourceAndDiagram } from "./nodeTextRealTabHelpers.ts";
 
 async function getBlockNodeCenter(): Promise<{ x: number; y: number }> {

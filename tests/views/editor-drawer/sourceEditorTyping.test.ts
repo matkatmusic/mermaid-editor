@@ -1,10 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { registerBrowserHooks, SERVER_PORT } from "../../browser-harness.ts";
+import { registerBrowserHooks, SERVER_PORT } from "../../browserHarness.ts";
 import { executeExpression, send, waitForExpression, waitForTwoFrames } from "../../cdp.ts";
-import { dispatchNodeClick, openEditorDrawer, resetEditorFixture, selectEditorNode, setEditorSource } from "../../editor-helpers.ts";
+import { dispatchNodeClick, openEditorDrawer, resetEditorFixture, selectEditorNode, setEditorSource } from "../../editorHelpers.ts";
 import { getScrollFixtureName, loadScrollFixtureSource } from "../../fixtures.ts";
-import { KeyName, Modifier, dispatchKeyPress } from "../../real-input.ts";
+import { KeyName, Modifier, dispatchKeyPress } from "../../realInput.ts";
 
 function getTwoBlocksSource(): string {
     return 'flowchart TD\n  B_A["A"]\n  B_B["B"]\n  B_A --> B_B';

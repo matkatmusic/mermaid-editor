@@ -1,4 +1,4 @@
-import { getHeaderBarStyle } from "./header-bar-style.ts";
+import { getHeaderBarStyle } from "./headerBarStyle.ts";
 import { getDisabledViewOptionsMarkup, getDownstreamViewAndKeysMarkup, getFileNameAndModeButtonsMarkup, getFilteredRouteViewMarkup, getKeyHintRowClosingMarkup, getKeyHintRowOpeningMarkup, getViewOptionsMenuMarkup } from "./headerBarViewAndHintMarkup.ts";
 
 function getFileMenuOpeningMarkup(): string {

@@ -1,4 +1,4 @@
-import { CLASSDEF_LINE_RE, LEVELS_OFF_VALUE, LEVELS_TOGGLE_KEY, LevelColorKey, buildStyleText, isCommented, parseStyleProps } from './class-lines.ts';
+import { CLASSDEF_LINE_RE, LEVELS_OFF_VALUE, LEVELS_TOGGLE_KEY, LevelColorKey, buildStyleText, isCommented, parseStyleProps } from './classLines.ts';
 
 function filterOrderWithoutKeys(order: string[], excludedKeys: string[]): string[] {
     const keptKeys: string[] = [];

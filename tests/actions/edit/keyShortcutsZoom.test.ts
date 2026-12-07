@@ -1,10 +1,10 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { registerBrowserHooks } from "../../browser-harness.ts";
+import { registerBrowserHooks } from "../../browserHarness.ts";
 import { executeExpression } from "../../cdp.ts";
-import { openEditorDrawer } from "../../editor-helpers.ts";
-import { KeyName, Modifier, dispatchKeyPress } from "../../real-input.ts";
-import { installDefaultPreventedKeydownRecorder,initShortcutTest, getThreeBlocksSource } from "./key-shortcuts-helpers.ts";
+import { openEditorDrawer } from "../../editorHelpers.ts";
+import { KeyName, Modifier, dispatchKeyPress } from "../../realInput.ts";
+import { installDefaultPreventedKeydownRecorder,initShortcutTest, getThreeBlocksSource } from "./keyShortcutsHelpers.ts";
 
 async function assertCmdEqualZoomsInLikePlusButton() {
     await initShortcutTest(getThreeBlocksSource());

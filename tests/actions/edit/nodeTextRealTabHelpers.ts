@@ -1,7 +1,7 @@
 import { executeExpression, send } from "../../cdp.ts";
-import { resetEditorFixture, setEditorSource } from "../../editor-helpers.ts";
+import { resetEditorFixture, setEditorSource } from "../../editorHelpers.ts";
 import { getSearchFixtureSource } from "../../fixtures.ts";
-import { dispatchMouseClickOnNode, KeyName, dispatchKeyPress } from "../../real-input.ts";
+import { dispatchMouseClickOnNode, KeyName, dispatchKeyPress } from "../../realInput.ts";
 import assert from "node:assert/strict";
 
 export async function assertTypingInNodeTextThenTabUpdatesSourceAndDiagram(id: string, newText: string, expectedToken: string) {

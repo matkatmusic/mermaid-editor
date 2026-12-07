@@ -1,9 +1,9 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { registerBrowserHooks, SERVER_PORT } from "../../browser-harness.ts";
+import { registerBrowserHooks, SERVER_PORT } from "../../browserHarness.ts";
 import { executeExpression } from "../../cdp.ts";
 import { getEditorFixtureName } from "../../fixtures.ts";
-import { assertEditorSourceIsSavedAndValid, dispatchNodeClick, openEditorDrawer, resetEditorFixture, executeEditorAction, selectEditorNode } from "../../editor-helpers.ts";
+import { assertEditorSourceIsSavedAndValid, dispatchNodeClick, openEditorDrawer, resetEditorFixture, executeEditorAction, selectEditorNode } from "../../editorHelpers.ts";
 import { readInspectorState } from "../../inspectorHelpers.ts";
 
 async function assertInlineQuestionTextEditPersists() {

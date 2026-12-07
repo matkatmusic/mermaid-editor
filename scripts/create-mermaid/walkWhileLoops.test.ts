@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import ts from "typescript";
 import { appendDoStatementToOutcome,appendWhileStatementToOutcome } from "./walkWhileLoops.ts";
-import { createWalkContext, createWalkOutcome, parseStatements } from "../../tests/scripts/create-mermaid-test-helpers.ts";
+import { createWalkContext, createWalkOutcome, parseStatements } from "../../tests/scripts/createMermaidTestHelpers.ts";
 
 function test_assertWhileExitsThroughNoChoiceWithOppositeCondition(): void {
     const [statement] = parseStatements("while (index < total) { step(); }");

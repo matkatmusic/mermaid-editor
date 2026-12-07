@@ -1,10 +1,10 @@
 /* eslint-disable check-file/filename-naming-convention -- the filename matches the node-text-line-breaks-helpers.ts naming of the sibling files, and a rename would edit files outside this job */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { registerBrowserHooks } from "../../browser-harness.ts";
+import { registerBrowserHooks } from "../../browserHarness.ts";
 import { executeExpression } from "../../cdp.ts";
-import { openEditorDrawer, resetEditorFixture, setEditorSource } from "../../editor-helpers.ts";
-import { dispatchMouseClickOnNode } from "../../real-input.ts";
+import { openEditorDrawer, resetEditorFixture, setEditorSource } from "../../editorHelpers.ts";
+import { dispatchMouseClickOnNode } from "../../realInput.ts";
 import { SOURCE } from "./node-text-line-breaks-helpers.ts";
 
 interface Hint { text: string; fontSize: number; gapBelowBox: number; leftOffset: number; hintHeight: number }

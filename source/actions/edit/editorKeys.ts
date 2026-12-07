@@ -9,7 +9,7 @@ import { removeNodesAndConnectParentsToChild, removeNodesAndDisconnectChild } fr
 // import { executeEditorAction, selectEditorNode } from './editor-actions.ts';
 // import { applyRemovalAndSelectNeighbor } from './editorRemoveSelect.ts';
 // import { parseEditorGraph } from '../../model/editorGraphParse.ts';
-import { applyEditorRedo, applyEditorUndo } from './editor-history.ts';
+import { applyEditorRedo, applyEditorUndo } from './editorHistory.ts';
 import { getSelectedNodeIds } from './editorMultiselect.ts';
 import { isCommandKeyHeld } from '../../model/keyNames.ts';
 // import { refuseMoveWhileNodeNameIsInvalid } from './editorRename.ts';

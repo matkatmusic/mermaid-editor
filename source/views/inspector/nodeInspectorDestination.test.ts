@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { registerBrowserHooks } from "../../../tests/browser-harness.ts";
-import { dispatchNodeClick, openEditorDrawer, resetEditorFixture, setEditorSource } from "../../../tests/editor-helpers.ts";
+import { registerBrowserHooks } from "../../../tests/browserHarness.ts";
+import { dispatchNodeClick, openEditorDrawer, resetEditorFixture, setEditorSource } from "../../../tests/editorHelpers.ts";
 import { readDestinationState } from "../../../tests/inspectorHelpers.ts";
 
 function getDiagramSource() {

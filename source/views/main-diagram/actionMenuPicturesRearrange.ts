@@ -1,4 +1,4 @@
-import { PictureColor, createArrow, createBigArrow, createBlock, createDownArrow, createPicture } from './action-menu-picture-parts.ts';
+import { PictureColor, createArrow, createBigArrow, createBlock, createDownArrow, createPicture } from './actionMenuPictureParts.ts';
 
 export function createSwapPicture(): string {
     return createPicture({ left: 1496, top: 63, right: 1679, bottom: 157 }, [

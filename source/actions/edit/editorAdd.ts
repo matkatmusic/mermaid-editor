@@ -7,7 +7,7 @@ import { appendInlineDecl } from '../../model/sourceEditInlineDeclarations.ts';
 import { buildChoiceId, getChoiceSuffixFromLabel, getNextEditorId } from '../../model/sourceEditIds.ts';
 import { buildSourceWithLinesReplaced } from '../../model/sourceEditLinesReplaced.ts';
 // import { applyEditorSource } from './editor-actions.ts';
-import { applyEditorSource, setEditorActionPromise } from './editor-actions.ts';
+import { applyEditorSource, setEditorActionPromise } from './editorActions.ts';
 import type { EditorEdge, EditorGraph } from '../../model/editor-types.ts';
 
 function getOutgoingEdges(graph: EditorGraph, nodeId: string): EditorEdge[] {

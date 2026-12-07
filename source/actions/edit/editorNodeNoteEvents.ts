@@ -1,5 +1,5 @@
 import { nodeLevelSelect, nodeNotesInput } from '../../app/dom.ts';
-import { selectEditorNode } from './editor-actions.ts';
+import { selectEditorNode } from './editorActions.ts';
 import { state } from '../../app/state.ts';
 import { updateNodeLevel, updateNodeNote } from './editorCommit.ts';
 import { getIsPointerPressed } from './editorPointerPressed.ts';

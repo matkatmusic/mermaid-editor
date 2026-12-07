@@ -1,5 +1,5 @@
 import { PROPS_PREFIX } from './editor-types.ts';
-import type { Alignment, Justification } from './node-align.ts';
+import type { Alignment, Justification } from './nodeAlign.ts';
 
 export interface NodeProps {
     blockId: string;

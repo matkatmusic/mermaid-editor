@@ -1,13 +1,13 @@
 import { addStandaloneDecisionBlock, addStandaloneStaticBlock } from '../../actions/edit/editorAddStandalone.ts';
 import { executeInspectorAction } from '../../actions/edit/editorInspectorActions.ts';
 import { addLeadingStaticBlock, insertDecisionWithTwoChoicesBefore } from '../../actions/edit/editorInsertBefore.ts';
-import { buildSourceWithNodesLinked } from '../../actions/edit/editor-connect.ts';
+import { buildSourceWithNodesLinked } from '../../actions/edit/editorConnect.ts';
 import { findDetachMove, findMergeMove } from '../../actions/edit/editorDetachMerge.ts';
 import { addArrowBetweenSelectedNodes,moveArrowOfSelectedNodes, applySwapToSelectedNodes } from '../../actions/edit/editorMultiNodeArrows.ts';
 import { state } from '../../app/state.ts';
-import { isViewLimitingEdits } from '../../model/filtered-route-view-model.ts';
+import { isViewLimitingEdits } from '../../model/filteredRouteViewModel.ts';
 import { buildChoiceRemovedSource } from '../../model/sourceEditRemoveBlock.ts';
-import { buildChoicesRemovedSource } from '../../model/source-edit-remove-choices.ts';
+import { buildChoicesRemovedSource } from '../../model/sourceEditRemoveChoices.ts';
 import { buildChoiceAddedSource, buildDecisionInsertedAfterSource, buildStaticAddedAfterSource, buildStaticInsertedAfterSource } from '../../model/sourceEditInsertAfter.ts';
 import { buildDecisionInsertedBeforeSource, buildDecisionWithTwoChoicesInsertedBeforeSource, buildLeadingStaticAddedSource, buildStaticInsertedBeforeSource } from '../../model/sourceEditInsertBefore.ts';
 import { buildSourceWithNodesDisconnected } from '../../model/sourceEditDisconnect.ts';

@@ -1,6 +1,6 @@
 import { renameSync } from "node:fs";
 import { spawnSync } from "node:child_process";
-import { EDITOR_DIR, VIEWER_BUNDLE_PATH } from "./server-paths.ts";
+import { EDITOR_DIR, VIEWER_BUNDLE_PATH } from "./serverPaths.ts";
 
 // stdout is ignored: the first server output must be the 'Mermaid viewer running at' line.
 // export function buildViewerBundle() {

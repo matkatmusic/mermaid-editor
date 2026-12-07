@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { registerBrowserHooks } from '../../browser-harness.ts';
+import { registerBrowserHooks } from '../../browserHarness.ts';
 import { executeExpression, waitForTwoFrames } from '../../cdp.ts';
-import { openEditorDrawer } from '../../editor-helpers.ts';
-import { dispatchMouseClickAndWaitForRender, readErrorLog, readShownNodeIds } from '../../filtered-route-view-helpers.ts';
+import { openEditorDrawer } from '../../editorHelpers.ts';
+import { dispatchMouseClickAndWaitForRender, readErrorLog, readShownNodeIds } from '../../filteredRouteViewHelpers.ts';
 import { getChooseNoSelector, getLoopSource, getRevertToNoSelector, getSecondDecisionSource, getTwoStartSource,dispatchMouseClickOnBlock, isPhoneButtonDisabled, readJson, readPathLabel, readPhoneIds, dispatchPhoneClick, enableOnePathView, enableOnePathViewAtLastPath } from './filtered-route-view-phone-helpers.ts';
 
 async function assertPhoneViewShowsTheChoicesOfTheShownPath() {

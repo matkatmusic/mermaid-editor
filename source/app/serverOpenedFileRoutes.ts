@@ -1,4 +1,4 @@
-import { LAST_OPENED_FILE } from "./server-paths.ts";
+import { LAST_OPENED_FILE } from "./serverPaths.ts";
 import { writeFileByRename } from "./serverSave.ts";
 import { getDeviceHeaders, readMountTable } from "./networkDevice.ts";
 import { createOpenedFileChangeStream } from "./serverOpenedFileWatch.ts";

@@ -1,20 +1,20 @@
 import { state } from '../../app/state.ts';
-import { applyTypeMetadata, buildSourceInCurrentFileFormat, splitEditorMetadata } from '../../model/editor-metadata.ts';
+import { applyTypeMetadata, buildSourceInCurrentFileFormat, splitEditorMetadata } from '../../model/editorMetadata.ts';
 // import { codeBox, selectBox, statusBox } from '../../app/dom.ts';
 // import { codeBox, openFileBtn, selectBox, statusBox } from '../../app/dom.ts';
 import { codeBox, openFileBtn, statusBox } from '../../app/dom.ts';
 // import { applyMainViewport, loadList, resetEditorHistory, setDrawerOpen } from '../../views/header-bar/diagramIo.ts';
 import { loadList } from '../../views/header-bar/diagramIo.ts';
-import { resetEditorHistory } from '../edit/editor-history.ts';
+import { resetEditorHistory } from '../edit/editorHistory.ts';
 import { setDrawerOpen } from '../../views/editor-drawer/drawerOpen.ts';
 import { render } from '../../views/main-diagram/render.ts';
-import { selectEditorNode } from '../edit/editor-actions.ts';
+import { selectEditorNode } from '../edit/editorActions.ts';
 import { selectPhonePathToSelectedBlock } from '../navigation/phonePathSelection.ts';
 import { getEditorGraph } from '../../model/editorGraph.ts';
 // import { applyMainZoom } from '../../views/main-diagram/zoom.ts';
 import { applyMainViewport, applyMainZoom } from '../../views/main-diagram/zoom.ts';
-import { setLastSavedDiagramText } from './diagram-save-state.ts';
-import { createDiagramWatcher } from './diagram-watcher.ts';
+import { setLastSavedDiagramText } from './diagramSaveState.ts';
+import { createDiagramWatcher } from './diagramWatcher.ts';
 import { setViewChoicesFromMetadata } from '../../views/header-bar/viewChoices.ts';
 
 // The server opens the macOS file dialog, so the full path is known.

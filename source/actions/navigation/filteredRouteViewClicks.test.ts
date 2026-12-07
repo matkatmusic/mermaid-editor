@@ -1,9 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { registerBrowserHooks } from "../../../tests/browser-harness.ts";
-import { openEditorDrawer } from "../../../tests/editor-helpers.ts";
-import { dispatchMouseClickAndWaitForRender } from "../../../tests/filtered-route-view-helpers.ts";
-import { dispatchMouseClickOnFilterNode, readJson, loadFullDiagramAndSelectDownstreamView } from "../../../tests/actions/navigation/filtered-route-view-downstream-helpers.ts";
+import { registerBrowserHooks } from "../../../tests/browserHarness.ts";
+import { openEditorDrawer } from "../../../tests/editorHelpers.ts";
+import { dispatchMouseClickAndWaitForRender } from "../../../tests/filteredRouteViewHelpers.ts";
+import { dispatchMouseClickOnFilterNode, readJson, loadFullDiagramAndSelectDownstreamView } from "../../../tests/actions/navigation/filteredRouteViewDownstreamHelpers.ts";
 
 async function assertFilterDownstreamViewAddsTheClickedBlockToTheClickList() {
     // Scenario: one click on a drawn block puts that block in the click list.

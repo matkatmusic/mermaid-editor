@@ -1,5 +1,5 @@
 import { executeExpression } from "../../cdp.ts";
-import { resetEditorFixture, setEditorSource } from "../../editor-helpers.ts";
+import { resetEditorFixture, setEditorSource } from "../../editorHelpers.ts";
 
 function getToleranceInPixels(): number {
     return 1.5;

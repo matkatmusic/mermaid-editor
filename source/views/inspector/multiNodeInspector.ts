@@ -9,7 +9,7 @@ import { setClassPickerListPositionInsideWindow } from './nodeInspectorClass.ts'
 import { findClassNamesOfNodes, findCommonNodeProperty, renderAlignButtons, renderClassPicker, renderDecisionShape, renderLevelSelect } from './multiNodeInspectorFields.ts';
 import { getActionIcons } from './actionIcons.ts';
 // import { findArrowReplacedByLink } from '../../actions/edit/editor-connect.ts';
-import { findArrowReplacedByLink, isAlreadyLinked } from '../../actions/edit/editor-connect.ts';
+import { findArrowReplacedByLink, isAlreadyLinked } from '../../actions/edit/editorConnect.ts';
 // import { findDetachMove, type ArrowMove } from '../../actions/edit/editor-connect.ts';
 // import { multiDetachBtn } from '../../app/dom.ts';
 import { findDetachMove, findMergeMove, type ArrowMove } from '../../actions/edit/editorDetachMerge.ts';

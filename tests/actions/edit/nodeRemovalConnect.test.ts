@@ -1,8 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { openEditorDrawer, selectEditorNode, setEditorSource } from "../../editor-helpers.ts";
-import { registerBrowserHooks } from "../../browser-harness.ts";
-import { KeyName, Modifier, dispatchMouseClickOnNode } from "../../real-input.ts";
+import { openEditorDrawer, selectEditorNode, setEditorSource } from "../../editorHelpers.ts";
+import { registerBrowserHooks } from "../../browserHarness.ts";
+import { KeyName, Modifier, dispatchMouseClickOnNode } from "../../realInput.ts";
 import { triggerInspectorAction } from "../../inspectorHelpers.ts";
 import {
     getFourBlocks, getOneDecision, listLinesWithout, openDiagram, openLines, dispatchDeleteKeyPress, readArrowLines, readDecisionAndChoiceIds, readDrawnArrows,

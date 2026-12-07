@@ -1,8 +1,8 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { registerBrowserHooks } from '../../browser-harness.ts';
-import { openEditorDrawer } from '../../editor-helpers.ts';
-import { getFilteredRouteViewSource } from '../../filtered-route-view-helpers.ts';
+import { registerBrowserHooks } from '../../browserHarness.ts';
+import { openEditorDrawer } from '../../editorHelpers.ts';
+import { getFilteredRouteViewSource } from '../../filteredRouteViewHelpers.ts';
 import { isActionDisabled, isSourceReadOnly, loadFullDiagram, readNotice, readSource, selectBlock, enableOnePathView } from './filteredRouteViewEditRulesHelpers.ts';
 
 async function assertLoadFullDiagramPutsTheFullSourceInTheEditor() {

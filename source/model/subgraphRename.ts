@@ -1,6 +1,6 @@
 import type { EditorGraph } from './editor-types.ts';
 import { getIdPattern } from './editorSubgraphLine.ts';
-import { CLASS_LINE_RE } from './class-lines.ts';
+import { CLASS_LINE_RE } from './classLines.ts';
 import { findSubgraph } from './subgraph.ts';
 
 // const INVISIBLE_LINK_LINE_RE = /^\s*[A-Za-z0-9_]+\s*~~~/;

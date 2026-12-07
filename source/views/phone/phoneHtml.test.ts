@@ -1,6 +1,6 @@
 import { test } from "bun:test";
 import assert from "node:assert/strict";
-import { assertPhoneHtmlScenariosPassInOwnProcess, fakeClickedElement, fakeFooterBox, fakeHistoryBox, fakePhoneDiagramBox, fakeState, isPhoneHtmlTestChild, parseModule, phoneHtmlModule, renderOneQuestionPhone, resetFakes, scenarioTest } from "./phone-html-test-fakes.ts";
+import { assertPhoneHtmlScenariosPassInOwnProcess, fakeClickedElement, fakeFooterBox, fakeHistoryBox, fakePhoneDiagramBox, fakeState, isPhoneHtmlTestChild, parseModule, phoneHtmlModule, renderOneQuestionPhone, resetFakes, scenarioTest } from "./phoneHtmlTestFakes.ts";
 
 function assertRenderPhoneScenariosPassInOwnProcess() {
     return assertPhoneHtmlScenariosPassInOwnProcess(import.meta.path);

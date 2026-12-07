@@ -14,7 +14,7 @@ function createFakeElement(id: string): object {
 }
 
 async function loadStateModule(): Promise<typeof import("./state.ts")> {
-    mock.module("./page-shell-on-load.ts", getEmptyModule);
+    mock.module("./pageShellOnLoad.ts", getEmptyModule);
     mock.module("../views/editor-drawer/source-editor.ts", getFakeSourceEditorModule);
     const previousDocument = globalThis.document;
     globalThis.document = { body: {}, getElementById: createFakeElement } as unknown as Document;

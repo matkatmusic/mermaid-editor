@@ -1,8 +1,8 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { registerBrowserHooks } from "../../browser-harness.ts";
+import { registerBrowserHooks } from "../../browserHarness.ts";
 import { executeExpression, waitForRender } from "../../cdp.ts";
-import { openEditorDrawer, resetEditorFixture, setEditorSource } from "../../editor-helpers.ts";
+import { openEditorDrawer, resetEditorFixture, setEditorSource } from "../../editorHelpers.ts";
 
 function getTwoClassesSource() {
     return 'flowchart TD\n  B_NEW[New idea]\n  classDef alpha fill:#ffffff,stroke:#000000\n  classDef beta fill:#ff0000,stroke:#000000';

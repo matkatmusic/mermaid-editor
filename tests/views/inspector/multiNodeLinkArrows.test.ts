@@ -1,11 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { registerBrowserHooks } from "../../browser-harness.ts";
+import { registerBrowserHooks } from "../../browserHarness.ts";
 import { executeExpression } from "../../cdp.ts";
-import { dispatchMouseClickOnNode, Modifier } from "../../real-input.ts";
+import { dispatchMouseClickOnNode, Modifier } from "../../realInput.ts";
 import { triggerInspectorAction } from "../../inspectorHelpers.ts";
-import { isActionMenuItemShown, openActionMenuOnSelection } from "../../action-menu-helpers.ts";
-import { dispatchClickAndWaitForEditorAction, readArrows, readHistoryLength, selectNodesAfterLoadingFixtureDiagram } from "./multi-node-actions-helpers.ts";
+import { isActionMenuItemShown, openActionMenuOnSelection } from "../../actionMenuHelpers.ts";
+import { dispatchClickAndWaitForEditorAction, readArrows, readHistoryLength, selectNodesAfterLoadingFixtureDiagram } from "./multiNodeActionsHelpers.ts";
 
 async function assertTheLinkItemAddsOneArrow(firstId: string, secondId: string) {
     await selectNodesAfterLoadingFixtureDiagram(firstId, secondId);

@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { isValidName } from "../server.ts";
 // import { killWhenParentExits } from "./kill-when-parent-exits.ts";
 // import { startTestServer } from "./start-test-server.js";
-import { startTestServer } from "./start-test-server.ts";
+import { startTestServer } from "./startTestServer.ts";
 
 interface LastOpenedDiagram {
   name: string;

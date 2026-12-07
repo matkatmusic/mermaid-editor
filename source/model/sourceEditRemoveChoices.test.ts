@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { parseEditorGraph } from "./editorGraphParse.ts";
-import { buildChoicesRemovedSource } from "./source-edit-remove-choices.ts";
+import { buildChoicesRemovedSource } from "./sourceEditRemoveChoices.ts";
 
 function getDeclarations(): string {
     return 'flowchart TD\n  Q_ZERO{"zero"}\n  Q_ONE{"one"}\n  Q_CHOICE1["yes"]\n  Q_CHOICE2["no"]\n  Q_TWO{"two"}\n  Q_THREE{"three"}';

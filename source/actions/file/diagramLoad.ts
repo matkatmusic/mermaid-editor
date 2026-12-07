@@ -3,18 +3,18 @@
 // import { codeBox, currentFileName, selectBox, statusBox } from '../../app/dom.ts';
 import { codeBox, statusBox } from '../../app/dom.ts';
 import { phonePath, state } from '../../app/state.ts';
-import { selectEditorNode } from '../edit/editor-actions.ts';
+import { selectEditorNode } from '../edit/editorActions.ts';
 import type { EditorGraph } from '../../model/editor-types.ts';
 import { getEditorGraph } from '../../model/editorGraph.ts';
-import { applyTypeMetadata, buildSourceInCurrentFileFormat, splitEditorMetadata } from '../../model/editor-metadata.ts';
+import { applyTypeMetadata, buildSourceInCurrentFileFormat, splitEditorMetadata } from '../../model/editorMetadata.ts';
 import { render } from '../../views/main-diagram/render.ts';
 // import { applyMainZoom } from '../../views/main-diagram/zoom.ts';
 // import { applyMainViewport, loadList, resetEditorHistory } from '../../views/header-bar/diagramIo.ts';
 import { applyMainViewport, applyMainZoom } from '../../views/main-diagram/zoom.ts';
 import { loadList } from '../../views/header-bar/diagramIo.ts';
-import { resetEditorHistory } from '../edit/editor-history.ts';
-import { setLastSavedDiagramText } from './diagram-save-state.ts';
-import { createDiagramWatcher } from './diagram-watcher.ts';
+import { resetEditorHistory } from '../edit/editorHistory.ts';
+import { setLastSavedDiagramText } from './diagramSaveState.ts';
+import { createDiagramWatcher } from './diagramWatcher.ts';
 import { setViewChoicesFromMetadata } from '../../views/header-bar/viewChoices.ts';
 import { selectPhonePathToSelectedBlock } from '../navigation/phonePathSelection.ts';
 

@@ -1,5 +1,5 @@
 import { executeExpression } from "./cdp.ts";
-import { dispatchClickOnActionMenuItemByAction, openActionMenuOnSelection } from "./action-menu-helpers.ts";
+import { dispatchClickOnActionMenuItemByAction, openActionMenuOnSelection } from "./actionMenuHelpers.ts";
 
 export async function readInspectorState() {
     // Scenario: read the inspector's visibility, title, and Text value in one round trip.

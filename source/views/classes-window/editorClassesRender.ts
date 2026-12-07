@@ -1,6 +1,6 @@
 import { classesError, classesList, codeBox } from '../../app/dom.ts';
-import { LevelColorKey, parseClassDefs } from '../../model/class-lines.ts';
-import type { ClassDef } from '../../model/class-lines.ts';
+import { LevelColorKey, parseClassDefs } from '../../model/classLines.ts';
+import type { ClassDef } from '../../model/classLines.ts';
 import { computeLevelShade } from '../../model/nodeLevel.ts';
 import type { Rgb } from '../../model/nodeLevel.ts';
 import { readRgb } from '../main-diagram/nodeLevelMarks.ts';

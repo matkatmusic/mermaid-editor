@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { getFunctionLikeChains } from "./functionChains.ts";
-import { parseStatements } from "../../tests/scripts/create-mermaid-test-helpers.ts";
+import { parseStatements } from "../../tests/scripts/createMermaidTestHelpers.ts";
 
 function assertArrowFunctionWithBlockBodyIsLabeled(): void {
     const [statement] = parseStatements("const load = (path: string) => { read(path); };");

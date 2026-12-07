@@ -1,9 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { executeExpression, waitForEditorAction } from "../../cdp.ts";
-import { openEditorDrawer, selectEditorNode } from "../../editor-helpers.ts";
-import { registerBrowserHooks } from "../../browser-harness.ts";
-import { KeyName, Modifier, dispatchMouseClickOnNode } from "../../real-input.ts";
+import { openEditorDrawer, selectEditorNode } from "../../editorHelpers.ts";
+import { registerBrowserHooks } from "../../browserHarness.ts";
+import { KeyName, Modifier, dispatchMouseClickOnNode } from "../../realInput.ts";
 import { getAllArrows, getDiagramText, openDiagram, dispatchDeleteKeyPress, readBodyLines, readDrawnArrows, readMenuRemoveTexts, removeChoiceByButton } from "./nodeRemovalHelpers.ts";
 
 // const CHOICE_REFUSAL = 'Use "Remove choices" on the decision to remove a choice.';

@@ -1,9 +1,9 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { registerBrowserHooks } from "../../browser-harness.ts";
+import { registerBrowserHooks } from "../../browserHarness.ts";
 import { executeExpression, waitForExpression, waitForTwoFrames } from "../../cdp.ts";
-import { openEditorDrawer, resetEditorFixture } from "../../editor-helpers.ts";
-import { dispatchMouseClickOnNode } from "../../real-input.ts";
+import { openEditorDrawer, resetEditorFixture } from "../../editorHelpers.ts";
+import { dispatchMouseClickOnNode } from "../../realInput.ts";
 
 function getDecisionDiagramBlockLines() {
     return [

@@ -5,9 +5,9 @@ import { buildSourceWithNodesSwapped } from '../../model/sourceEditSwap.ts';
 // import { refuseEditInPathView } from '../navigation/path-view.ts';
 // import { buildSourceWithArrowAdded } from './editor-connect.ts';
 // import { buildSourceWithArrowMoved, findDetachMove, type ArrowMove } from './editor-connect.ts';
-import { buildSourceWithArrowMoved, buildSourceWithNodesLinked, isAlreadyLinked } from './editor-connect.ts';
+import { buildSourceWithArrowMoved, buildSourceWithNodesLinked, isAlreadyLinked } from './editorConnect.ts';
 import { findDetachMove, findMergeMove, type ArrowMove } from './editorDetachMerge.ts';
-import { appendEditorAction } from './editor-actions.ts';
+import { appendEditorAction } from './editorActions.ts';
 import { applySourceAndKeepSelection } from './editorMultiNodeApply.ts';
 
 export function applySwapToSelectedNodes() {

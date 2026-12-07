@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { filterToFunctions, isFunctionLabel } from "../../source/model/functionRouting.ts";
-import { parseRoutingGraph } from "../../source/model/function-routing-parse.ts";
+import { parseRoutingGraph } from "../../source/model/functionRoutingParse.ts";
 
 function getSampleNodeLines(): string[] {
     return [

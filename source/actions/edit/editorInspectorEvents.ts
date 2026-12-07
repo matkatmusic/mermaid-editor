@@ -1,4 +1,4 @@
-import './editor-node-double-click.ts';
+import './editorNodeDoubleClick.ts';
 import './editorInspectorActions.ts';
 import './editorWalkBackEvents.ts';
 import './editorPointerPressed.ts';

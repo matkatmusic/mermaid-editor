@@ -1,10 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { registerBrowserHooks } from '../../../tests/browser-harness.ts';
-import { openEditorDrawer, setEditorSource } from '../../../tests/editor-helpers.ts';
-import { getFilteredRouteViewSource } from '../../../tests/filtered-route-view-helpers.ts';
-import { KeyName, dispatchKeyPress } from '../../../tests/real-input.ts';
-import { dispatchMouseClickOnFilterNode, isSourceReadOnly, readJson, readSource, loadFullDiagramAndSelectDownstreamView } from '../../../tests/actions/navigation/filtered-route-view-downstream-helpers.ts';
+import { registerBrowserHooks } from '../../../tests/browserHarness.ts';
+import { openEditorDrawer, setEditorSource } from '../../../tests/editorHelpers.ts';
+import { getFilteredRouteViewSource } from '../../../tests/filteredRouteViewHelpers.ts';
+import { KeyName, dispatchKeyPress } from '../../../tests/realInput.ts';
+import { dispatchMouseClickOnFilterNode, isSourceReadOnly, readJson, readSource, loadFullDiagramAndSelectDownstreamView } from '../../../tests/actions/navigation/filteredRouteViewDownstreamHelpers.ts';
 
 async function test_closeViewWithRemovedBlock_drops_the_clicks_when_a_clicked_block_leaves_the_file() {
     // Scenario: the clicked block B_YES leaves the source, so the view closes and the source is editable again.

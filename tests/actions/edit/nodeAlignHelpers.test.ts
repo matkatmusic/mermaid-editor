@@ -1,8 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { registerBrowserHooks } from "../../browser-harness.ts";
-import { openEditorDrawer } from "../../editor-helpers.ts";
-import { BODY, loadSource, readAlignLines, readTextGaps } from "./node-align-helpers.ts";
+import { registerBrowserHooks } from "../../browserHarness.ts";
+import { openEditorDrawer } from "../../editorHelpers.ts";
+import { BODY, loadSource, readAlignLines, readTextGaps } from "./nodeAlignHelpers.ts";
 
 async function assertReadAlignLinesReturnsOnlyTheAlignLines() {
     // Scenario: the source has one align line among other lines; only the align line comes back.

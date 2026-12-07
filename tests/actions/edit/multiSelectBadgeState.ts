@@ -1,5 +1,5 @@
 import { executeExpression } from "../../cdp.ts";
-import { resetEditorFixture, setEditorSource } from "../../editor-helpers.ts";
+import { resetEditorFixture, setEditorSource } from "../../editorHelpers.ts";
 
 function getThreeBlocksSource(): string {
     return 'flowchart TD\n  B_A["A"]\n  B_B["B"]\n  B_C["C"]\n  B_A --> B_B\n  B_B --> B_C';

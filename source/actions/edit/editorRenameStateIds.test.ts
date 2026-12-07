@@ -1,10 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { registerBrowserHooks } from "../../../tests/browser-harness.ts";
+import { registerBrowserHooks } from "../../../tests/browserHarness.ts";
 import { executeExpression } from "../../../tests/cdp.ts";
 import { waitForExpression } from "../../../tests/cdpWaits.ts";
-import { openEditorDrawer } from "../../../tests/editor-helpers.ts";
-import { KeyName } from "../../../tests/real-input.ts";
+import { openEditorDrawer } from "../../../tests/editorHelpers.ts";
+import { KeyName } from "../../../tests/realInput.ts";
 import { getMoodSource, openSourceAndSelect, dispatchNodeNameThenKeyPress } from "../../../tests/actions/edit/nodeRenameHelpers.ts";
 
 async function test_rename_node_updates_phone_ids_held_in_state() {

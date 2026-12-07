@@ -1,4 +1,4 @@
-import { CLASSDEF_LINE_RE } from './class-lines.ts';
+import { CLASSDEF_LINE_RE } from './classLines.ts';
 
 function getClassNameRegexes() {
     // Proven with Mermaid 12.0.0 by tests/model/class-name-rules-mermaid.test.ts.

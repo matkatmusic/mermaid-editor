@@ -1,11 +1,11 @@
-import { SERVER_PORT } from "../../browser-harness.ts";
+import { SERVER_PORT } from "../../browserHarness.ts";
 import { executeAndWaitForRender, executeExpression, send, waitForEditorAction } from "../../cdp.ts";
 // import { openEditorDrawer, selectEditorNode } from "../../editor-helpers.ts";
-import { selectEditorNode, setEditorSource } from "../../editor-helpers.ts";
+import { selectEditorNode, setEditorSource } from "../../editorHelpers.ts";
 import { getEditorFixtureName } from "../../fixtures.ts";
-import { KeyName, Modifier, dispatchMouseClickOnNode } from "../../real-input.ts";
+import { KeyName, Modifier, dispatchMouseClickOnNode } from "../../realInput.ts";
 import { triggerInspectorAction } from "../../inspectorHelpers.ts";
-import { closeActionMenu, openActionMenuOnSelection, readActionMenuTexts } from "../../action-menu-helpers.ts";
+import { closeActionMenu, openActionMenuOnSelection, readActionMenuTexts } from "../../actionMenuHelpers.ts";
 
 export function getDiagramText() {
     return [

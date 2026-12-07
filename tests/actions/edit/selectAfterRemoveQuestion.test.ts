@@ -1,10 +1,10 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { registerBrowserHooks } from '../../browser-harness.ts';
-import { openEditorDrawer } from '../../editor-helpers.ts';
-import { dispatchMouseClickOnNode } from '../../real-input.ts';
+import { registerBrowserHooks } from '../../browserHarness.ts';
+import { openEditorDrawer } from '../../editorHelpers.ts';
+import { dispatchMouseClickOnNode } from '../../realInput.ts';
 import { triggerInspectorAction } from '../../inspectorHelpers.ts';
-import { getTallChainSource, resetEditorToSource, executeButtonClick, setMainViewScrollTop, readSelectedId, measureVerticalOffsetFromPaneCenter } from './select-after-remove-setup.ts';
+import { getTallChainSource, resetEditorToSource, executeButtonClick, setMainViewScrollTop, readSelectedId, measureVerticalOffsetFromPaneCenter } from './selectAfterRemoveSetup.ts';
 
 function getTallQuestionSource(): string {
     return getTallChainSource() + '\n  Q_ASK{"Ask"}\n  Q_CHOICE_ASK_YES["Yes"]\n  B_14 --> Q_ASK\n  Q_ASK --> Q_CHOICE_ASK_YES';

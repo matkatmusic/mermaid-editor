@@ -1,5 +1,5 @@
 import { phonePath, state } from '../../app/state.ts';
-import type { FilteredRouteView } from '../../model/filtered-route-view-model.ts';
+import type { FilteredRouteView } from '../../model/filteredRouteViewModel.ts';
 
 function getRenamedId(renames: Map<string, string>, id: string): string {
     return renames.get(id) ?? id;

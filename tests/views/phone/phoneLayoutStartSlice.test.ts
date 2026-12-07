@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { registerBrowserHooks } from "../../browser-harness.ts";
+import { registerBrowserHooks } from "../../browserHarness.ts";
 import { executeExpression, waitForRender } from "../../cdp.ts";
 
 interface StartSliceState { activeId?: string; separatorCount: number; maskedCount: number }

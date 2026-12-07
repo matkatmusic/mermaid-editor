@@ -1,11 +1,11 @@
-import { applyEditorSource, appendEditorAction } from './editor-actions.ts';
+import { applyEditorSource, appendEditorAction } from './editorActions.ts';
 import { state } from '../../app/state.ts';
 import { replaceDeclarationInLine } from '../../model/sourceEditIds.ts';
 import { decodeLabelLineBreaks, encodeLabelLineBreaks } from '../../model/editorLabelText.ts';
 import { getEditorGraph } from '../../model/editorGraph.ts';
 import { nodeLevelSelect, nodeNotesInput } from '../../app/dom.ts';
 import { buildSourceWithNodeProps } from '../../model/nodeProps.ts';
-import { buildSourceWithoutNodeSize } from '../../model/node-size-lines.ts';
+import { buildSourceWithoutNodeSize } from '../../model/nodeSizeLines.ts';
 
 // Rewrites only this decision's declaration between Q_X{{"text"}} (hexagon) and Q_X{"text"} (diamond); the text, class lines and edges stay.
 export function updateDecisionShape(id: string | null, isHexagon: boolean) {

@@ -11,7 +11,7 @@ import { updateOffscreenArrowHeads } from './offscreenArrowHeads.ts';
 import { updateMinimapView } from './minimap.ts';
 import { applySvgZoomKeepingCenter } from './zoomSvgSize.ts';
 import { updateZoomControls } from '../header-bar/zoomControls.ts';
-import { selectEditorNode } from '../../actions/edit/editor-actions.ts';
+import { selectEditorNode } from '../../actions/edit/editorActions.ts';
 import type { EditorGraph, EditorMetadata, EditorNode } from '../../model/editor-types.ts';
 
 // export async function baseScale(edges: Edge[]) {

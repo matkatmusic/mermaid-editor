@@ -1,9 +1,9 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { registerBrowserHooks } from '../../browser-harness.ts';
+import { registerBrowserHooks } from '../../browserHarness.ts';
 import { executeExpression } from '../../cdp.ts';
-import { openEditorDrawer } from '../../editor-helpers.ts';
-import { dispatchMouseClickAndWaitForRender, readErrorLog, readShownNodeIds } from '../../filtered-route-view-helpers.ts';
+import { openEditorDrawer } from '../../editorHelpers.ts';
+import { dispatchMouseClickAndWaitForRender, readErrorLog, readShownNodeIds } from '../../filteredRouteViewHelpers.ts';
 import { getFirstPathNodeIds, getLoopSource, getSecondPathNodeIds, readProperty, readText, replaceSourceAndRender, enableOnePathViewForSource } from './filteredRouteViewOnePathHelpers.ts';
 
 async function assertNextPathButtonDrawsTheSecondPath() {

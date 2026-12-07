@@ -6,15 +6,15 @@ import { getEditorGraph } from '../../model/editorGraph.ts';
 // import { buildBlockRemovedSource, buildChoiceRemovedSource, buildChoicesRemovedSource, buildSourceWithNodesDisconnected, buildSourceWithNodesRemoved } from '../../model/source-edit.ts';
 // import { buildBlockRemovedSource, buildChoicesRemovedSource, buildSourceWithNodesDisconnected, buildSourceWithNodesRemoved } from '../../model/source-edit.ts';
 import { buildBlockRemovedSource, buildChoiceRemovedSource } from '../../model/sourceEditRemoveBlock.ts';
-import { buildChoicesRemovedSource } from '../../model/source-edit-remove-choices.ts';
+import { buildChoicesRemovedSource } from '../../model/sourceEditRemoveChoices.ts';
 import { buildSourceWithNodesDisconnected } from '../../model/sourceEditDisconnect.ts';
-import { buildSourceWithNodesRemoved } from '../../model/source-edit-nodes-removed.ts';
+import { buildSourceWithNodesRemoved } from '../../model/sourceEditNodesRemoved.ts';
 import { codeBox } from '../../app/dom.ts';
 import { blockEditInFilteredRouteView } from '../navigation/filteredRouteViewState.ts';
 // import { applyEditorSource, selectEditorNode } from './editor-actions.ts';
 // import { applyEditorSource, selectEditorNode, setEditorActionPromise } from './editor-actions.ts';
 // import { selectEditorNode, setEditorActionPromise } from './editor-actions.ts';
-import { executeEditorAction, selectEditorNode, setEditorActionPromise } from './editor-actions.ts';
+import { executeEditorAction, selectEditorNode, setEditorActionPromise } from './editorActions.ts';
 import { applyRemovalAndSelectNeighbor } from './editorRemoveSelect.ts';
 
 // // "Remove choices" on the decision is the only way to remove a choice.

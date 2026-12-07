@@ -4,9 +4,9 @@ import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { executeExpression } from '../../cdp.ts';
-import { resetEditorFixture } from '../../editor-helpers.ts';
-import { dispatchMouseClickOnNode } from '../../real-input.ts';
-import { getFilteredRouteViewSource } from '../../filtered-route-view-helpers.ts';
+import { resetEditorFixture } from '../../editorHelpers.ts';
+import { dispatchMouseClickOnNode } from '../../realInput.ts';
+import { getFilteredRouteViewSource } from '../../filteredRouteViewHelpers.ts';
 import { parseEditorGraph } from '../../../source/model/editorGraphParse.ts';
 
 // After B_A the walk must take choice B, so no path number draws the route that then takes Exit.

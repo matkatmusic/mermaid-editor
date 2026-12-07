@@ -1,10 +1,10 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { registerBrowserHooks, SERVER_PORT } from "../../browser-harness.ts";
+import { registerBrowserHooks, SERVER_PORT } from "../../browserHarness.ts";
 // import { executeExpression, waitForRender, waitMilliseconds } from "../../cdp.ts";
 import { executeExpression, waitForRender, waitForExpression } from "../../cdp.ts";
 // import { openEditorDrawer, resetEditorFixture, dispatchNodeClick } from "../../editor-helpers.ts";
-import { openEditorDrawer, resetEditorFixture, dispatchNodeClick, stopTypingBurst } from "../../editor-helpers.ts";
+import { openEditorDrawer, resetEditorFixture, dispatchNodeClick, stopTypingBurst } from "../../editorHelpers.ts";
 import { getEditorFixtureName, getSearchFixtureSource } from "../../fixtures.ts";
 
 function readTrailerNodeId(sourceText: string): string | null {

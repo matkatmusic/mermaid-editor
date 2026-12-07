@@ -1,9 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { registerBrowserHooks, SERVER_PORT } from "../browser-harness.ts";
+import { registerBrowserHooks, SERVER_PORT } from "../browserHarness.ts";
 // import { executeExpression, waitForRender, waitMilliseconds } from "../cdp.ts";
 import { executeExpression, waitForExpression, waitForRender } from "../cdp.ts";
-import { resetEditorFixture, setEditorSource } from "../editor-helpers.ts";
+import { resetEditorFixture, setEditorSource } from "../editorHelpers.ts";
 
 function buildSource(): string {
     return [

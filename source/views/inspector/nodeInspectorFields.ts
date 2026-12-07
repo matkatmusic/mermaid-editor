@@ -5,7 +5,7 @@ import { decisionShapeRow, decisionShapeSwitch, nodeKindChoiceBox, nodeKindQuest
 import { decodeLabelLineBreaks } from '../../model/editorLabelText.ts';
 import { getNodeTextFieldText } from '../../model/blockText.ts';
 import { renderClassPicker } from './nodeInspectorClass.ts';
-import { getNodeAlign } from '../../model/node-align.ts';
+import { getNodeAlign } from '../../model/nodeAlign.ts';
 import { findClassDef, findClassOfNode } from '../../model/classLookup.ts';
 import { renderNameCheck } from './nodeInspectorNameCheck.ts';
 

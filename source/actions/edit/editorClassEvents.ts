@@ -1,7 +1,7 @@
 import { classEditorCreateBtn, classEditorDialog, classEditorError, classEditorFill, classEditorName, classEditorStroke, classPickerBtn, classPickerList, classesDialog, codeBox } from '../../app/dom.ts';
 // import { setEditorActionPromise } from '../../model/editor-metadata.ts';
-import { setEditorActionPromise } from './editor-actions.ts';
-import { createClass, setNodeClass } from './class-defs.ts';
+import { setEditorActionPromise } from './editorActions.ts';
+import { createClass, setNodeClass } from './classDefs.ts';
 import { findClassDef } from '../../model/classLookup.ts';
 import { findClassNameProblem } from '../../model/classNameRules.ts';
 import { renderClassesDialog } from '../../views/classes-window/editorClassesRender.ts';

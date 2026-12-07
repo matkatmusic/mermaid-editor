@@ -1,5 +1,5 @@
-import type { ClassDef } from './class-lines.ts';
-import { CLASS_LINE_RE, isCommented, parseClassDefs } from './class-lines.ts';
+import type { ClassDef } from './classLines.ts';
+import { CLASS_LINE_RE, isCommented, parseClassDefs } from './classLines.ts';
 
 export interface ClassStyleIndex {
     assignments: Map<string, string>;

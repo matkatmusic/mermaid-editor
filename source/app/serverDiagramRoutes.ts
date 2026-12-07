@@ -1,5 +1,5 @@
 import { resolve } from "node:path";
-import { DIAGRAMS_DIR, LAST_OPENED_FILE } from "./server-paths.ts";
+import { DIAGRAMS_DIR, LAST_OPENED_FILE } from "./serverPaths.ts";
 import { writeFileByRename } from "./serverSave.ts";
 import { registerFileChangeReporter } from "./serverWatch.ts";
 

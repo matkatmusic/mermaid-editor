@@ -1,10 +1,10 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { registerBrowserHooks } from '../../browser-harness.ts';
-import { openEditorDrawer } from '../../editor-helpers.ts';
+import { registerBrowserHooks } from '../../browserHarness.ts';
+import { openEditorDrawer } from '../../editorHelpers.ts';
 // import { PATH_VIEW_SOURCE, dispatchMouseClickAndWaitForRender, readErrorLog, readShownNodeIds } from '../../path-view-helpers.ts';
-import { FilteredRouteViewChoice, selectFilteredRouteView, dispatchMouseClickAndWaitForRender } from '../../filtered-route-view-helpers.ts';
-import { ALL_NODE_IDS, NO_NODE_IDS, assertShown, assertViewIsOff, dispatchMouseClickOnFilterNode, isDisabled, readJson, readTogglePressed, loadFullDiagramAndSelectDownstreamView } from './filtered-route-view-downstream-helpers.ts';
+import { FilteredRouteViewChoice, selectFilteredRouteView, dispatchMouseClickAndWaitForRender } from '../../filteredRouteViewHelpers.ts';
+import { ALL_NODE_IDS, NO_NODE_IDS, assertShown, assertViewIsOff, dispatchMouseClickOnFilterNode, isDisabled, readJson, readTogglePressed, loadFullDiagramAndSelectDownstreamView } from './filteredRouteViewDownstreamHelpers.ts';
 
 async function assertBackButtonUndoesTheLastFilterClick() {
     await loadFullDiagramAndSelectDownstreamView();

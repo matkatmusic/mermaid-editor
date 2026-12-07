@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { replaceMermaidSettingsReader } from "../../source/app/mermaid-script.ts";
+import { replaceMermaidSettingsReader } from "../../source/app/mermaidScript.ts";
 
 // A small stand-in for the library: it has the settings reader and counts the deep copies.
 function getFakeLibrarySource(): string {

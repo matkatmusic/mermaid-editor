@@ -1,8 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { registerBrowserHooks, SERVER_PORT } from "../../../tests/browser-harness.ts";
+import { registerBrowserHooks, SERVER_PORT } from "../../../tests/browserHarness.ts";
 import { executeExpression, waitForExpression, waitForRender } from "../../../tests/cdp.ts";
-import { openEditorDrawer, resetEditorFixture, dispatchNodeClick, stopTypingBurst } from "../../../tests/editor-helpers.ts";
+import { openEditorDrawer, resetEditorFixture, dispatchNodeClick, stopTypingBurst } from "../../../tests/editorHelpers.ts";
 import { getEditorFixtureName, getSearchFixtureSource } from "../../../tests/fixtures.ts";
 
 async function assertSavingTheEditorViewStateWritesEveryViewFieldIntoTheSavedFile() {

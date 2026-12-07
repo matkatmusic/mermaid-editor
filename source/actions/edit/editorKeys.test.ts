@@ -1,10 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { registerBrowserHooks } from "../../../tests/browser-harness.ts";
+import { registerBrowserHooks } from "../../../tests/browserHarness.ts";
 import { waitForEditorAction } from "../../../tests/cdp.ts";
-import { openEditorDrawer } from "../../../tests/editor-helpers.ts";
+import { openEditorDrawer } from "../../../tests/editorHelpers.ts";
 import { openThreeBlocks, readIsBlockDrawn, openThreeBlocksThenRemoveBlockB } from "../../../tests/actions/edit/historyButtonsHelpers.ts";
-import { dispatchMouseClickOnNode, KeyName, Modifier, dispatchKeyPress } from "../../../tests/real-input.ts";
+import { dispatchMouseClickOnNode, KeyName, Modifier, dispatchKeyPress } from "../../../tests/realInput.ts";
 
 async function assertDeleteKeyRemovesTheSelectedNode() {
     // Scenario: Delete with one node selected removes that node from the diagram.

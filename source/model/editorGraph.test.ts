@@ -1,8 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { registerBrowserHooks } from "../../tests/browser-harness.ts";
+import { registerBrowserHooks } from "../../tests/browserHarness.ts";
 import { executeExpression } from "../../tests/cdp.ts";
-import { openEditorDrawer, resetEditorFixture } from "../../tests/editor-helpers.ts";
+import { openEditorDrawer, resetEditorFixture } from "../../tests/editorHelpers.ts";
 
 function getValidSource() {
     return 'flowchart TD\n  B_Start["Start"]\n  Q_Q1{"Ready?"}\n  Q_CHOICE_1["Yes"]\n  B_Start --> Q_Q1\n  Q_Q1 --> Q_CHOICE_1';

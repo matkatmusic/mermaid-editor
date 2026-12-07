@@ -1,9 +1,9 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { registerBrowserHooks, SERVER_PORT } from "../../browser-harness.ts";
+import { registerBrowserHooks, SERVER_PORT } from "../../browserHarness.ts";
 import { executeExpression } from "../../cdp.ts";
 import { getEditorFixtureName, loadEditorFixtureSource } from "../../fixtures.ts";
-import { openEditorDrawer, setEditorSource } from "../../editor-helpers.ts";
+import { openEditorDrawer, setEditorSource } from "../../editorHelpers.ts";
 
 function buildWideNodeLines(): string[] {
     const lines: string[] = [];

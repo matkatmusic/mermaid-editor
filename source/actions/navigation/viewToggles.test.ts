@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { registerBrowserHooks } from '../../../tests/browser-harness.ts';
+import { registerBrowserHooks } from '../../../tests/browserHarness.ts';
 import { executeExpression } from '../../../tests/cdp.ts';
-import { openEditorDrawer, resetEditorFixture } from '../../../tests/editor-helpers.ts';
+import { openEditorDrawer, resetEditorFixture } from '../../../tests/editorHelpers.ts';
 
 async function test_assertThemeButtonSwitchesDarkClassAndLabel(): Promise<void> {
     // Scenario: the page starts dark; one theme button click turns dark off.

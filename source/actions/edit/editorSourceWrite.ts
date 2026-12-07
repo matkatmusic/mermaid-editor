@@ -1,7 +1,7 @@
 // declare const mermaid: any; declare const mermaid: import('mermaid').Mermaid;
 import type { Mermaid } from 'mermaid';
 // import { buildSourceWithMetadata, setEditorActionPromise } from '../../model/editor-metadata.ts';
-import { buildSourceWithMetadata } from '../../model/editor-metadata.ts';
+import { buildSourceWithMetadata } from '../../model/editorMetadata.ts';
 // import { codeBox, nodeActions, selectedNodeBox } from '../../app/dom.ts';
 // import { codeBox, nodeActions, outputBox, selectedNodeBox } from '../../app/dom.ts';
 import { codeBox, outputBox } from '../../app/dom.ts';

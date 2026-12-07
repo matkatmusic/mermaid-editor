@@ -4,8 +4,8 @@ import { state } from '../../app/state.ts';
 // import { loadList, resetEditorHistory, setStatus } from '../../views/header-bar/diagramIo.ts';
 import { loadList, setStatus } from '../../views/header-bar/diagramIo.ts';
 import { addSubgraphPrefixesToSaveText } from '../edit/editorSubgraphRename.ts';
-import { addPendingSave, removePendingSave,setLastSavedDiagramText } from './diagram-save-state.ts';
-import { createDiagramWatcher, getWatchedDiagramName } from './diagram-watcher.ts';
+import { addPendingSave, removePendingSave,setLastSavedDiagramText } from './diagramSaveState.ts';
+import { createDiagramWatcher, getWatchedDiagramName } from './diagramWatcher.ts';
 import { selectSaveFileHandle } from './diagramSavePicker.ts';
 
 async function saveToOpenedFileHandle(): Promise<boolean> {

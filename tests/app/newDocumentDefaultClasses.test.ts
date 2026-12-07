@@ -1,10 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { registerBrowserHooks } from "../browser-harness.ts";
+import { registerBrowserHooks } from "../browserHarness.ts";
 // import { executeExpression, waitForRender, waitMilliseconds } from "../cdp.ts";
 import { executeAndWaitForRender, executeExpression, waitForRender } from "../cdp.ts";
-import { openEditorDrawer, resetEditorFixture } from "../editor-helpers.ts";
-import { dispatchMouseClickOnNode } from "../real-input.ts";
+import { openEditorDrawer, resetEditorFixture } from "../editorHelpers.ts";
+import { dispatchMouseClickOnNode } from "../realInput.ts";
 
 function getDefaultClassLines(): string[] {
     return [

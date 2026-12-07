@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { buildSourceWithSizeWrappers } from "./node-size.ts";
+import { buildSourceWithSizeWrappers } from "./nodeSize.ts";
 
 function getSizeStylePrefix(): string {
     return "display:flex;";

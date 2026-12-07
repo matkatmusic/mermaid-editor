@@ -1,13 +1,13 @@
 import { isCommandKeyHeld } from '../../model/keyNames.ts';
 // import { codeBox, diagramBox, outputBox, searchInput } from '../../app/dom.ts';
 import { codeBox, diagramBox, outputBox, searchClearBtn, searchInput, searchNextBtn, searchPreviousBtn } from '../../app/dom.ts';
-import { selectEditorNode } from '../edit/editor-actions.ts';
+import { selectEditorNode } from '../edit/editorActions.ts';
 import { render } from '../../views/main-diagram/render.ts';
 // import { moveNodeToViewportCenter } from './decision-nav.ts';
 import { moveNodeToViewportCenter } from '../../views/main-diagram/zoom.ts';
 import { isNodeDrawn } from './filteredRouteViewState.ts';
 import { findShownMatchIndex, findSourceMatches } from '../../model/sourceSearch.ts';
-import { NotInDiagramReason } from '../../model/not-in-diagram-reason.ts';
+import { NotInDiagramReason } from '../../model/notInDiagramReason.ts';
 import type { SearchMatch } from '../../model/sourceSearch.ts';
 import { updateSearchControls } from '../../views/header-bar/searchControls.ts';
 import { hideNotInDiagramPopup, openNotInDiagramPopup } from '../../views/main-diagram/notInDiagramPopup.ts';

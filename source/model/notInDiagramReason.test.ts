@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { NotInDiagramReason, findNoBlockReason } from "./not-in-diagram-reason.ts";
+import { NotInDiagramReason, findNoBlockReason } from "./notInDiagramReason.ts";
 import { findSourceMatches } from "./sourceSearch.ts";
 
 // One line of each kind that names no block.

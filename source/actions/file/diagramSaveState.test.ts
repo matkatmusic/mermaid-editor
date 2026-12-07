@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { addPendingSave, DiagramSaveState, removePendingSave, setLastSavedDiagramText } from "./diagram-save-state.ts";
+import { addPendingSave, DiagramSaveState, removePendingSave, setLastSavedDiagramText } from "./diagramSaveState.ts";
 
 function test_set_last_saved_diagram_text_stores_the_given_text() {
     setLastSavedDiagramText("flowchart TD");

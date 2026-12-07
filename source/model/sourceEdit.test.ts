@@ -4,10 +4,10 @@ import assert from "node:assert/strict";
 // import { join } from "node:path";
 
 import { parseEditorGraph } from "./editorGraphParse.ts";
-import { buildSourceWithNodesRemoved } from "./source-edit-nodes-removed.ts";
+import { buildSourceWithNodesRemoved } from "./sourceEditNodesRemoved.ts";
 // import { buildChoicesRemovedSource, buildSourceWithLinesReplaced, removeOutgoing } from "./source-edit.ts";
 // import { buildChoicesRemovedSource, buildSourceWithLinesReplaced, removeOutgoing, replaceOutgoing } from "./source-edit.ts";
-import { buildChoicesRemovedSource } from "./source-edit-remove-choices.ts";
+import { buildChoicesRemovedSource } from "./sourceEditRemoveChoices.ts";
 import { buildLeadingStaticAddedSource } from "./sourceEditInsertBefore.ts";
 import { buildSourceWithLinesReplaced } from "./sourceEditLinesReplaced.ts";
 import { removeOutgoing, replaceOutgoing } from "./sourceEditOutgoing.ts";

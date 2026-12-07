@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { buildStatementsOutcome } from "./walkStatements.ts";
-import { createWalkContext, parseStatements } from "../../tests/scripts/create-mermaid-test-helpers.ts";
+import { createWalkContext, parseStatements } from "../../tests/scripts/createMermaidTestHelpers.ts";
 
 function test_assertWalkStatementsChainsPlainStatementsIntoOneOpenPath(): void {
     const outcome = buildStatementsOutcome([["B_f"]], parseStatements("first();\nsecond();"), createWalkContext());

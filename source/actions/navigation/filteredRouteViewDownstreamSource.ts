@@ -1,7 +1,7 @@
 import { codeBox, copyDownstreamCommandBtn } from '../../app/dom.ts';
 import type { Edge } from '../../model/editor-types.ts';
 import { findShortestRouteIds } from '../../model/routeEdges.ts';
-import type { FilteredRouteView } from '../../model/filtered-route-view-model.ts';
+import type { FilteredRouteView } from '../../model/filteredRouteViewModel.ts';
 import { findRouteIdsToNode } from '../../model/phoneRouteSearch.ts';
 import { buildDownstreamSource } from '../../model/subsetSource.ts';
 import type { EditorGraph } from '../../model/editor-types.ts';

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { registerBrowserHooks } from "../../browser-harness.ts";
-import { openEditorDrawer } from "../../editor-helpers.ts";
+import { registerBrowserHooks } from "../../browserHarness.ts";
+import { openEditorDrawer } from "../../editorHelpers.ts";
 import { getMinimumNodeHeight, getSource,executeMouseDrag, getNodeScreenBox, loadSource, readNodeSize, readSizeLine } from "./nodeResizeHelpers.ts";
 
 async function assertDraggingTheRightEdgeChangesOnlyTheWidthByTheMouseMovement() {

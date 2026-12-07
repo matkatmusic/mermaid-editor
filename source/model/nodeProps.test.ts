@@ -2,8 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import { buildPropsLine, buildSourceWithNodeProps, parsePropsLine } from "./nodeProps.ts";
-import { buildSourceWithNodeSize } from "./node-size-lines.ts";
-import { buildSourceWithNodeAlign } from "./node-align.ts";
+import { buildSourceWithNodeSize } from "./nodeSizeLines.ts";
+import { buildSourceWithNodeAlign } from "./nodeAlign.ts";
 import { buildSourceWithCodeTags } from "./labelCode.ts";
 import { parseEditorGraph } from "./editorGraphParse.ts";
 

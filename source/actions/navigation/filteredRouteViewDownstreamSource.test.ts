@@ -1,10 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { registerBrowserHooks } from '../../../tests/browser-harness.ts';
-import { openEditorDrawer } from '../../../tests/editor-helpers.ts';
+import { registerBrowserHooks } from '../../../tests/browserHarness.ts';
+import { openEditorDrawer } from '../../../tests/editorHelpers.ts';
 import { executeAndWaitForRender, executeExpression } from '../../../tests/cdp.ts';
-import { readShownNodeIds } from '../../../tests/filtered-route-view-helpers.ts';
-import { ALL_NODE_IDS, YES_NODE_IDS, loadFullDiagramAndSelectDownstreamView } from '../../../tests/actions/navigation/filtered-route-view-downstream-helpers.ts';
+import { readShownNodeIds } from '../../../tests/filteredRouteViewHelpers.ts';
+import { ALL_NODE_IDS, YES_NODE_IDS, loadFullDiagramAndSelectDownstreamView } from '../../../tests/actions/navigation/filteredRouteViewDownstreamHelpers.ts';
 
 function executeYesBlockClickExpression() {
     return executeExpression("filteredRouteView.clickedIds = ['B_YES']; render()");

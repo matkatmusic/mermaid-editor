@@ -3,7 +3,7 @@ import { selectClickedNode } from '../../actions/edit/editorEvents.ts';
 import { getSelectedNodeIds } from '../../actions/edit/editorMultiselect.ts';
 import { state } from '../../app/state.ts';
 import { getEditorGraph } from '../../model/editorGraph.ts';
-import { findViewEditRefusal } from '../../model/filtered-route-view-model.ts';
+import { findViewEditRefusal } from '../../model/filteredRouteViewModel.ts';
 import { VIEW_EDIT_BY_ACTION } from '../inspector/nodeInspectorActions.ts';
 import { getNodeId } from './renderHelpers.ts';
 import type { MenuContext, MenuItem } from './viewportMenuConditions.ts';

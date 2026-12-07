@@ -1,10 +1,10 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { registerBrowserHooks } from "../../browser-harness.ts";
+import { registerBrowserHooks } from "../../browserHarness.ts";
 // import { executeExpression, send, waitForRender, waitMilliseconds } from "../../cdp.ts";
 import { executeExpression, send } from "../../cdp.ts";
-import { openEditorDrawer } from "../../editor-helpers.ts";
-import { dispatchMouseClickOnNode, KeyName, dispatchKeyPress } from "../../real-input.ts";
+import { openEditorDrawer } from "../../editorHelpers.ts";
+import { dispatchMouseClickOnNode, KeyName, dispatchKeyPress } from "../../realInput.ts";
 import { triggerInspectorAction } from "../../inspectorHelpers.ts";
 import { loadFixture } from "./decisionShapesFixture.ts";
 

@@ -1,10 +1,10 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { registerBrowserHooks } from "../../browser-harness.ts";
+import { registerBrowserHooks } from "../../browserHarness.ts";
 import { executeExpression } from "../../cdp.ts";
-import { openEditorDrawer } from "../../editor-helpers.ts";
-import { FilteredRouteViewChoice, dispatchClickWithMouse, readErrorLog, readShownNodeIds } from "../../filtered-route-view-helpers.ts";
-import { getSourceLines, getChainLines, executeMenuActionInView, assertViewIsOffWithSelectionKept } from "./filtered-route-view-multi-node-buttons-setup.ts";
+import { openEditorDrawer } from "../../editorHelpers.ts";
+import { FilteredRouteViewChoice, dispatchClickWithMouse, readErrorLog, readShownNodeIds } from "../../filteredRouteViewHelpers.ts";
+import { getSourceLines, getChainLines, executeMenuActionInView, assertViewIsOffWithSelectionKept } from "./filteredRouteViewMultiNodeButtonsSetup.ts";
 
 function replaceLines(replacements: Record<string, string>) {
     const replacedLines: string[] = [];

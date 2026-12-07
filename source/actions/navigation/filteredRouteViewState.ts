@@ -1,8 +1,8 @@
 import { codeBox } from '../../app/dom.ts';
 import { getEditorGraph } from '../../model/editorGraph.ts';
 import { renderInspectorNotice } from '../../views/inspector/nodeInspectorNotice.ts';
-import { findViewEditRefusal, isViewRoutePresent,isViewLimitingEdits } from '../../model/filtered-route-view-model.ts';
-import type { FilteredRouteView, ViewEdit } from '../../model/filtered-route-view-model.ts';
+import { findViewEditRefusal, isViewRoutePresent,isViewLimitingEdits } from '../../model/filteredRouteViewModel.ts';
+import type { FilteredRouteView, ViewEdit } from '../../model/filteredRouteViewModel.ts';
 import { phonePath, state } from '../../app/state.ts';
 import type { EditorGraph } from '../../model/editor-types.ts';
 

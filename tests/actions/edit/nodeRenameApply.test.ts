@@ -1,9 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { registerBrowserHooks } from "../../browser-harness.ts";
+import { registerBrowserHooks } from "../../browserHarness.ts";
 import { executeExpression } from "../../cdp.ts";
-import { openEditorDrawer } from "../../editor-helpers.ts";
-import { dispatchMouseClickOnNode, KeyName } from "../../real-input.ts";
+import { openEditorDrawer } from "../../editorHelpers.ts";
+import { dispatchMouseClickOnNode, KeyName } from "../../realInput.ts";
 import { countWholeWord, getMoodSource, openSourceAndSelect, readSource, dispatchNodeNameKeystrokes, dispatchNodeNameThenKeyPress } from "./nodeRenameHelpers.ts";
 
 async function assertRealTabRenamesABlockEverywhereInOneUndoStepAndKeepsItSelected() {

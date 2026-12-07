@@ -1,9 +1,9 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { registerBrowserHooks } from "../browser-harness.ts";
+import { registerBrowserHooks } from "../browserHarness.ts";
 import { executeExpression, waitMilliseconds } from "../cdp.ts";
-import { openEditorDrawer, resetEditorFixture, setEditorSource } from "../editor-helpers.ts";
-import { dispatchMouseClickOnNode } from "../real-input.ts";
+import { openEditorDrawer, resetEditorFixture, setEditorSource } from "../editorHelpers.ts";
+import { dispatchMouseClickOnNode } from "../realInput.ts";
 
 function getCodeTexts(): Record<string, string> {
     return {

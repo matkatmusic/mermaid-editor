@@ -2,7 +2,7 @@ import { setStatus } from '../../views/header-bar/diagramIo.ts';
 import { phonePath, state } from '../../app/state.ts';
 import { buildChosenPathSource, findNextPathFileName, getChosenPathIds } from '../../model/pathExport.ts';
 import { codeBox } from '../../app/dom.ts';
-import { parseEdges } from '../../model/diagram-source.ts';
+import { parseEdges } from '../../model/diagramSource.ts';
 import { getEditorGraph } from '../../model/editorGraph.ts';
 
 // declare global {

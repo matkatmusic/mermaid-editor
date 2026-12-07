@@ -1,9 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { registerBrowserHooks, SERVER_PORT } from "../browser-harness.ts";
+import { registerBrowserHooks, SERVER_PORT } from "../browserHarness.ts";
 import { executeExpression, send, waitForExpression, waitForRender } from "../cdp.ts";
-import { openEditorDrawer } from "../editor-helpers.ts";
-import { dispatchMouseClickOnNode, KeyName, dispatchKeyPress } from "../real-input.ts";
+import { openEditorDrawer } from "../editorHelpers.ts";
+import { dispatchMouseClickOnNode, KeyName, dispatchKeyPress } from "../realInput.ts";
 import { getBody,loadSource, readSourceLines } from "./nodeSizeHelpers.ts";
 
 function filterPropsLines(lines: string[]): string[] {

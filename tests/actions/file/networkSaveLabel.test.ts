@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { registerBrowserHooks } from "../../browser-harness.ts";
+import { registerBrowserHooks } from "../../browserHarness.ts";
 import { executeExpression, waitForExpression } from "../../cdp.ts";
 
 // The tests cannot mount a network volume, so the page gets the reply that the server gives for one.

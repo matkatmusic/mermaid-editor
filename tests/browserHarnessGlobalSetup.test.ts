@@ -7,7 +7,7 @@ import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { waitMilliseconds } from "./cdp.ts";
-import { countTestProcesses } from "./test-process-count.ts";
+import { countTestProcesses } from "./testProcessCount.ts";
 
 interface ChildRun {
     child: ChildProcess;

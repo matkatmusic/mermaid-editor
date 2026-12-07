@@ -1,7 +1,7 @@
 import { codeBox } from '../../app/dom.ts';
-import { appendEditorAction, applyEditorSource } from './editor-actions.ts';
-import { buildSourceWithNodeAlign, getNodeAlign } from '../../model/node-align.ts';
-import type { Alignment, Justification } from '../../model/node-align.ts';
+import { appendEditorAction, applyEditorSource } from './editorActions.ts';
+import { buildSourceWithNodeAlign, getNodeAlign } from '../../model/nodeAlign.ts';
+import type { Alignment, Justification } from '../../model/nodeAlign.ts';
 
 // The other row's stored value is read when the queued action runs, so earlier edits stay.
 export function setNodeJustification(id: string, justification: Justification) {

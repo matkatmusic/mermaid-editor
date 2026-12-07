@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { buildSourceWithClassColors, buildSourceWithClassLevelColor, buildSourceWithClassLevelsToggle, buildSourceWithoutClassLevelKeys } from "./classDefStyles.ts";
-import { LevelColorKey, parseClassDefs } from "./class-lines.ts";
+import { LevelColorKey, parseClassDefs } from "./classLines.ts";
 
 function getClassLine(): string {
     return '  classDef pink fill:#f8c8c8,stroke:#c62828';

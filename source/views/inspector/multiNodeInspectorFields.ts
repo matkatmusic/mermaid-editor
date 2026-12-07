@@ -1,7 +1,7 @@
 import { multiClassPickerLabel, multiClassPickerList, multiClassPickerSwatch, multiDecisionShapeRow, multiDecisionShapeSwitch, multiNodeAlignRow, multiNodeClassRow, multiNodeLevelSelect } from '../../app/dom.ts';
 import { findClassDef, findClassOfNode } from '../../model/classLookup.ts';
 import type { EditorNode } from '../../model/editor-types.ts';
-import { getNodeAlign } from '../../model/node-align.ts';
+import { getNodeAlign } from '../../model/nodeAlign.ts';
 import { buildClassPickerRows } from './nodeInspectorClass.ts';
 
 // The value that every block has, or undefined for blocks that do not agree.

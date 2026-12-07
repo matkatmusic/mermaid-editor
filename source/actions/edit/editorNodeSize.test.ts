@@ -1,8 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { registerBrowserHooks } from "../../../tests/browser-harness.ts";
+import { registerBrowserHooks } from "../../../tests/browserHarness.ts";
 import { executeExpression } from "../../../tests/cdp.ts";
-import { openEditorDrawer } from "../../../tests/editor-helpers.ts";
+import { openEditorDrawer } from "../../../tests/editorHelpers.ts";
 import { getBody,loadSource, readSourceLines } from "../../../tests/model/nodeSizeHelpers.ts";
 
 function getStartSizeLine() {

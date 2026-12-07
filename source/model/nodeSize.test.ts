@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 
 import { parseEditorGraph } from "./editorGraphParse.ts";
 import { buildSourceWithLinesReplaced } from "./sourceEditLinesReplaced.ts";
-import { buildSourceWithSizeWrappers } from "./node-size.ts";
+import { buildSourceWithSizeWrappers } from "./nodeSize.ts";
 
 function getBaseSource(): string {
     return ['flowchart TD', '  B_A["A"]', '  B_B["B"]', '  B_A --> B_B'].join('\n');

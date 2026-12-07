@@ -1,10 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { registerBrowserHooks } from "../browser-harness.ts";
+import { registerBrowserHooks } from "../browserHarness.ts";
 // import { executeExpression, send, waitForRender, waitMilliseconds } from "../cdp.ts";
 import { executeExpression } from "../cdp.ts";
-import { openEditorDrawer, resetEditorFixture, setEditorSource } from "../editor-helpers.ts";
-import { dispatchMouseClickOnNode } from "../real-input.ts";
+import { openEditorDrawer, resetEditorFixture, setEditorSource } from "../editorHelpers.ts";
+import { dispatchMouseClickOnNode } from "../realInput.ts";
 
 // In the .mmd file a backtick is #96; a line break is <br/>; three-backtick lines are fences.
 function getFenceLabel(): string {

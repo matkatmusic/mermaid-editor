@@ -1,11 +1,11 @@
 import { classesCloseBtn, classesDialog, classesError, classesList, classesMenuBtn, classesNewBtn, codeBox } from '../../app/dom.ts';
 // import { setEditorActionPromise } from '../../model/editor-metadata.ts';
-import { setEditorActionPromise } from './editor-actions.ts';
+import { setEditorActionPromise } from './editorActions.ts';
 // import { removeClass, renameClass, setClassColors, setClassLevelColor } from './class-defs.ts';
-import { removeClass, renameClass, setClassColors, setClassLevelColor, setClassLevelsToggle } from './class-defs.ts';
-import { parseClassDefs } from '../../model/class-lines.ts';
+import { removeClass, renameClass, setClassColors, setClassLevelColor, setClassLevelsToggle } from './classDefs.ts';
+import { parseClassDefs } from '../../model/classLines.ts';
 import { findClassNameProblem } from '../../model/classNameRules.ts';
-import type { LevelColorKey } from '../../model/class-lines.ts';
+import type { LevelColorKey } from '../../model/classLines.ts';
 import { openClassEditor } from './editorClassEvents.ts';
 import { renderClassesDialog } from '../../views/classes-window/editorClassesRender.ts';
 

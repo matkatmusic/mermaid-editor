@@ -2,11 +2,11 @@
 import { multiClassPickerList, multiDecisionShapeSwitch, multiNodeAlignRow, multiNodeLevelSelect } from '../../app/dom.ts';
 import { state } from '../../app/state.ts';
 import { getEditorGraph } from '../../model/editorGraph.ts';
-import type { Alignment, Justification } from '../../model/node-align.ts';
-import { setNodeClass } from './class-defs.ts';
+import type { Alignment, Justification } from '../../model/nodeAlign.ts';
+import { setNodeClass } from './classDefs.ts';
 // import { multiDetachBtn } from '../../app/dom.ts';
 // import { multiDetachBtn, multiMergeBtn } from '../../app/dom.ts';
-import { appendEditorAction } from './editor-actions.ts';
+import { appendEditorAction } from './editorActions.ts';
 import { updateDecisionShape, updateNodeLevel } from './editorCommit.ts';
 import { applyNodeEditsAsOneStep } from './editorMultiNodeApply.ts';
 import { setNodeAlignment, setNodeJustification } from './editorNodeAlign.ts';

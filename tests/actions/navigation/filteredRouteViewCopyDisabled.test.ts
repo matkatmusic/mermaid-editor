@@ -1,10 +1,10 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { registerBrowserHooks } from '../../browser-harness.ts';
+import { registerBrowserHooks } from '../../browserHarness.ts';
 import { executeExpression } from '../../cdp.ts';
-import { openEditorDrawer } from '../../editor-helpers.ts';
-import { FilteredRouteViewChoice, selectFilteredRouteView } from '../../filtered-route-view-helpers.ts';
-import { dispatchMouseClickAndWaitForRender } from '../../filtered-route-view-helpers.ts';
+import { openEditorDrawer } from '../../editorHelpers.ts';
+import { FilteredRouteViewChoice, selectFilteredRouteView } from '../../filteredRouteViewHelpers.ts';
+import { dispatchMouseClickAndWaitForRender } from '../../filteredRouteViewHelpers.ts';
 import { getLoopSource,dispatchFilterClick, isDisabled, openDiagramFile } from './filteredRouteViewCopyHelpers.ts';
 
 async function assertDownstreamCopyButtonIsDisabledWithNoFilter() {

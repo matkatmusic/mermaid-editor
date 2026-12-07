@@ -1,10 +1,10 @@
 import { codeBox, diagramBox, outputBox, phoneDiagramBox } from '../../app/dom.ts';
-import { selectEditorNode } from './editor-actions.ts';
+import { selectEditorNode } from './editorActions.ts';
 import { getEditorGraph } from '../../model/editorGraph.ts';
 import { state } from '../../app/state.ts';
 import { render } from '../../views/main-diagram/render.ts';
 import { selectPhonePathToNode } from '../navigation/phonePathSelection.ts';
-import { parseEdges } from '../../model/diagram-source.ts';
+import { parseEdges } from '../../model/diagramSource.ts';
 import { selectNodeSourceLine } from '../../views/editor-drawer/sourceLines.ts';
 import { saveEditorViewState } from '../file/editorViewState.ts';
 import { blockMoveWhileNodeNameIsInvalid } from './editorRename.ts';

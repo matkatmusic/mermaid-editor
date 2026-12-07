@@ -1,8 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { registerBrowserHooks } from "../browser-harness.ts";
+import { registerBrowserHooks } from "../browserHarness.ts";
 import { executeExpression } from "../cdp.ts";
-import { openEditorDrawer, resetEditorFixture, setEditorSource } from "../editor-helpers.ts";
+import { openEditorDrawer, resetEditorFixture, setEditorSource } from "../editorHelpers.ts";
 
 function getClassLineBeforeDefinitionSource() {
     return 'flowchart TD\n  classDef Asked fill:#453ad9,stroke:#000000\n  class B_LATE Asked\n  B_FIRST["first"]\n  B_LATE["late"]\n  B_FIRST --> B_LATE';

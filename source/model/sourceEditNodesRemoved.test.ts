@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildSourceWithNodesRemoved } from "./source-edit-nodes-removed.ts";
+import { buildSourceWithNodesRemoved } from "./sourceEditNodesRemoved.ts";
 
 function assertRemovingAQuestionRemovesItsChoiceAndKeepsTheNextQuestion(): void {
     // Scenario: Q_ONE leads to a choice that leads to Q_TWO; removing Q_ONE removes the choice too.

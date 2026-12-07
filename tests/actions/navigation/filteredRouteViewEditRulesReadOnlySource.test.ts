@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { registerBrowserHooks, SERVER_PORT } from '../../browser-harness.ts';
+import { registerBrowserHooks, SERVER_PORT } from '../../browserHarness.ts';
 import { executeAndWaitForRender, executeExpression, waitForExpression, waitForRender } from '../../cdp.ts';
-import { openEditorDrawer, resetEditorFixture } from '../../editor-helpers.ts';
-import { getFilteredRouteViewSource,FilteredRouteViewChoice, selectFilteredRouteView } from '../../filtered-route-view-helpers.ts';
+import { openEditorDrawer, resetEditorFixture } from '../../editorHelpers.ts';
+import { getFilteredRouteViewSource,FilteredRouteViewChoice, selectFilteredRouteView } from '../../filteredRouteViewHelpers.ts';
 import { isSourceReadOnly, enableOnePathView } from './filteredRouteViewEditRulesHelpers.ts';
 
 async function assertSourceEditorIsReadOnlyWhileAViewIsOn() {

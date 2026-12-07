@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import ts from "typescript";
 import { addIfStatementToOutcome } from "./walkIf.ts";
-import { createWalkContext, createWalkOutcome, parseStatements } from "../../tests/scripts/create-mermaid-test-helpers.ts";
+import { createWalkContext, createWalkOutcome, parseStatements } from "../../tests/scripts/createMermaidTestHelpers.ts";
 
 function test_addIfStatementToOutcome_addsDiamondAndChoiceBoxesAndFirstBoxId(): void {
     // Scenario: an if with no else adds the diamond, TRUE box, FALSE box, and the then call box.

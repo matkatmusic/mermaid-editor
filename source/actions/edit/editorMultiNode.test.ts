@@ -1,8 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { registerBrowserHooks } from "../../../tests/browser-harness.ts";
+import { registerBrowserHooks } from "../../../tests/browserHarness.ts";
 import { executeExpression } from "../../../tests/cdp.ts";
-import { selectMultiNodeLevel, dispatchClickAndWaitForEditorAction, readGraphValues, readHistoryLength, selectNodesAfterLoadingFixtureDiagram } from "../../../tests/views/inspector/multi-node-actions-helpers.ts";
+import { selectMultiNodeLevel, dispatchClickAndWaitForEditorAction, readGraphValues, readHistoryLength, selectNodesAfterLoadingFixtureDiagram } from "../../../tests/views/inspector/multiNodeActionsHelpers.ts";
 
 async function assertWriteLevelOfSelectedNodesSetsTheLevelOfEverySelectedBlock() {
     // Scenario: choosing a level sets it on the selected blocks only.

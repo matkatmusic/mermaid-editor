@@ -1,6 +1,6 @@
 import { findOutgoingDestination } from '../../model/sourceEditIds.ts';
 import { removeOutgoing, replaceOutgoing } from '../../model/sourceEditOutgoing.ts';
-import { applyEditorSource, appendEditorAction } from './editor-actions.ts';
+import { applyEditorSource, appendEditorAction } from './editorActions.ts';
 import { NEW_DECISION_DESTINATION, NEW_STATIC_DESTINATION, state } from '../../app/state.ts';
 import '../../views/inspector/node-inspector.ts';
 import { encodeLabelLineBreaks, encodeLabelQuotes } from '../../model/editorLabelText.ts';
@@ -8,7 +8,7 @@ import { getEditorGraph } from '../../model/editorGraph.ts';
 import type { EditorGraph, EditorNode } from '../../model/editor-types.ts';
 // import { moveNodeToViewportCenter } from '../navigation/decision-nav.ts';
 import { moveNodeToViewportCenter } from '../../views/main-diagram/zoom.ts';
-import '../navigation/decision-nav.ts';
+import '../navigation/decisionNav.ts';
 import { createDecisionAfter } from './editorInsertDecisionAfter.ts';
 import { createStaticAfter } from './editorInsertStaticAfter.ts';
 import { destinationSelect, diagramBox, nodeTextInput, outputBox } from '../../app/dom.ts';

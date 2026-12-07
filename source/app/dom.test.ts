@@ -25,7 +25,7 @@ function createFakeDocument(fakeBody: object): Document {
 }
 
 async function loadDomModule(): Promise<LoadedDom> {
-    mock.module("./page-shell-on-load.ts", createEmptyModule);
+    mock.module("./pageShellOnLoad.ts", createEmptyModule);
     mock.module("../views/editor-drawer/source-editor.ts", createSourceEditorModule);
     const previousDocument = globalThis.document;
     const fakeBody = { isBody: true };

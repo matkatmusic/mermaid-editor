@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { registerBrowserHooks } from "../../browser-harness.ts";
-import { openEditorDrawer } from "../../editor-helpers.ts";
+import { registerBrowserHooks } from "../../browserHarness.ts";
+import { openEditorDrawer } from "../../editorHelpers.ts";
 import { triggerHistoryButtonClick, openThreeBlocks, readBodyText, readDisabledStates, readHistoryLength, readIsBlockDrawn, insertTextAtEndOfDrawer, insertEachCharacterAtEndOfDrawer, waitForTypingBurstEnd } from "./historyButtonsHelpers.ts";
 
 async function assertBothHistoryButtonsAreUnavailableBeforeAnEdit() {

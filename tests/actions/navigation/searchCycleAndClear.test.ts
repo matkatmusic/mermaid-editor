@@ -1,11 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { registerBrowserHooks } from "../../browser-harness.ts";
+import { registerBrowserHooks } from "../../browserHarness.ts";
 import { executeAndWaitForRender, executeExpression, waitForRender } from "../../cdp.ts";
-import { openEditorDrawer, selectEditorNode, setEditorSource } from "../../editor-helpers.ts";
+import { openEditorDrawer, selectEditorNode, setEditorSource } from "../../editorHelpers.ts";
 import { getSearchFixtureSource } from "../../fixtures.ts";
 import { triggerInspectorAction } from "../../inspectorHelpers.ts";
-import { isNodeInMainView, searchState, resetSearchTestState, setSearchQuery } from "../../search-helpers.ts";
+import { isNodeInMainView, searchState, resetSearchTestState, setSearchQuery } from "../../searchHelpers.ts";
 
 async function assertOneHitKeepsTheCycleButtonsHidden() {
     // Step: one hit keeps the cycle buttons hidden.

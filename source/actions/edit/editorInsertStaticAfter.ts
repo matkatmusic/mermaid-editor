@@ -1,7 +1,7 @@
 import type { EditorGraph } from '../../model/editor-types.ts';
 import { buildStaticAddedAfterSource, buildStaticInsertedAfterSource } from '../../model/sourceEditInsertAfter.ts';
 import { getNextEditorId } from '../../model/sourceEditIds.ts';
-import { applyEditorSource, selectEditorNode } from './editor-actions.ts';
+import { applyEditorSource, selectEditorNode } from './editorActions.ts';
 import { state } from '../../app/state.ts';
 import { setInspectorTextFocus } from '../../views/inspector/nodeInspectorFocus.ts';
 import { diagramBox, outputBox } from '../../app/dom.ts';

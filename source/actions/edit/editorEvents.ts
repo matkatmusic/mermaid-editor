@@ -5,12 +5,12 @@
 import { codeBox, multiCopyIdsBtn, nodeCopyIdBtn, outputBox } from '../../app/dom.ts';
 // import { getNodeId } from '../../views/main-diagram/renderHelpers.ts';
 import { getNodeId, getSubgraphId } from '../../views/main-diagram/renderHelpers.ts';
-import { selectEditorNode } from './editor-actions.ts';
+import { selectEditorNode } from './editorActions.ts';
 import { getEditorGraph } from '../../model/editorGraph.ts';
 import { state } from '../../app/state.ts';
 import { render } from '../../views/main-diagram/render.ts';
 import { selectPhonePathToNode } from '../navigation/phonePathSelection.ts';
-import { parseEdges } from '../../model/diagram-source.ts';
+import { parseEdges } from '../../model/diagramSource.ts';
 import { selectNodeSourceLine } from '../../views/editor-drawer/sourceLines.ts';
 import { saveEditorViewState } from '../file/editorViewState.ts';
 // import { connectNodesWithShiftClick } from './editor-connect.ts';

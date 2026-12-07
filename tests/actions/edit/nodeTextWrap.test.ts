@@ -1,10 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { registerBrowserHooks } from "../../browser-harness.ts";
+import { registerBrowserHooks } from "../../browserHarness.ts";
 import { executeExpression, send } from "../../cdp.ts";
-import { openEditorDrawer, resetEditorFixture, setEditorSource } from "../../editor-helpers.ts";
+import { openEditorDrawer, resetEditorFixture, setEditorSource } from "../../editorHelpers.ts";
 import { getSearchFixtureSource } from "../../fixtures.ts";
-import { dispatchMouseClickOnNode, KeyName, dispatchKeyPress } from "../../real-input.ts";
+import { dispatchMouseClickOnNode, KeyName, dispatchKeyPress } from "../../realInput.ts";
 
 function getOldText() {
     return "a word here";

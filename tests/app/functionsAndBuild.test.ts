@@ -4,10 +4,10 @@ import assert from "node:assert/strict";
 // import { mkdtempSync, readFileSync } from "node:fs";
 // import { tmpdir } from "node:os";
 // import { join } from "node:path";
-import { registerBrowserHooks, SERVER_PORT } from "../browser-harness.ts";
+import { registerBrowserHooks, SERVER_PORT } from "../browserHarness.ts";
 // import { executeExpression, waitForRender, waitMilliseconds } from "../cdp.ts";
 import { executeAndWaitForRender, executeExpression, waitForRender } from "../cdp.ts";
-import { getNodeIds, openEditorDrawer, setEditorSource } from "../editor-helpers.ts";
+import { getNodeIds, openEditorDrawer, setEditorSource } from "../editorHelpers.ts";
 
 function main() {
     registerBrowserHooks(import.meta.url, openEditorDrawer);

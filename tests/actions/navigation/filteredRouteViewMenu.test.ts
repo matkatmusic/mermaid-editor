@@ -1,10 +1,10 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { registerBrowserHooks } from '../../browser-harness.ts';
+import { registerBrowserHooks } from '../../browserHarness.ts';
 import { executeExpression, waitForExpression } from '../../cdp.ts';
-import { openEditorDrawer, selectEditorNode, setEditorSource } from '../../editor-helpers.ts';
-import { KeyName, dispatchMouseClickOnNode, dispatchKeyPress } from '../../real-input.ts';
-import { getFilteredRouteViewSource,FilteredRouteViewChoice, selectFilteredRouteView, dispatchMouseClickAndWaitForRender, loadFilteredRouteViewSource } from '../../filtered-route-view-helpers.ts';
+import { openEditorDrawer, selectEditorNode, setEditorSource } from '../../editorHelpers.ts';
+import { KeyName, dispatchMouseClickOnNode, dispatchKeyPress } from '../../realInput.ts';
+import { getFilteredRouteViewSource,FilteredRouteViewChoice, selectFilteredRouteView, dispatchMouseClickAndWaitForRender, loadFilteredRouteViewSource } from '../../filteredRouteViewHelpers.ts';
 
 enum ViewState {
     All = 'all,none,false,false',

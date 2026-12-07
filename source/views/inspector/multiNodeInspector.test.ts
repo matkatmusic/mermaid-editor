@@ -1,9 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { registerBrowserHooks } from "../../../tests/browser-harness.ts";
+import { registerBrowserHooks } from "../../../tests/browserHarness.ts";
 import { executeExpression } from "../../../tests/cdp.ts";
-import { resetEditorFixture } from "../../../tests/editor-helpers.ts";
-import { dispatchMouseClickOnNode, Modifier } from "../../../tests/real-input.ts";
+import { resetEditorFixture } from "../../../tests/editorHelpers.ts";
+import { dispatchMouseClickOnNode, Modifier } from "../../../tests/realInput.ts";
 
 async function selectTwoBlocks() {
     await resetEditorFixture();

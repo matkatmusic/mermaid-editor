@@ -1,8 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { registerBrowserHooks } from "../../../tests/browser-harness.ts";
+import { registerBrowserHooks } from "../../../tests/browserHarness.ts";
 import { executeExpression } from "../../../tests/cdp.ts";
-import { assertEditorSourceIsSavedAndValid, executeEditorAction, getNodeIds, openEditorDrawer, resetEditorFixture, selectEditorNode } from "../../../tests/editor-helpers.ts";
+import { assertEditorSourceIsSavedAndValid, executeEditorAction, getNodeIds, openEditorDrawer, resetEditorFixture, selectEditorNode } from "../../../tests/editorHelpers.ts";
 
 async function test_an_edit_in_a_named_diagram_saves_the_code_box_text_to_the_server_file() {
     // Scenario: a named diagram saves its text to the server file of that name.

@@ -1,5 +1,5 @@
 import { walkBackBtn, walkBackChoices, walkBackDialog } from '../../app/dom.ts';
-import { selectEditorNode } from './editor-actions.ts';
+import { selectEditorNode } from './editorActions.ts';
 import { getEditorGraph } from '../../model/editorGraph.ts';
 import { state } from '../../app/state.ts';
 import { openWalkBackDialog } from '../../views/inspector/walkBackDialog.ts';

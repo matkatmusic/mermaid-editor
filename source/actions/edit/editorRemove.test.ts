@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { registerBrowserHooks } from '../../../tests/browser-harness.ts';
-import { executeEditorAction, openEditorDrawer, resetEditorFixture, selectEditorNode, setEditorSource } from '../../../tests/editor-helpers.ts';
+import { registerBrowserHooks } from '../../../tests/browserHarness.ts';
+import { executeEditorAction, openEditorDrawer, resetEditorFixture, selectEditorNode, setEditorSource } from '../../../tests/editorHelpers.ts';
 import { executeExpression } from '../../../tests/cdp.ts';
 
 function getQuestionWithTwoChoicesSource(): string {

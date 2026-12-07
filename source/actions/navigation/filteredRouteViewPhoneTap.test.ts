@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { registerBrowserHooks } from '../../../tests/browser-harness.ts';
-import { openEditorDrawer } from '../../../tests/editor-helpers.ts';
-import { readErrorLog } from '../../../tests/filtered-route-view-helpers.ts';
+import { registerBrowserHooks } from '../../../tests/browserHarness.ts';
+import { openEditorDrawer } from '../../../tests/editorHelpers.ts';
+import { readErrorLog } from '../../../tests/filteredRouteViewHelpers.ts';
 import { getChooseNoSelector, getRevertToNoSelector,dispatchMouseClickOnBlock, readJson, dispatchPhoneClick, enableDownstreamView, enableOnePathView } from '../../../tests/actions/navigation/filtered-route-view-phone-helpers.ts';
 
 async function assertOnePathChoiceTapSetsTheDecisionDigit() {

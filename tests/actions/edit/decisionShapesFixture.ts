@@ -1,4 +1,4 @@
-import { resetEditorFixture, setEditorSource } from "../../editor-helpers.ts";
+import { resetEditorFixture, setEditorSource } from "../../editorHelpers.ts";
 
 function getNodeLines(): string[] {
     return [

@@ -2,12 +2,12 @@
 import type { EditorGraph } from '../../model/editor-types.ts';
 import { buildDecisionInsertedAfterSource } from '../../model/sourceEditInsertAfter.ts';
 import { getNextEditorId } from '../../model/sourceEditIds.ts';
-import { applyEditorSource, selectEditorNode } from './editor-actions.ts';
+import { applyEditorSource, selectEditorNode } from './editorActions.ts';
 import { state } from '../../app/state.ts';
 import { setInspectorTextFocus } from '../../views/inspector/nodeInspectorFocus.ts';
 import { diagramBox, outputBox } from '../../app/dom.ts';
 import { moveNodeToViewportCenter } from '../../views/main-diagram/zoom.ts';
-import { isViewLimitingEdits } from '../../model/filtered-route-view-model.ts';
+import { isViewLimitingEdits } from '../../model/filteredRouteViewModel.ts';
 
 // export async function insertDecisionAfterNode(sourceId: string, graph: EditorGraph) {
 //   const removedLineIndexes = new Set<number>();

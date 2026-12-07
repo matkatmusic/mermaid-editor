@@ -1,10 +1,10 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { registerBrowserHooks, SERVER_PORT } from '../../browser-harness.ts';
+import { registerBrowserHooks, SERVER_PORT } from '../../browserHarness.ts';
 import { executeExpression } from '../../cdp.ts';
-import { openEditorDrawer } from '../../editor-helpers.ts';
+import { openEditorDrawer } from '../../editorHelpers.ts';
 import { getEditorFixtureName } from '../../fixtures.ts';
-import { dispatchMouseClickAndWaitForRender, readErrorLog } from '../../filtered-route-view-helpers.ts';
+import { dispatchMouseClickAndWaitForRender, readErrorLog } from '../../filteredRouteViewHelpers.ts';
 import { getYesNodeIds, assertShownOnFirstPath, readPathLabel, renameSelectedBlock, selectBlock, setEditorSourceAndSelectOnePathView, writeInput } from './filteredRouteViewEditsHelpers.ts';
 
 async function assertRenameOfDecisionInViewKeepsItsDigit() {

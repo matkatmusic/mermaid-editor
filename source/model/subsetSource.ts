@@ -7,7 +7,7 @@ import { buildPathDiagram, computeDigitPath } from './path-diagram.ts';
 import { findRouteDigits, listViewDigits } from './pathPrintedRoute.ts';
 import { buildPathEdges, listRouteAndDownstreamEdges } from './routeEdges.ts';
 import type { PathDiagram } from './path-diagram.ts';
-import type { FilteredRouteView } from './filtered-route-view-model.ts';
+import type { FilteredRouteView } from './filteredRouteViewModel.ts';
 // import type { Edge } from '../app/dom.ts';
 import type { Edge } from './editor-types.ts';
 import type { EditorGraph } from './editor-types.ts';

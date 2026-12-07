@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { parseEditorGraph } from "../model/editorGraphParse.ts";
 import { buildSourceWithEmptyTextsNamed } from "../model/labelCode.ts";
 import { closeCdp, closeCdpPage, executeExpression, openCdp, waitForPort } from "../../tests/cdp.ts";
-import { stopProcessWhenParentExits } from "../../tests/kill-when-parent-exits.ts";
+import { stopProcessWhenParentExits } from "../../tests/killWhenParentExits.ts";
 
 function getChromePath() {
     return "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";

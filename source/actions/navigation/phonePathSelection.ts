@@ -1,7 +1,7 @@
 import type { Edge, EditorGraph } from '../../model/editor-types.ts';
 import { phonePath, state } from '../../app/state.ts';
 import { findParentNodeId } from '../../model/graphSlice.ts';
-import { parseEdges } from '../../model/diagram-source.ts';
+import { parseEdges } from '../../model/diagramSource.ts';
 import { findRoots } from '../../model/pathWalk.ts';
 import { listStartNodes } from '../../model/phoneRender.ts';
 import { findAnswersFromRoot } from '../../model/phoneRouteSearch.ts';

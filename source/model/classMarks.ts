@@ -1,4 +1,4 @@
-import { isCommented } from './class-lines.ts';
+import { isCommented } from './classLines.ts';
 import { getIdPattern } from './editorSubgraphLine.ts';
 
 // Quotes, link texts and block texts match as whole pieces, so a ":::" inside them is no class mark.

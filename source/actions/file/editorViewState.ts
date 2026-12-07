@@ -1,7 +1,7 @@
 // import { codeBox } from '../../app/dom.ts';
 import { codeBox, outputBox } from '../../app/dom.ts';
 import { state } from '../../app/state.ts';
-import { buildSourceWithMetadata } from '../../model/editor-metadata.ts';
+import { buildSourceWithMetadata } from '../../model/editorMetadata.ts';
 import { saveDiagram } from './diagramSave.ts';
 import { renderSourceLines } from '../../views/editor-drawer/sourceLines.ts';
 

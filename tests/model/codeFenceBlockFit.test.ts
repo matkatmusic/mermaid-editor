@@ -1,8 +1,8 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { registerBrowserHooks } from "../browser-harness.ts";
-import { openEditorDrawer } from "../editor-helpers.ts";
-import { getCodeLabel, getFence,assertTextInsideBox, buildHexagonSource, buildRectSource, loadSource, measureMainNode } from "./code-fence-block-helpers.ts";
+import { registerBrowserHooks } from "../browserHarness.ts";
+import { openEditorDrawer } from "../editorHelpers.ts";
+import { getCodeLabel, getFence,assertTextInsideBox, buildHexagonSource, buildRectSource, loadSource, measureMainNode } from "./codeFenceBlockHelpers.ts";
 
 async function assertCodeBlockFitsInsideRectangleBlock() {
     for (const extraLines of [[], ['%% ==props==: {"blockId":"B_ONE","width":160,"height":60}']]) {

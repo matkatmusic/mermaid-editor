@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { buildSourceWithNodeSize, buildSourceWithoutNodeSize } from "./node-size-lines.ts";
+import { buildSourceWithNodeSize, buildSourceWithoutNodeSize } from "./nodeSizeLines.ts";
 
 function getBaseSource(): string {
     return ['flowchart TD', '  B_A["A"]', '  B_B["B"]', '  B_A --> B_B'].join('\n');

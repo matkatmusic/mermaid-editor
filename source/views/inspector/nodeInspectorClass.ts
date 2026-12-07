@@ -1,6 +1,6 @@
 import type { EditorNode } from '../../model/editor-types.ts';
 import { classPickerBtn, classPickerLabel, classPickerList, classPickerSwatch, codeBox } from '../../app/dom.ts';
-import { parseClassDefs } from '../../model/class-lines.ts';
+import { parseClassDefs } from '../../model/classLines.ts';
 import { findClassDef, findClassOfNode } from '../../model/classLookup.ts';
 
 // A block or a subgraph: the picker needs only the id.

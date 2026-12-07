@@ -1,10 +1,10 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { registerBrowserHooks, SERVER_PORT } from "../../browser-harness.ts";
+import { registerBrowserHooks, SERVER_PORT } from "../../browserHarness.ts";
 // import { executeExpression, waitMilliseconds } from "../../cdp.ts";
 import { executeExpression, waitForExpression, waitForTwoFrames } from "../../cdp.ts";
 import { getScrollFixtureName, loadScrollFixtureSource } from "../../fixtures.ts";
-import { dispatchNodeClick, openEditorDrawer, getOutputScrollTop } from "../../editor-helpers.ts";
+import { dispatchNodeClick, openEditorDrawer, getOutputScrollTop } from "../../editorHelpers.ts";
 
 function getFarNodeId() {
     return "B_SELF_CREATE_SYNTHETIC_IMPACT_STATEMENT";

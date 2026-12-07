@@ -1,9 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { registerBrowserHooks } from "../../browser-harness.ts";
+import { registerBrowserHooks } from "../../browserHarness.ts";
 import { executeExpression } from "../../cdp.ts";
-import { openEditorDrawer } from "../../editor-helpers.ts";
-import { BODY, dispatchMouseClickOnAlignButton, loadSource, readAlignLines, readPressedButtons, selectBlockWithMouse } from "./node-align-helpers.ts";
+import { openEditorDrawer } from "../../editorHelpers.ts";
+import { BODY, dispatchMouseClickOnAlignButton, loadSource, readAlignLines, readPressedButtons, selectBlockWithMouse } from "./nodeAlignHelpers.ts";
 
 async function assertAMouseClickOnJustifyLeftWritesTheAlignLineAndPressesTheButton() {
     await loadSource(BODY);

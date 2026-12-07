@@ -1,10 +1,10 @@
-import { buildSourceWithArrowMoved } from '../../actions/edit/editor-connect.ts';
+import { buildSourceWithArrowMoved } from '../../actions/edit/editorConnect.ts';
 import { findDetachMove } from '../../actions/edit/editorDetachMerge.ts';
 import type { ArrowMove } from '../../actions/edit/editorDetachMerge.ts';
 import type { EditorGraph } from '../../model/editor-types.ts';
 import { buildBlockRemovedSource } from '../../model/sourceEditRemoveBlock.ts';
 import { buildQuestionRemovedSource } from '../../model/sourceEditRemoveQuestion.ts';
-import { buildSourceWithNodesRemoved } from '../../model/source-edit-nodes-removed.ts';
+import { buildSourceWithNodesRemoved } from '../../model/sourceEditNodesRemoved.ts';
 import type { MenuContext } from './viewportMenuConditions.ts';
 
 // The text functions of the actions on one selected block take the graph and the id.

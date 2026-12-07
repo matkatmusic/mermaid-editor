@@ -1,7 +1,7 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { openEditorDrawer } from "../../editor-helpers.ts";
-import { registerBrowserHooks } from "../../browser-harness.ts";
+import { openEditorDrawer } from "../../editorHelpers.ts";
+import { registerBrowserHooks } from "../../browserHarness.ts";
 import { getFourBlocks, getOneDecision, readArrowLines, removeWithDeleteKey } from "./nodeRemovalHelpers.ts";
 
 async function assertConnectOfBlockKeepsTextOfArrowInto() {

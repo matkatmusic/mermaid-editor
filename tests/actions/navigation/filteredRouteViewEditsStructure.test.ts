@@ -1,10 +1,10 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { registerBrowserHooks } from '../../browser-harness.ts';
+import { registerBrowserHooks } from '../../browserHarness.ts';
 import { executeExpression, waitForEditorAction } from '../../cdp.ts';
-import { openEditorDrawer } from '../../editor-helpers.ts';
+import { openEditorDrawer } from '../../editorHelpers.ts';
 import { triggerInspectorAction } from '../../inspectorHelpers.ts';
-import { readErrorLog, readShownEdgeIds, readShownNodeIds } from '../../filtered-route-view-helpers.ts';
+import { readErrorLog, readShownEdgeIds, readShownNodeIds } from '../../filteredRouteViewHelpers.ts';
 import { getYesNodeIds, assertShownOnFirstPath, selectBlock, setEditorSourceAndSelectOnePathView } from './filteredRouteViewEditsHelpers.ts';
 
 async function insertStaticAfterDrawsNewBlockOnSamePath() {

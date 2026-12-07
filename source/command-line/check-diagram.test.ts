@@ -1,7 +1,7 @@
 /* eslint-disable check-file/filename-naming-convention -- the filename matches the check-diagram.ts it tests */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { executeCheckDiagramOnSource } from "./check-diagram-test-helpers.ts";
+import { executeCheckDiagramOnSource } from "./checkDiagramTestHelpers.ts";
 
 function assertPrintsOkAndExits0ForACompliantFile(): void {
     const { file, status, stdout } = executeCheckDiagramOnSource('flowchart TD\n  B_A["A"]\n  B_B["B"]\n  B_A --> B_B\n');

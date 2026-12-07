@@ -1,23 +1,23 @@
 import { codeBox, outputBox } from '../../app/dom.ts';
 import { getEditorGraph } from '../../model/editorGraph.ts';
-import { updateDecisionCounter } from '../../actions/navigation/decision-nav.ts';
+import { updateDecisionCounter } from '../../actions/navigation/decisionNav.ts';
 import { clearInvalidPhonePreview } from '../../actions/navigation/phonePathSelection.ts';
-import { parseEdges } from '../../model/diagram-source.ts';
+import { parseEdges } from '../../model/diagramSource.ts';
 import { filterToFunctions } from '../../model/functionRouting.ts';
-import { moveClassLinesToEnd } from '../../model/class-lines.ts';
+import { moveClassLinesToEnd } from '../../model/classLines.ts';
 import { getSliceIds } from '../../model/graphSlice.ts';
 import { phonePath, state } from '../../app/state.ts';
 // import { buildSourceWithCodeTags } from '../../model/labelCode.ts';
 import { buildSourceWithCodeTags, buildSourceWithSpareSemicolons } from '../../model/labelCode.ts';
 // import { buildSourceWithSizeWrappers } from '../../model/node-size.ts';
-import { buildSourceWithSizeWrappers } from '../../model/node-size.ts';
+import { buildSourceWithSizeWrappers } from '../../model/nodeSize.ts';
 import { isDarkTheme } from './mermaidOptions.ts';
 import { clearStalePhonePath, findBottomQuestionId } from './phonePathBottomQuestion.ts';
 import { buildSourceWithLevelBadges } from '../../model/nodeLevel.ts';
 // import { buildSourceWithoutClassLevelColors } from '../../model/class-source.ts';
 import { buildSourceWithoutClassLevelKeys } from '../../model/classDefStyles.ts';
 import { buildMainViewSource } from '../../actions/navigation/filteredRouteViewSource.ts';
-import { splitEditorMetadata } from '../../model/editor-metadata.ts';
+import { splitEditorMetadata } from '../../model/editorMetadata.ts';
 
 export interface DiagramDraw {
     graph: ReturnType<typeof getEditorGraph>;

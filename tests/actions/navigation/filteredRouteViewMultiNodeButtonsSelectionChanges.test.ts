@@ -1,13 +1,13 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { registerBrowserHooks, SERVER_PORT } from "../../browser-harness.ts";
+import { registerBrowserHooks, SERVER_PORT } from "../../browserHarness.ts";
 import { executeAndWaitForRender, executeExpression, send } from "../../cdp.ts";
-import { openEditorDrawer } from "../../editor-helpers.ts";
+import { openEditorDrawer } from "../../editorHelpers.ts";
 import { getEditorFixtureName } from "../../fixtures.ts";
-import { FilteredRouteViewChoice, selectFilteredRouteView, readShownNodeIds } from "../../filtered-route-view-helpers.ts";
-import { dispatchMouseClickOnNode, Modifier } from "../../real-input.ts";
+import { FilteredRouteViewChoice, selectFilteredRouteView, readShownNodeIds } from "../../filteredRouteViewHelpers.ts";
+import { dispatchMouseClickOnNode, Modifier } from "../../realInput.ts";
 import { triggerInspectorAction } from "../../inspectorHelpers.ts";
-import { getChainLines, createNodeClickAction, executeMenuActionInView, assertViewIsOffWithSelectionKept } from "./filtered-route-view-multi-node-buttons-setup.ts";
+import { getChainLines, createNodeClickAction, executeMenuActionInView, assertViewIsOffWithSelectionKept } from "./filteredRouteViewMultiNodeButtonsSetup.ts";
 
 function getTwoRoutesLines(): string[] {
     // A swap of B_X and B_Y gives B_X a shorter route that leaves B_Y out.

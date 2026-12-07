@@ -1,13 +1,13 @@
 import { codeBox, copyFilePathBtn, currentFileName, statusBox } from '../../app/dom.ts';
 import { state } from '../../app/state.ts';
 import { getEditorGraph } from '../../model/editorGraph.ts';
-import { applyTypeMetadata } from '../../model/editor-metadata.ts';
+import { applyTypeMetadata } from '../../model/editorMetadata.ts';
 import { render } from '../../views/main-diagram/render.ts';
 import { applyMainViewport } from '../../views/main-diagram/zoom.ts';
 import { loadList } from '../../views/header-bar/diagramIo.ts';
-import { resetEditorHistory } from '../edit/editor-history.ts';
+import { resetEditorHistory } from '../edit/editorHistory.ts';
 import { setDrawerOpen } from '../../views/editor-drawer/drawerOpen.ts';
-import { DEFAULT_CLASS_LINES } from '../../model/class-lines.ts';
+import { DEFAULT_CLASS_LINES } from '../../model/classLines.ts';
 import { setViewChoicesFromMetadata } from '../../views/header-bar/viewChoices.ts';
 import { closeDiagramWatcher } from './diagramLoad.ts';
 

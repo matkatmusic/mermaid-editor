@@ -1,11 +1,11 @@
 import { afterEach, test } from "node:test";
 import assert from "node:assert/strict";
-import { registerBrowserHooks } from "../../browser-harness.ts";
+import { registerBrowserHooks } from "../../browserHarness.ts";
 import { executeExpression, waitMilliseconds } from "../../cdp.ts";
-import { openEditorDrawer } from "../../editor-helpers.ts";
-import { dispatchClickWithMouse } from "../../filtered-route-view-helpers.ts";
-import { searchState, setSearchQuery } from "../../search-helpers.ts";
-import { triggerNewestPopupTimer, installHeldPopupTimers, isPopupVisible, searchInFilteredRouteView, searchForPopup } from "./search-not-in-diagram-popup-helpers.ts";
+import { openEditorDrawer } from "../../editorHelpers.ts";
+import { dispatchClickWithMouse } from "../../filteredRouteViewHelpers.ts";
+import { searchState, setSearchQuery } from "../../searchHelpers.ts";
+import { triggerNewestPopupTimer, installHeldPopupTimers, isPopupVisible, searchInFilteredRouteView, searchForPopup } from "./searchNotInDiagramPopupHelpers.ts";
 
 async function resetPopupTimers() {
     await executeExpression("if (window.realSetTimeout) { window.setTimeout = window.realSetTimeout; window.realSetTimeout = null; }");

@@ -5,7 +5,7 @@ import { join } from "node:path";
 // import { computeHashPort, registerBrowserHooks, SERVER_PORT } from "./browser-harness.ts";
 // import { executeExpression, send, waitForFunction, waitMilliseconds } from "../../cdp.ts";
 // import { executeAndWaitForRender, executeExpression, send, waitForExpression, waitForFunction, waitMilliseconds } from "../../cdp.ts";
-import { SERVER_PORT } from "../../browser-harness.ts";
+import { SERVER_PORT } from "../../browserHarness.ts";
 import { executeExpression, send, waitForExpression, waitMilliseconds } from "../../cdp.ts";
 import { type PageConnection, openSocket,receivePendingSend, sendToPage, executeInPage } from "./tabOwnFileHelpersConnection.ts";
 

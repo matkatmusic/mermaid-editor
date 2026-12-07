@@ -1,8 +1,8 @@
 import { codeBox } from '../../app/dom.ts';
 import { filterToFunctions } from '../../model/functionRouting.ts';
-import { renderPathNumber, renderFilteredRouteViewControls } from '../../views/header-bar/filtered-route-view-controls.ts';
-import { isViewLimitingEdits } from '../../model/filtered-route-view-model.ts';
-import type { FilteredRouteView } from '../../model/filtered-route-view-model.ts';
+import { renderPathNumber, renderFilteredRouteViewControls } from '../../views/header-bar/filteredRouteViewControls.ts';
+import { isViewLimitingEdits } from '../../model/filteredRouteViewModel.ts';
+import type { FilteredRouteView } from '../../model/filteredRouteViewModel.ts';
 import type { PathDiagram } from '../../model/path-diagram.ts';
 import { state } from '../../app/state.ts';
 import { buildOnePathSource } from '../../model/subsetSource.ts';

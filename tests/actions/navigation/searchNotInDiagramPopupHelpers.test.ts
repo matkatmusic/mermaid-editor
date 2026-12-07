@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { getParseErrorSource, getTallCommentSource } from "./search-not-in-diagram-popup-helpers.ts";
+import { getParseErrorSource, getTallCommentSource } from "./searchNotInDiagramPopupHelpers.ts";
 
 function countLinesMatching(lines: string[], pattern: RegExp): number {
     let numberOfMatchingLines = 0;

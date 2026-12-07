@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { registerBrowserHooks } from '../../../tests/browser-harness.ts';
-import { openEditorDrawer } from '../../../tests/editor-helpers.ts';
-import { FilteredRouteViewChoice, selectFilteredRouteView, readShownNodeIds } from '../../../tests/filtered-route-view-helpers.ts';
-import { ALL_NODE_IDS, YES_NODE_IDS, loadFullDiagram } from '../../../tests/actions/navigation/filtered-route-view-downstream-helpers.ts';
+import { registerBrowserHooks } from '../../../tests/browserHarness.ts';
+import { openEditorDrawer } from '../../../tests/editorHelpers.ts';
+import { FilteredRouteViewChoice, selectFilteredRouteView, readShownNodeIds } from '../../../tests/filteredRouteViewHelpers.ts';
+import { ALL_NODE_IDS, YES_NODE_IDS, loadFullDiagram } from '../../../tests/actions/navigation/filteredRouteViewDownstreamHelpers.ts';
 
 async function test_buildMainViewSource_draws_the_whole_file_when_no_view_is_chosen() {
     // Scenario: with no filtered route view, the main view draws every block.

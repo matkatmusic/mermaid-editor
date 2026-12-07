@@ -28,7 +28,7 @@ function installZoomMocks(fakePage: FakeZoomPage) {
         return { selectEditorNode: (id: string) => fakePage.selectedIds.push(id) };
     }
     mock.module("../../app/dom.ts", createFakeDomModule);
-    mock.module("../../actions/edit/editor-actions.ts", createFakeEditorActionsModule);
+    mock.module("../../actions/edit/editorActions.ts", createFakeEditorActionsModule);
     mock.module("./offscreenArrowHeads.ts", createFakeNothingModule.bind(null, "updateOffscreenArrowHeads"));
     mock.module("./minimap.ts", createFakeNothingModule.bind(null, "updateMinimapView"));
     mock.module("../header-bar/zoomControls.ts", createFakeNothingModule.bind(null, "updateZoomControls"));

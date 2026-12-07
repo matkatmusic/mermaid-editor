@@ -1,10 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { registerBrowserHooks } from "../../../tests/browser-harness.ts";
+import { registerBrowserHooks } from "../../../tests/browserHarness.ts";
 import { executeExpression, send } from "../../../tests/cdp.ts";
-import { openEditorDrawer, resetEditorFixture, setEditorSource } from "../../../tests/editor-helpers.ts";
+import { openEditorDrawer, resetEditorFixture, setEditorSource } from "../../../tests/editorHelpers.ts";
 import { getSearchFixtureSource } from "../../../tests/fixtures.ts";
-import { dispatchMouseClickOnNode, KeyName, dispatchKeyPress } from "../../../tests/real-input.ts";
+import { dispatchMouseClickOnNode, KeyName, dispatchKeyPress } from "../../../tests/realInput.ts";
 
 async function selectWordInNodeTextBox() {
     await resetEditorFixture();

@@ -1,5 +1,5 @@
 import { notInDiagramPopup, outputBox } from '../../app/dom.ts';
-import type { NotInDiagramReason } from '../../model/not-in-diagram-reason.ts';
+import type { NotInDiagramReason } from '../../model/notInDiagramReason.ts';
 
 class NotInDiagramPopupTimer {
     private static instance: NotInDiagramPopupTimer | null = null;

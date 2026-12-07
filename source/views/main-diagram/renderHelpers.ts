@@ -5,7 +5,7 @@ import { renderErrorMessageWithLineLinks } from '../editor-drawer/errorLineLinks
 // import type { Edge } from '../../app/dom.ts';
 import type { Edge } from '../../model/editor-types.ts';
 import { chosenAnswers, state } from '../../app/state.ts';
-import { parseEdges } from '../../model/diagram-source.ts';
+import { parseEdges } from '../../model/diagramSource.ts';
 import { findTrail } from '../../model/decisionTrail.ts';
 
 export function applyPathHighlight() {

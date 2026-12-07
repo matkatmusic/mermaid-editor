@@ -1,12 +1,12 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { registerBrowserHooks } from '../../browser-harness.ts';
+import { registerBrowserHooks } from '../../browserHarness.ts';
 // import { executeExpression, send, waitMilliseconds } from '../../cdp.ts';
 import { executeExpression, send } from '../../cdp.ts';
-import { openEditorDrawer } from '../../editor-helpers.ts';
+import { openEditorDrawer } from '../../editorHelpers.ts';
 import { selectDestination, triggerInspectorAction } from '../../inspectorHelpers.ts';
-import { KeyName, Modifier, dispatchMouseClickOnNode, dispatchKeyPress } from '../../real-input.ts';
-import { readSource, triggerInspectorActionByName, selectBlock, loadFullDiagramAndSelectDownstreamView } from './filtered-route-view-downstream-helpers.ts';
+import { KeyName, Modifier, dispatchMouseClickOnNode, dispatchKeyPress } from '../../realInput.ts';
+import { readSource, triggerInspectorActionByName, selectBlock, loadFullDiagramAndSelectDownstreamView } from './filteredRouteViewDownstreamHelpers.ts';
 
 async function assertDestinationRowShowsWithNoFilter() {
     await loadFullDiagramAndSelectDownstreamView();

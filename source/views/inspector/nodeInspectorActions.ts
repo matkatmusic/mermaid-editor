@@ -3,8 +3,8 @@ import { state } from '../../app/state.ts';
 import { getActionIcons } from './actionIcons.ts';
 // import { disableRefusedButtons } from '../../actions/navigation/path-view.ts';
 // import { isViewLimitingEdits } from '../../model/path-view-model.ts';
-import { findViewEditRefusal } from '../../model/filtered-route-view-model.ts';
-import type { ViewEdit } from '../../model/filtered-route-view-model.ts';
+import { findViewEditRefusal } from '../../model/filteredRouteViewModel.ts';
+import type { ViewEdit } from '../../model/filteredRouteViewModel.ts';
 
 export function createInspectorActionButton(action: string, label: string, spanTwoColumns = false) {
     const button = document.createElement('button');

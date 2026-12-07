@@ -9,7 +9,7 @@ import { buildDecisionInsertedBeforeSource, buildDecisionWithTwoChoicesInsertedB
 import { getNextEditorId } from '../../model/sourceEditIds.ts';
 // import { applyEditorSource } from './editor-actions.ts';
 // import { applyEditorSource, setEditorActionPromise } from './editor-actions.ts';
-import { applyEditorSource, selectEditorNode, setEditorActionPromise } from './editor-actions.ts';
+import { applyEditorSource, selectEditorNode, setEditorActionPromise } from './editorActions.ts';
 // import { appendInlineDeclaration } from './editor-insert-after.ts';
 // import type { EditorEdge } from '../../model/editor-types.ts';
 import { diagramBox, outputBox } from '../../app/dom.ts';

@@ -1,9 +1,9 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { registerBrowserHooks } from "../../browser-harness.ts";
+import { registerBrowserHooks } from "../../browserHarness.ts";
 import { executeExpression, waitForEditorAction } from "../../cdp.ts";
-import { openEditorDrawer } from "../../editor-helpers.ts";
-import { dispatchMouseClickOnNode, KeyName, dispatchKeyPress } from "../../real-input.ts";
+import { openEditorDrawer } from "../../editorHelpers.ts";
+import { dispatchMouseClickOnNode, KeyName, dispatchKeyPress } from "../../realInput.ts";
 import { triggerHistoryButtonClick, openThreeBlocks, dispatchCommandZInDrawer, insertTextAtEndOfDrawer } from "./historyButtonsHelpers.ts";
 
 async function assertCommandZAfterHeaderUndoKeepsFileText() {

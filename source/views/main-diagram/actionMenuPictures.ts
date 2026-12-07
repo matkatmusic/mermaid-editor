@@ -1,6 +1,6 @@
 // The right-click menu action pictures: before, a white arrow, after.
 
-import { PictureColor } from './action-menu-picture-parts.ts';
+import { PictureColor } from './actionMenuPictureParts.ts';
 import {
     createAddStandaloneDecisionPicture, createAddStandaloneStaticPicture, createAddLeadingStaticPicture, createAddStaticAfterPicture,
     createBlockInsertionPicture, createDecisionInsertionPicture,

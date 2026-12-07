@@ -1,4 +1,4 @@
-import { CLASS_LINE_RE, isCommented } from './class-lines.ts';
+import { CLASS_LINE_RE, isCommented } from './classLines.ts';
 import { findClassOfNode } from './classLookup.ts';
 import { buildSourceWithAssignedClass } from './classAssignment.ts';
 import { buildLineWithoutClassMarks, listClassMarks } from './classMarks.ts';

@@ -1,7 +1,7 @@
 import { test, mock, beforeEach } from "bun:test";
 import assert from "node:assert/strict";
 
-import { documentListeners, fakeDocument, fakeOutputBox, fakeViewportMenu, makeFakeContextMenuEvent, makeFakeMenuClickEvent, outputBoxListeners, viewportMenuListeners } from "./viewport-menu-test-fakes.ts";
+import { documentListeners, fakeDocument, fakeOutputBox, fakeViewportMenu, makeFakeContextMenuEvent, makeFakeMenuClickEvent, outputBoxListeners, viewportMenuListeners } from "./viewportMenuTestFakes.ts";
 
 let selectedNodeIds: string[] = [];
 let clickedNodeSelections: string[] = [];
@@ -19,7 +19,7 @@ mock.module("../../actions/edit/editorEvents.ts", () => ({
 }));
 mock.module("../../actions/edit/editorMultiselect.ts", () => ({ getSelectedNodeIds: () => selectedNodeIds }));
 mock.module("../../model/editorGraph.ts", () => ({ getEditorGraph: () => fakeGraph }));
-mock.module("../../model/filtered-route-view-model.ts", () => ({ findViewEditRefusal: () => "" }));
+mock.module("../../model/filteredRouteViewModel.ts", () => ({ findViewEditRefusal: () => "" }));
 mock.module("../inspector/nodeInspectorActions.ts", () => ({ VIEW_EDIT_BY_ACTION: {} }));
 mock.module("./renderHelpers.ts", () => ({ getNodeId: (nodeEl: { id: string }) => nodeEl.id }));
 mock.module("./viewportMenuHover.ts", () => ({

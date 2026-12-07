@@ -2,10 +2,10 @@
 import assert from 'node:assert/strict';
 // import { executeExpression, waitMilliseconds } from '../../cdp.ts';
 import { executeAndWaitForRender, executeExpression } from '../../cdp.ts';
-import { resetEditorFixture, setEditorSource } from '../../editor-helpers.ts';
-import { dispatchMouseClickOnNode } from '../../real-input.ts';
+import { resetEditorFixture, setEditorSource } from '../../editorHelpers.ts';
+import { dispatchMouseClickOnNode } from '../../realInput.ts';
 // import { PATH_VIEW_SOURCE, dispatchMouseClickAndWaitForRender, readErrorLog, readShownNodeIds } from '../../path-view-helpers.ts';
-import { getFilteredRouteViewSource,FilteredRouteViewChoice, selectFilteredRouteView, dispatchMouseClickAndWaitForRender } from '../../filtered-route-view-helpers.ts';
+import { getFilteredRouteViewSource,FilteredRouteViewChoice, selectFilteredRouteView, dispatchMouseClickAndWaitForRender } from '../../filteredRouteViewHelpers.ts';
 
 export function getLoopSource(): string {
     return [

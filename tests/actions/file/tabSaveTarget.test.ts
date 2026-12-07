@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { registerBrowserHooks, SERVER_PORT } from "../../browser-harness.ts";
+import { registerBrowserHooks, SERVER_PORT } from "../../browserHarness.ts";
 import { executeAndWaitForRender, executeExpression, waitForExpression, waitMilliseconds } from "../../cdp.ts";
 import { getEditorFixtureName } from "../../fixtures.ts";
 import { setServerLastOpenedPath, closeOpenedSecondPages, createDiagramFile, openSecondPage } from "./tabOwnFileHelpers.ts";

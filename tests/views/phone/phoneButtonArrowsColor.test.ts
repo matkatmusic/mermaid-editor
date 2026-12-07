@@ -1,8 +1,8 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { registerBrowserHooks } from "../../browser-harness.ts";
+import { registerBrowserHooks } from "../../browserHarness.ts";
 import { executeExpression, waitForExpression, waitForTwoFrames } from "../../cdp.ts";
-import { openEditorDrawer, resetEditorFixture } from "../../editor-helpers.ts";
+import { openEditorDrawer, resetEditorFixture } from "../../editorHelpers.ts";
 
 function getDiagram() {
     // B_NOTE has a note, B_JOIN has a second parent, B_BOTH has both.

@@ -1,9 +1,9 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { registerBrowserHooks } from "../../browser-harness.ts";
+import { registerBrowserHooks } from "../../browserHarness.ts";
 import { executeExpression, waitForRender } from "../../cdp.ts";
-import { openEditorDrawer, resetEditorFixture, selectEditorNode, setEditorSource } from "../../editor-helpers.ts";
-import { searchState, setSearchQuery } from "../../search-helpers.ts";
+import { openEditorDrawer, resetEditorFixture, selectEditorNode, setEditorSource } from "../../editorHelpers.ts";
+import { searchState, setSearchQuery } from "../../searchHelpers.ts";
 
 function getSourceWithNoSubgraphPrefix() {
     // The save of the first edit renames the subgraph "group" to "SG_group".

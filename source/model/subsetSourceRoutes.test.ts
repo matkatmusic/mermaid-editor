@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseEditorGraph } from './editorGraphParse.ts';
 import { buildDownstreamSource, buildOnePathSource, buildPathSource } from './subsetSource.ts';
-import type { FilteredRouteView } from './filtered-route-view-model.ts';
+import type { FilteredRouteView } from './filteredRouteViewModel.ts';
 
 function getBranchSourceText(): string {
     return [

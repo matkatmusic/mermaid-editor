@@ -1,10 +1,10 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { registerBrowserHooks } from "../../browser-harness.ts";
+import { registerBrowserHooks } from "../../browserHarness.ts";
 import { executeExpression, waitMilliseconds } from "../../cdp.ts";
-import { openEditorDrawer } from "../../editor-helpers.ts";
-import { isNodeInMainView, searchState, setSearchQuery } from "../../search-helpers.ts";
-import { getParseErrorSource, getTallCommentSource,isPopupVisible, readPopupText, readViewScroll, searchInFilteredRouteView, searchForPopup } from "./search-not-in-diagram-popup-helpers.ts";
+import { openEditorDrawer } from "../../editorHelpers.ts";
+import { isNodeInMainView, searchState, setSearchQuery } from "../../searchHelpers.ts";
+import { getParseErrorSource, getTallCommentSource,isPopupVisible, readPopupText, readViewScroll, searchInFilteredRouteView, searchForPopup } from "./searchNotInDiagramPopupHelpers.ts";
 
 async function assertCommentLineMatchShowsThePopupInTheDiagramViewCentre() {
     // Action: search a word that is only in comment lines.

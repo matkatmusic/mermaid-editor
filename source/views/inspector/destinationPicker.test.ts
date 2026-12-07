@@ -1,8 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { registerBrowserHooks } from "../../../tests/browser-harness.ts";
-import { openEditorDrawer } from "../../../tests/editor-helpers.ts";
-import { dispatchMouseClickOnSelector, getPickerState, selectChoiceWithDestinationPicker, insertTextIntoDestinationInput } from "../../../tests/views/inspector/destination-picker-helpers.ts";
+import { registerBrowserHooks } from "../../../tests/browserHarness.ts";
+import { openEditorDrawer } from "../../../tests/editorHelpers.ts";
+import { dispatchMouseClickOnSelector, getPickerState, selectChoiceWithDestinationPicker, insertTextIntoDestinationInput } from "../../../tests/views/inspector/destinationPickerHelpers.ts";
 
 async function assertClickOpensTheListWithEveryOption() {
     // Steps: select a choice, click the destination input, then read the list.

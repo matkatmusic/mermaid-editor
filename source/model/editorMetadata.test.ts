@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 // import { buildSourceWithMetadata, splitEditorMetadata } from "./editor-metadata.ts";
-import { buildSourceInCurrentFileFormat, buildSourceWithMetadata, splitEditorMetadata } from "./editor-metadata.ts";
+import { buildSourceInCurrentFileFormat, buildSourceWithMetadata, splitEditorMetadata } from "./editorMetadata.ts";
 
 function assertBuildSourceWithMetadataWritesTheGivenViewValues() {
     // Build a source with view values that come only from the parameter.

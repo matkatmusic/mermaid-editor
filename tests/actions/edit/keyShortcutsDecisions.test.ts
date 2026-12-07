@@ -1,11 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { registerBrowserHooks } from "../../browser-harness.ts";
+import { registerBrowserHooks } from "../../browserHarness.ts";
 import { executeExpression, waitForRender } from "../../cdp.ts";
-import { openEditorDrawer } from "../../editor-helpers.ts";
+import { openEditorDrawer } from "../../editorHelpers.ts";
 import { getSearchFixtureSource } from "../../fixtures.ts";
-import { KeyName, Modifier, dispatchKeyPress } from "../../real-input.ts";
-import { initShortcutTest } from "./key-shortcuts-helpers.ts";
+import { KeyName, Modifier, dispatchKeyPress } from "../../realInput.ts";
+import { initShortcutTest } from "./keyShortcutsHelpers.ts";
 
 // Task 56
 async function assertGreaterThanGoesToTheNextQuestionLikeTheRightArrowButton() {

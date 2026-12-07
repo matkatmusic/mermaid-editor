@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { insertHeaderBar } from "./headerBarMarkup.ts";
-import { getHeaderBarStyle } from "./header-bar-style.ts";
+import { getHeaderBarStyle } from "./headerBarStyle.ts";
 
 // filteredRouteViewSelect replaced onePathViewBtn, downstreamViewBtn and fullDiagramBtn.
 // const HEADER_BAR_IDS = "header fileMenu fileMenuItems newBtn saveBtn openFileBtn resetBtn classesMenuBtn diagramsMenu diagramSelect openFileInput searchControls searchBox searchInput searchClearBtn searchPreviousBtn searchNextBtn searchCounter darkModeToggle editorUndoBtn editorRedoBtn previousDecisionBtn nextDecisionBtn decisionCounter mainZoomControls zoomInBtn zoomOutBtn zoomResetBtn zoomLevel functionsOnlyToggle exportAllPathsBtn onePathViewBtn pathViewControls previousViewPathBtn viewPathLabel nextViewPathBtn copyPathCommandBtn fullDiagramBtn downstreamViewBtn downstreamViewControls backDownstreamViewBtn resetDownstreamViewBtn copyDownstreamCommandBtn currentFileName status".split(" ");

@@ -1,7 +1,7 @@
 import type { EditorGraph } from '../../model/editor-types.ts';
 import { buildChoiceAddedSource } from '../../model/sourceEditInsertAfter.ts';
 import { buildChoiceId } from '../../model/sourceEditIds.ts';
-import { applyEditorSource, selectEditorNode, setEditorActionPromise } from './editor-actions.ts';
+import { applyEditorSource, selectEditorNode, setEditorActionPromise } from './editorActions.ts';
 import { state } from '../../app/state.ts';
 import { getEditorGraph } from '../../model/editorGraph.ts';
 import { diagramBox, outputBox } from '../../app/dom.ts';

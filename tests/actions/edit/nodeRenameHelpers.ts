@@ -1,6 +1,6 @@
 import { executeExpression, send } from "../../cdp.ts";
-import { resetEditorFixture, setEditorSource } from "../../editor-helpers.ts";
-import { dispatchMouseClickOnNode, KeyName, dispatchKeyPress } from "../../real-input.ts";
+import { resetEditorFixture, setEditorSource } from "../../editorHelpers.ts";
+import { dispatchMouseClickOnNode, KeyName, dispatchKeyPress } from "../../realInput.ts";
 
 export function getMoodSource() {
     return [

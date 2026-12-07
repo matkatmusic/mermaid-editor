@@ -1,6 +1,6 @@
 import type { EditorGraph, EditorNode } from '../../model/editor-types.ts';
 import { buildClassStyleIndex, findNodeStyle, type ClassStyleIndex } from '../../model/classStyleIndex.ts';
-import { getNodeAlign } from '../../model/node-align.ts';
+import { getNodeAlign } from '../../model/nodeAlign.ts';
 
 // Rebuilt once per renderPhone() call (see bottom of phone-html.ts) instead of per row.
 class PhoneClassIndexHolder {

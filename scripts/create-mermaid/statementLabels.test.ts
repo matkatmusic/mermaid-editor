@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { generateFinalId, getBranchStatements, getCalleeName, collectBaseIds, getStatementRecord } from "./statementLabels.ts";
-import { createWalkContext, parseStatements } from "../../tests/scripts/create-mermaid-test-helpers.ts";
+import { createWalkContext, parseStatements } from "../../tests/scripts/createMermaidTestHelpers.ts";
 
 function test_calleeName_findsCallInsideAwaitedVariableDeclaration(): void {
     const [statement] = parseStatements("const raw = await read(path);");

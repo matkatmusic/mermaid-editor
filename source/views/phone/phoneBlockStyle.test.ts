@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { getPhoneBlockStyle } from "./phoneBlockStyle.ts";
-import { getPhoneStyle } from "./phone-markup.ts";
+import { getPhoneStyle } from "./phoneMarkup.ts";
 
 function assert_phoneBlockStyleOpensPhoneStyle(): void {
     // Scenario: phoneStyle starts with phoneBlockStyle, which holds the block selector.

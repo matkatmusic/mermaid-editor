@@ -15,7 +15,7 @@ import { listViewDigits } from '../../model/pathPrintedRoute.ts';
 import { render } from '../../views/main-diagram/render.ts';
 // import { state } from './state.ts';
 import { state } from '../../app/state.ts';
-import { selectEditorNode } from '../edit/editor-actions.ts';
+import { selectEditorNode } from '../edit/editorActions.ts';
 import { storeViewDigits } from './filteredRouteViewSource.ts';
 
 async function closeFilteredRouteView() {

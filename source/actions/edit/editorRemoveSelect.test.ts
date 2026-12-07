@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { registerBrowserHooks } from '../../../tests/browser-harness.ts';
+import { registerBrowserHooks } from '../../../tests/browserHarness.ts';
 import { executeExpression, waitForEditorAction } from '../../../tests/cdp.ts';
-import { openEditorDrawer, resetEditorFixture, selectEditorNode, setEditorSource } from '../../../tests/editor-helpers.ts';
+import { openEditorDrawer, resetEditorFixture, selectEditorNode, setEditorSource } from '../../../tests/editorHelpers.ts';
 
 function getThreeBlockChain() {
     return 'flowchart TD\n  B_1["One"]\n  B_2["Two"]\n  B_3["Three"]\n  B_1 --> B_2\n  B_2 --> B_3';

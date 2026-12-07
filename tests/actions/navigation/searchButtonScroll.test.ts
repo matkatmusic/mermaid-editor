@@ -1,11 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { registerBrowserHooks } from "../../browser-harness.ts";
+import { registerBrowserHooks } from "../../browserHarness.ts";
 // import { waitMilliseconds } from "../../cdp.ts";
 import { executeAndWaitForRender, waitForTwoFrames } from "../../cdp.ts";
-import { openEditorDrawer, selectEditorNode, setEditorSource, resetEditorFixture } from "../../editor-helpers.ts";
-import { dispatchClickWithMouse } from "../../filtered-route-view-helpers.ts";
-import { isNodeInMainView, searchState, setSearchQuery } from "../../search-helpers.ts";
+import { openEditorDrawer, selectEditorNode, setEditorSource, resetEditorFixture } from "../../editorHelpers.ts";
+import { dispatchClickWithMouse } from "../../filteredRouteViewHelpers.ts";
+import { isNodeInMainView, searchState, setSearchQuery } from "../../searchHelpers.ts";
 
 // A chain of 60 blocks is taller than the main view.
 function buildTallSearchSource() {

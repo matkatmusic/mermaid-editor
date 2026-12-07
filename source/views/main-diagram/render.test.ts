@@ -1,6 +1,6 @@
 import { test } from "bun:test";
 import assert from "node:assert/strict";
-import { doNothing, fakeElements, fakeGraphBehavior, fakeMermaid, fakeState, fakeSvgElement, installFakeGlobals, installFakeModules, reportedErrors } from "./render-test-fakes.ts";
+import { doNothing, fakeElements, fakeGraphBehavior, fakeMermaid, fakeState, fakeSvgElement, installFakeGlobals, installFakeModules, reportedErrors } from "./renderTestFakes.ts";
 
 // A bun module mock lasts for the whole test run and breaks the test files after it.
 // So the scenarios run in a child process: this file starts itself with RENDER_TEST_CHILD set.

@@ -33,7 +33,7 @@ async function waitUntilStopped(processId: number, commandMarker: string) {
 function getStarterScript() {
     return `
         import { spawn } from "node:child_process";
-        import { stopProcessWhenParentExits } from "./tests/kill-when-parent-exits.ts";
+        import { stopProcessWhenParentExits } from "./tests/killWhenParentExits.ts";
         const standIn = spawn("sleep", ["60"], { stdio: "ignore" });
         stopProcessWhenParentExits(standIn.pid);
         console.log(standIn.pid);

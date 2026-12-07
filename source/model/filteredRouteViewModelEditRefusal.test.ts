@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { findViewEditRefusal } from './filtered-route-view-model.ts';
-import type { FilteredRouteView, ViewEdit } from './filtered-route-view-model.ts';
+import { findViewEditRefusal } from './filteredRouteViewModel.ts';
+import type { FilteredRouteView, ViewEdit } from './filteredRouteViewModel.ts';
 import { parseEditorGraph } from './editorGraphParse.ts';
 
 function getRuleGraphNodeLines() {

@@ -1,4 +1,4 @@
-import { isAlreadyLinked } from '../../actions/edit/editor-connect.ts';
+import { isAlreadyLinked } from '../../actions/edit/editorConnect.ts';
 import { findDetachMove } from '../../actions/edit/editorDetachMerge.ts';
 import type { EditorGraph, EditorNodeKind } from '../../model/editor-types.ts';
 import { buildSourceWithNodesSwapped } from '../../model/sourceEditSwap.ts';

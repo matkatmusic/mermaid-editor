@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { addStripePattern } from "./stripe-pattern.ts";
+import { addStripePattern } from "./stripePattern.ts";
 
 function createSvgStandIn(existingPatternIds: string[]) {
     const insertedMarkup: string[] = [];

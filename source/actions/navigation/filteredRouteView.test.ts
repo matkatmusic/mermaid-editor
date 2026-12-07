@@ -1,8 +1,8 @@
 import { test } from 'node:test';
-import { registerBrowserHooks } from '../../../tests/browser-harness.ts';
-import { openEditorDrawer } from '../../../tests/editor-helpers.ts';
-import { FilteredRouteViewChoice, selectFilteredRouteView, dispatchMouseClickAndWaitForRender } from '../../../tests/filtered-route-view-helpers.ts';
-import { NO_NODE_IDS, YES_NODE_IDS, assertShown, loadFullDiagram } from '../../../tests/actions/navigation/filtered-route-view-downstream-helpers.ts';
+import { registerBrowserHooks } from '../../../tests/browserHarness.ts';
+import { openEditorDrawer } from '../../../tests/editorHelpers.ts';
+import { FilteredRouteViewChoice, selectFilteredRouteView, dispatchMouseClickAndWaitForRender } from '../../../tests/filteredRouteViewHelpers.ts';
+import { NO_NODE_IDS, YES_NODE_IDS, assertShown, loadFullDiagram } from '../../../tests/actions/navigation/filteredRouteViewDownstreamHelpers.ts';
 
 async function assertOnePathChoiceShowsTheFirstPath(): Promise<void> {
     // Scenario: choosing the one path view shows only the blocks of the first path.

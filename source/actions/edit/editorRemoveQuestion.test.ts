@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { registerBrowserHooks } from '../../../tests/browser-harness.ts';
+import { registerBrowserHooks } from '../../../tests/browserHarness.ts';
 import { executeExpression, waitForEditorAction } from '../../../tests/cdp.ts';
-import { openEditorDrawer, resetEditorFixture, selectEditorNode, setEditorSource } from '../../../tests/editor-helpers.ts';
+import { openEditorDrawer, resetEditorFixture, selectEditorNode, setEditorSource } from '../../../tests/editorHelpers.ts';
 
 function getQuestionWithTwoChoicesSource(): string {
     return 'flowchart TD\n  B_START["Start"]\n  Q_ASK{"Ask"}\n  Q_CHOICE_ASK_YES["Yes"]\n  Q_CHOICE_ASK_NO["No"]\n  B_YES["Yes end"]\n  B_NO["No end"]\n  B_START --> Q_ASK\n  Q_ASK --> Q_CHOICE_ASK_YES --> B_YES\n  Q_ASK --> Q_CHOICE_ASK_NO --> B_NO';

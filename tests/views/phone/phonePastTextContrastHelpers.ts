@@ -1,5 +1,5 @@
 import { executeExpression, waitForExpression } from "../../cdp.ts";
-import { resetEditorFixture } from "../../editor-helpers.ts";
+import { resetEditorFixture } from "../../editorHelpers.ts";
 
 function getDiagramHeaderLines() {
     return [

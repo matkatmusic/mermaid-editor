@@ -1,8 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { registerBrowserHooks } from "../../../tests/browser-harness.ts";
+import { registerBrowserHooks } from "../../../tests/browserHarness.ts";
 import { executeExpression } from "../../../tests/cdp.ts";
-import { executeEditorAction, openEditorDrawer, resetEditorFixture, selectEditorNode, setEditorSource } from "../../../tests/editor-helpers.ts";
+import { executeEditorAction, openEditorDrawer, resetEditorFixture, selectEditorNode, setEditorSource } from "../../../tests/editorHelpers.ts";
 
 async function assertAddBlockAfterSplicesNewBlockBetweenNodeAndSuccessor() {
     // Scenario: a block added after a node sits between that node and its old successor.
