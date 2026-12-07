@@ -1,7 +1,8 @@
+/* eslint-disable check-file/filename-naming-convention -- a rename would edit files outside this job */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseEditorGraph } from "../../source/model/editor-graph-parse.ts";
-import { findChangedBlockIds } from "../../source/model/changed-blocks.ts";
+import { parseEditorGraph } from "../../source/model/editorGraphParse.ts";
+import { findChangedBlockIds } from "../../source/model/changedBlocks.ts";
 
 function getThreeBlocksInARow(): string[] {
     return ["flowchart TD", '  B_A["A"]', '  B_B["B"]', '  B_C["C"]', '  B_D["D"]', "  B_A --> B_B", "  B_B --> B_C"];

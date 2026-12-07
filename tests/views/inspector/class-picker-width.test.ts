@@ -4,7 +4,7 @@ import { registerBrowserHooks } from "../../browser-harness.ts";
 // import { executeExpression, waitMilliseconds } from "../../cdp.ts";
 import { executeExpression } from "../../cdp.ts";
 import { openEditorDrawer, resetEditorFixture, selectEditorNode, setEditorSource } from "../../editor-helpers.ts";
-import { SEARCH_FIXTURE } from "../../fixtures.ts";
+import { getSearchFixtureSource } from "../../fixtures.ts";
 
 interface ClassPickerMeasurements {
     buttonWidth: number;
@@ -33,7 +33,7 @@ async function assertClassPickerMenuGrowsToFitTheLongestClassNameAndKeepsEverySw
     const longClassName = "aVeryLongClassNameThatIsWiderThanTheClassPickerButton";
     await resetEditorFixture();
     // Step: a diagram with one class whose name is much wider than the button that shows the current class.
-    await setEditorSource(`${SEARCH_FIXTURE}\n  classDef short fill:#cfc,stroke:#393\n  classDef ${longClassName} fill:#fcc,stroke:#933`);
+    await setEditorSource(`${getSearchFixtureSource()}\n  classDef short fill:#cfc,stroke:#393\n  classDef ${longClassName} fill:#fcc,stroke:#933`);
     await selectEditorNode("B_MIDDLE");
     // Step: open the class picker menu.
     await executeExpression("document.getElementById('classPickerBtn').click()");

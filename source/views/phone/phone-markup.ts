@@ -1,8 +1,8 @@
-import { phoneBlockStyle } from "./phone-block-style.ts";
-import { getPhoneSidePathStyle } from "./phone-side-path-style.ts";
+import { getPhoneBlockStyle } from "./phoneBlockStyle.ts";
+import { getPhoneSidePathStyle } from "./phoneSidePathStyle.ts";
 
 export function getPhoneStyle(): string {
-    return `${phoneBlockStyle}\n${getPhoneSidePathStyle()}`;
+    return `${getPhoneBlockStyle()}\n${getPhoneSidePathStyle()}`;
 }
 
 function getPhoneMarkup(): string {

@@ -1,10 +1,10 @@
 import { state } from '../../app/state.ts';
 import { codeBox, diagramBox, isDiagramViewTarget, isTextBoxTarget, nextDecisionBtn, outputBox, previousDecisionBtn } from '../../app/dom.ts';
-import { parseEditorGraph } from '../../model/editor-graph-parse.ts';
-import { blockMoveWhileNodeNameIsInvalid } from '../edit/editor-rename.ts';
-import { saveEditorViewState } from '../file/editor-view-state.ts';
+import { parseEditorGraph } from '../../model/editorGraphParse.ts';
+import { blockMoveWhileNodeNameIsInvalid } from '../edit/editorRename.ts';
+import { saveEditorViewState } from '../file/editorViewState.ts';
 import { selectEditorNode } from '../edit/editor-actions.ts';
-import { isNodeDrawn } from './filtered-route-view-state.ts';
+import { isNodeDrawn } from './filteredRouteViewState.ts';
 import { moveNodeToViewportCenter } from '../../views/main-diagram/zoom.ts';
 
 function isArrowKeyEvent(event: KeyboardEvent): boolean {
@@ -63,7 +63,6 @@ function selectNeighborNodeOnArrowKey(event: KeyboardEvent) {
     moveNodeToViewportCenter(outputBox, diagramBox, neighborId);
     saveEditorViewState();
 }
-document.addEventListener('keydown', selectNeighborNodeOnArrowKey);
 
 function moveToQuestionOnAngleBracket(event: KeyboardEvent) {
     const isNext = event.key === '>';
@@ -80,4 +79,8 @@ function moveToQuestionOnAngleBracket(event: KeyboardEvent) {
     else
         previousDecisionBtn.click();
 }
-document.addEventListener('keydown', moveToQuestionOnAngleBracket);
+
+export function initDecisionNavKeyListeners() {
+    document.addEventListener('keydown', selectNeighborNodeOnArrowKey);
+    document.addEventListener('keydown', moveToQuestionOnAngleBracket);
+}

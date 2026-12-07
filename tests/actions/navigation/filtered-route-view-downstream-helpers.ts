@@ -2,10 +2,10 @@ import assert from 'node:assert/strict';
 // import { executeExpression, send, waitMilliseconds } from '../../cdp.ts';
 import { executeExpression, send } from '../../cdp.ts';
 import { resetEditorFixture, setEditorSource } from '../../editor-helpers.ts';
-import { triggerInspectorAction } from '../../inspector-helpers.ts';
+import { triggerInspectorAction } from '../../inspectorHelpers.ts';
 import { KeyName, dispatchMouseClickOnNode, dispatchKeyPress } from '../../real-input.ts';
 // import { PATH_VIEW_SOURCE, dispatchMouseClickAndWaitForRender, readErrorLog, readShownNodeIds } from '../../path-view-helpers.ts';
-import { FILTERED_ROUTE_VIEW_SOURCE, FilteredRouteViewChoice, selectFilteredRouteView, readErrorLog, readShownNodeIds } from '../../filtered-route-view-helpers.ts';
+import { getFilteredRouteViewSource,FilteredRouteViewChoice, selectFilteredRouteView, readErrorLog, readShownNodeIds } from '../../filtered-route-view-helpers.ts';
 
 export const ALL_NODE_IDS = ['B_END', 'B_NO', 'B_START', 'B_YES', 'Q_ASK', 'Q_CHOICE_ASK_NO', 'Q_CHOICE_ASK_YES'];
 export const YES_NODE_IDS = ['B_END', 'B_START', 'B_YES', 'Q_ASK', 'Q_CHOICE_ASK_YES'];
@@ -13,7 +13,7 @@ export const NO_NODE_IDS = ['B_END', 'B_NO', 'B_START', 'Q_ASK', 'Q_CHOICE_ASK_N
 
 export async function loadFullDiagram() {
     await resetEditorFixture();
-    await setEditorSource(FILTERED_ROUTE_VIEW_SOURCE);
+    await setEditorSource(getFilteredRouteViewSource());
     // await waitMilliseconds(500);
 }
 

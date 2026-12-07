@@ -1,9 +1,9 @@
 import { codeBox, diagramBox, outputBox } from '../../app/dom.ts';
-import { parseEditorGraph } from '../../model/editor-graph-parse.ts';
-import { NotInDiagramReason } from '../../model/source-search.ts';
+import { parseEditorGraph } from '../../model/editorGraphParse.ts';
+import { NotInDiagramReason } from '../../model/not-in-diagram-reason.ts';
 import { moveNodeToViewportCenter } from '../../views/main-diagram/zoom.ts';
-import { openNotInDiagramPopup } from '../../views/main-diagram/not-in-diagram-popup.ts';
-import { isNodeDrawn } from './filtered-route-view-state.ts';
+import { openNotInDiagramPopup } from '../../views/main-diagram/notInDiagramPopup.ts';
+import { isNodeDrawn } from './filteredRouteViewState.ts';
 
 function moveBlockIntoView(id: string) {
     const isBlockDrawn = isNodeDrawn(id);
@@ -36,7 +36,8 @@ function moveClickedLineBlockIntoView(event: Event) {
         moveBlockIntoView(names[0]);
 }
 
-// The title marks a line number whose click scrolls. Each hover sets it new, because the editor reuses these elements.
+// The title marks a line number whose click scrolls.
+// Each hover sets it new, because the editor reuses these elements.
 function setHoveredLineNumberTooltip(event: Event) {
     const { lineStart, numberElement } = (event as CustomEvent<{ lineStart: number; numberElement: HTMLElement }>).detail;
     const names = listBlockNamesOnLine(lineStart);
@@ -53,6 +54,8 @@ function moveClickedWordBlockIntoView(event: Event) {
         moveBlockIntoView(word);
 }
 
-codeBox.addEventListener('linenumberclick', moveClickedLineBlockIntoView);
-codeBox.addEventListener('wordclick', moveClickedWordBlockIntoView);
-codeBox.addEventListener('linenumberhover', setHoveredLineNumberTooltip);
+export function registerSourceClickListeners() {
+    codeBox.addEventListener('linenumberclick', moveClickedLineBlockIntoView);
+    codeBox.addEventListener('wordclick', moveClickedWordBlockIntoView);
+    codeBox.addEventListener('linenumberhover', setHoveredLineNumberTooltip);
+}

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../../browser-harness.ts";
 import { executeExpression } from "../../cdp.ts";
 import { openEditorDrawer, resetEditorFixture } from "../../editor-helpers.ts";
-import { getActionMenuPictures } from "../../../source/views/main-diagram/action-menu-pictures.ts";
+import { getActionMenuPictures } from "../../../source/views/main-diagram/actionMenuPictures.ts";
 import { MENU_ACTION_KEYS } from "./action-menu-pictures-helpers.ts";
 
 interface ShownPicture {

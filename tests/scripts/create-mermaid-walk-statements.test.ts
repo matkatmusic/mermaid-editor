@@ -1,7 +1,7 @@
 // Behavioral checks for scripts/create-mermaid/walk-statements.ts. Run alone: bun test ./tests/scripts/create-mermaid-walk-statements.test.ts
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildStatementsOutcome } from "../../scripts/create-mermaid/walk-statements.ts";
+import { buildStatementsOutcome } from "../../scripts/create-mermaid/walkStatements.ts";
 import { createWalkContext, parseStatements } from "./create-mermaid-test-helpers.ts";
 
 function test_assertWalkStatementsChainsPlainStatementsIntoOneOpenPath(): void {

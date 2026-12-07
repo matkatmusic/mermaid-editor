@@ -5,36 +5,48 @@ import {
     createLinkPicture,
     createMergePicture,
     createSwapPicture,
-} from "./action-menu-pictures-rearrange.ts";
+} from "./actionMenuPicturesRearrange.ts";
+
+const rectPattern = /<rect/g;
 
 function countOccurrences(text: string, pattern: RegExp): number {
-    return text.match(pattern)?.length ?? 0;
+    const matches = text.match(pattern);
+    const hasMatches = matches !== null;
+    if (hasMatches) {
+        return matches.length;
+    }
+    return 0;
 }
 
-test("test_createSwapPicture_has_four_blocks", () => {
+function checkSwapPictureHasFourBlocks(): void {
     // Step: make the picture.
     const markup = createSwapPicture();
     // Step: two blocks before and two blocks after.
-    assert.equal(countOccurrences(markup, /<rect/g), 4);
-});
+    assert.equal(countOccurrences(markup, rectPattern), 4);
+}
 
-test("test_createDetachPicture_has_six_blocks", () => {
+function checkDetachPictureHasSixBlocks(): void {
     // Step: make the picture.
     const markup = createDetachPicture();
     // Step: three blocks before and three blocks after the detach.
-    assert.equal(countOccurrences(markup, /<rect/g), 6);
-});
+    assert.equal(countOccurrences(markup, rectPattern), 6);
+}
 
-test("test_createMergePicture_has_six_blocks", () => {
+function checkMergePictureHasSixBlocks(): void {
     // Step: make the picture.
     const markup = createMergePicture();
     // Step: three blocks before and three blocks after the merge.
-    assert.equal(countOccurrences(markup, /<rect/g), 6);
-});
+    assert.equal(countOccurrences(markup, rectPattern), 6);
+}
 
-test("test_createLinkPicture_has_four_blocks", () => {
+function checkLinkPictureHasFourBlocks(): void {
     // Step: make the picture.
     const markup = createLinkPicture();
     // Step: two blocks before and two blocks after.
-    assert.equal(countOccurrences(markup, /<rect/g), 4);
-});
+    assert.equal(countOccurrences(markup, rectPattern), 4);
+}
+
+test("test_createSwapPicture_has_four_blocks", checkSwapPictureHasFourBlocks);
+test("test_createDetachPicture_has_six_blocks", checkDetachPictureHasSixBlocks);
+test("test_createMergePicture_has_six_blocks", checkMergePictureHasSixBlocks);
+test("test_createLinkPicture_has_four_blocks", checkLinkPictureHasFourBlocks);

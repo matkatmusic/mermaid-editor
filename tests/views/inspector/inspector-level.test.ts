@@ -2,7 +2,7 @@ import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { SERVER_PORT, registerBrowserHooks } from "../../browser-harness.ts";
 import { executeExpression, waitForExpression } from "../../cdp.ts";
-import { EDITOR_FIXTURE_NAME } from "../../fixtures.ts";
+import { getEditorFixtureName } from "../../fixtures.ts";
 import { dispatchNodeClick, openEditorDrawer } from "../../editor-helpers.ts";
 
 function getLevelLine(): string {
@@ -21,8 +21,8 @@ function getBody(): string {
 
 async function openAndSelect(blockId: string) {
     await executeExpression("window.confirm = () => true");
-    await fetch(`http://localhost:${SERVER_PORT}/api/diagrams/${EDITOR_FIXTURE_NAME}`, { method: 'PUT', body: getBody() });
-    await executeExpression(`loadDiagram(${JSON.stringify(EDITOR_FIXTURE_NAME)})`);
+    await fetch(`http://localhost:${SERVER_PORT}/api/diagrams/${getEditorFixtureName()}`, { method: 'PUT', body: getBody() });
+    await executeExpression(`loadDiagram(${JSON.stringify(getEditorFixtureName())})`);
     await dispatchNodeClick(blockId);
     await executeExpression('window.editorActionPromise');
 }
@@ -41,7 +41,7 @@ function readSourceLines() {
 
 async function readSavedLines() {
     await waitForExpression('pendingSaveCount === 0');
-    const reply = await fetch(`http://localhost:${SERVER_PORT}/api/diagrams/${EDITOR_FIXTURE_NAME}`);
+    const reply = await fetch(`http://localhost:${SERVER_PORT}/api/diagrams/${getEditorFixtureName()}`);
     return (await reply.text()).split('\n');
 }
 

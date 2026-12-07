@@ -1,14 +1,13 @@
 import type { EditorGraph, EditorNode } from '../../model/editor-types.ts';
-import { getEditorGraph } from '../../model/editor-graph.ts';
 import { chosenAnswers, phonePath, state } from '../../app/state.ts';
 import { diagramBox, nextDecisionBtn, outputBox, phoneDiagramBox, previousDecisionBtn } from '../../app/dom.ts';
-import { applyPathHighlight, reportEditorValidationError } from '../../views/main-diagram/render-helpers.ts';
-import { setStatus, writeDecisionCounter } from '../../views/header-bar/diagram-io.ts';
+import { applyPathHighlight } from '../../views/main-diagram/renderHelpers.ts';
+import { setStatus, writeDecisionCounter } from '../../views/header-bar/diagramIo.ts';
 import { selectEditorNode } from '../edit/editor-actions.ts';
 import { render } from '../../views/main-diagram/render.ts';
-import { listDecisionNodes } from '../../model/decision-search.ts';
-import { isNodeDrawn } from './filtered-route-view-state.ts';
+import { listDecisionNodes } from '../../model/decisionSearch.ts';
 import { moveNodeToViewportCenter } from '../../views/main-diagram/zoom.ts';
+import { findDrawnDecisionToMoveTo, getGraphOrReportError } from './decisionStep.ts';
 import './decision-nav-keys.ts';
 
 function isCurrentDecisionListed(decisions: EditorNode[]): boolean {
@@ -47,6 +46,7 @@ function findCurrentDecisionNumber(decisions: EditorNode[]): number {
 }
 
 export function updateDecisionCounter(graph: EditorGraph) {
+    registerDecisionNavListenersOnce();
     const decisions = listDecisionNodes(graph);
     if (decisions.length === 0) {
         state.currentDecisionId = null;
@@ -59,52 +59,6 @@ export function updateDecisionCounter(graph: EditorGraph) {
     // decisionCounter.textContent = `${current} / ${decisions.length}`;
     writeDecisionCounter(current, decisions.length);
     return decisions;
-}
-
-function getGraphOrReportError(): EditorGraph | null {
-    try {
-        return getEditorGraph();
-    }
-    catch (error) {
-        reportEditorValidationError(error);
-        return null;
-    }
-}
-
-function findAnchorIndex(decisions: EditorNode[], graph: EditorGraph): number {
-    const selected = graph.nodes.get(state.selectedEditorNodeId ?? '');
-    // const nearest = selected ? findNearestDecision(selected.id, step, graph) : undefined;
-    const anchorId = selected?.kind === 'question' ? selected.id : state.currentDecisionId;
-    for (let i = 0; i < decisions.length; i++) {
-        const isAnchor = decisions[i].id === anchorId;
-        if (isAnchor)
-            return i;
-    }
-    return -1;
-}
-
-function findNextDrawnDecisionIndex(decisions: EditorNode[], startIndex: number, step: 1 | -1): number {
-    // const nextIndex = (currentIndex + step + decisions.length) % decisions.length;
-    // const decision = decisions[nextIndex];
-    // A view leaves some decisions out; the buttons skip them.
-    let nextIndex = startIndex;
-    for (let tried = 0; tried < decisions.length; tried++) {
-        nextIndex = (nextIndex + step + decisions.length) % decisions.length;
-        const isDrawn = isNodeDrawn(decisions[nextIndex].id);
-        if (isDrawn)
-            break;
-    }
-    return nextIndex;
-}
-
-function findDrawnDecisionToMoveTo(decisions: EditorNode[], graph: EditorGraph, step: 1 | -1): EditorNode | undefined {
-    const anchorIndex = findAnchorIndex(decisions, graph);
-    const nextIndex = findNextDrawnDecisionIndex(decisions, anchorIndex, step);
-    const decision = decisions[nextIndex];
-    const isDecisionDrawn = isNodeDrawn(decision.id);
-    if (isDecisionDrawn)
-        return decision;
-    return undefined;
 }
 
 async function selectDecisionInBothViews(decisionId: string, graph: EditorGraph) {
@@ -139,12 +93,10 @@ export async function moveToDecision(step: 1 | -1) {
 function selectPreviousDecision() {
     moveToDecision(-1);
 }
-previousDecisionBtn.addEventListener('click', selectPreviousDecision);
 
 function selectNextDecision() {
     moveToDecision(1);
 }
-nextDecisionBtn.addEventListener('click', selectNextDecision);
 
 function resetChosenPath() {
     chosenAnswers.clear();
@@ -158,4 +110,12 @@ function resetChosenPath() {
     outputBox.scrollTo({ top: 0, behavior: 'smooth' });
     phoneDiagramBox.querySelector('#phoneHistory')?.scrollTo({ top: 0, behavior: 'smooth' });
 }
-document.getElementById('resetBtn')!.addEventListener('click', resetChosenPath);
+
+function registerDecisionNavListenersOnce() {
+    if (previousDecisionBtn.dataset.listenersAttached)
+        return;
+    previousDecisionBtn.dataset.listenersAttached = 'true';
+    previousDecisionBtn.addEventListener('click', selectPreviousDecision);
+    nextDecisionBtn.addEventListener('click', selectNextDecision);
+    document.getElementById('resetBtn')!.addEventListener('click', resetChosenPath);
+}

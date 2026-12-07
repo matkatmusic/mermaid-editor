@@ -5,7 +5,7 @@ import { executeExpression, send, waitForExpression } from "../../cdp.ts";
 import { resetEditorFixture } from "../../editor-helpers.ts";
 import { dispatchMouseClickOnNode, getHighlightedNodeIds, KeyName, dispatchKeyPress } from "../../real-input.ts";
 import { dispatchClickWithMouse } from "../../filtered-route-view-helpers.ts";
-import { getKeyGroups } from "../../../source/views/header-bar/key-list.ts";
+import { getKeyGroups } from "../../../source/views/header-bar/keyList.ts";
 
 async function resetToClosedPopup() {
     await send("Emulation.setDeviceMetricsOverride", { width: 1500, height: 1000, deviceScaleFactor: 1, mobile: false });

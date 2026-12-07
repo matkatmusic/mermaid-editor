@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../../browser-harness.ts";
 import { executeExpression } from "../../cdp.ts";
-import { EDITOR_FIXTURE_NAME } from "../../fixtures.ts";
+import { getEditorFixtureName } from "../../fixtures.ts";
 import { dispatchClickWithMouse } from "../../filtered-route-view-helpers.ts";
 import { IS_PHONE_VISIBLE, READ_DIAGRAM_WIDTH, openFileWithViewChoices, readStyle, resetPageToDefaults, waitForTextInFile } from "./header-tweaks-helpers.ts";
 
@@ -24,9 +24,9 @@ async function assertSecondClickOnPhoneButtonShowsPhoneViewAgain() {
 async function assertHiddenPhoneViewIsSavedInFileAndStaysHiddenAtNextOpen() {
     await resetPageToDefaults();
     await dispatchClickWithMouse("#phoneViewBtn");
-    await waitForTextInFile(EDITOR_FIXTURE_NAME, '"phoneViewShown":false');
+    await waitForTextInFile(getEditorFixtureName(), '"phoneViewShown":false');
     await executeExpression("loadDiagram('accountability.mmd')");
-    await executeExpression(`loadDiagram('${EDITOR_FIXTURE_NAME}')`);
+    await executeExpression(`loadDiagram('${getEditorFixtureName()}')`);
     assert.equal(await executeExpression(IS_PHONE_VISIBLE), false);
 }
 

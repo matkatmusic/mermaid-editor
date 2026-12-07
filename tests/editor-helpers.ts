@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { executeExpression, waitForExpression } from "./cdp.ts";
 import { SERVER_PORT } from "./browser-harness.ts";
-import { EDITOR_FIXTURE_NAME, editorFixtureSource } from "./fixtures.ts";
+import { getEditorFixtureName, loadEditorFixtureSource } from "./fixtures.ts";
 
 export async function openEditorDrawer() {
     // Step: open the drawer if it is closed, so the editor is interactable.
@@ -20,22 +20,22 @@ export async function getNodeIds() {
     return JSON.parse(json) as string[];
 }
 
-// A test writes the file on disk: the old page must not save over it, or ask about its unsaved test text.
+// A test writes the file on disk: the old page must not save over it.
 export async function writeFixtureOnDisk(source: string) {
     await executeExpression("state.watcher?.close(); state.watcher = null");
     await waitForExpression("window.openRequestCount === 0");
-    await fetch(`http://localhost:${SERVER_PORT}/api/diagrams/${EDITOR_FIXTURE_NAME}`, { method: "PUT", body: source });
+    await fetch(`http://localhost:${SERVER_PORT}/api/diagrams/${getEditorFixtureName()}`, { method: "PUT", body: source });
 }
 
 export async function resetEditorFixture() {
     // Scenario: put the editor fixture back to its original bytes and load it fresh in web view.
-    // await fetch(`http://localhost:${SERVER_PORT}/api/diagrams/${EDITOR_FIXTURE_NAME}`, {
+    // await fetch(`http://localhost:${SERVER_PORT}/api/diagrams/${getEditorFixtureName()}`, {
     //     method: "PUT",
-    //     body: editorFixtureSource,
+    //     body: loadEditorFixtureSource(),
     // });
-    await writeFixtureOnDisk(editorFixtureSource);
+    await writeFixtureOnDisk(loadEditorFixtureSource());
     await executeExpression(
-        `loadDiagram(${JSON.stringify(EDITOR_FIXTURE_NAME)})`
+        `loadDiagram(${JSON.stringify(getEditorFixtureName())})`
     );
 }
 
@@ -50,11 +50,11 @@ export async function executeEditorAction(name: string) {
 export async function assertEditorSourceIsSavedAndValid() {
     // Scenario: the in-memory source, the file on disk, and the reloaded textarea all agree, and Mermaid accepts it.
     const source = await executeExpression("codeBox.value");
-    const savedResponse = await fetch(`http://localhost:${SERVER_PORT}/api/diagrams/${EDITOR_FIXTURE_NAME}`);
+    const savedResponse = await fetch(`http://localhost:${SERVER_PORT}/api/diagrams/${getEditorFixtureName()}`);
     const saved = await savedResponse.text();
     assert.equal(saved, source);
     await executeExpression(`mermaid.parse(${JSON.stringify(source)})`);
-    await executeExpression(`loadDiagram(${JSON.stringify(EDITOR_FIXTURE_NAME)})`);
+    await executeExpression(`loadDiagram(${JSON.stringify(getEditorFixtureName())})`);
     const reloaded = await executeExpression("codeBox.value");
     assert.equal(reloaded, source);
 }

@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { once } from "node:events";
 import { createServer } from "node:net";
-import { findFreePort } from "./find-free-port.ts";
+import { findFreePort } from "./findFreePort.ts";
 import { launchServerAndChrome } from "./start-server-and-chrome.ts";
 
 async function assertStartServerAndChromeRefusesBusyServerPort() {

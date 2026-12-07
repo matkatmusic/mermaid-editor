@@ -1,9 +1,11 @@
 import { executeExpression } from "../../cdp.ts";
 import { selectEditorNode, setEditorSource, resetEditorFixture } from "../../editor-helpers.ts";
-import { FILTERED_ROUTE_VIEW_SOURCE, FilteredRouteViewChoice, selectFilteredRouteView } from "../../filtered-route-view-helpers.ts";
+import { getFilteredRouteViewSource,FilteredRouteViewChoice, selectFilteredRouteView } from "../../filtered-route-view-helpers.ts";
 import { setSearchQuery } from "../../search-helpers.ts";
 
-// "hidden" is only in comment lines. "mixed" is in a comment, then in a block. "information" is first in a class line.
+// "hidden" is only in comment lines.
+// "mixed" is in a comment, then in a block.
+// "information" is first in a class line.
 function getPopupSource(): string {
     return [
         'flowchart TD',
@@ -44,15 +46,20 @@ function buildTallCommentSource(): string {
     ].join("\n");
 }
 
-// 60 blocks are taller than the main view. The first and last lines name the last block, which is off screen.
-export const TALL_COMMENT_SOURCE = buildTallCommentSource();
+// 60 blocks are taller than the main view.
+// The first and last lines name the last block, which is off screen.
+export function getTallCommentSource(): string {
+    return buildTallCommentSource();
+}
 
 // The undeclared ids on the arrow line are a parse error.
-export const PARSE_ERROR_SOURCE = [
-    'flowchart TD',
-    '  %% hidden one',
-    '  B_A --> B_B',
-].join("\n");
+export function getParseErrorSource(): string {
+    return [
+        'flowchart TD',
+        '  %% hidden one',
+        '  B_A --> B_B',
+    ].join("\n");
+}
 
 export async function searchForPopup(query: string, source: string = getPopupSource()) {
     await resetEditorFixture();
@@ -65,7 +72,7 @@ export async function searchForPopup(query: string, source: string = getPopupSou
 // The Yes filtered route view hides the block with the text "No block".
 export async function searchInFilteredRouteView(query: string) {
     await resetEditorFixture();
-    await setEditorSource(FILTERED_ROUTE_VIEW_SOURCE);
+    await setEditorSource(getFilteredRouteViewSource());
     await selectFilteredRouteView(FilteredRouteViewChoice.OnePath);
     await setSearchQuery('');
     await setSearchQuery(query);

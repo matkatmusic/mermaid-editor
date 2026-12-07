@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { registerBrowserHooks, SERVER_PORT } from "../../browser-harness.ts";
 import { executeExpression, waitForRender, waitMilliseconds } from "../../cdp.ts";
 import { openEditorDrawer, resetEditorFixture, setEditorSource, writeFixtureOnDisk } from "../../editor-helpers.ts";
-import { EDITOR_FIXTURE_NAME } from "../../fixtures.ts";
+import { getEditorFixtureName } from "../../fixtures.ts";
 
 function getBlocks(): string[] {
     return ["flowchart TD", '  B_ONE["One"]'];
@@ -33,7 +33,7 @@ async function assertClassDefWithTwoNamesAndCommaShowsError() {
 async function assertLoadedFileWithTwoColorNamesKeepsBothAndShowsError() {
     const source = [...getBlocks(), "  B_ONE:::red", "  class B_ONE blue"].join("\n");
     await writeFixtureOnDisk(source);
-    await executeExpression(`loadDiagram(${JSON.stringify(EDITOR_FIXTURE_NAME)})`);
+    await executeExpression(`loadDiagram(${JSON.stringify(getEditorFixtureName())})`);
     assert.match(await executeExpression<string>("codeBox.value"), /B_ONE:::red\n  class B_ONE blue/);
     assert.match(await readErrorText(), /Line 4: block "B_ONE" has two color names: "red" and "blue"\. A block can have only one\./);
 }
@@ -48,7 +48,7 @@ async function assertErrorGoesAwayWhenClassDefLineIsCorrect() {
 async function assertLoadedFileWithTwoNamesInOneClassDefShowsTwoClassDefsAndNoError() {
     const source = [...getBlocks(), "  classDef red,blue fill:#ff0000"].join("\n");
     await writeFixtureOnDisk(source);
-    await executeExpression(`loadDiagram(${JSON.stringify(EDITOR_FIXTURE_NAME)})`);
+    await executeExpression(`loadDiagram(${JSON.stringify(getEditorFixtureName())})`);
     const lines = await executeExpression<string[]>("codeBox.value.split('\\n')");
     assert.deepEqual(lines.slice(0, 4), [...getBlocks(), "  classDef red fill:#ff0000", "  classDef blue fill:#ff0000"]);
     assert.equal(await readErrorText(), "");
@@ -56,7 +56,7 @@ async function assertLoadedFileWithTwoNamesInOneClassDefShowsTwoClassDefsAndNoEr
 
 async function assertSaveOfTypedLineWithTwoNamesKeepsTypedLineAndItsError() {
     await writeFixtureOnDisk([...getBlocks(), "  classDef green fill:#00ff00"].join("\n"));
-    await executeExpression(`loadDiagram(${JSON.stringify(EDITOR_FIXTURE_NAME)})`);
+    await executeExpression(`loadDiagram(${JSON.stringify(getEditorFixtureName())})`);
     await setEditorSource([...getBlocks(), "  classDef red,blue fill:#ff0000"].join("\n"));
     await waitForRender();
     await executeExpression("document.getElementById('classesMenuBtn').click()");
@@ -72,12 +72,12 @@ async function assertSaveOfTypedLineWithTwoNamesKeepsTypedLineAndItsError() {
 async function assertSavedFileHasTwoClassDefsAfterEdit() {
     const source = [...getBlocks(), "  classDef red,blue fill:#ff0000"].join("\n");
     await writeFixtureOnDisk(source);
-    await executeExpression(`loadDiagram(${JSON.stringify(EDITOR_FIXTURE_NAME)})`);
+    await executeExpression(`loadDiagram(${JSON.stringify(getEditorFixtureName())})`);
     await executeExpression("document.getElementById('classesMenuBtn').click()");
     await executeExpression(`(() => { const input = document.querySelector('#classesList .classes-fill'); input.value = '#00ff00'; input.dispatchEvent(new Event('change', { bubbles: true })); })()`);
     await executeExpression("window.editorActionPromise");
     await executeExpression("document.getElementById('classesDialog').close()");
-    const saved = await (await fetch(`http://localhost:${SERVER_PORT}/api/diagrams/${EDITOR_FIXTURE_NAME}`)).text();
+    const saved = await (await fetch(`http://localhost:${SERVER_PORT}/api/diagrams/${getEditorFixtureName()}`)).text();
     assert.ok(!saved.includes("classDef red,blue"), saved);
     assert.ok(saved.includes("classDef blue fill:#ff0000"), saved);
 }

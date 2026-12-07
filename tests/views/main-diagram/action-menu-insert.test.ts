@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../../browser-harness.ts";
 import { executeExpression } from "../../cdp.ts";
 import { dispatchClickOnActionMenuItemByText, readActionMenuItemState, readActionMenuTexts, triggerRightClickOnNodeWithMouse } from "../../action-menu-helpers.ts";
-import { FILTERED_ROUTE_VIEW_SOURCE, FilteredRouteViewChoice, selectFilteredRouteView, loadFilteredRouteViewSource } from "../../filtered-route-view-helpers.ts";
+import { getFilteredRouteViewSource,FilteredRouteViewChoice, selectFilteredRouteView, loadFilteredRouteViewSource } from "../../filtered-route-view-helpers.ts";
 import { ACTION_MENU_SOURCE, readSelectedIds, loadSourceIntoEditor } from "./action-menu-source-helpers.ts";
 
 async function assertInsertBlockAfterItemAddsBlockAfterSelectedBlock() {
@@ -39,7 +39,7 @@ async function assertAddLeadingBlockItemAddsOneBlockWithArrowAndSelectsIt() {
 }
 
 async function assertAddLeadingBlockItemIsGreyWithReasonInOnePathView() {
-    await loadSourceIntoEditor(FILTERED_ROUTE_VIEW_SOURCE);
+    await loadSourceIntoEditor(getFilteredRouteViewSource());
     await selectFilteredRouteView(FilteredRouteViewChoice.OnePath);
     await triggerRightClickOnNodeWithMouse("B_END");
     assert.deepEqual(await readActionMenuItemState("add-leading-static"), { isDisabled: true, title: "Show the full diagram to make this change." });
@@ -56,7 +56,7 @@ async function assertInsertDecisionBeforeItemAddsDecisionWithTwoChoicesBeforeSel
 }
 
 async function assertRightClickOnBlockInDownstreamViewSelectsItAndDoesNotFilter() {
-    await loadFilteredRouteViewSource(FILTERED_ROUTE_VIEW_SOURCE);
+    await loadFilteredRouteViewSource(getFilteredRouteViewSource());
     await selectFilteredRouteView(FilteredRouteViewChoice.Downstream);
     await triggerRightClickOnNodeWithMouse("B_YES");
     assert.deepEqual(await readSelectedIds(), ["B_YES"]);
@@ -64,7 +64,7 @@ async function assertRightClickOnBlockInDownstreamViewSelectsItAndDoesNotFilter(
 }
 
 async function assertMenuOpensInFilteredRouteViewAndListsBlockItems() {
-    await loadFilteredRouteViewSource(FILTERED_ROUTE_VIEW_SOURCE);
+    await loadFilteredRouteViewSource(getFilteredRouteViewSource());
     await selectFilteredRouteView(FilteredRouteViewChoice.OnePath);
     await triggerRightClickOnNodeWithMouse("B_START");
     const texts = await readActionMenuTexts();

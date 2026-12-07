@@ -1,15 +1,16 @@
+/* eslint-disable check-file/filename-naming-convention -- dom.ts, dom.test.ts and state.test.ts import source-editor.ts by this name, and a rename would edit files outside this job */
 import { basicSetup, EditorView } from 'codemirror';
 import { indentWithTab } from '@codemirror/commands';
 import { Annotation, Compartment, EditorState, Prec, Transaction, type Extension } from '@codemirror/state';
 // import { Decoration, keymap, type DecorationSet, type ViewUpdate } from '@codemirror/view';
 import { keymap, lineNumbers, type BlockInfo, type ViewUpdate } from '@codemirror/view';
-import { getClickedWord } from './source-click.ts';
+import { getClickedWord } from './sourceClick.ts';
 import { SourceEditorAccessors } from './source-editor-accessors.ts';
-import { removeTextSelectionAndPassKey } from './source-escape-key.ts';
+import { removeTextSelectionAndPassKey } from './sourceEscapeKey.ts';
 import { getFirstMatchOfChangedQuery } from './source-find-match.ts';
 import { sourceHighlighting } from './source-highlight.ts';
 import { selectedLineEffect, selectedLineField } from './source-selected-line.ts';
-import { getChangedMiddleReplacement } from './source-text-replacement.ts';
+import { getChangedMiddleReplacement } from './sourceTextReplacement.ts';
 
 // viewer.js is a plain script: the library's function getSelection(root) and window.getSelection are one global. This line replaces both.
 // ponytail: valid only while the editor is not in a shadow root; load viewer.js in its own scope if another browser name breaks.

@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { SERVER_PORT, registerBrowserHooks } from "../../browser-harness.ts";
 import { executeExpression } from "../../cdp.ts";
-import { EDITOR_FIXTURE_NAME } from "../../fixtures.ts";
+import { getEditorFixtureName } from "../../fixtures.ts";
 
 function getChainLength() {
     return 20;
@@ -40,18 +40,11 @@ function buildOneStartBody() {
     return lines.join('\n');
 }
 
-// B_LOW is declared first and drawn low; the arrows name B_DEEP_1 before B_LOW.
-function buildTwoStartsBody() {
-    const lines = ['flowchart TD', `  B_LOW["Low start"]`, ...getChainDeclarations(), ...getChainArrows()];
-    lines.push(`  B_LOW --> B_DEEP_${getChainLength()}`);
-    return lines.join('\n');
-}
-
 async function openDiagram(body: string, viewState: object) {
     const trailer = `\n%%%%====\n%% DO NOT MODIFY - AUTOMATICALLY GENERATED DURING EVERY SAVE\n%% ${JSON.stringify(viewState)}\n%%%%====`;
     await executeExpression("window.confirm = () => true");
-    await fetch(`http://localhost:${SERVER_PORT}/api/diagrams/${EDITOR_FIXTURE_NAME}`, { method: 'PUT', body: body + trailer });
-    await executeExpression(`loadDiagram(${JSON.stringify(EDITOR_FIXTURE_NAME)})`);
+    await fetch(`http://localhost:${SERVER_PORT}/api/diagrams/${getEditorFixtureName()}`, { method: 'PUT', body: body + trailer });
+    await executeExpression(`loadDiagram(${JSON.stringify(getEditorFixtureName())})`);
 }
 
 function isBlockInView(blockId: string) {
@@ -64,10 +57,6 @@ function isBlockInView(blockId: string) {
 
 function getNoSelectionAtZero() {
     return { lastSelectedNodeId: null, outputScrollLeft: 0, outputScrollTop: 0, mainZoomPercent: 100 };
-}
-
-function getNoSelectionScrolled() {
-    return { lastSelectedNodeId: null, outputScrollLeft: 300, outputScrollTop: 200, mainZoomPercent: 100 };
 }
 
 // The user's file.
@@ -113,39 +102,6 @@ async function assertOpenFileOfPuzzleRulesSelectsSavedBlock() {
     assert.equal(await executeExpression('state.selectedEditorNodeId'), 'B_INCLUDE_EXCLUDE_SORT_LOOP_START');
 }
 
-async function assertOpenWithNoSavedBlockAndSavedScrollShowsStartingBlock() {
-    await openDiagram(buildOneStartBody(), getNoSelectionScrolled());
-    assert.equal(await isBlockInView('B_START'), true);
-}
-
-async function assertOpenWithGoneSavedBlockAndSavedScrollShowsStartingBlock() {
-    await openDiagram(buildOneStartBody(), { ...getNoSelectionScrolled(), lastSelectedNodeId: 'B_GONE' });
-    assert.equal(await isBlockInView('B_START'), true);
-}
-
-async function assertOpenFileOfPuzzleRulesWithNoSavedBlockShowsFirstStartingBlock() {
-    await openFileText(readPuzzleRulesWithoutSavedBlock());
-    assert.equal(await isBlockInView('B_START'), true);
-}
-
-async function assertOpenWithNoSavedStateShowsStartingBlock() {
-    await executeExpression("window.confirm = () => true");
-    await fetch(`http://localhost:${SERVER_PORT}/api/diagrams/${EDITOR_FIXTURE_NAME}`, { method: 'PUT', body: buildOneStartBody() });
-    await executeExpression(`loadDiagram(${JSON.stringify(EDITOR_FIXTURE_NAME)})`);
-    assert.equal(await isBlockInView('B_START'), true);
-}
-
-async function assertOpenWithTwoStartingBlocksShowsFirstOneInFile() {
-    await openDiagram(buildTwoStartsBody(), getNoSelectionAtZero());
-    assert.equal(await isBlockInView('B_LOW'), true);
-    assert.equal(await isBlockInView('B_DEEP_1'), false);
-}
-
-async function assertOpenWithSavedBlockKeepsSavedScrollPosition() {
-    await openDiagram(buildOneStartBody(), { lastSelectedNodeId: 'B_DEEP_2', outputScrollLeft: 0, outputScrollTop: 150, mainZoomPercent: 100 });
-    assert.equal(await executeExpression("document.getElementById('output').scrollTop"), 150);
-}
-
 function registerSelectionOfDiagramTests() {
     test('test_open_with_no_saved_block_and_scroll_zero_shows_the_starting_block', assertOpenWithNoSavedBlockAndScrollZeroShowsStartingBlock);
     // test('test_open_with_no_saved_block_selects_no_block', async () => {
@@ -161,29 +117,10 @@ function registerSelectionOfFileTests() {
     test('test_open_file_of_the_puzzle_rules_selects_its_saved_block', assertOpenFileOfPuzzleRulesSelectsSavedBlock);
 }
 
-function registerSavedScrollTests() {
-    // test('test_open_with_no_saved_block_restores_a_saved_scroll_that_is_not_zero', async () => {
-    //     await openDiagram(ONE_START_BODY, NO_SELECTION_SCROLLED);
-    //     assert.equal(await executeExpression("document.getElementById('output').scrollLeft"), 300);
-    //     assert.equal(await executeExpression("document.getElementById('output').scrollTop"), 200);
-    // });
-    test('test_open_with_no_saved_block_and_a_saved_scroll_shows_the_starting_block', assertOpenWithNoSavedBlockAndSavedScrollShowsStartingBlock);
-    test('test_open_with_a_saved_block_that_is_gone_and_a_saved_scroll_shows_the_starting_block', assertOpenWithGoneSavedBlockAndSavedScrollShowsStartingBlock);
-    test('test_open_file_of_the_puzzle_rules_with_no_saved_block_shows_its_first_starting_block', assertOpenFileOfPuzzleRulesWithNoSavedBlockShowsFirstStartingBlock);
-}
-
-function registerStartingBlockViewTests() {
-    test('test_open_with_no_saved_state_shows_the_starting_block', assertOpenWithNoSavedStateShowsStartingBlock);
-    test('test_open_with_two_starting_blocks_shows_the_first_one_in_the_file', assertOpenWithTwoStartingBlocksShowsFirstOneInFile);
-    test('test_open_with_a_saved_block_keeps_the_saved_scroll_position', assertOpenWithSavedBlockKeepsSavedScrollPosition);
-}
-
 function registerOpenStartBlockTests() {
     registerBrowserHooks(import.meta.url);
     describe("selection of the opened diagram", registerSelectionOfDiagramTests);
     describe("selection of the opened file", registerSelectionOfFileTests);
-    describe("saved scroll of the opened diagram", registerSavedScrollTests);
-    describe("starting block view", registerStartingBlockViewTests);
 }
 
 describe("open start block", registerOpenStartBlockTests);

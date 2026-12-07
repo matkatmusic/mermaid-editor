@@ -1,8 +1,8 @@
 import { SERVER_PORT } from "../../browser-harness.ts";
 import { executeExpression } from "../../cdp.ts";
-import { EDITOR_FIXTURE_NAME } from "../../fixtures.ts";
-import { computeContrastRatio } from "../../../source/model/node-level.ts";
-import type { Rgb } from "../../../source/model/node-level.ts";
+import { getEditorFixtureName } from "../../fixtures.ts";
+import { computeContrastRatio } from "../../../source/model/nodeLevel.ts";
+import type { Rgb } from "../../../source/model/nodeLevel.ts";
 
 export function getLevels() {
     return [1, 2, 3, 4, 5];
@@ -57,8 +57,8 @@ export function buildLevelsDiagramText() {
 
 export async function openLevels() {
     await executeExpression("window.confirm = () => true");
-    await fetch(`http://localhost:${SERVER_PORT}/api/diagrams/${EDITOR_FIXTURE_NAME}`, { method: 'PUT', body: buildLevelsDiagramText() });
-    await executeExpression(`loadDiagram(${JSON.stringify(EDITOR_FIXTURE_NAME)})`);
+    await fetch(`http://localhost:${SERVER_PORT}/api/diagrams/${getEditorFixtureName()}`, { method: 'PUT', body: buildLevelsDiagramText() });
+    await executeExpression(`loadDiagram(${JSON.stringify(getEditorFixtureName())})`);
 }
 
 interface BlockLook {

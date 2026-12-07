@@ -35,8 +35,10 @@ function readSharedDiagramsDirOrThrow(fileName: string): string {
     return sharedDiagramsDir;
 }
 
-// A closed page does not stop a server handler: a late diagram read writes the last-opened file of the next test.
-const COUNT_PAGE_REQUESTS_SCRIPT = `
+// A closed page does not stop a server handler.
+// A late diagram read then writes the last-opened file of the next test.
+function getCountPageRequestsScript(): string {
+    return `
     const pageFetch = window.fetch.bind(window);
     window.openRequestCount = 0;
     window.fetch = (...fetchArguments) => {
@@ -44,6 +46,7 @@ const COUNT_PAGE_REQUESTS_SCRIPT = `
         return pageFetch(...fetchArguments).finally(() => window.openRequestCount--);
     };
 `;
+}
 
 export async function stopPageRequests() {
     await executeExpression("window.fetch = () => new Promise(() => {}); true");
@@ -54,7 +57,7 @@ async function openCdpPageAtServer(serverPort: number, cdpPort: number) {
     await openCdp(cdpPort);
     await send("Page.enable");
     await send("Runtime.enable");
-    await send("Page.addScriptToEvaluateOnNewDocument", { source: COUNT_PAGE_REQUESTS_SCRIPT });
+    await send("Page.addScriptToEvaluateOnNewDocument", { source: getCountPageRequestsScript() });
     // Tall viewport so the phone frame's bottom buttons aren't below the fold for elementFromPoint checks.
     await send("Emulation.setDeviceMetricsOverride", { width: 1500, height: 1000, deviceScaleFactor: 1, mobile: false });
     await send("Page.navigate", { url: `http://localhost:${serverPort}` });

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../../browser-harness.ts";
 import { executeExpression, waitForExpression } from "../../cdp.ts";
 import { dispatchNodeClick } from "../../editor-helpers.ts";
-import { EDITOR_FIXTURE_NAME } from "../../fixtures.ts";
+import { getEditorFixtureName } from "../../fixtures.ts";
 import { dispatchClickWithMouse } from "../../filtered-route-view-helpers.ts";
 import { READ_DRAWER_SIZES, READ_INSPECTOR_SIZES, READ_LINE_NUMBER_OFFSET, setFontSizeSelectValue, readList, resetPageToDefaults, waitForTextInFile } from "./header-tweaks-helpers.ts";
 
@@ -37,9 +37,9 @@ async function assertDrawerFontSizePickerChangesTextAndLineNumbers() {
 async function assertDrawerFontSizeIsSavedInFile() {
     await resetPageToDefaults();
     await setFontSizeSelectValue("drawerFontSizeSelect", 16);
-    await waitForTextInFile(EDITOR_FIXTURE_NAME, '"drawerFontSizePx":16');
+    await waitForTextInFile(getEditorFixtureName(),'"drawerFontSizePx":16');
     await executeExpression("loadDiagram('accountability.mmd')");
-    await executeExpression(`loadDiagram('${EDITOR_FIXTURE_NAME}')`);
+    await executeExpression(`loadDiagram('${getEditorFixtureName()}')`);
     assert.deepEqual(await readList(READ_DRAWER_SIZES), ["16px"]);
     assert.equal(await executeExpression("document.getElementById('drawerFontSizeSelect').value"), "16");
 }

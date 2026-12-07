@@ -2,11 +2,22 @@ import assert from "node:assert/strict";
 import { executeExpression } from "../cdp.ts";
 import { resetEditorFixture, setEditorSource } from "../editor-helpers.ts";
 // In the .mmd file, #96; is a backtick and <br/> is a line break.
-export const FENCE = "#96;#96;#96;";
-export const LONG_INTRO = "An introduction line that is longer than every code line";
-export const CODE_LABEL = [LONG_INTRO, FENCE, "if (a) {", "  go();", "}", FENCE, "Outro"].join("<br/>");
-export const TOLERANCE_PX = 1.5;
-export const CODE_PADDING_PX = 4;
+export function getFence(): string {
+    return "#96;#96;#96;";
+}
+export function getLongIntro(): string {
+    return "An introduction line that is longer than every code line";
+}
+export function getCodeLabel(): string {
+    const fence = getFence();
+    return [getLongIntro(), fence, "if (a) {", "  go();", "}", fence, "Outro"].join("<br/>");
+}
+export function getTolerancePx(): number {
+    return 1.5;
+}
+export function getCodePaddingPx(): number {
+    return 4;
+}
 export async function loadSource(source: string) {
     await resetEditorFixture();
     await setEditorSource(source);
@@ -88,10 +99,11 @@ export async function measureMainNode(id: string, shapeTag: string): Promise<Mai
 }
 export function assertTextInsideBox(measured: MainMeasure) {
     assert.ok(measured.textRects.length > 0, JSON.stringify(measured));
+    const tolerancePx = getTolerancePx();
     for (const rect of measured.textRects) {
-        assert.ok(rect.left >= measured.box.left - TOLERANCE_PX, `text left ${rect.left}, box left ${measured.box.left}`);
-        assert.ok(rect.right <= measured.box.right + TOLERANCE_PX, `text right ${rect.right}, box right ${measured.box.right}`);
-        assert.ok(rect.top >= measured.box.top - TOLERANCE_PX, `text top ${rect.top}, box top ${measured.box.top}`);
-        assert.ok(rect.bottom <= measured.box.bottom + TOLERANCE_PX, `text bottom ${rect.bottom}, box bottom ${measured.box.bottom}`);
+        assert.ok(rect.left >= measured.box.left - tolerancePx, `text left ${rect.left}, box left ${measured.box.left}`);
+        assert.ok(rect.right <= measured.box.right + tolerancePx, `text right ${rect.right}, box right ${measured.box.right}`);
+        assert.ok(rect.top >= measured.box.top - tolerancePx, `text top ${rect.top}, box top ${measured.box.top}`);
+        assert.ok(rect.bottom <= measured.box.bottom + tolerancePx, `text bottom ${rect.bottom}, box bottom ${measured.box.bottom}`);
     }
 }

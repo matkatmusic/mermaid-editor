@@ -1,7 +1,7 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../../browser-harness.ts";
-import { computeContrastRatio } from "../../../source/model/node-level.ts";
+import { computeContrastRatio } from "../../../source/model/nodeLevel.ts";
 import { executeExpression } from "../../cdp.ts";
 import { dispatchNodeClick } from "../../editor-helpers.ts";
 import { getLevels, getShapeTargets, measureBrightness, openLevels, parseRgb, readLook } from "./level-marks-helpers.ts";

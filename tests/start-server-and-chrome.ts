@@ -3,7 +3,7 @@ import { cpSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { waitForPort } from "./cdp.ts";
-import { isPortFree } from "./find-free-port.ts";
+import { isPortFree } from "./findFreePort.ts";
 import { stopProcessWhenParentExits } from "./kill-when-parent-exits.ts";
 
 export interface BrowserSession {

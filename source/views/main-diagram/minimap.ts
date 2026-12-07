@@ -1,28 +1,5 @@
-import { diagramBox, outputBox } from '../../app/dom.ts';
-
-function getMinimapSettings() {
-    return {
-        gapRightPx: 16,
-        gapBottomPx: 12,
-        maxMapWidthPx: 320,
-        maxMapHeightPx: 224,
-        svgNamespace: 'http://www.w3.org/2000/svg' as const,
-    };
-}
-
-function getMinimapElements() {
-    return {
-        minimap: document.getElementById('minimap')!,
-        drawing: document.getElementById('minimapDrawing') as unknown as SVGSVGElement,
-        shapes: document.getElementById('minimapShapes')!,
-        view: document.getElementById('minimapView')!,
-        button: document.getElementById('minimapBtn')!,
-    };
-}
-
-function getDiagramSvg() {
-    return diagramBox.querySelector('svg') as SVGSVGElement | null;
-}
+import { outputBox } from '../../app/dom.ts';
+import { getDiagramSvg, getMinimapElements, getMinimapSettings } from './minimapElements.ts';
 
 function moveMinimapToCorner(minimap: HTMLElement) {
     const settings = getMinimapSettings();

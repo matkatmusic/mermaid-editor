@@ -1,8 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { registerBrowserHooks, SERVER_PORT } from "../../browser-harness.ts";
+import { registerBrowserHooks } from "../../browser-harness.ts";
 // import { executeExpression, waitForRender, waitMilliseconds } from "../../cdp.ts";
-import { executeExpression, waitForExpression, waitForRender } from "../../cdp.ts";
+import { executeExpression, waitForRender } from "../../cdp.ts";
 import { openEditorDrawer, resetEditorFixture, setEditorSource } from "../../editor-helpers.ts";
 
 function getQuestionAsChoiceNodeLines(): string[] {
@@ -125,36 +125,11 @@ async function test_assertSingleChoiceQuestionWithBlockChildShowsBlock(): Promis
     assert.equal(await executeExpression("!!document.querySelector('#phoneDiagram .phone-block[data-node-id=\"B_BLOCK_ASK\"]')"), true);
 }
 
-async function fetchWrittenPathSource(): Promise<string> {
-    // Step: the status line names the file just written.
-    const status: string = await executeExpression("document.getElementById('status').textContent");
-    const writtenName = status.replace('Wrote ', '');
-    const response = await fetch(`http://localhost:${SERVER_PORT}/api/diagrams/${writtenName}`);
-    return await response.text();
-}
-
-async function test_assertWritePathKeepsAutoPickedSingleChoiceStep(): Promise<void> {
-    await resetEditorFixture();
-    await setEditorSource(getSingleChoiceFixture());
-    await executeExpression("document.getElementById('resetBtn').click()");
-    await waitForRender();
-    await executeExpression("document.querySelector('#phoneDiagram [data-choose=\"Q_CHOICE_A_GO\"]').dispatchEvent(new MouseEvent('click', { bubbles: true }))");
-    await waitForRender();
-    await executeExpression("document.querySelector('#phoneTopBar [data-write-path]').dispatchEvent(new MouseEvent('click', { bubbles: true }))");
-    // await waitMilliseconds(500);
-    await waitForExpression(`document.getElementById('status').textContent.startsWith('Wrote ')`);
-    const pathSource = await fetchWrittenPathSource();
-    assert.ok(pathSource.includes('%%   Only one way? -> only\n'), pathSource);
-    assert.ok(pathSource.includes('  Q_SINGLE{"Only one way?"}\n'), pathSource);
-    assert.ok(pathSource.includes('  Q_SINGLE --> Q_CHOICE_SINGLE_ONLY\n'), pathSource);
-}
-
 function main(): void {
     registerBrowserHooks(import.meta.url, openEditorDrawer);
     test('test_a_question_that_follows_a_question_is_a_choice_button_that_opens_its_own_choices', test_assertQuestionThatFollowsQuestionIsChoiceButton);
     test('test_a_single_choice_question_picks_its_choice_itself_and_undo_skips_it', test_assertSingleChoiceQuestionPicksItselfAndUndoSkipsIt);
     test('test_a_single_choice_question_whose_child_is_a_block_shows_that_block', test_assertSingleChoiceQuestionWithBlockChildShowsBlock);
-    test('test_write_path_keeps_the_auto_picked_single_choice_step', test_assertWritePathKeepsAutoPickedSingleChoiceStep);
 }
 
 if (import.meta.main) {

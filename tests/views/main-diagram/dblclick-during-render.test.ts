@@ -4,7 +4,7 @@ import { registerBrowserHooks } from "../../browser-harness.ts";
 // import { executeExpression, send, waitMilliseconds } from "../../cdp.ts";
 import { executeAndWaitForRender, executeExpression, send, waitMilliseconds } from "../../cdp.ts";
 import { openEditorDrawer, resetEditorFixture, setEditorSource } from "../../editor-helpers.ts";
-import { SEARCH_FIXTURE } from "../../fixtures.ts";
+import { getSearchFixtureSource } from "../../fixtures.ts";
 
 interface MousePoint { x: number; y: number }
 interface NodeTextSelection { activeId: string; value: string; start: number | null; end: number | null }
@@ -76,7 +76,7 @@ function assertNodeTextFullySelected(selection: NodeTextSelection) {
 async function executeDoubleClickDuringRenderTest() {
     // Scenario: the first click re-renders the diagram; a render that ends during the second press blocks dblclick.
     await resetEditorFixture();
-    await setEditorSource(SEARCH_FIXTURE);
+    await setEditorSource(getSearchFixtureSource());
     // await waitMilliseconds(500);
     // Step: make every Mermaid render 150 ms slower, so the first click's render ends about 200 ms later.
     await setSlowMermaidRender();

@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { SERVER_PORT, registerBrowserHooks } from "../../browser-harness.ts";
 import { executeExpression, waitForExpression } from "../../cdp.ts";
 import { openEditorDrawer, resetEditorFixture } from "../../editor-helpers.ts";
-import { EDITOR_FIXTURE_NAME } from "../../fixtures.ts";
+import { getEditorFixtureName } from "../../fixtures.ts";
 
 function getPhoneRules(): string {
     return readFileSync(join(import.meta.dirname, "..", "..", "puzzle-solver-rules-phone.fixture.mmd"), "utf8");
@@ -45,8 +45,8 @@ async function test_assertLoadWithNoSavedBlockShowsFirstStartingBlock(): Promise
 async function test_assertLoadOfNamedDiagramShowsFirstStartingBlock(): Promise<void> {
     // Scenario: the same diagram opens by name from the server; the phone starts at the first start block.
     await resetEditorFixture();
-    await fetch(`http://localhost:${SERVER_PORT}/api/diagrams/${EDITOR_FIXTURE_NAME}`, { method: "PUT", body: getTwoStartNodes() });
-    await executeExpression(`loadDiagram(${JSON.stringify(EDITOR_FIXTURE_NAME)})`);
+    await fetch(`http://localhost:${SERVER_PORT}/api/diagrams/${getEditorFixtureName()}`, { method: "PUT", body: getTwoStartNodes() });
+    await executeExpression(`loadDiagram(${JSON.stringify(getEditorFixtureName())})`);
     await waitForFirstPhoneNode("B_FIRST");
     assert.equal(await isStartPromptShown(), false);
 }

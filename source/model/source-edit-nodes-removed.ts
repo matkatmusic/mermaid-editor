@@ -1,7 +1,7 @@
-import { parseEditorGraph } from './editor-graph-parse.ts';
+import { parseEditorGraph } from './editorGraphParse.ts';
 import type { EditorGraph } from './editor-types.ts';
-import { buildBlockRemovedSource } from './source-edit-remove-block.ts';
-import { buildQuestionRemovedSource } from './source-edit-remove-question.ts';
+import { buildBlockRemovedSource } from './sourceEditRemoveBlock.ts';
+import { buildQuestionRemovedSource } from './sourceEditRemoveQuestion.ts';
 
 function getChoiceIds(graph: EditorGraph, id: string): string[] {
     const choiceIds: string[] = [];

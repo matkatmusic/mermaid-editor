@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import ts from "typescript";
-import { addIfStatementToOutcome } from "../../scripts/create-mermaid/walk-if.ts";
+import { addIfStatementToOutcome } from "../../scripts/create-mermaid/walkIf.ts";
 import { createWalkContext, createWalkOutcome, parseStatements } from "./create-mermaid-test-helpers.ts";
 
 function createOutcomeOfWalkingIfWithoutElse() {

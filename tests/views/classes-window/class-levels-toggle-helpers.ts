@@ -1,6 +1,6 @@
 import { SERVER_PORT } from "../../browser-harness.ts";
 import { executeExpression, waitForExpression } from "../../cdp.ts";
-import { EDITOR_FIXTURE_NAME } from "../../fixtures.ts";
+import { getEditorFixtureName } from "../../fixtures.ts";
 import { dispatchNodeClick } from "../../editor-helpers.ts";
 
 export const LEVEL_LINE = '  %% ==props==: {"blockId":"B_PINK_THREE","level":3}';
@@ -28,8 +28,8 @@ function buildBody(pinkLine: string) {
 export async function openDiagram(pinkLine: string) {
     await executeExpression("window.confirm = () => true");
     await executeExpression("window.pageErrorTexts = []; window.addEventListener('error', (event) => window.pageErrorTexts.push(event.message)); window.addEventListener('unhandledrejection', (event) => window.pageErrorTexts.push(String(event.reason)))");
-    await fetch(`http://localhost:${SERVER_PORT}/api/diagrams/${EDITOR_FIXTURE_NAME}`, { method: 'PUT', body: buildBody(pinkLine) });
-    await executeExpression(`loadDiagram(${JSON.stringify(EDITOR_FIXTURE_NAME)})`);
+    await fetch(`http://localhost:${SERVER_PORT}/api/diagrams/${getEditorFixtureName()}`, { method: 'PUT', body: buildBody(pinkLine) });
+    await executeExpression(`loadDiagram(${JSON.stringify(getEditorFixtureName())})`);
     // The load selects the first starting block, and a selected block has a thick border.
     await executeExpression('selectEditorNode(null)');
 }
@@ -57,7 +57,7 @@ export function readPinkLine() {
 
 export async function readSavedLines() {
     await waitForExpression('pendingSaveCount === 0');
-    const reply = await fetch(`http://localhost:${SERVER_PORT}/api/diagrams/${EDITOR_FIXTURE_NAME}`);
+    const reply = await fetch(`http://localhost:${SERVER_PORT}/api/diagrams/${getEditorFixtureName()}`);
     return (await reply.text()).split('\n');
 }
 

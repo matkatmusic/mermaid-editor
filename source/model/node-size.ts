@@ -1,26 +1,40 @@
 import { getNodeAlign } from './node-align.ts';
-import { CODE_BLOCK_STYLE } from './label-code.ts';
-import { buildSourceWithNodeProps, parsePropsLine } from './node-props.ts';
+import { getCodeBlockStyle } from './labelCode.ts';
+import { parsePropsLine } from './nodeProps.ts';
 import type { Alignment, Justification, NodeAlign } from './node-align.ts';
-import type { NodeProps } from './node-props.ts';
+import type { NodeProps } from './nodeProps.ts';
 
-// Mermaid (neo look) draws a rectangle 16 px wider and 12 px higher per side, a hexagon 16 and 35.  Each label gets a negative margin that takes it all back except the text padding.  Hexagon label margin: 11 px per side keeps a one-line label at 2 px or more.
+// Mermaid (neo look) draws a rectangle 16 px wider and 12 px higher per side.
+// It draws a hexagon 16 px wider and 35 px higher per side.
+// Each label gets a negative margin that takes it all back except the text padding.
+// Hexagon label margin: 11 px per side keeps a one-line label at 2 px or more.
 function getBlockPaddings() {
     return { textPadding: 4, mermaidPaddingX: 16, mermaidRectPaddingY: 12, mermaidHexagonPaddingY: 35, hexagonLabelMarginY: 11 };
 }
-export const LABEL_MARGIN_X = getBlockPaddings().mermaidPaddingX - getBlockPaddings().textPadding;
+export function getLabelMarginX() {
+    return getBlockPaddings().mermaidPaddingX - getBlockPaddings().textPadding;
+}
 function getRectLabelMargin() {
-    return `-${getBlockPaddings().mermaidRectPaddingY - getBlockPaddings().textPadding}px -${LABEL_MARGIN_X}px`;
+    return `-${getBlockPaddings().mermaidRectPaddingY - getBlockPaddings().textPadding}px -${getLabelMarginX()}px`;
 }
 function getHexagonLabelMargin() {
-    return `-${getBlockPaddings().hexagonLabelMarginY}px -${LABEL_MARGIN_X}px`;
+    return `-${getBlockPaddings().hexagonLabelMarginY}px -${getLabelMarginX()}px`;
 }
 // The outer box of a block is its text box plus this much; both test files pin both numbers.
-export const NODE_PADDING_WIDTH = 2 * getBlockPaddings().textPadding;
-export const NODE_PADDING_HEIGHT = 2 * getBlockPaddings().textPadding;
-// A hexagon is drawn this much higher than its text box; its points add this fraction of the outer height to the width.
-export const HEXAGON_PADDING_HEIGHT = 2 * (getBlockPaddings().mermaidHexagonPaddingY - getBlockPaddings().hexagonLabelMarginY);
-export const HEXAGON_POINTS_WIDTH_RATIO = 4 / 7;
+export function getNodePaddingWidth() {
+    return 2 * getBlockPaddings().textPadding;
+}
+export function getNodePaddingHeight() {
+    return 2 * getBlockPaddings().textPadding;
+}
+// A hexagon is drawn this much higher than its text box.
+// Its points add this fraction of the outer height to the width.
+export function getHexagonPaddingHeight() {
+    return 2 * (getBlockPaddings().mermaidHexagonPaddingY - getBlockPaddings().hexagonLabelMarginY);
+}
+export function getHexagonPointsWidthRatio() {
+    return 4 / 7;
+}
 
 export interface NodeSize { id: string; width: number; height: number }
 
@@ -31,9 +45,6 @@ function getFlexAlignItems(): Record<Alignment, string> {
     return { top: 'flex-start', center: 'center', bottom: 'flex-end' };
 }
 
-function getSizeLinePattern() {
-    return /^%% ==size==: ([A-Za-z0-9_]+) (\d+) (\d+)$/;
-}
 function getDeclarationPattern() {
     return /^(\s*)([A-Za-z0-9_]+)(\[|\{\{)"(.*)"(\]|\}\})\s*$/;
 }
@@ -41,7 +52,8 @@ function getDiamondDeclarationPattern() {
     return /^(\s*[A-Za-z0-9_]+)\{"(.*)"\}\s*$/;
 }
 
-// Mermaid cuts the spaces at both ends of a label. A diamond has no size wrapper, so a div keeps them.
+// Mermaid cuts the spaces at both ends of a label.
+// A diamond has no size wrapper, so a div keeps them.
 function buildDiamondLineKeepingSpaces(line: string) {
     const diamond = line.match(getDiamondDeclarationPattern());
     if (!diamond)
@@ -51,36 +63,6 @@ function buildDiamondLineKeepingSpaces(line: string) {
     if (labelHasNoEdgeSpaces)
         return line;
     return `${declarationStart}{"<div>${label}</div>"}`;
-}
-
-export function parseSizeLine(line: string): NodeSize | null {
-    const match = line.trim().match(getSizeLinePattern());
-    if (!match)
-        return null;
-    return { id: match[1], width: Number(match[2]), height: Number(match[3]) };
-}
-
-// export function buildSizeLine(id: string, width: number, height: number) {
-//     return `${SIZE_PREFIX} ${id} ${width} ${height}`;
-// }
-
-export function buildSourceWithoutNodeSize(source: string, id: string) {
-    // const keptLines: string[] = [];
-    // for (const line of source.split('\n')) {
-    //     const size = parseSizeLine(line);
-    //     const isOldLineOfNode = size?.id === id;
-    //     if (!isOldLineOfNode)
-    //         keptLines.push(line);
-    // }
-    // return keptLines.join('\n');
-    return buildSourceWithNodeProps(source, id, { width: undefined, height: undefined });
-}
-
-// The one function that sets a node's size; the drag resize of tasks 89 and 90 calls it too.
-export function buildSourceWithNodeSize(source: string, id: string, width: number, height: number) {
-    // const body = buildSourceWithoutNodeSize(source, id).replace(/\s+$/, '');
-    // return `${body}\n${buildSizeLine(id, width, height)}`;
-    return buildSourceWithNodeProps(source, id, { width, height });
 }
 
 interface NodeLayoutProps {
@@ -114,7 +96,7 @@ function collectNodeLayoutProps(lines: string[]): NodeLayoutProps {
 
 function getLabelJustification(label: string, storedJustification: Justification | undefined): Justification {
     // This label comes after buildSourceWithCodeTags, so a code fence is a code tag here.
-    const hasCodeBlock = label.includes(CODE_BLOCK_STYLE);
+    const hasCodeBlock = label.includes(getCodeBlockStyle());
     const defaultJustification = hasCodeBlock ? 'left' : 'center';
     return storedJustification ?? defaultJustification;
 }
@@ -134,10 +116,10 @@ function buildUnsizedLabelLine(declaration: RegExpMatchArray, labelMargin: strin
 
 function getWrapperSize(size: NodeSize, isHexagon: boolean) {
     if (isHexagon) {
-        const width = Number((size.width - NODE_PADDING_WIDTH - HEXAGON_POINTS_WIDTH_RATIO * size.height).toFixed(2));
-        return { width, height: size.height - HEXAGON_PADDING_HEIGHT };
+        const width = Number((size.width - getNodePaddingWidth() - getHexagonPointsWidthRatio() * size.height).toFixed(2));
+        return { width, height: size.height - getHexagonPaddingHeight() };
     }
-    return { width: size.width - NODE_PADDING_WIDTH, height: size.height - NODE_PADDING_HEIGHT };
+    return { width: size.width - getNodePaddingWidth(), height: size.height - getNodePaddingHeight() };
 }
 
 function buildSizedLabelLine(declaration: RegExpMatchArray, size: NodeSize, align: NodeAlign | undefined, labelMargin: string, justification: Justification) {
@@ -165,7 +147,9 @@ function buildWrappedLine(line: string, layoutProps: NodeLayoutProps) {
     return buildSizedLabelLine(declaration, size, layoutProps.aligns.get(id), labelMargin, justification);
 }
 
-// Only the render path uses this text. Each size wrapper has a width of at least 25 "0" characters and a height of at least 2 text rows.
+// Only the render path uses this text.
+// Each size wrapper has a width of at least 25 "0" characters.
+// It also has a height of at least 2 text rows.
 export function buildSourceWithSizeWrappers(source: string) {
     const lines = source.split('\n');
     // if (sizes.size === 0 && aligns.size === 0)

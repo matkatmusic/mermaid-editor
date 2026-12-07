@@ -2,10 +2,10 @@ import { EDITOR_METADATA_FENCE, EDITOR_METADATA_WARNING } from './editor-types.t
 import type { EditorMetadata } from './editor-types.ts';
 // import { state } from '../app/state.ts';
 // import { outputBox } from '../app/dom.ts';
-import { buildSourceWithPropsLines, FILE_FORMAT_VERSION } from './file-format.ts';
+import { buildSourceWithPropsLines, getFileFormatVersion } from './fileFormat.ts';
 // import { buildSourceWithOneClassPerClassDef } from './class-source.ts';
-import { buildSourceWithClassLinesForClassMarks } from './class-mark-conversion.ts';
-import { buildSourceWithOneClassPerClassDef } from './class-def-lines.ts';
+import { buildSourceWithClassLinesForClassMarks } from './classMarkConversion.ts';
+import { buildSourceWithOneClassPerClassDef } from './classDefLines.ts';
 
 export function splitEditorMetadata(source: string) {
     const headerPattern = /(?:^|\r?\n)%%%%====\r?\n%% DO NOT MODIFY - AUTOMATICALLY GENERATED DURING EVERY SAVE\r?\n%% (\{[^\r\n]*\})\r?\n%%%%====/g;
@@ -58,7 +58,7 @@ function parseEditorMetadataJson(json: string): EditorMetadata | null {
 export function buildSourceWithMetadata(source: string, viewState: Required<Pick<EditorMetadata, 'lastSelectedNodeId' | 'outputScrollLeft' | 'outputScrollTop' | 'mainZoomPercent' | 'phoneViewShown' | 'drawerFontSizePx' | 'inspectorFontSizePx'>>) {
     const body = splitEditorMetadata(source).source;
     const metadata: EditorMetadata = {
-        fileFormatVersion: FILE_FORMAT_VERSION,
+        fileFormatVersion: getFileFormatVersion(),
         // lastSelectedNodeId: state.selectedEditorNodeId,
         // outputScrollLeft: outputBox.scrollLeft,
         // outputScrollTop: outputBox.scrollTop,

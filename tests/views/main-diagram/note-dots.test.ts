@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { SERVER_PORT, registerBrowserHooks } from "../../browser-harness.ts";
 import { executeAndWaitForRender, executeExpression } from "../../cdp.ts";
-import { EDITOR_FIXTURE_NAME } from "../../fixtures.ts";
+import { getEditorFixtureName } from "../../fixtures.ts";
 
 function getDiagramBody() {
     return [
@@ -15,12 +15,12 @@ function getDiagramBody() {
 }
 
 function loadFixtureDiagram() {
-    return executeExpression(`loadDiagram(${JSON.stringify(EDITOR_FIXTURE_NAME)})`);
+    return executeExpression(`loadDiagram(${JSON.stringify(getEditorFixtureName())})`);
 }
 
 async function assertBlockWithNoteGetsOneDotAndBlockWithoutNoteGetsNone() {
     // Scenario: applyNoteDots draws one dot on the block that has a note and no dot on the other block.
-    await fetch(`http://localhost:${SERVER_PORT}/api/diagrams/${EDITOR_FIXTURE_NAME}`, { method: 'PUT', body: getDiagramBody() });
+    await fetch(`http://localhost:${SERVER_PORT}/api/diagrams/${getEditorFixtureName()}`, { method: 'PUT', body: getDiagramBody() });
     await executeAndWaitForRender(loadFixtureDiagram);
     assert.equal(await executeExpression("document.querySelectorAll('#diagram .note-dot').length"), 1);
     assert.equal(await executeExpression(`document.querySelectorAll('#diagram [id*="flowchart-B_NOTED-"] .note-dot').length`), 1);

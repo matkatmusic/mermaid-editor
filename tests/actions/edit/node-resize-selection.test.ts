@@ -1,12 +1,13 @@
+/* eslint-disable check-file/filename-naming-convention -- the filename matches the node-resize-helpers.ts naming of the sibling files, and a rename would edit files outside this job */
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../../browser-harness.ts";
 import { openEditorDrawer } from "../../editor-helpers.ts";
 import { dispatchMouseClickOnNode, getHighlightedNodeIds, Modifier } from "../../real-input.ts";
-import { SOURCE, executeMouseDrag, getNodeScreenBox, loadSource, moveMouse, dispatchMousePress, readSizeLine, dispatchMouseRelease } from "./node-resize-helpers.ts";
+import { getSource,executeMouseDrag, getNodeScreenBox, loadSource, moveMouse, dispatchMousePress, readSizeLine, dispatchMouseRelease } from "./nodeResizeHelpers.ts";
 
 async function assertAPlainClickStillSelectsAndAPressOnAnEdgeWithoutMovementSelectsWithoutResizing() {
-    await loadSource(SOURCE);
+    await loadSource(getSource());
     await dispatchMouseClickOnNode("B_START");
     assert.deepEqual(await getHighlightedNodeIds(), ["B_START"]);
     const box = await getNodeScreenBox("B_END");
@@ -19,7 +20,7 @@ async function assertAPlainClickStillSelectsAndAPressOnAnEdgeWithoutMovementSele
 }
 
 async function assertAResizeDoesNotSwallowTheNextClick() {
-    await loadSource(SOURCE);
+    await loadSource(getSource());
     const box = await getNodeScreenBox("B_START");
     const middleY = (box.top + box.bottom) / 2;
     await executeMouseDrag({ x: box.right - 2, y: middleY }, { x: box.right - 2 + 40, y: middleY });
@@ -28,7 +29,7 @@ async function assertAResizeDoesNotSwallowTheNextClick() {
 }
 
 async function assertCmdClickStillMultiSelectsAndACmdPressOnAnEdgeDoesNotResize() {
-    await loadSource(SOURCE);
+    await loadSource(getSource());
     await dispatchMouseClickOnNode("B_START");
     await dispatchMouseClickOnNode("B_END", Modifier.Meta);
     assert.deepEqual(await getHighlightedNodeIds(), ["B_END", "B_START"]);
@@ -39,7 +40,7 @@ async function assertCmdClickStillMultiSelectsAndACmdPressOnAnEdgeDoesNotResize(
 }
 
 async function assertADragThatStartsInTheMiddleOfANodeDoesNotResize() {
-    await loadSource(SOURCE);
+    await loadSource(getSource());
     const box = await getNodeScreenBox("B_START");
     const middleX = (box.left + box.right) / 2;
     const middleY = (box.top + box.bottom) / 2;

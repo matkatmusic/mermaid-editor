@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { registerBrowserHooks, SERVER_PORT } from "../../browser-harness.ts";
 import { executeExpression, waitForExpression, waitForRender } from "../../cdp.ts";
 import { openEditorDrawer, resetEditorFixture, setEditorSource } from "../../editor-helpers.ts";
-import { EDITOR_FIXTURE_NAME } from "../../fixtures.ts";
+import { getEditorFixtureName } from "../../fixtures.ts";
 import { dispatchMouseClickOnNode, KeyName, dispatchKeyPress } from "../../real-input.ts";
 
 async function clearTextOfTestBlock() {
@@ -19,7 +19,7 @@ async function assertEmptyTextIsSavedAndDrawnAsTheName() {
     await executeExpression("editorActionPromise");
     await waitForExpression(`readMainDrawnText(document.querySelector('#diagram g.node[id*="flowchart-B_TEST-"]')) === 'B_TEST'`);
     assert.equal(await executeExpression("codeBox.value.split('\\n')[1]"), '  B_TEST[""]');
-    const saved = await (await fetch(`http://localhost:${SERVER_PORT}/api/diagrams/${EDITOR_FIXTURE_NAME}`)).text();
+    const saved = await (await fetch(`http://localhost:${SERVER_PORT}/api/diagrams/${getEditorFixtureName()}`)).text();
     assert.ok(saved.includes('B_TEST[""]'), saved);
     assert.equal(await executeExpression("document.getElementById('error').textContent"), "");
 }

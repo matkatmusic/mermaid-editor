@@ -2,8 +2,8 @@ import { state } from '../../app/state.ts';
 import { applyEditorSource, executeEditorAction, selectEditorNode } from './editor-actions.ts';
 import { codeBox } from '../../app/dom.ts';
 import { render } from '../../views/main-diagram/render.ts';
-import { updateHistoryButtons } from '../../views/header-bar/history-buttons.ts';
-import { buildSourceWithEmptyTextsNamed } from '../../model/label-code.ts';
+import { updateHistoryButtons } from '../../views/header-bar/historyButtons.ts';
+import { buildSourceWithEmptyTextsNamed } from '../../model/labelCode.ts';
 
 // declare const mermaid: import('mermaid').Mermaid;
 
@@ -95,7 +95,16 @@ function renderCodeBoxEdit() {
     selectEditorNode(null);
     render();
 }
-codeBox.addEventListener('input', renderCodeBoxEdit);
+
+class EditorHistoryEvents {
+    private static instance = new EditorHistoryEvents();
+    private constructor() {
+        codeBox.addEventListener('input', renderCodeBoxEdit);
+    }
+    public static getInstance(): EditorHistoryEvents {
+        return EditorHistoryEvents.instance;
+    }
+}
 
 export function resetEditorHistory(text: string) {
     clearTypingBurst();

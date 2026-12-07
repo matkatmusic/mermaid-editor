@@ -1,6 +1,6 @@
 // import { executeExpression, waitForRender, waitMilliseconds } from "./cdp.ts";
 import { executeExpression, waitForExpression, waitForRender, waitMilliseconds } from "./cdp.ts";
-import { SEARCH_FIXTURE } from "./fixtures.ts";
+import { getSearchFixtureSource } from "./fixtures.ts";
 import { resetEditorFixture, selectEditorNode, setEditorSource } from "./editor-helpers.ts";
 
 export async function setSearchQuery(query: string) {
@@ -47,7 +47,7 @@ export async function searchState(): Promise<SearchState> {
 export async function resetSearchTestState() {
     // Scenario: load the search fixture, drop any selection, and empty the search field.
     await resetEditorFixture();
-    await setEditorSource(SEARCH_FIXTURE);
+    await setEditorSource(getSearchFixtureSource());
     await selectEditorNode(null);
     await setSearchQuery('');
 }

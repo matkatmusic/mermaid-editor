@@ -26,9 +26,11 @@ function findTestFiles(): string[] {
 
 // A replaced module or global stays replaced for every later file of one "bun test" run.
 export function isIsolatedTestSource(sourceText: string): boolean {
-    if (sourceText.includes("registerBrowserHooks"))
+    const usesBrowserHooks = sourceText.includes("registerBrowserHooks");
+    if (usesBrowserHooks)
         return false;
-    return /mock\.module\(|replace-page-elements|globalThis\.\w+ = |globalThis as |process\.env\.\w+ = /.test(sourceText);
+    // return /mock\.module\(|replacePageElements|globalThis\.\w+ = |globalThis as |process\.env\.\w+ = /.test(sourceText);
+    return /mock\.module\(|replacePageElements|globalThis\.\w+ = |globalThis as |Reflect\.set\(globalThis|Object\.defineProperty\(globalThis|process\.env\.\w+ = /.test(sourceText);
 }
 
 // A group prints its output in one block when it ends.
@@ -42,25 +44,39 @@ async function executeTestGroup(bunArguments: string[], groupName: string): Prom
     return exitCode;
 }
 
-async function main(): Promise<void> {
-    const testGroupCount = 3;
+async function sortTestFilesByIsolation(): Promise<{ sharedTestFiles: string[]; isolatedTestFiles: string[] }> {
     const sharedTestFiles: string[] = [];
     const isolatedTestFiles: string[] = [];
     for (const testFile of findTestFiles()) {
-        if (isIsolatedTestSource(await Bun.file(testFile).text()))
+        const sourceText = await Bun.file(testFile).text();
+        const isIsolated = isIsolatedTestSource(sourceText);
+        if (isIsolated)
             isolatedTestFiles.push(testFile);
         else
             sharedTestFiles.push(testFile);
     }
-    const groups = splitTestFilesIntoGroups(sharedTestFiles, testGroupCount);
-    // The isolated group runs alone first: as a fourth group it loads the computer until a browser gives no reply.  The other config has no preload: with --isolate, a preload starts one server and Chrome for each file.
-    const isolatedExitCode = await executeTestGroup(["--config=tests/bunfig.isolated.toml", "test", "--isolate", ...isolatedTestFiles], "isolated");
+    return { sharedTestFiles, isolatedTestFiles };
+}
+
+async function executeSharedTestGroups(groups: string[][]): Promise<number[]> {
     const exitCodePromises: Promise<number>[] = [];
     for (const [index, testFiles] of groups.entries()) {
         exitCodePromises.push(executeTestGroup(["test", "--timeout=120000", ...testFiles], String(index + 1)));
     }
     // exitCodePromises.push(executeTestGroup(["--config=tests/bunfig.isolated.toml", "test", "--isolate", ...isolatedTestFiles], "isolated"));
-    const exitCodes = [isolatedExitCode, ...await Promise.all(exitCodePromises)];
+    return Promise.all(exitCodePromises);
+}
+
+async function main(): Promise<void> {
+    const testGroupCount = 3;
+    const { sharedTestFiles, isolatedTestFiles } = await sortTestFilesByIsolation();
+    const groups = splitTestFilesIntoGroups(sharedTestFiles, testGroupCount);
+    // The isolated group runs alone first.
+    // As a fourth group, it loads the computer until a browser gives no reply.
+    // The other config has no preload: with --isolate, a preload starts one server and Chrome for each file.
+    const isolatedExitCode = await executeTestGroup(["--config=tests/bunfig.isolated.toml", "test", "--isolate", ...isolatedTestFiles], "isolated");
+    const sharedExitCodes = await executeSharedTestGroups(groups);
+    const exitCodes = [isolatedExitCode, ...sharedExitCodes];
     for (const exitCode of exitCodes) {
         if (exitCode !== 0)
             process.exitCode = 1;

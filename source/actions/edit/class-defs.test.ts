@@ -3,11 +3,11 @@ import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../../../tests/browser-harness.ts";
 import { executeExpression } from "../../../tests/cdp.ts";
 import { dispatchNodeClick, openEditorDrawer, resetEditorFixture, setEditorSource } from "../../../tests/editor-helpers.ts";
-import { fillClassEditor, openClassPickerNew } from "../../../tests/class-helpers.ts";
+import { fillClassEditor, openClassPickerNew } from "../../../tests/classHelpers.ts";
 
-registerBrowserHooks(import.meta.url, openEditorDrawer);
-
-const CLASSED_SOURCE = 'flowchart TD\n  B_ONE["One"]\n  classDef mine fill:#ff0000,stroke:#000000\n  class B_ONE mine';
+function getClassedSource() {
+    return 'flowchart TD\n  B_ONE["One"]\n  classDef mine fill:#ff0000,stroke:#000000\n  class B_ONE mine';
+}
 
 async function openClassesDialog() {
     await executeExpression("document.getElementById('classesMenuBtn').click()");
@@ -26,7 +26,7 @@ async function setClassRowInput(selector: string, value: string) {
     await executeExpression("window.editorActionPromise");
 }
 
-test("test_create_class_and_set_node_class_write_classdef_and_class_lines", async () => {
+async function assertCreateClassAndSetNodeClassWriteClassdefAndClassLines() {
     // Scenario: creating a class from the picker adds a classDef line and assigns it to the selected block.
     await resetEditorFixture();
     await setEditorSource('flowchart TD\n  B_ONE["One"]');
@@ -40,12 +40,12 @@ test("test_create_class_and_set_node_class_write_classdef_and_class_lines", asyn
     const source = await executeExpression<string>("codeBox.value");
     assert.match(source, /classDef fresh fill:#123456,stroke:#000000/);
     assert.match(source, /class B_ONE fresh/);
-});
+}
 
-test("test_set_class_colors_rewrites_the_fill_of_the_classdef_line", async () => {
+async function assertSetClassColorsRewritesTheFillOfTheClassdefLine() {
     // Scenario: changing the fill colour in the classes dialog rewrites the classDef line.
     await resetEditorFixture();
-    await setEditorSource(CLASSED_SOURCE);
+    await setEditorSource(getClassedSource());
     await openClassesDialog();
     // change the fill of the class row to blue.
     await setClassRowInput('.classes-row .classes-fill', '#0000ff');
@@ -53,12 +53,12 @@ test("test_set_class_colors_rewrites_the_fill_of_the_classdef_line", async () =>
     const source = await executeExpression<string>("codeBox.value");
     assert.match(source, /classDef mine fill:#0000ff,stroke:#000000/);
     await closeClassesDialog();
-});
+}
 
-test("test_rename_class_rewrites_the_classdef_and_class_lines", async () => {
+async function assertRenameClassRewritesTheClassdefAndClassLines() {
     // Scenario: renaming a class in the classes dialog renames it in the classDef line and the class line.
     await resetEditorFixture();
-    await setEditorSource(CLASSED_SOURCE);
+    await setEditorSource(getClassedSource());
     await openClassesDialog();
     // type a new name into the class row.
     await setClassRowInput('.classes-row .classes-name', 'renamed');
@@ -67,12 +67,12 @@ test("test_rename_class_rewrites_the_classdef_and_class_lines", async () => {
     assert.match(source, /classDef renamed fill:#ff0000,stroke:#000000/);
     assert.match(source, /class B_ONE renamed/);
     await closeClassesDialog();
-});
+}
 
-test("test_remove_class_comments_out_the_classdef_line", async () => {
+async function assertRemoveClassCommentsOutTheClassdefLine() {
     // Scenario: deleting a class in the classes dialog comments out its classDef line.
     await resetEditorFixture();
-    await setEditorSource(CLASSED_SOURCE);
+    await setEditorSource(getClassedSource());
     await openClassesDialog();
     // click the delete button of the class row.
     await executeExpression("document.querySelector('.classes-row .classes-delete').click()");
@@ -81,4 +81,16 @@ test("test_remove_class_comments_out_the_classdef_line", async () => {
     const source = await executeExpression<string>("codeBox.value");
     assert.match(source, /%% classDef mine fill:#ff0000,stroke:#000000/);
     await closeClassesDialog();
-});
+}
+
+function main() {
+    registerBrowserHooks(import.meta.url, openEditorDrawer);
+    test("test_create_class_and_set_node_class_write_classdef_and_class_lines", assertCreateClassAndSetNodeClassWriteClassdefAndClassLines);
+    test("test_set_class_colors_rewrites_the_fill_of_the_classdef_line", assertSetClassColorsRewritesTheFillOfTheClassdefLine);
+    test("test_rename_class_rewrites_the_classdef_and_class_lines", assertRenameClassRewritesTheClassdefAndClassLines);
+    test("test_remove_class_comments_out_the_classdef_line", assertRemoveClassCommentsOutTheClassdefLine);
+}
+
+if (import.meta.main) {
+    main();
+}

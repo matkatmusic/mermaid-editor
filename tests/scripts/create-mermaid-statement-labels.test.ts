@@ -1,7 +1,7 @@
-// Behavioral checks for scripts/create-mermaid/statement-labels.ts. Run alone: bun test ./tests/scripts/create-mermaid-statement-labels.test.ts
+// Behavioral checks for scripts/create-mermaid/statementLabels.ts. Run alone: bun test ./tests/scripts/create-mermaid-statement-labels.test.ts
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { generateFinalId, getBranchStatements, getCalleeName, collectBaseIds, getStatementRecord } from "../../scripts/create-mermaid/statement-labels.ts";
+import { generateFinalId, getBranchStatements, getCalleeName, collectBaseIds, getStatementRecord } from "../../scripts/create-mermaid/statementLabels.ts";
 import { createWalkContext, parseStatements } from "./create-mermaid-test-helpers.ts";
 
 function test_getCalleeName_findsCallInsideAwaitedVariableDeclaration() {

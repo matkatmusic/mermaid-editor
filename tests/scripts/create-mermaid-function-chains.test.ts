@@ -1,8 +1,9 @@
-// Behavioral checks for scripts/create-mermaid/function-chains.ts. Run alone: bun test ./tests/scripts/create-mermaid-function-chains.test.ts
+// Behavioral checks for scripts/create-mermaid/functionChains.ts. Run alone: bun test ./tests/scripts/create-mermaid-function-chains.test.ts
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import ts from "typescript";
-import { getFunctionLikeChains, getRelativeImportMap } from "../../scripts/create-mermaid/function-chains.ts";
+import { getFunctionLikeChains } from "../../scripts/create-mermaid/functionChains.ts";
+import { getRelativeImportMap } from "../../scripts/create-mermaid/importMap.ts";
 import { parseStatements } from "./create-mermaid-test-helpers.ts";
 
 function assert_functionLikeChains_labelsFunctionDeclarationWithParameters() {

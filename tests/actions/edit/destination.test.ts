@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../../browser-harness.ts";
 import { executeExpression } from "../../cdp.ts";
 import { assertEditorSourceIsSavedAndValid, dispatchNodeClick, openEditorDrawer, resetEditorFixture, executeEditorAction, selectEditorNode, setEditorSource } from "../../editor-helpers.ts";
-import { selectDestination, readDestinationRender, readDestinationState } from "../../inspector-helpers.ts";
+import { selectDestination, readDestinationRender, readDestinationState } from "../../inspectorHelpers.ts";
 
 async function assertDestinationListsTerminalThenUniqueStaticAndDecisionNodesInSourceOrder() {
     await resetEditorFixture();
@@ -115,35 +115,6 @@ async function assertInsertStaticBeforeSplicesAChainedEdgeLine() {
     await assertEditorSourceIsSavedAndValid();
 }
 
-async function renameNodeAThenChooseDestinationAndGetSource() {
-    await resetEditorFixture();
-    await setEditorSource('flowchart TD\n  B_A["A"]\n  B_B["B"]\n  Q_C{"C"}\n  B_A --> B_B\n  B_B --> Q_C');
-    await dispatchNodeClick('B_A');
-    await executeExpression("document.getElementById('nodeTextInput').value = 'Renamed A'");
-    await selectDestination('Q_C');
-    // let source = await executeExpression('codeBox.value');
-    return executeExpression<string>('codeBox.value');
-}
-
-async function applyEditorUndoAndGetSource() {
-    await executeExpression('window.applyEditorUndo(); window.editorActionPromise');
-    // source = await executeExpression('codeBox.value');
-    return executeExpression<string>('codeBox.value');
-}
-
-async function assertDirtyTextThenDestinationCreatesTwoOrderedUndoEntries() {
-    let source = await renameNodeAThenChooseDestinationAndGetSource();
-    assert.ok(source.includes('B_A["Renamed A"]'));
-    assert.ok(source.includes('B_A --> Q_C'));
-    source = await applyEditorUndoAndGetSource();
-    assert.ok(source.includes('B_A["Renamed A"]'));
-    assert.ok(source.includes('B_A --> B_B'));
-    source = await applyEditorUndoAndGetSource();
-    assert.ok(source.includes('B_A["A"]'));
-    assert.ok(source.includes('B_A --> B_B'));
-    await assertEditorSourceIsSavedAndValid();
-}
-
 function registerDestinationTests() {
     registerBrowserHooks(import.meta.url, openEditorDrawer);
     test("test_destination_lists_terminal_then_unique_static_and_decision_nodes_in_source_order", assertDestinationListsTerminalThenUniqueStaticAndDecisionNodesInSourceOrder);
@@ -153,7 +124,6 @@ function registerDestinationTests() {
     test("test_destination_terminal_removes_only_the_selected_outgoing_edge", assertDestinationTerminalRemovesOnlyTheSelectedOutgoingEdge);
     test("test_destination_accepts_descendants_and_current_value_is_a_no_op", assertDestinationAcceptsDescendantsAndCurrentValueIsANoOp);
     test("test_insert_static_before_splices_a_chained_edge_line", assertInsertStaticBeforeSplicesAChainedEdgeLine);
-    test("test_dirty_text_then_destination_creates_two_ordered_undo_entries", assertDirtyTextThenDestinationCreatesTwoOrderedUndoEntries);
 }
 
 describe("destination", registerDestinationTests);

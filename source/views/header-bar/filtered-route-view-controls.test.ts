@@ -1,10 +1,8 @@
 import { expect, mock, test } from "bun:test";
 import type { PathDiagram } from "../../model/path-diagram.ts";
 
-let loadCount = 0;
-
-async function loadFilteredRouteViewControlsWithFakeDom(filteredRouteView: unknown, loadedPath: string | null, neighbourDigits: number[] | null) {
-    const fakeDom = {
+function createFakeDom() {
+    return {
         filteredRouteViewControls: { hidden: false },
         downstreamViewControls: { hidden: false },
         filteredRouteViewSelect: { value: "", disabled: false },
@@ -16,16 +14,36 @@ async function loadFilteredRouteViewControlsWithFakeDom(filteredRouteView: unkno
         nextViewPathBtn: { disabled: false },
         viewPathLabel: { textContent: "" },
     };
-    mock.module("../../app/dom.ts", () => fakeDom);
-    mock.module("../../app/state.ts", () => ({ state: { filteredRouteView, loadedPath, functionsOnly: false } }));
-    mock.module("../../model/path-neighbour-digits.ts", () => ({ findNeighbourDigits: () => neighbourDigits }));
-    loadCount += 1;
-    const { renderFilteredRouteViewControls, renderPathNumber } = await import(`./filtered-route-view-controls.ts?load=${loadCount}`);
+}
+
+function mockModulesWithFakeValues(fakeDom: ReturnType<typeof createFakeDom>, filteredRouteView: unknown, loadedPath: string | null, neighbourDigits: number[] | null) {
+    function createDomModule() {
+        return fakeDom;
+    }
+    function createStateModule() {
+        return { state: { filteredRouteView, loadedPath, functionsOnly: false } };
+    }
+    function findFakeNeighbourDigits() {
+        return neighbourDigits;
+    }
+    function createNeighbourDigitsModule() {
+        return { findNeighbourDigits: findFakeNeighbourDigits };
+    }
+    mock.module("../../app/dom.ts", createDomModule);
+    mock.module("../../app/state.ts", createStateModule);
+    mock.module("../../model/pathNeighbourDigits.ts", createNeighbourDigitsModule);
+}
+
+async function loadFilteredRouteViewControlsWithFakeDom(filteredRouteView: unknown, loadedPath: string | null, neighbourDigits: number[] | null) {
+    const fakeDom = createFakeDom();
+    mockModulesWithFakeValues(fakeDom, filteredRouteView, loadedPath, neighbourDigits);
+    const { renderFilteredRouteViewControls, renderPathNumber } = await import(`./filtered-route-view-controls.ts?load=${crypto.randomUUID()}`);
     return { renderFilteredRouteViewControls, renderPathNumber, fakeDom };
 }
 
 async function assertOnePathViewShowsOnlyTheOnePathControls() {
-    // Scenario: in the one-path view, the one-path controls show and the downstream controls hide.  load the module with a one-path view and a loaded file.
+    // Scenario: in the one-path view, the one-path controls show and the downstream controls hide.
+    // load the module with a one-path view and a loaded file.
     const onePathView = { kind: "onePath", clickedIds: [], clickHistory: [] };
     const { renderFilteredRouteViewControls, fakeDom } = await loadFilteredRouteViewControlsWithFakeDom(onePathView, "diagram.mmd", null);
     // render the controls.
@@ -41,7 +59,8 @@ async function assertOnePathViewShowsOnlyTheOnePathControls() {
 }
 
 async function assertDownstreamCopyButtonNeedsAClickedRoute() {
-    // Scenario: the downstream copy button stays disabled until a route is clicked.  load the module with a downstream view that has no clicks and a loaded file.
+    // Scenario: the downstream copy button stays disabled until a route is clicked.
+    // load the module with a downstream view that has no clicks and a loaded file.
     const downstreamView = { kind: "downstream", clickedIds: [], clickHistory: [] };
     const { renderFilteredRouteViewControls, fakeDom } = await loadFilteredRouteViewControlsWithFakeDom(downstreamView, "diagram.mmd", null);
     // render the controls.
@@ -53,7 +72,9 @@ async function assertDownstreamCopyButtonNeedsAClickedRoute() {
 }
 
 async function assertNoViewDisablesCopyButtonsWithoutAFile() {
-    // Scenario: with no view and no loaded file, both copy buttons are disabled and the select shows "all".  load the module with no view and no loaded file.
+    // Scenario: with no view and no loaded file, both copy buttons are disabled.
+    // the select shows "all".
+    // load the module with no view and no loaded file.
     const { renderFilteredRouteViewControls, fakeDom } = await loadFilteredRouteViewControlsWithFakeDom(null, null, null);
     // render the controls.
     renderFilteredRouteViewControls();
@@ -65,7 +86,9 @@ async function assertNoViewDisablesCopyButtonsWithoutAFile() {
 }
 
 async function assertPathNumberShowsLabelAndEnablesNeighbourButtons() {
-    // Scenario: the path label shows the hex number and the neighbour buttons enable when a neighbour exists.  load the module with a neighbour path that exists.
+    // Scenario: the path label shows the hex number.
+    // the neighbour buttons enable when a neighbour exists.
+    // load the module with a neighbour path that exists.
     const { renderPathNumber, fakeDom } = await loadFilteredRouteViewControlsWithFakeDom(null, null, [1, 0]);
     // render the path number for digits 1 and 10.
     const diagram: PathDiagram = { startIds: [], edges: [], decisionIds: [] };

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { CODE_LABEL, FENCE, assertTextInsideBox, buildHexagonSource, buildRectSource } from "./code-fence-block-helpers.ts";
+import { getCodeLabel, getFence, assertTextInsideBox, buildHexagonSource, buildRectSource } from "./code-fence-block-helpers.ts";
 import type { MainMeasure } from "./code-fence-block-helpers.ts";
 
 function buildMeasureWithTextRects(textRects: MainMeasure["textRects"]): MainMeasure {
@@ -25,19 +25,20 @@ function test_buildHexagonSource_puts_label_in_first_hexagon_node() {
 }
 test("buildHexagonSource puts label in first hexagon node", test_buildHexagonSource_puts_label_in_first_hexagon_node);
 
-function test_codeLabel_has_one_code_fence_pair_between_intro_and_outro() {
+function test_validateCodeLabelHasOneCodeFencePairBetweenIntroAndOutro() {
     // Step: split the label on line breaks and count the fence lines.
-    const lines = CODE_LABEL.split("<br/>");
+    const lines = getCodeLabel().split("<br/>");
+    const fence = getFence();
     let fenceCount = 0;
     for (const line of lines) {
-        const lineIsFence = line === FENCE;
+        const lineIsFence = line === fence;
         if (lineIsFence)
             fenceCount += 1;
     }
     // Step: two lines are fences.
     assert.equal(fenceCount, 2);
 }
-test("CODE_LABEL has one code fence pair between intro and outro", test_codeLabel_has_one_code_fence_pair_between_intro_and_outro);
+test("CODE_LABEL has one code fence pair between intro and outro", test_validateCodeLabelHasOneCodeFencePairBetweenIntroAndOutro);
 
 function test_assertTextInsideBox_accepts_text_inside_box() {
     // Step: one text rectangle is inside the box. No error is thrown.

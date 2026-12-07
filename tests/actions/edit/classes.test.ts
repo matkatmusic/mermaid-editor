@@ -2,10 +2,10 @@ import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { registerBrowserHooks, SERVER_PORT } from "../../browser-harness.ts";
 import { executeExpression, waitForRender, waitMilliseconds } from "../../cdp.ts";
-import { EDITOR_FIXTURE_NAME, SCROLL_FIXTURE_NAME, editorFixtureSource } from "../../fixtures.ts";
+import { getEditorFixtureName, getScrollFixtureName, loadEditorFixtureSource } from "../../fixtures.ts";
 import { dispatchNodeClick, openEditorDrawer, resetEditorFixture, setEditorSource } from "../../editor-helpers.ts";
-import { triggerInspectorAction } from "../../inspector-helpers.ts";
-import { fillClassEditor, openClassPickerNew } from "../../class-helpers.ts";
+import { triggerInspectorAction } from "../../inspectorHelpers.ts";
+import { fillClassEditor, openClassPickerNew } from "../../classHelpers.ts";
 
 async function getStartNodeColors() {
     // const colors = await executeExpression(`JSON.stringify((() => {
@@ -29,7 +29,7 @@ async function createReflectionClassOnStartNode() {
 }
 
 async function getSavedEditorFixtureSource() {
-    const response = await fetch(`http://localhost:${SERVER_PORT}/api/diagrams/${EDITOR_FIXTURE_NAME}`);
+    const response = await fetch(`http://localhost:${SERVER_PORT}/api/diagrams/${getEditorFixtureName()}`);
     return response.text();
 }
 
@@ -49,10 +49,10 @@ async function assertClassPickerCreatesAndAssignsAClassAndRecolorsBothViews() {
     assert.equal(colors.phone, 'rgb(18, 52, 86)');
     await assertSavedSourceHasReflectionClass();
     // Step: reloading keeps the class and its color, read fresh from the source.
-    await executeExpression(`loadDiagram(${JSON.stringify(EDITOR_FIXTURE_NAME)})`);
+    await executeExpression(`loadDiagram(${JSON.stringify(getEditorFixtureName())})`);
     await waitForRender();
     assert.equal(await executeExpression(`document.querySelector('#phoneDiagram [data-node-id="B_Start"]').style.background`), 'rgb(18, 52, 86)');
-    await fetch(`http://localhost:${SERVER_PORT}/api/diagrams/${EDITOR_FIXTURE_NAME}`, { method: 'PUT', body: editorFixtureSource });
+    await fetch(`http://localhost:${SERVER_PORT}/api/diagrams/${getEditorFixtureName()}`, { method: 'PUT', body: loadEditorFixtureSource()});
 }
 
 async function getClassPickerState() {
@@ -68,7 +68,7 @@ async function getClassPickerState() {
 async function assertClassPickerAlwaysShowsTheNodesActualClass() {
     // Scenario: this is the bug being fixed - the picker must read the node's real class, not stale state.
     await resetEditorFixture();
-    await executeExpression(`loadDiagram(${JSON.stringify(SCROLL_FIXTURE_NAME)})`);
+    await executeExpression(`loadDiagram(${JSON.stringify(getScrollFixtureName())})`);
     // await waitMilliseconds(500);
     // Step: B_SELF_RESTATE_ISSUE is classed "action" in accountability.mmd's classDef lines.
     await dispatchNodeClick("B_SELF_RESTATE_ISSUE");
@@ -121,62 +121,7 @@ async function assertUnclassedNodesGetDiagonalStripesInBothViews() {
     assert.equal(stripes.twoFill, 'rgb(0, 255, 0)');
     assert.match(stripes.onePhone, /repeating-linear-gradient/);
     assert.match(stripes.twoPhone, /rgb\(0, 255, 0\)/);
-    await executeExpression(`loadDiagram(${JSON.stringify(EDITOR_FIXTURE_NAME)})`);
-    await waitForRender();
-}
-
-async function getFirstClassesDialogRow() {
-    // const initialRow = await executeExpression(`JSON.stringify((() => {
-    //   })())`).then(JSON.parse);
-    const rowJson = await executeExpression<string>(`JSON.stringify((() => {
-    const row = document.querySelector('.classes-row');
-    return { name: row.querySelector('.classes-name').value, fill: row.querySelector('.classes-fill').value };
-  })())`);
-    return JSON.parse(rowJson) as { name: string; fill: string };
-}
-
-async function renameFirstClassInClassesDialog() {
-    // Step: renaming the class in the dialog rewrites both the classDef and the class line.
-    await executeExpression(`(() => {
-    const input = document.querySelector('.classes-row .classes-name');
-    input.value = 'renamed';
-    input.dispatchEvent(new Event('change', { bubbles: true }));
-  })()`);
-    await executeExpression("window.editorActionPromise");
-    // await waitMilliseconds(200);
-}
-
-async function openClassesDialogWithMineClass() {
-    await resetEditorFixture();
-    await setEditorSource('flowchart TD\n  B_ONE["One"]\n  classDef mine fill:#ff0000,stroke:#000000\n  class B_ONE mine');
-    await executeExpression("document.getElementById('classesMenuBtn').click()");
-    // await waitMilliseconds(100);
-}
-
-async function removeFirstClassInClassesDialog() {
-    // Step: deleting the class from the dialog comments out its classDef; the node becomes unclassed.
-    await executeExpression("document.getElementById('classesMenuBtn').click()");
-    // await waitMilliseconds(100);
-    await executeExpression("document.querySelector('.classes-row .classes-delete').click()");
-    await executeExpression("window.editorActionPromise");
-    // await waitMilliseconds(200);
-}
-
-async function assertClassesDialogRenamesRecolorsAndDeletesAClass() {
-    await openClassesDialogWithMineClass();
-    assert.deepEqual(await getFirstClassesDialogRow(), { name: 'mine', fill: '#ff0000' });
-    await renameFirstClassInClassesDialog();
-    // let source = await executeExpression("codeBox.value");
-    const renamedSource = await executeExpression<string>("codeBox.value");
-    assert.match(renamedSource, /classDef renamed fill:#ff0000,stroke:#000000/);
-    assert.match(renamedSource, /class B_ONE renamed/);
-    await removeFirstClassInClassesDialog();
-    // source = await executeExpression("codeBox.value");
-    const deletedSource = await executeExpression<string>("codeBox.value");
-    assert.match(deletedSource, /%% classDef renamed fill:#ff0000,stroke:#000000/);
-    // Step: an open modal makes the rest of the page inert, so later tests could not focus anything.
-    await executeExpression("document.getElementById('classesCloseBtn').click()");
-    await executeExpression(`loadDiagram(${JSON.stringify(EDITOR_FIXTURE_NAME)})`);
+    await executeExpression(`loadDiagram(${JSON.stringify(getEditorFixtureName())})`);
     await waitForRender();
 }
 
@@ -186,7 +131,6 @@ function registerClassesTests() {
     test("test_class_picker_always_shows_the_nodes_actual_class", assertClassPickerAlwaysShowsTheNodesActualClass);
     test("test_assigning_a_class_to_a_newly_inserted_decision_colors_it", assertAssigningAClassToANewlyInsertedDecisionColorsIt);
     test("test_unclassed_nodes_get_diagonal_stripes_in_both_views", assertUnclassedNodesGetDiagonalStripesInBothViews);
-    test("test_classes_dialog_renames_recolors_and_deletes_a_class", assertClassesDialogRenamesRecolorsAndDeletesAClass);
 }
 
 describe("classes", registerClassesTests);

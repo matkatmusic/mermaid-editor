@@ -1,7 +1,7 @@
 // import { backDownstreamViewBtn, copyDownstreamCommandBtn, copyPathCommandBtn, downstreamViewBtn, downstreamViewControls, functionsOnlyToggle, nextViewPathBtn, onePathViewBtn, pathViewControls, previousViewPathBtn, viewPathLabel } from '../../app/dom.ts';
 import { backDownstreamViewBtn, copyDownstreamCommandBtn, copyPathCommandBtn, downstreamViewControls, functionsOnlyToggle, nextViewPathBtn, filteredRouteViewControls, filteredRouteViewSelect, previousViewPathBtn, viewPathLabel } from '../../app/dom.ts';
 import { state } from '../../app/state.ts';
-import { findNeighbourDigits } from '../../model/path-neighbour-digits.ts';
+import { findNeighbourDigits } from '../../model/pathNeighbourDigits.ts';
 import { formatPathNumber } from '../../model/path-diagram.ts';
 import type { PathDiagram } from '../../model/path-diagram.ts';
 

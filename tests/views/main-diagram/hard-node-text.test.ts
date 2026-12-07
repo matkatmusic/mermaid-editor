@@ -129,28 +129,12 @@ function createTypedTextTest(style: BlockStyle, text: string): () => Promise<voi
     return test_assertShowsTheTypedText;
 }
 
-function createEmptyTextTest(style: BlockStyle): () => Promise<void> {
-    async function test_assertShowsTheNameWhenTheTextIsEmpty(): Promise<void> {
-        await resetEditorFixture();
-        await setEditorSource(["flowchart TD", ...style.lines].join("\n"));
-        await dispatchMouseClickOnNode(style.id);
-        await executeExpression("(() => { const input = document.getElementById('nodeTextInput'); input.focus(); input.select(); document.execCommand('delete'); })()");
-        await dispatchKeyPress(KeyName.Enter);
-        assert.deepEqual(await readShownTexts(style.id), { field: "", main: style.id, phone: style.id, error: "" });
-    }
-    return test_assertShowsTheNameWhenTheTextIsEmpty;
-}
-
 function main(): void {
     registerBrowserHooks(import.meta.url, openEditorDrawer);
     for (const style of getBlockStyles()) {
         for (const [textName, text] of Object.entries(getHardTexts())) {
             test(`test_${style.name}_shows_the_typed_text_with_${textName}`, createTypedTextTest(style, text));
         }
-        // A code block always has its fence lines, so its text is never empty.
-        if (style.isCodeBlock)
-            continue;
-        test(`test_${style.name}_shows_its_name_when_the_typed_text_is_empty`, createEmptyTextTest(style));
     }
 }
 

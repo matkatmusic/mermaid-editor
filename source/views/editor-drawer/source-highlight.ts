@@ -1,83 +1,8 @@
+/* eslint-disable check-file/filename-naming-convention -- source-editor.ts and source-highlight.test.ts import this file by this name, and a rename would edit files outside this job */
 import { HighlightStyle, StreamLanguage, syntaxHighlighting, type StringStream } from '@codemirror/language';
 import { tags } from '@lezer/highlight';
-
-interface HighlightState {
-    shapeCloser: string;
-    isInComment: boolean;
-    isInChoiceLabel: boolean;
-    isBlockNameListNext: boolean;
-    isRestOfLinePlain: boolean;
-}
-
-function createHighlightState(): HighlightState {
-    return { shapeCloser: '', isInComment: false, isInChoiceLabel: false, isBlockNameListNext: false, isRestOfLinePlain: false };
-}
-
-function getKeyWords(): Set<string> {
-    return new Set(['flowchart', 'graph', 'TD', 'TB', 'BT', 'LR', 'RL', 'subgraph', 'end', 'direction', 'classDef', 'class', 'style', 'linkStyle']);
-}
-
-function getShapeCloserByOpener(): Record<string, string> {
-    return { '[': ']', '(': ')', '{': '}' };
-}
-
-function getQuotedTextPattern(): RegExp {
-    return /^"[^"]*"/;
-}
-
-function readCommentToken(stream: StringStream) {
-    const isPropsMarker = stream.match('==props==');
-    if (isPropsMarker)
-        return 'keyword';
-    const foundPropsMarker = stream.skipTo('==props==');
-    if (!foundPropsMarker)
-        stream.skipToEnd();
-    return 'comment';
-}
-
-function readBlockTextToken(stream: StringStream, state: HighlightState) {
-    const textBeforeCloserOrQuotePattern = /^[^"\])}]+/;
-    const hasCloser = stream.match(state.shapeCloser);
-    if (hasCloser) {
-        state.shapeCloser = '';
-        return null;
-    }
-    const hasQuotedText = stream.match(getQuotedTextPattern());
-    if (hasQuotedText)
-        return 'string';
-    const hasPlainText = stream.match(textBeforeCloserOrQuotePattern);
-    if (!hasPlainText)
-        stream.next();
-    return 'string';
-}
-
-function readShapeOpener(stream: StringStream, state: HighlightState) {
-    const openers = stream.match(/^[\[({]+/) as RegExpMatchArray | null;
-    if (!openers)
-        return false;
-    const shapeCloserByOpener = getShapeCloserByOpener();
-    const reversedOpeners = [...openers[0]].reverse();
-    let shapeCloser = '';
-    for (const opener of reversedOpeners)
-        shapeCloser += shapeCloserByOpener[opener];
-    state.shapeCloser = shapeCloser;
-    return true;
-}
-
-function readWordToken(word: string, state: HighlightState) {
-    const isKeyWord = getKeyWords().has(word);
-    if (!isKeyWord)
-        return 'variableName';
-    if (word === 'class')
-        state.isBlockNameListNext = true;
-    if (word === 'classDef')
-        state.isRestOfLinePlain = true;
-    if (word === 'style')
-        state.isBlockNameListNext = true;
-    if (word === 'linkStyle')
-        state.isRestOfLinePlain = true;
-    return 'keyword';
-}
+import { createHighlightState, getQuotedTextPattern, readBlockTextToken, readCommentToken, readShapeOpener, readWordToken } from './sourceHighlightReaders.ts';
+import type { HighlightState } from './sourceHighlightReaders.ts';
 
 function resetStateAtLineStart(stream: StringStream, state: HighlightState): void {
     const isLineStart = stream.sol();
@@ -183,4 +108,5 @@ function createSourceLanguage(): StreamLanguage<HighlightState> {
     return StreamLanguage.define({ name: 'mermaidSource', startState: createHighlightState, token: readSourceToken });
 }
 
+// eslint-disable-next-line no-restricted-syntax -- source-editor.ts and source-highlight.test.ts import this value by name, and a change would edit files outside this job
 export const sourceHighlighting = [createSourceLanguage(), syntaxHighlighting(createSourceHighlightStyle())];

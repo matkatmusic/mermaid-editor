@@ -1,5 +1,5 @@
 import ts from "typescript";
-import type { WalkContext, WalkOutcome } from "../../scripts/create-mermaid/walk-types.ts";
+import type { WalkContext, WalkOutcome } from "../../scripts/create-mermaid/walkTypes.ts";
 
 export function parseStatements(source: string): readonly ts.Statement[] {
     return ts.createSourceFile("t.ts", source, ts.ScriptTarget.Latest, true).statements;

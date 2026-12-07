@@ -1,8 +1,9 @@
-import { blockMoveWhileNodeNameIsInvalid } from './editor-rename.ts';
+import { blockMoveWhileNodeNameIsInvalid } from './editorRename.ts';
 import { nodeTextInput, outputBox } from '../../app/dom.ts';
-import { getNodeId, isPointInsideLabelText } from '../../views/main-diagram/render-helpers.ts';
+import { getNodeId } from '../../views/main-diagram/renderHelpers.ts';
+import { isPointInsideLabelText } from '../../views/main-diagram/renderHelpersLabelText.ts';
 import { selectEditorNode } from './editor-actions.ts';
-import { resetNodeSize } from './editor-node-size.ts';
+import { resetNodeSize } from './editorNodeSize.ts';
 
 // Decide "on the text" at the first press, because the first click moves the diagram.
 class FirstPressMemory {
@@ -55,9 +56,7 @@ function openNodeTextEditor(event: MouseEvent) {
     selectNodeAndFocusText(getNodeId(nodeEl));
 }
 
-function installNodeDoubleClickListeners() {
+export function installNodeDoubleClickListeners() {
     outputBox.addEventListener('mousedown', storeFirstPress, true);
     outputBox.addEventListener('dblclick', openNodeTextEditor);
 }
-
-installNodeDoubleClickListeners();

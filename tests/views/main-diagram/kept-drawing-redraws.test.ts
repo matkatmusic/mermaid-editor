@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../../browser-harness.ts";
 import { executeAndWaitForRender, executeExpression, waitForEditorAction, waitForExpression, waitMilliseconds } from "../../cdp.ts";
 import { openEditorDrawer, stopTypingBurst } from "../../editor-helpers.ts";
-import { SCROLL_FIXTURE_NAME } from "../../fixtures.ts";
+import { getScrollFixtureName } from "../../fixtures.ts";
 import { buildDiagram, dispatchClickOnNodeAndWaitForRender, openDiagramAndCountDraws, readDrawCount, readFill, readLabel, writeFixtureOnDisk } from "./kept-drawing-helpers.ts";
 
 function executeTextEditInCodeBox() {
@@ -52,7 +52,7 @@ async function assertAnUndoDrawsOnce() {
 }
 
 function executeLoadOfScrollFixture() {
-    return executeExpression(`loadDiagram(${JSON.stringify(SCROLL_FIXTURE_NAME)})`);
+    return executeExpression(`loadDiagram(${JSON.stringify(getScrollFixtureName())})`);
 }
 
 async function assertOpenFileDrawsOnce() {

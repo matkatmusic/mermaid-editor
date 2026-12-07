@@ -1,3 +1,3 @@
-export { send, waitMilliseconds, openCdp, closeCdpPage, closeCdp } from "./cdp-connection.ts";
-export { executeExpression, waitForRender, waitForEditorAction, waitForTwoFrames } from "./cdp-evaluate.ts";
-export { waitForPort, waitForFunction, waitForExpression, executeAndWaitForRender, executeAndWaitForScrollEnd } from "./cdp-waits.ts";
+export { send, waitMilliseconds, openCdp, closeCdpPage, closeCdp } from "./cdpConnection.ts";
+export { executeExpression, waitForRender, waitForEditorAction, waitForTwoFrames } from "./cdpEvaluate.ts";
+export { waitForPort, waitForFunction, waitForExpression, executeAndWaitForRender, executeAndWaitForScrollEnd } from "./cdpWaits.ts";

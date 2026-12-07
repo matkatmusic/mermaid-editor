@@ -5,7 +5,7 @@ import { executeExpression } from "../../cdp.ts";
 import { openEditorDrawer, resetEditorFixture } from "../../editor-helpers.ts";
 // import { send } from "../../cdp.ts";
 // import { dispatchNodeClick } from "../../editor-helpers.ts";
-// import { ACTION_ICONS } from "../../../source/views/inspector/action-icons.ts";
+// import { ACTION_ICONS } from "../../../source/views/inspector/actionIcons.ts";
 
 // One entry for each line that shows: its screen width in px, and whether the picture scales that width.
 function readLinesOf(svgSelector: string) {

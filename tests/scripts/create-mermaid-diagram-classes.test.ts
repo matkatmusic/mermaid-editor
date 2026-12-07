@@ -1,7 +1,7 @@
 // Behavioral checks for scripts/create-mermaid/diagram-classes.ts. Run alone: bun test ./tests/scripts/create-mermaid-diagram-classes.test.ts
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildClassLines } from "../../scripts/create-mermaid/diagram-classes.ts";
+import { buildClassLines } from "../../scripts/create-mermaid/diagramClasses.ts";
 
 function assertEachBoxGetsItsCategoryClass() {
     const boxLines = ['B_load["load()"]', 'B_go["go()"]', 'Q_ready{"if( ready )"}', 'Q_CHOICE_ready_Y["TRUE"]', 'Q_CHOICE_ready_N["FALSE"]'];

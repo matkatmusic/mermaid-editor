@@ -1,38 +1,67 @@
 import { test, mock } from "bun:test";
 import assert from "node:assert/strict";
 
-const fakeUndoButton = { disabled: false };
-const fakeRedoButton = { disabled: false };
-const fakeState = { editorHistoryIndex: 0, editorHistory: ["a", "b", "c"] };
+interface FakeHistoryObjects {
+    fakeUndoButton: { disabled: boolean };
+    fakeRedoButton: { disabled: boolean };
+    fakeState: { editorHistoryIndex: number; editorHistory: string[] };
+}
 
-mock.module("../../app/dom.ts", () => ({
-    editorUndoBtn: fakeUndoButton,
-    editorRedoBtn: fakeRedoButton,
-}));
-mock.module("../../app/state.ts", () => ({ state: fakeState }));
+function createFakeHistoryObjects(): FakeHistoryObjects {
+    return {
+        fakeUndoButton: { disabled: false },
+        fakeRedoButton: { disabled: false },
+        fakeState: { editorHistoryIndex: 0, editorHistory: ["a", "b", "c"] },
+    };
+}
 
-const historyButtons = await import("./history-buttons.ts");
+function createFakeDomModule(fakes: FakeHistoryObjects) {
+    return {
+        editorUndoBtn: fakes.fakeUndoButton,
+        editorRedoBtn: fakes.fakeRedoButton,
+    };
+}
 
-test("test_updateHistoryButtons_disables_undo_at_first_entry", () => {
+function createFakeStateModule(fakes: FakeHistoryObjects) {
+    return { state: fakes.fakeState };
+}
+
+async function assertUpdateHistoryButtonsDisablesUndoAtFirstEntry(fakes: FakeHistoryObjects) {
     // Scenario: at the first history entry, undo is off and redo is on.
-    fakeState.editorHistoryIndex = 0;
+    const historyButtons = await import("./historyButtons.ts");
+    fakes.fakeState.editorHistoryIndex = 0;
     historyButtons.updateHistoryButtons();
-    assert.equal(fakeUndoButton.disabled, true);
-    assert.equal(fakeRedoButton.disabled, false);
-});
+    assert.equal(fakes.fakeUndoButton.disabled, true);
+    assert.equal(fakes.fakeRedoButton.disabled, false);
+}
 
-test("test_updateHistoryButtons_disables_redo_at_last_entry", () => {
+async function assertUpdateHistoryButtonsDisablesRedoAtLastEntry(fakes: FakeHistoryObjects) {
     // Scenario: at the last history entry, redo is off and undo is on.
-    fakeState.editorHistoryIndex = 2;
+    const historyButtons = await import("./historyButtons.ts");
+    fakes.fakeState.editorHistoryIndex = 2;
     historyButtons.updateHistoryButtons();
-    assert.equal(fakeUndoButton.disabled, false);
-    assert.equal(fakeRedoButton.disabled, true);
-});
+    assert.equal(fakes.fakeUndoButton.disabled, false);
+    assert.equal(fakes.fakeRedoButton.disabled, true);
+}
 
-test("test_updateHistoryButtons_enables_both_in_the_middle", () => {
+async function assertUpdateHistoryButtonsEnablesBothInTheMiddle(fakes: FakeHistoryObjects) {
     // Scenario: in the middle of the history, both buttons are on.
-    fakeState.editorHistoryIndex = 1;
+    const historyButtons = await import("./historyButtons.ts");
+    fakes.fakeState.editorHistoryIndex = 1;
     historyButtons.updateHistoryButtons();
-    assert.equal(fakeUndoButton.disabled, false);
-    assert.equal(fakeRedoButton.disabled, false);
-});
+    assert.equal(fakes.fakeUndoButton.disabled, false);
+    assert.equal(fakes.fakeRedoButton.disabled, false);
+}
+
+function main() {
+    const fakes = createFakeHistoryObjects();
+    mock.module("../../app/dom.ts", createFakeDomModule.bind(null, fakes));
+    mock.module("../../app/state.ts", createFakeStateModule.bind(null, fakes));
+    test("test_updateHistoryButtons_disables_undo_at_first_entry", assertUpdateHistoryButtonsDisablesUndoAtFirstEntry.bind(null, fakes));
+    test("test_updateHistoryButtons_disables_redo_at_last_entry", assertUpdateHistoryButtonsDisablesRedoAtLastEntry.bind(null, fakes));
+    test("test_updateHistoryButtons_enables_both_in_the_middle", assertUpdateHistoryButtonsEnablesBothInTheMiddle.bind(null, fakes));
+}
+
+if (import.meta.main) {
+    main();
+}

@@ -1,6 +1,6 @@
 import { executeExpression, send, waitForTwoFrames } from "../../cdp.ts";
 import { resetEditorFixture, setEditorSource } from "../../editor-helpers.ts";
-import { FILTERED_ROUTE_VIEW_SOURCE, FilteredRouteViewChoice, selectFilteredRouteView } from "../../filtered-route-view-helpers.ts";
+import { getFilteredRouteViewSource,FilteredRouteViewChoice, selectFilteredRouteView } from "../../filtered-route-view-helpers.ts";
 
 // A chain of 30 blocks is taller than the diagram area. Line 2 names only the last block.
 function buildChainSource(): string {
@@ -84,7 +84,7 @@ export async function readLineNumberLookAfterHover(lineNumber: number) {
 // The one path view of this source takes the Yes choice, so it hides B_NO. Line 7 declares B_NO.
 export async function loadOnePathView() {
     await resetEditorFixture();
-    await setEditorSource(FILTERED_ROUTE_VIEW_SOURCE);
+    await setEditorSource(getFilteredRouteViewSource());
     await selectFilteredRouteView(FilteredRouteViewChoice.OnePath);
 }
 

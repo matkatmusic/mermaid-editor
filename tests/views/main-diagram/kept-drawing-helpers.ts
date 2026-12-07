@@ -1,7 +1,7 @@
 import { SERVER_PORT } from "../../browser-harness.ts";
 import { executeAndWaitForRender, executeExpression } from "../../cdp.ts";
 import { dispatchNodeClick } from "../../editor-helpers.ts";
-import { EDITOR_FIXTURE_NAME } from "../../fixtures.ts";
+import { getEditorFixtureName } from "../../fixtures.ts";
 
 export function buildDiagram(levelColor: string) {
     return [
@@ -16,11 +16,11 @@ export function buildDiagram(levelColor: string) {
 }
 
 export function writeFixtureOnDisk(source: string) {
-    return fetch(`http://localhost:${SERVER_PORT}/api/diagrams/${EDITOR_FIXTURE_NAME}`, { method: "PUT", body: source });
+    return fetch(`http://localhost:${SERVER_PORT}/api/diagrams/${getEditorFixtureName()}`, { method: "PUT", body: source });
 }
 
 function loadFixtureDiagram() {
-    return executeExpression(`loadDiagram(${JSON.stringify(EDITOR_FIXTURE_NAME)})`);
+    return executeExpression(`loadDiagram(${JSON.stringify(getEditorFixtureName())})`);
 }
 
 // A loaded file has a save target, so each click rewrites the view lines.

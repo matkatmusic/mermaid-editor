@@ -1,6 +1,6 @@
-import { buildSourceWithNodeProps, getNodeProps } from './node-props.ts';
-import { decodeLabelQuotes } from './editor-label-text.ts';
-import { FENCED_CODE_BLOCK_PATTERN } from './label-code.ts';
+import { buildSourceWithNodeProps, getNodeProps } from './nodeProps.ts';
+import { decodeLabelQuotes } from './editorLabelText.ts';
+import { getFencedCodeBlockPattern } from './labelCode.ts';
 
 export type Justification = 'left' | 'center' | 'right';
 export type Alignment = 'top' | 'center' | 'bottom';
@@ -35,7 +35,7 @@ export function getDefaultJustification(lines: string[], id: string): Justificat
         const declaration = line.match(labelPattern);
         if (!declaration)
             continue;
-        const hasCodeFence = decodeLabelQuotes(declaration[1]).search(FENCED_CODE_BLOCK_PATTERN) !== -1;
+        const hasCodeFence = decodeLabelQuotes(declaration[1]).search(getFencedCodeBlockPattern()) !== -1;
         return hasCodeFence ? 'left' : 'center';
     }
     return 'center';

@@ -1,8 +1,8 @@
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { registerBrowserHooks } from "./browser-harness.ts";
-import { executeExpression, waitForEditorAction, waitForRender, waitForTwoFrames } from "./cdp-evaluate.ts";
-import { executeAndWaitForRender, executeAndWaitForScrollEnd, waitForExpression } from "./cdp-waits.ts";
+import { executeExpression, waitForEditorAction, waitForRender, waitForTwoFrames } from "./cdpEvaluate.ts";
+import { executeAndWaitForRender, executeAndWaitForScrollEnd, waitForExpression } from "./cdpWaits.ts";
 import { openEditorDrawer, resetEditorFixture, setEditorSource } from "./editor-helpers.ts";
 
 // const TALL_SOURCE = ["flowchart TD", ...Array.from({ length: 40 }, (_unused, index) => `  N${index} --> N${index + 1}`)].join("\n");

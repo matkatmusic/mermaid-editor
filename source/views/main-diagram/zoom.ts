@@ -5,11 +5,12 @@ import { diagramBox, outputBox } from '../../app/dom.ts';
 // import type { Edge } from '../../app/dom.ts';
 // import { MAX_MAIN_ZOOM, MIN_MAIN_ZOOM, /* PHONE_INNER, */ phonePath, state } from '../../app/state.ts';
 import { state } from '../../app/state.ts';
-// import { sliceIds } from '../../model/graph-slice.ts';
+// import { sliceIds } from '../../model/graphSlice.ts';
 // import { chunkSource } from '../../model/diagram-source.ts';
-import { updateOffscreenArrowHeads } from './offscreen-arrow-heads.ts';
+import { updateOffscreenArrowHeads } from './offscreenArrowHeads.ts';
 import { updateMinimapView } from './minimap.ts';
-import { updateZoomControls } from '../header-bar/zoom-controls.ts';
+import { applySvgZoomKeepingCenter } from './zoomSvgSize.ts';
+import { updateZoomControls } from '../header-bar/zoomControls.ts';
 import { selectEditorNode } from '../../actions/edit/editor-actions.ts';
 import type { EditorGraph, EditorMetadata, EditorNode } from '../../model/editor-types.ts';
 
@@ -53,59 +54,6 @@ export function applyMainZoom(preserveViewportCenter = true) {
     applySvgZoomKeepingCenter(svg, scale, preserveViewportCenter);
     updateOffscreenArrowHeads();
     updateMinimapView();
-}
-
-function applySvgZoomKeepingCenter(svg: SVGSVGElement, scale: number, preserveViewportCenter: boolean) {
-    const oldSize = readSvgSize(svg);
-    const center = measureViewportCenter(svg);
-    const newSize = setSvgSizeFromZoom(svg, scale);
-    if (preserveViewportCenter)
-        moveScrollToKeepViewportCenter(center, oldSize, newSize);
-}
-
-interface SvgSize {
-    width: number;
-    height: number;
-}
-
-interface ViewportCenter {
-    centerX: number;
-    centerY: number;
-    svgOffsetX: number;
-}
-
-function readSvgSize(svg: SVGSVGElement): SvgSize {
-    const width = Number.parseFloat(svg.style.width);
-    const height = Number.parseFloat(svg.style.height);
-    return { width, height };
-}
-
-function measureViewportCenter(svg: SVGSVGElement): ViewportCenter {
-    const centerX = outputBox.scrollLeft + outputBox.clientWidth / 2;
-    const svgOffsetX = outputBox.scrollLeft + svg.getBoundingClientRect().left - outputBox.getBoundingClientRect().left;
-    const centerY = outputBox.scrollTop + outputBox.clientHeight / 2;
-    return { centerX, centerY, svgOffsetX };
-}
-
-function setSvgSizeFromZoom(svg: SVGSVGElement, scale: number): SvgSize {
-    const zoom = state.mainZoomPercent / 100;
-    const width = svg.viewBox.baseVal.width * scale * zoom;
-    const height = svg.viewBox.baseVal.height * scale * zoom;
-    svg.style.width = width + 'px';
-    svg.style.height = height + 'px';
-    return { width, height };
-}
-
-function moveScrollToKeepViewportCenter(center: ViewportCenter, oldSize: SvgSize, newSize: SvgSize) {
-    const hadWidth = oldSize.width > 0;
-    const hadHeight = oldSize.height > 0;
-    if (hadWidth) {
-        if (hadHeight) {
-            // outputBox.scrollLeft = centerX * newWidth / oldWidth - outputBox.clientWidth / 2;
-            outputBox.scrollLeft = center.svgOffsetX + (center.centerX - center.svgOffsetX) * newSize.width / oldSize.width - outputBox.clientWidth / 2;
-            outputBox.scrollTop = center.centerY * newSize.height / oldSize.height - outputBox.clientHeight / 2;
-        }
-    }
 }
 
 function isBlockReachedByEdge(graph: EditorGraph, id: string): boolean {

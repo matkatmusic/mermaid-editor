@@ -6,7 +6,7 @@ import { basename, join } from "node:path";
 import { registerBrowserHooks } from "../../browser-harness.ts";
 import { executeExpression } from "../../cdp.ts";
 import { openEditorDrawer, resetEditorFixture, setEditorSource } from "../../editor-helpers.ts";
-import { computeExpectedDrawnText } from "../../../source/model/block-text.ts";
+import { computeExpectedDrawnText } from "../../../source/model/blockText.ts";
 
 interface DrawnBlock {
     id: string;

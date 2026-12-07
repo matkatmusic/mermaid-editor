@@ -1,9 +1,12 @@
-// import { trimEditorQuotes } from './editor-parse.ts';
-// import { listSubgraphIds, trimEditorQuotes } from './editor-parse.ts';
-import { parseSubgraphLine } from './editor-subgraph-line.ts';
-import { trimEditorQuotes } from './editor-label-text.ts';
+// import { trimEditorQuotes } from './editorParse.ts';
+// import { listSubgraphIds, trimEditorQuotes } from './editorParse.ts';
+import { parseSubgraphLine } from './editorSubgraphLine.ts';
+import { trimEditorQuotes } from './editorLabelText.ts';
 
-export const SUBGRAPH_PREFIX = 'SG_';
+// export const SUBGRAPH_PREFIX = 'SG_';
+export function getSubgraphPrefix(): string {
+    return 'SG_';
+}
 
 export interface Subgraph {
     id: string;

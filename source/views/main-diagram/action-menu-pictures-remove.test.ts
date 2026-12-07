@@ -6,9 +6,9 @@ import {
     createRemoveAndDisconnectPicture,
     createRemoveChoicePicture,
     createRemoveChoicesPicture,
-} from "./action-menu-pictures-remove.ts";
+} from "./actionMenuPicturesRemove.ts";
 
-test("test_every_remove_picture_is_a_complete_svg_element", () => {
+function test_every_remove_picture_is_a_complete_svg_element() {
     const pictureFunctions = [
         createRemoveChoicesPicture,
         createRemoveChoicePicture,
@@ -23,18 +23,21 @@ test("test_every_remove_picture_is_a_complete_svg_element", () => {
         assert.match(markup, /^<svg /);
         assert.match(markup, /<\/svg>$/);
     }
-});
+}
+test("test_every_remove_picture_is_a_complete_svg_element", test_every_remove_picture_is_a_complete_svg_element);
 
-test("test_createRemoveAndDisconnectPicture_has_five_blocks", () => {
+function test_createRemoveAndDisconnectPicture_has_five_blocks() {
     // Step: make the picture.
     const markup = createRemoveAndDisconnectPicture();
     // Step: it has 3 blocks before and 2 blocks after.
     assert.equal(markup.match(/<rect/g)?.length, 5);
-});
+}
+test("test_createRemoveAndDisconnectPicture_has_five_blocks", test_createRemoveAndDisconnectPicture_has_five_blocks);
 
-test("test_createRemoveAndDelinkPicture_has_five_blocks", () => {
+function test_createRemoveAndDelinkPicture_has_five_blocks() {
     // Step: make the picture.
     const markup = createRemoveAndDelinkPicture();
     // Step: it has 3 blocks before and 2 blocks after.
     assert.equal(markup.match(/<rect/g)?.length, 5);
-});
+}
+test("test_createRemoveAndDelinkPicture_has_five_blocks", test_createRemoveAndDelinkPicture_has_five_blocks);

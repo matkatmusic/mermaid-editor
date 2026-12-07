@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { Edge } from "../../../source/model/editor-types.ts";
-import { listSideParentIds } from "../../../source/model/phone-side-paths.ts";
+import { listSideParentIds } from "../../../source/model/phoneSidePaths.ts";
 
 function assertNoMainPathParentsWithCommonAncestorGetNoBadge(): void {
     const edges: Edge[] = [["Q", "YES"], ["Q", "NO"], ["YES", "X"], ["NO", "X"], ["SIDE", "X"]];

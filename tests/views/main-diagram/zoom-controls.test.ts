@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../../browser-harness.ts";
 import { executeExpression } from "../../cdp.ts";
 import { dispatchNodeClick, openEditorDrawer, resetEditorFixture, setEditorSource } from "../../editor-helpers.ts";
-import { triggerInspectorAction } from "../../inspector-helpers.ts";
+import { triggerInspectorAction } from "../../inspectorHelpers.ts";
 
 interface MainDiagramDimensions {
     regularWidth: number;

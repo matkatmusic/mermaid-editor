@@ -1,9 +1,9 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { replaceMermaidSettingsReader } from "./mermaid-script.ts";
-import { buildViewerBundle } from "./server-build.ts";
-import { dispatchDiagramRoutes } from "./server-diagram-routes.ts";
-import { dispatchOpenedFileRoutes } from "./server-opened-file-routes.ts";
+import { buildViewerBundle } from "./serverBuild.ts";
+import { dispatchDiagramRoutes } from "./serverDiagramRoutes.ts";
+import { dispatchOpenedFileRoutes } from "./serverOpenedFileRoutes.ts";
 import { EDITOR_DIR, VIEWER_BUNDLE_PATH } from "./server-paths.ts";
 
 function getFlagValue(flagName: string, defaultValue: string): string {

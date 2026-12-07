@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { SERVER_PORT, registerBrowserHooks } from "../../browser-harness.ts";
 import { executeExpression, waitForExpression } from "../../cdp.ts";
-import { EDITOR_FIXTURE_NAME } from "../../fixtures.ts";
+import { getEditorFixtureName } from "../../fixtures.ts";
 import { PICKED_CLASS_LINE, PLAIN_CLASS_LINE, openClassesWindow, setPickerColor, readPicker, readShape } from "./class-level-colors-helpers.ts";
 
 async function assertBlockFillIsAnEvenMixOfTheTwoLevelColors() {
@@ -46,7 +46,7 @@ async function assertHandWrittenLevelColorsSurviveALoadAFillChangeAndASave() {
     await openClassesWindow(PICKED_CLASS_LINE);
     await setPickerColor('classes-fill', '#ffeedd');
     await waitForExpression('pendingSaveCount === 0');
-    const saved = await (await fetch(`http://localhost:${SERVER_PORT}/api/diagrams/${EDITOR_FIXTURE_NAME}`)).text();
+    const saved = await (await fetch(`http://localhost:${SERVER_PORT}/api/diagrams/${getEditorFixtureName()}`)).text();
     assert.ok(saved.split('\n').includes(PICKED_CLASS_LINE.replace('#c8f7c5', '#ffeedd')), saved);
 }
 

@@ -3,7 +3,7 @@ import { state } from '../../app/state.ts';
 import { applyTypeMetadata, buildSourceInCurrentFileFormat, splitEditorMetadata } from '../../model/editor-metadata.ts';
 import { render } from '../../views/main-diagram/render.ts';
 import { resetEditorHistory } from '../edit/editor-history.ts';
-import { lastSavedDiagramText, pendingSaveCount, saveVersion, setLastSavedDiagramText } from './diagram-save-state.ts';
+import { DiagramSaveState, setLastSavedDiagramText } from './diagram-save-state.ts';
 // import { rewriteDecisionsAsHexagons } from './editor-actions.ts';
 
 class DeclinedDiskTextMemory {
@@ -14,12 +14,23 @@ class DeclinedDiskTextMemory {
         return DeclinedDiskTextMemory.instance;
     }
 }
-export let watchedDiagramName: string | null = null;
+class WatchedDiagramNameMemory {
+    private static instance = new WatchedDiagramNameMemory();
+    public watchedDiagramName: string | null = null;
+    private constructor() {}
+    public static getInstance(): WatchedDiagramNameMemory {
+        return WatchedDiagramNameMemory.instance;
+    }
+}
+
+export function getWatchedDiagramName(): string | null {
+    return WatchedDiagramNameMemory.getInstance().watchedDiagramName;
+}
 
 export function createDiagramWatcher(name: string, watchUrl = '/api/watch/' + encodeURIComponent(name), diskUrl = '/api/diagrams/' + encodeURIComponent(name)) {
     if (state.watcher)
         state.watcher.close();
-    watchedDiagramName = name;
+    WatchedDiagramNameMemory.getInstance().watchedDiagramName = name;
     DeclinedDiskTextMemory.getInstance().declinedDiskText = null;
     const source = new EventSource(watchUrl);
     state.watcher = source;
@@ -29,8 +40,8 @@ export function createDiagramWatcher(name: string, watchUrl = '/api/watch/' + en
 }
 
 async function refreshEditorFromDisk(source: EventSource, diskUrl: string) {
-    const versionAtFetchStart = saveVersion;
-    const saveInFlightAtFetchStart = pendingSaveCount > 0;
+    const versionAtFetchStart = DiagramSaveState.getInstance().saveVersion;
+    const saveInFlightAtFetchStart = DiagramSaveState.getInstance().pendingSaveCount > 0;
     const diagramResponse = await fetch(diskUrl);
     // A deleted file: the editor keeps its text.
     if (diagramResponse.status === 404)
@@ -52,19 +63,20 @@ function isStaleWatcherOrOwnSave(source: EventSource, versionAtFetchStart: numbe
     if (saveInFlightAtFetchStart)
         return true;
     // A save, not an external edit, triggered this notification.
-    if (pendingSaveCount > 0)
+    const diagramSaveState = DiagramSaveState.getInstance();
+    if (diagramSaveState.pendingSaveCount > 0)
         return true;
-    if (saveVersion !== versionAtFetchStart)
+    if (diagramSaveState.saveVersion !== versionAtFetchStart)
         return true;
     // The editor's own save: the conversion must not change typed lines under the user.
-    if (diskText === lastSavedDiagramText)
+    if (diskText === diagramSaveState.lastSavedDiagramText)
         return true;
-    return text === lastSavedDiagramText;
+    return text === diagramSaveState.lastSavedDiagramText;
 }
 
 function applyDiskTextToEditor(text: string) {
     if (text !== codeBox.value) {
-        const hasUnsavedEdits = codeBox.value !== lastSavedDiagramText;
+        const hasUnsavedEdits = codeBox.value !== DiagramSaveState.getInstance().lastSavedDiagramText;
         if (hasUnsavedEdits) {
             const isLoadApproved = isDiskTextLoadApproved(text);
             if (!isLoadApproved)

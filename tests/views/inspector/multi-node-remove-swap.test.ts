@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../../browser-harness.ts";
 import { executeExpression } from "../../cdp.ts";
-import { triggerInspectorAction } from "../../inspector-helpers.ts";
+import { triggerInspectorAction } from "../../inspectorHelpers.ts";
 import { isActionMenuItemShown } from "../../action-menu-helpers.ts";
 import { dispatchClickAndWaitForEditorAction, readArrows, readGraphValues, selectNodesAfterLoadingFixtureDiagram } from "./multi-node-actions-helpers.ts";
 

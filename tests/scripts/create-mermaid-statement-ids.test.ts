@@ -1,7 +1,8 @@
-// Behavioral checks for scripts/create-mermaid/statement-ids.ts. Run alone: bun test ./tests/scripts/create-mermaid-statement-ids.test.ts
+// Behavioral checks for scripts/create-mermaid/statementIds.ts. Run alone: bun test ./tests/scripts/create-mermaid-statement-ids.test.ts
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { computeBaseId, computeOppositeCondition, convertLabelToEscapedText } from "../../scripts/create-mermaid/statement-ids.ts";
+import { computeOppositeCondition } from "../../scripts/create-mermaid/oppositeCondition.ts";
+import { computeBaseId, convertLabelToEscapedText } from "../../scripts/create-mermaid/statementIds.ts";
 
 function test_computeBaseId_turnsAssignmentIntoUnderscoreWords() {
     // Scenario: identifiers and the equals sign become words; the const keyword is dropped.

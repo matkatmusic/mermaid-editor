@@ -1,6 +1,6 @@
 import { SERVER_PORT } from "../../browser-harness.ts";
 import { executeExpression } from "../../cdp.ts";
-import { EDITOR_FIXTURE_NAME } from "../../fixtures.ts";
+import { getEditorFixtureName } from "../../fixtures.ts";
 
 export const PLAIN_CLASS_LINE = '  classDef forwards fill:#c8f7c5,stroke:#6da26f';
 export const PICKED_CLASS_LINE = '  classDef forwards fill:#c8f7c5,stroke:#6da26f,level1:#000000,level5:#ffffff';
@@ -21,8 +21,8 @@ function buildBody(classLine: string) {
 export async function openClassesWindow(classLine: string) {
     await executeExpression("window.confirm = () => true");
     await executeExpression("window.pageErrorTexts = []; window.addEventListener('error', (event) => window.pageErrorTexts.push(event.message)); window.addEventListener('unhandledrejection', (event) => window.pageErrorTexts.push(String(event.reason)))");
-    await fetch(`http://localhost:${SERVER_PORT}/api/diagrams/${EDITOR_FIXTURE_NAME}`, { method: 'PUT', body: buildBody(classLine) });
-    await executeExpression(`loadDiagram(${JSON.stringify(EDITOR_FIXTURE_NAME)})`);
+    await fetch(`http://localhost:${SERVER_PORT}/api/diagrams/${getEditorFixtureName()}`, { method: 'PUT', body: buildBody(classLine) });
+    await executeExpression(`loadDiagram(${JSON.stringify(getEditorFixtureName())})`);
     // The load selects the first starting block, and a selected block has the selection border.
     await executeExpression('selectEditorNode(null)');
     await executeExpression("document.getElementById('classesDialog').close(); document.getElementById('classesMenuBtn').click()");

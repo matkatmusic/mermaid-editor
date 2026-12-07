@@ -1,3 +1,4 @@
+/* eslint-disable check-file/filename-naming-convention -- the filename matches the server-build source it tests, and a rename would edit files outside this job */
 import { test } from "node:test";
 import assert from "node:assert/strict";
 // import { existsSync, rmSync } from "node:fs";
@@ -5,7 +6,7 @@ import assert from "node:assert/strict";
 import { existsSync, mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { buildViewerBundle } from "../../source/app/server-build.ts";
+import { buildViewerBundle } from "../../source/app/serverBuild.ts";
 
 function assertBuildViewerBundleWritesViewerJs() {
     // const viewerBundlePath = join(import.meta.dirname, "..", "..", "source", "app", "viewer.js");

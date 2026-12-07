@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { parseEditorGraph } from "./editor-graph-parse.ts";
+import { parseEditorGraph } from "./editorGraphParse.ts";
 import { validateSubgraphId } from "./node-name.ts";
 import { buildSubgraphTitledSource, findSubgraph } from "./subgraph.ts";
 

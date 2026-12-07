@@ -1,3 +1,4 @@
+/* eslint-disable check-file/filename-naming-convention -- the filename matches the editor-types.ts it tests */
 import { test } from "node:test";
 import assert from "node:assert/strict";
 

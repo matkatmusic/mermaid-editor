@@ -2,10 +2,10 @@ import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { registerBrowserHooks, SERVER_PORT } from "../../browser-harness.ts";
 import { executeExpression, send, waitForExpression } from "../../cdp.ts";
-import { EDITOR_FIXTURE_NAME } from "../../fixtures.ts";
+import { getEditorFixtureName } from "../../fixtures.ts";
 import { dispatchMouseClickOnNode } from "../../real-input.ts";
 import { moveMouseOntoActionMenuItem, moveMouseAwayFromActionMenu, openActionMenuOnSelection, triggerRightClickOnEmptySpaceWithMouse } from "../../action-menu-helpers.ts";
-import { getActionMenuPictures } from "../../../source/views/main-diagram/action-menu-pictures.ts";
+import { getActionMenuPictures } from "../../../source/views/main-diagram/actionMenuPictures.ts";
 
 function getDiagramSource() {
     return [
@@ -21,8 +21,8 @@ function getDiagramSource() {
 
 async function selectBlockAfterLoadingSource(id: string) {
     await send("Emulation.setDeviceMetricsOverride", { width: 1500, height: 1000, deviceScaleFactor: 1, mobile: false });
-    await fetch(`http://localhost:${SERVER_PORT}/api/diagrams/${EDITOR_FIXTURE_NAME}`, { method: "PUT", body: getDiagramSource() });
-    await executeExpression(`loadDiagram(${JSON.stringify(EDITOR_FIXTURE_NAME)})`);
+    await fetch(`http://localhost:${SERVER_PORT}/api/diagrams/${getEditorFixtureName()}`, { method: "PUT", body: getDiagramSource() });
+    await executeExpression(`loadDiagram(${JSON.stringify(getEditorFixtureName())})`);
     // The page keeps the selection and the open menu of the test before.
     await executeExpression("selectEditorNode(null); document.getElementById('viewportMenu').hidden = true");
     await dispatchMouseClickOnNode(id);

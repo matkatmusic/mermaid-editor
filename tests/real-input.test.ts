@@ -35,11 +35,19 @@ async function assertPressShiftEnterSendsEnterWithShiftHeld() {
 }
 
 async function assertClickNodeWithMouseHighlightsTheNode() {
-    // Step: the editor shows its fixture. A load selects the first start block, so pick a node that is not highlighted.
+    // Step: the editor shows its fixture.
+    // A load selects the first start block, so pick an unhighlighted node.
     await resetEditorFixture();
     const nodeIds = await getNodeIds();
     const highlightedBefore = await getHighlightedNodeIds();
-    const nodeId = nodeIds.find((id) => !highlightedBefore.includes(id))!;
+    const unhighlightedNodeIds: string[] = [];
+    for (const candidateId of nodeIds) {
+        const isHighlighted = highlightedBefore.includes(candidateId);
+        if (!isHighlighted) {
+            unhighlightedNodeIds.push(candidateId);
+        }
+    }
+    const nodeId = unhighlightedNodeIds[0];
     // Step: the mouse clicks the first node, so that node is the only highlighted node.
     await dispatchMouseClickOnNode(nodeId);
     assert.deepEqual(await getHighlightedNodeIds(), [nodeId]);

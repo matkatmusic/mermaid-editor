@@ -1,14 +1,14 @@
-import { insertHeaderBar } from "../views/header-bar/header-bar-markup.ts";
-import { insertEditorDrawer } from "../views/editor-drawer/editor-drawer-markup.ts";
-import { insertNodeActionsBar } from "../views/node-actions-bar/node-actions-bar-markup.ts";
-import { insertMainDiagram } from "../views/main-diagram/main-diagram-markup.ts";
-import { insertInspector, insertInspectorRetiredTemplate } from "../views/inspector/inspector-markup.ts";
+import { insertHeaderBar } from "../views/header-bar/headerBarMarkup.ts";
+import { insertEditorDrawer } from "../views/editor-drawer/editorDrawerMarkup.ts";
+import { insertNodeActionsBar } from "../views/node-actions-bar/nodeActionsBarMarkup.ts";
+import { insertMainDiagram } from "../views/main-diagram/mainDiagramMarkup.ts";
+import { insertInspector, insertInspectorRetiredTemplate } from "../views/inspector/inspectorMarkup.ts";
 import { insertPhone } from "../views/phone/phone-markup.ts";
-import { insertInspectorNotice } from "../views/inspector/inspector-notice-markup.ts";
-import { insertViewportMenu } from "../views/main-diagram/viewport-menu-markup.ts";
-import { insertClassEditorDialog } from "../views/classes-window/class-editor-dialog-markup.ts";
-import { insertClassesWindow } from "../views/classes-window/classes-window-markup.ts";
-import { insertWalkBackDialog } from "../views/inspector/walk-back-dialog-markup.ts";
+import { insertInspectorNotice } from "../views/inspector/inspectorNoticeMarkup.ts";
+import { insertViewportMenu } from "../views/main-diagram/viewportMenuMarkup.ts";
+import { insertClassEditorDialog } from "../views/classes-window/classEditorDialogMarkup.ts";
+import { insertClassesWindow } from "../views/classes-window/classesWindowMarkup.ts";
+import { insertWalkBackDialog } from "../views/inspector/walkBackDialogMarkup.ts";
 
 function getThemeStyle(): string {
     return `  :root { --bg: #fff; --bg-light: #f5f5f5; --bg-card: #fafafa; --text: #000; --text-quiet: #666; --line: #ccc; --line-soft: #ddd; --border-strong: #333; --border-input: #555; --border-mid: #888; --error: red; --select-stroke: #1565c0; --preview-stroke: #ef6c00; --mask: rgba(0,0,0,0.55); --tok-comment: #6e7781; --tok-keyword: #8250df; --tok-block-name: #0550ae; --tok-block-text: #116329; }

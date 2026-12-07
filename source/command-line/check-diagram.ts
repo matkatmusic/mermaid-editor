@@ -1,10 +1,11 @@
+/* eslint-disable check-file/filename-naming-convention -- the command-line name check-diagram.ts is used by the README and the test helpers */
 import { spawn, type ChildProcess } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { parseEditorGraph } from "../model/editor-graph-parse.ts";
-import { buildSourceWithEmptyTextsNamed } from "../model/label-code.ts";
+import { parseEditorGraph } from "../model/editorGraphParse.ts";
+import { buildSourceWithEmptyTextsNamed } from "../model/labelCode.ts";
 import { closeCdp, closeCdpPage, executeExpression, openCdp, waitForPort } from "../../tests/cdp.ts";
 import { stopProcessWhenParentExits } from "../../tests/kill-when-parent-exits.ts";
 

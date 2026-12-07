@@ -1,9 +1,9 @@
 import { codeBox } from '../../app/dom.ts';
 import { applyEditorSource } from './editor-actions.ts';
 // import { buildSourceWithAssignedClass, buildSourceWithClassColors, buildSourceWithClassLevelColor, buildSourceWithCreatedClass, buildSourceWithDeletedClass, buildSourceWithRenamedClass } from '../../model/class-source.ts';
-import { buildSourceWithAssignedClass } from '../../model/class-assignment.ts';
-import { buildSourceWithClassColors, buildSourceWithClassLevelColor, buildSourceWithClassLevelsToggle } from '../../model/class-def-styles.ts';
-import { buildSourceWithCreatedClass, buildSourceWithDeletedClass, buildSourceWithRenamedClass } from '../../model/class-def-lines.ts';
+import { buildSourceWithAssignedClass } from '../../model/classAssignment.ts';
+import { buildSourceWithClassColors, buildSourceWithClassLevelColor, buildSourceWithClassLevelsToggle } from '../../model/classDefStyles.ts';
+import { buildSourceWithCreatedClass, buildSourceWithDeletedClass, buildSourceWithRenamedClass } from '../../model/classDefLines.ts';
 import type { LevelColorKey } from '../../model/class-lines.ts';
 
 export async function setNodeClass(nodeId: string, className: string | null) {

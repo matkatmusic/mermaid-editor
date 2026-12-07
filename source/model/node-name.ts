@@ -1,8 +1,9 @@
-import { listSubgraphIds } from './editor-subgraph-line.ts';
+/* eslint-disable check-file/filename-naming-convention -- many files import node-name.ts by this name, and a rename would edit files outside this job */
+import { listSubgraphIds } from './editorSubgraphLine.ts';
 import type { EditorGraph, EditorNode } from './editor-types.ts';
-import { findSubgraphPrefixRenames } from './subgraph-prefix.ts';
-import { CHOICE_PREFIX, KIND_PREFIXES } from './node-name-prefixes.ts';
-import { buildRenamePlan } from './node-rename-plan.ts';
+import { findSubgraphPrefixRenames } from './subgraphPrefix.ts';
+import { getChoicePrefix, getKindPrefixes } from './nodeNamePrefixes.ts';
+import { buildRenamePlan } from './nodeRenamePlan.ts';
 
 export function getParentQuestionId(graph: EditorGraph, choiceId: string) {
     for (const edge of graph.edges) {
@@ -16,22 +17,22 @@ export function getParentQuestionId(graph: EditorGraph, choiceId: string) {
 // The part of the id the user edits: no kind prefix and, for a choice, no parent name.
 export function getNodeNamePart(graph: EditorGraph, node: EditorNode) {
     if (node.kind !== 'choice')
-        return node.id.slice(KIND_PREFIXES[node.kind].length);
+        return node.id.slice(getKindPrefixes()[node.kind].length);
     const parentId = getParentQuestionId(graph, node.id);
     if (parentId === undefined)
-        return node.id.slice(CHOICE_PREFIX.length);
-    const parentPrefix = `${CHOICE_PREFIX}${parentId.slice(KIND_PREFIXES.question.length)}_`;
+        return node.id.slice(getChoicePrefix().length);
+    const parentPrefix = `${getChoicePrefix()}${parentId.slice(getKindPrefixes().question.length)}_`;
     const startsWithParentPrefix = node.id.startsWith(parentPrefix);
-    return node.id.slice(startsWithParentPrefix ? parentPrefix.length : CHOICE_PREFIX.length);
+    return node.id.slice(startsWithParentPrefix ? parentPrefix.length : getChoicePrefix().length);
 }
 
 function buildFullId(graph: EditorGraph, node: EditorNode, name: string) {
     if (node.kind !== 'choice')
-        return `${KIND_PREFIXES[node.kind]}${name}`;
+        return `${getKindPrefixes()[node.kind]}${name}`;
     const parentId = getParentQuestionId(graph, node.id);
     if (parentId === undefined)
-        return `${CHOICE_PREFIX}${name}`;
-    return `${CHOICE_PREFIX}${parentId.slice(KIND_PREFIXES.question.length)}_${name}`;
+        return `${getChoicePrefix()}${name}`;
+    return `${getChoicePrefix()}${parentId.slice(getKindPrefixes().question.length)}_${name}`;
 }
 
 export type NameCheck = { fullId: string } | { error: string };
@@ -54,9 +55,9 @@ function findNameCharacterError(name: string) {
 
 // The part of a subgraph id the user edits: no SG_ prefix.
 export function getSubgraphNamePart(id: string) {
-    const hasSubgraphPrefix = id.startsWith(KIND_PREFIXES.subgraph);
+    const hasSubgraphPrefix = id.startsWith(getKindPrefixes().subgraph);
     if (hasSubgraphPrefix)
-        return id.slice(KIND_PREFIXES.subgraph.length);
+        return id.slice(getKindPrefixes().subgraph.length);
     return id;
 }
 
@@ -84,7 +85,7 @@ export function validateSubgraphId(graph: EditorGraph, oldId: string, name: stri
     const characterError = findNameCharacterError(name);
     if (characterError)
         return { error: characterError };
-    const fullId = `${KIND_PREFIXES.subgraph}${name}`;
+    const fullId = `${getKindPrefixes().subgraph}${name}`;
     const isUsedWithPrefix = listSubgraphIds(graph.lines).has(fullId);
     const isUsedWithoutPrefix = listSubgraphIds(graph.lines).has(name);
     const isUsed = isUsedWithPrefix || isUsedWithoutPrefix;

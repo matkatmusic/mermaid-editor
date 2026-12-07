@@ -1,12 +1,12 @@
 import { copyPathCommandBtn, copyDownstreamCommandBtn } from '../../app/dom.ts';
-import { getEditorGraph } from '../../model/editor-graph.ts';
+import { getEditorGraph } from '../../model/editorGraph.ts';
 import { buildPathDiagram, formatPathNumber } from '../../model/path-diagram.ts';
-import { findRouteDigits, listViewDigits } from '../../model/path-printed-route.ts';
+import { findRouteDigits, listViewDigits } from '../../model/pathPrintedRoute.ts';
 import { state } from '../../app/state.ts';
 
 // Copies the command that prints the path on screen with print-path.ts.
 async function copyPrintCommand(pathNumber: string, options: string) {
-    await navigator.clipboard.writeText(`bun mermaid-editor/source/command-line/print-path.ts "${state.loadedPath}" --path ${pathNumber}${options}`);
+    await navigator.clipboard.writeText(`bun mermaid-editor/source/command-line/printPath.ts "${state.loadedPath}" --path ${pathNumber}${options}`);
 }
 
 function copyOnePathCommand() {
@@ -24,5 +24,7 @@ function copyDownstreamCommand() {
     copyPrintCommand(formatPathNumber(findRouteDigits(diagram, view.protectedIds)!), ` --to ${latestId} --includeAfter`);
 }
 
-copyPathCommandBtn.addEventListener('click', copyOnePathCommand);
-copyDownstreamCommandBtn.addEventListener('click', copyDownstreamCommand);
+export function registerFilteredRouteViewCopyCommandListeners() {
+    copyPathCommandBtn.addEventListener('click', copyOnePathCommand);
+    copyDownstreamCommandBtn.addEventListener('click', copyDownstreamCommand);
+}

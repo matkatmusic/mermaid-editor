@@ -1,4 +1,4 @@
-import type { Rgb } from '../../model/node-level.ts';
+import type { Rgb } from '../../model/nodeLevel.ts';
 
 // The background color, then the stripe color: #fde8e8 and #f4b4b4.
 export const UNCLASSED_STRIPE_COLORS: Rgb[] = [[253, 232, 232], [244, 180, 180]];

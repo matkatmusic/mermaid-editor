@@ -92,7 +92,7 @@ export async function isActionMenuItemShown(action: string) {
     return isShown;
 }
 
-// Opens the menu on the selection and tells whether the item is grey, as a filtered route view refuses it.
+// Tells whether the menu item is grey, as a filtered route view refuses it.
 export async function isActionMenuItemDisabled(action: string) {
     await openActionMenuOnSelection();
     const isDisabled = (await readActionMenuItemState(action))!.isDisabled;

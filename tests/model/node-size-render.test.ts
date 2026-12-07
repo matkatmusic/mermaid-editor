@@ -1,20 +1,21 @@
+/* eslint-disable check-file/filename-naming-convention -- a rename would edit files outside this job */
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../browser-harness.ts";
 import { executeExpression } from "../cdp.ts";
 import { openEditorDrawer } from "../editor-helpers.ts";
-import { BODY, loadSource, MINIMUM_NODE_HEIGHT, MINIMUM_NODE_WIDTH, readNodeBox, readSourceLines } from "./node-size-helpers.ts";
+import { getBody, loadSource, getMinimumNodeHeight, getMinimumNodeWidth,readNodeBox, readSourceLines } from "./nodeSizeHelpers.ts";
 
 async function assertASizedBlockRendersAtTheStoredSize() {
     // Scenario: a size line of 400 by 120 makes the node box 400 by 120 px.
-    await loadSource(`${BODY}\n%% ==props==: {"blockId":"B_START","width":400,"height":120}`);
+    await loadSource(`${getBody()}\n%% ==props==: {"blockId":"B_START","width":400,"height":120}`);
     const box = await readNodeBox("B_START");
     assert.ok(Math.abs(box.width - 400) < 1, JSON.stringify(box));
     assert.ok(Math.abs(box.height - 120) < 1, JSON.stringify(box));
 }
 
 async function assertASizedChoiceRendersAtTheStoredSize() {
-    await loadSource(`${BODY}\n%% ==props==: {"blockId":"Q_CHOICE_A_Y","width":300,"height":100}`);
+    await loadSource(`${getBody()}\n%% ==props==: {"blockId":"Q_CHOICE_A_Y","width":300,"height":100}`);
     const box = await readNodeBox("Q_CHOICE_A_Y");
     assert.ok(Math.abs(box.width - 300) < 1, JSON.stringify(box));
     assert.ok(Math.abs(box.height - 100) < 1, JSON.stringify(box));
@@ -29,7 +30,7 @@ async function readHexagonBoxAndError(): Promise<{ width: number; height: number
 
 async function assertASizedHexagonDecisionRendersWithTheLabelSizeOfTheStoredSize() {
     // Scenario: a hexagon gets the label size of a block; its box is wider because of side points.
-    await loadSource(`${BODY}\n%% ==props==: {"blockId":"Q_A","width":400,"height":120}`);
+    await loadSource(`${getBody()}\n%% ==props==: {"blockId":"Q_A","width":400,"height":120}`);
     const box = await readHexagonBoxAndError();
     assert.equal(box.error, "");
     assert.ok(box.width >= 400 - 1, JSON.stringify(box));
@@ -37,19 +38,19 @@ async function assertASizedHexagonDecisionRendersWithTheLabelSizeOfTheStoredSize
 }
 
 async function assertASizeSmallerThanTheMinimumRendersAt25ZeroCharactersAnd2Rows() {
-    await loadSource(`${BODY}\n%% ==props==: {"blockId":"B_START","width":50,"height":20}`);
+    await loadSource(`${getBody()}\n%% ==props==: {"blockId":"B_START","width":50,"height":20}`);
     const box = await readNodeBox("B_START");
-    assert.ok(Math.abs(box.width - MINIMUM_NODE_WIDTH) < 1.5, JSON.stringify(box));
-    assert.ok(Math.abs(box.height - MINIMUM_NODE_HEIGHT) < 1.5, JSON.stringify(box));
+    assert.ok(Math.abs(box.width - getMinimumNodeWidth()) < 1.5, JSON.stringify(box));
+    assert.ok(Math.abs(box.height - getMinimumNodeHeight()) < 1.5, JSON.stringify(box));
 }
 
 async function assertABlockGrowsTallerWhenItsTextDoesNotFitTheStoredHeight() {
     // Scenario: the stored height stays 30; the node grows and the text stays visible.
     const longText = "word ".repeat(40).trim();
-    await loadSource(`${BODY.replace('B_START["Start"]', `B_START["${longText}"]`)}\n%% ==props==: {"blockId":"B_START","width":300,"height":30}`);
+    await loadSource(`${getBody().replace('B_START["Start"]', `B_START["${longText}"]`)}\n%% ==props==: {"blockId":"B_START","width":300,"height":30}`);
     const box = await readNodeBox("B_START");
     assert.ok(Math.abs(box.width - 300) < 1, JSON.stringify(box));
-    assert.ok(box.height > MINIMUM_NODE_HEIGHT + 24, JSON.stringify(box));
+    assert.ok(box.height > getMinimumNodeHeight() + 24, JSON.stringify(box));
     assert.ok((await readSourceLines()).includes('%% ==props==: {"blockId":"B_START","width":300,"height":30}'));
 }
 
@@ -71,7 +72,7 @@ async function readFirstCapturedMermaidSource(): Promise<string> {
 
 async function assertANodeWithoutASizeLineGivesMermaidTheSameLineAsBefore() {
     // Scenario: only B_START has a size line; B_END reaches Mermaid with only the usual margin wrapper.
-    await loadSource(`${BODY}\n%% ==props==: {"blockId":"B_START","width":400,"height":120}`);
+    await loadSource(`${getBody()}\n%% ==props==: {"blockId":"B_START","width":400,"height":120}`);
     await installMermaidRenderCapture();
     const captured = await readFirstCapturedMermaidSource();
     const lines = captured.split("\n");

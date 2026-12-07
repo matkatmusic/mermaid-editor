@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import ts from "typescript";
-import { appendDoStatementToOutcome,appendWhileStatementToOutcome } from "../../scripts/create-mermaid/walk-while-loops.ts";
+import { appendDoStatementToOutcome,appendWhileStatementToOutcome } from "../../scripts/create-mermaid/walkWhileLoops.ts";
 import { createWalkContext, createWalkOutcome, parseStatements } from "./create-mermaid-test-helpers.ts";
 
 function containsOppositeConditionBox(boxLines: string[]): boolean {

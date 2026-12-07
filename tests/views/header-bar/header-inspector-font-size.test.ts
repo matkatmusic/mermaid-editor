@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../../browser-harness.ts";
 import { executeExpression } from "../../cdp.ts";
 import { dispatchNodeClick } from "../../editor-helpers.ts";
-import { EDITOR_FIXTURE_NAME } from "../../fixtures.ts";
+import { getEditorFixtureName } from "../../fixtures.ts";
 import { READ_INSPECTOR_SIZES, setFontSizeSelectValue, readList, resetPageToDefaults, waitForTextInFile } from "./header-tweaks-helpers.ts";
 
 function getInspectorTextCutOffExpression() {
@@ -27,9 +27,9 @@ async function assertPickerChangesLabelsAndFields() {
 async function assertFontSizeIsSavedAndStaysAtNextOpen() {
     await resetPageToDefaults();
     await setFontSizeSelectValue("inspectorFontSizeSelect", 16);
-    await waitForTextInFile(EDITOR_FIXTURE_NAME, '"inspectorFontSizePx":16');
+    await waitForTextInFile(getEditorFixtureName(), '"inspectorFontSizePx":16');
     await executeExpression("loadDiagram('accountability.mmd')");
-    await executeExpression(`loadDiagram('${EDITOR_FIXTURE_NAME}')`);
+    await executeExpression(`loadDiagram('${getEditorFixtureName()}')`);
     await dispatchNodeClick("Q_Q1");
     assert.deepEqual(await readList(READ_INSPECTOR_SIZES), ["16px"]);
     assert.equal(await executeExpression("document.getElementById('inspectorFontSizeSelect').value"), "16");

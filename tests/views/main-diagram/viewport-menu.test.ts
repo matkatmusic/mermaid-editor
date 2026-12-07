@@ -4,7 +4,7 @@ import { registerBrowserHooks } from "../../browser-harness.ts";
 // import { executeExpression, send, waitMilliseconds } from "../../cdp.ts";
 import { executeExpression, send, waitForEditorAction, waitForExpression } from "../../cdp.ts";
 import { openEditorDrawer, resetEditorFixture, setEditorSource } from "../../editor-helpers.ts";
-import { SEARCH_FIXTURE } from "../../fixtures.ts";
+import { getSearchFixtureSource } from "../../fixtures.ts";
 
 // registerBrowserHooks(import.meta.url, openEditorDrawer);
 
@@ -28,7 +28,7 @@ async function isViewportMenuShown() {
 
 async function resetViewportMenuFixture() {
     await resetEditorFixture();
-    await setEditorSource(SEARCH_FIXTURE);
+    await setEditorSource(getSearchFixtureSource());
 }
 
 async function assertRightClickOpensMenuWithTheTwoAddBlockChoices() {

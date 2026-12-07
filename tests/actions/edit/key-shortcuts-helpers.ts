@@ -1,8 +1,13 @@
 import { executeExpression } from "../../cdp.ts";
 import { resetEditorFixture, setEditorSource } from "../../editor-helpers.ts";
 
-export const THREE_BLOCKS = 'flowchart TD\n  B_A["A"]\n  B_B["B"]\n  B_C["C"]\n  B_A --> B_B\n  B_B --> B_C';
-export const TWO_PARENTS = 'flowchart TD\n  B_X["X"]\n  B_Y["Y"]\n  B_M["M"]\n  B_X --> B_M\n  B_Y --> B_M';
+export function getThreeBlocksSource() {
+    return 'flowchart TD\n  B_A["A"]\n  B_B["B"]\n  B_C["C"]\n  B_A --> B_B\n  B_B --> B_C';
+}
+
+export function getTwoParentsSource() {
+    return 'flowchart TD\n  B_X["X"]\n  B_Y["Y"]\n  B_M["M"]\n  B_X --> B_M\n  B_Y --> B_M';
+}
 
 export function buildLongChain(length: number) {
     const declarations: string[] = [];

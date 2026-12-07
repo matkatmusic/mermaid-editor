@@ -67,7 +67,7 @@ export function parseStyleProps(styleText: string) {
 
 function addStylePart(order: string[], props: Record<string, string>, trimmed: string) {
     const colonIndex = trimmed.indexOf(':');
-    // A part with no colon is the tail of a value with a comma ("5\,5"): it stays as its whole text.
+    // A part with no colon is the tail of a comma value ("5\,5"): keep its whole text.
     if (colonIndex === -1) {
         order.push(trimmed);
         return;

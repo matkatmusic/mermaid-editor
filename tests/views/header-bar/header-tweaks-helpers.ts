@@ -1,7 +1,7 @@
 import { SERVER_PORT } from "../../browser-harness.ts";
 import { executeExpression, send, waitForExpression, waitForFunction } from "../../cdp.ts";
 import { openEditorDrawer, resetEditorFixture } from "../../editor-helpers.ts";
-import { editorFixtureSource } from "../../fixtures.ts";
+import { loadEditorFixtureSource } from "../../fixtures.ts";
 
 export const IS_PHONE_VISIBLE = "document.getElementById('phoneWorkspace').checkVisibility()";
 export const READ_DIAGRAM_WIDTH = "document.getElementById('output').getBoundingClientRect().width";
@@ -39,7 +39,7 @@ export function waitForTextInFile(name: string, text: string) {
 
 // Writes the editor fixture under another name, with these keys added to its saved view block, and opens it.
 export async function openFileWithViewChoices(name: string, choices: object) {
-    const text = editorFixtureSource.replace('%% {"fileFormatVersion":2,', `%% {"fileFormatVersion":2,${JSON.stringify(choices).slice(1, -1)},`);
+    const text = loadEditorFixtureSource().replace('%% {"fileFormatVersion":2,', `%% {"fileFormatVersion":2,${JSON.stringify(choices).slice(1, -1)},`);
     await fetch(`http://localhost:${SERVER_PORT}/api/diagrams/${name}`, { method: "PUT", body: text });
     await executeExpression(`loadDiagram('${name}')`);
 }

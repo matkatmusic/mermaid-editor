@@ -4,7 +4,7 @@ import { registerBrowserHooks } from "../../browser-harness.ts";
 import { executeExpression } from "../../cdp.ts";
 import { dispatchNodeClick, openEditorDrawer, resetEditorFixture } from "../../editor-helpers.ts";
 import { CHOICE_REMOVAL_REFUSAL } from "../../../source/model/editor-types.ts";
-import { ACTION_ICONS } from "../../../source/views/inspector/action-icons.ts";
+import { getActionIcons } from "../../../source/views/inspector/actionIcons.ts";
 
 /* Disabled: task 193 moved Walk back to the header, so the inspector shows no picture to draw into.
 test("test_the_disconnect_picture_leaves_a_clear_gap_between_the_cut_arrow_and_the_child_block", async () => {

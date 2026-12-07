@@ -1,7 +1,7 @@
 // import { SERVER_PORT } from "../../browser-harness.ts";
 import { executeExpression, send } from "../../cdp.ts";
 import { writeFixtureOnDisk } from "../../editor-helpers.ts";
-import { EDITOR_FIXTURE_NAME } from "../../fixtures.ts";
+import { getEditorFixtureName } from "../../fixtures.ts";
 
 export const ACTION_MENU_SOURCE = [
     "flowchart TD",
@@ -25,7 +25,7 @@ export async function loadSourceIntoEditor(source: string) {
     await send("Emulation.setDeviceMetricsOverride", { width: 1500, height: 1000, deviceScaleFactor: 1, mobile: false });
     // await fetch(`http://localhost:${SERVER_PORT}/api/diagrams/${EDITOR_FIXTURE_NAME}`, { method: "PUT", body: source });
     await writeFixtureOnDisk(source);
-    await executeExpression(`loadDiagram(${JSON.stringify(EDITOR_FIXTURE_NAME)})`);
+    await executeExpression(`loadDiagram(${JSON.stringify(getEditorFixtureName())})`);
     // The page keeps the selection and the open menu of the test before.
     await executeExpression("selectEditorNode(null); document.getElementById('viewportMenu').hidden = true");
 }

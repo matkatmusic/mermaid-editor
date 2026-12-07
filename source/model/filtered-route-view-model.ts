@@ -1,7 +1,7 @@
 // import type { Edge } from '../app/dom.ts';
 import type { EditorGraph, Edge } from './editor-types.ts';
 import { buildPathDiagram } from './path-diagram.ts';
-import { collectDownstreamEdges } from './route-edges.ts';
+import { collectDownstreamEdges } from './routeEdges.ts';
 
 export type FilteredRouteViewKind = 'onePath' | 'downstream';
 
@@ -124,29 +124,6 @@ export function findViewEditRefusal(view: FilteredRouteView | null, graph: Edito
     if (edit !== 'removeNode')
         return 'Show the full diagram to make this change.';
     return findRemoveNodeRefusal(view, graph, nodeId!);
-}
-
-function collectClicksBeforePlace(clickedIds: string[], routeIds: string[], nodePlace: number): string[] {
-    const keptIds: string[] = [];
-    let place = -1;
-    for (const clickedId of clickedIds) {
-        place = routeIds.indexOf(clickedId, place + 1);
-        if (place >= nodePlace)
-            break;
-        keptIds.push(clickedId);
-    }
-    return keptIds;
-}
-
-// The click list after a click; a click on the drawn route drops the clicks from that place on.
-export function addFilterClick(clickedIds: string[], routeIds: string[], nodeId: string): string[] {
-    if (clickedIds[clickedIds.length - 1] === nodeId)
-        return clickedIds;
-    const nodePlace = routeIds.indexOf(nodeId);
-    if (nodePlace === -1)
-        return [...clickedIds, nodeId];
-    const keptIds = collectClicksBeforePlace(clickedIds, routeIds, nodePlace);
-    return [...keptIds, nodeId];
 }
 
 // The last decision on the one path off its first choice; the start digit does not count.

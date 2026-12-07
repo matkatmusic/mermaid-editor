@@ -4,11 +4,16 @@ import { executeAndWaitForRender, executeExpression, send } from './cdp.ts';
 import { resetEditorFixture } from './editor-helpers.ts';
 
 // The option values of the view menu in the header bar.
-export const FilteredRouteViewChoice = { All: 'all', Downstream: 'downstream', OnePath: 'onePath' } as const;
-type FilteredRouteViewChoiceValue = (typeof FilteredRouteViewChoice)[keyof typeof FilteredRouteViewChoice];
+// export const FilteredRouteViewChoice = { All: 'all', Downstream: 'downstream', OnePath: 'onePath' } as const;
+// type FilteredRouteViewChoiceValue = (typeof FilteredRouteViewChoice)[keyof typeof FilteredRouteViewChoice];
+export enum FilteredRouteViewChoice {
+    All = 'all',
+    Downstream = 'downstream',
+    OnePath = 'onePath',
+}
 
 // A user's choice in the view menu: the menu has the focus and fires one change event.
-export async function selectFilteredRouteView(choice: FilteredRouteViewChoiceValue) {
+export async function selectFilteredRouteView(choice: FilteredRouteViewChoice) {
     function executeChoiceChange() {
         return executeExpression(`(() => { const menu = document.getElementById('filteredRouteViewSelect'); menu.focus(); menu.value = '${choice}'; menu.dispatchEvent(new Event('change', { bubbles: true })); })()`);
     }
@@ -16,25 +21,45 @@ export async function selectFilteredRouteView(choice: FilteredRouteViewChoiceVal
 }
 
 // Two paths and one decision.
-export const FILTERED_ROUTE_VIEW_SOURCE = [
-    'flowchart TD',
-    '  B_START["Start"]',
-    '  Q_ASK{{"Ask?"}}',
-    '  Q_CHOICE_ASK_YES["Yes"]',
-    '  Q_CHOICE_ASK_NO["No"]',
-    '  B_YES["Yes block"]',
-    '  B_NO["No block"]',
-    '  B_END["End"]',
-    '  B_START --> Q_ASK',
-    '  Q_ASK --> Q_CHOICE_ASK_YES',
-    '  Q_ASK --> Q_CHOICE_ASK_NO',
-    '  Q_CHOICE_ASK_YES --> B_YES',
-    '  Q_CHOICE_ASK_NO --> B_NO',
-    '  B_YES --> B_END',
-    '  B_NO --> B_END',
-].join('\n');
+// export const FILTERED_ROUTE_VIEW_SOURCE = [
+//     'flowchart TD',
+//     '  B_START["Start"]',
+//     '  Q_ASK{{"Ask?"}}',
+//     '  Q_CHOICE_ASK_YES["Yes"]',
+//     '  Q_CHOICE_ASK_NO["No"]',
+//     '  B_YES["Yes block"]',
+//     '  B_NO["No block"]',
+//     '  B_END["End"]',
+//     '  B_START --> Q_ASK',
+//     '  Q_ASK --> Q_CHOICE_ASK_YES',
+//     '  Q_ASK --> Q_CHOICE_ASK_NO',
+//     '  Q_CHOICE_ASK_YES --> B_YES',
+//     '  Q_CHOICE_ASK_NO --> B_NO',
+//     '  B_YES --> B_END',
+//     '  B_NO --> B_END',
+// ].join('\n');
+export function getFilteredRouteViewSource(): string {
+    return [
+        'flowchart TD',
+        '  B_START["Start"]',
+        '  Q_ASK{{"Ask?"}}',
+        '  Q_CHOICE_ASK_YES["Yes"]',
+        '  Q_CHOICE_ASK_NO["No"]',
+        '  B_YES["Yes block"]',
+        '  B_NO["No block"]',
+        '  B_END["End"]',
+        '  B_START --> Q_ASK',
+        '  Q_ASK --> Q_CHOICE_ASK_YES',
+        '  Q_ASK --> Q_CHOICE_ASK_NO',
+        '  Q_CHOICE_ASK_YES --> B_YES',
+        '  Q_CHOICE_ASK_NO --> B_NO',
+        '  B_YES --> B_END',
+        '  B_NO --> B_END',
+    ].join('\n');
+}
 
-export async function loadFilteredRouteViewSource(source: string = FILTERED_ROUTE_VIEW_SOURCE) {
+// export async function loadFilteredRouteViewSource(source: string = FILTERED_ROUTE_VIEW_SOURCE) {
+export async function loadFilteredRouteViewSource(source: string = getFilteredRouteViewSource()) {
     await resetEditorFixture();
     await executeExpression(`renderOpenedFile('/tmp/path-view.mmd', ${JSON.stringify(source)})`);
     // await waitMilliseconds(1000);

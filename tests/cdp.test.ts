@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { waitMilliseconds } from "./cdp-connection.ts";
-import { waitForPort } from "./cdp-waits.ts";
+import { waitMilliseconds } from "./cdpConnection.ts";
+import { waitForPort } from "./cdpWaits.ts";
 
 async function test_wait_milliseconds_waits_at_least_the_given_milliseconds() {
     const start = Date.now();

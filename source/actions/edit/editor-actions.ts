@@ -1,22 +1,14 @@
-// declare const mermaid: any; declare const mermaid: import('mermaid').Mermaid;
-import type { Mermaid } from 'mermaid';
-// import { buildSourceWithMetadata, setEditorActionPromise } from '../../model/editor-metadata.ts';
-import { buildSourceWithMetadata } from '../../model/editor-metadata.ts';
-// import { codeBox, nodeActions, selectedNodeBox } from '../../app/dom.ts';
-// import { codeBox, nodeActions, outputBox, selectedNodeBox } from '../../app/dom.ts';
-import { codeBox, nodeActions, outputBox, phoneDiagramBox, selectedNodeBox } from '../../app/dom.ts';
-import { renderEditorSelection } from '../../views/main-diagram/render-helpers.ts';
+import { codeBox, nodeActions, phoneDiagramBox, selectedNodeBox } from '../../app/dom.ts';
+import { renderEditorSelection } from '../../views/main-diagram/renderHelpers.ts';
 import { state } from '../../app/state.ts';
-import { render } from '../../views/main-diagram/render.ts';
-import { saveDiagram } from '../file/diagram-save.ts';
+import { buildEditorSourceWithMetadata, getMermaidLibrary, writeEditorSourceAndRender } from './editorSourceWrite.ts';
+import { saveDiagram } from '../file/diagramSave.ts';
 // import { buildSourceWithHexagonDecisions } from './editor-parse.ts';
 import { renderNodeInspector } from '../../views/inspector/node-inspector.ts';
-import { renderSourceLines } from '../../views/editor-drawer/source-lines.ts';
-import { refreshSearchMatches } from '../navigation/node-search.ts';
-import { updateHistoryButtons } from '../../views/header-bar/history-buttons.ts';
+import { renderSourceLines } from '../../views/editor-drawer/sourceLines.ts';
+import { refreshSearchMatches } from '../navigation/nodeSearch.ts';
 import { saveTypingBurstToEditorHistory } from './editor-history.ts';
-import { buildSourceWithEmptyTextsNamed } from '../../model/label-code.ts';
-import { closeViewWithoutRoute } from '../navigation/filtered-route-view-state.ts';
+import { buildSourceWithEmptyTextsNamed } from '../../model/labelCode.ts';
 
 // declare global {
 //     interface Window {
@@ -24,37 +16,6 @@ import { closeViewWithoutRoute } from '../navigation/filtered-route-view-state.t
 //     }
 // }
 type EditorActionWindow = Window & { editorActionPromise: Promise<void> };
-
-function getMermaidLibrary(): Mermaid {
-    return (globalThis as unknown as { mermaid: Mermaid }).mermaid;
-}
-
-function buildEditorSourceWithMetadata(source: string): string {
-    // source = buildSourceWithMetadata(source);
-    // source = buildSourceWithMetadata(source, { lastSelectedNodeId: state.selectedEditorNodeId, outputScrollLeft: outputBox.scrollLeft, outputScrollTop: outputBox.scrollTop, mainZoomPercent: state.mainZoomPercent });
-    return buildSourceWithMetadata(source, { lastSelectedNodeId: state.selectedEditorNodeId, outputScrollLeft: outputBox.scrollLeft, outputScrollTop: outputBox.scrollTop, mainZoomPercent: state.mainZoomPercent, phoneViewShown: state.phoneViewShown, drawerFontSizePx: state.drawerFontSizePx, inspectorFontSizePx: state.inspectorFontSizePx });
-}
-
-function pushEditorHistoryEntry(source: string) {
-    state.editorHistory = state.editorHistory.slice(0, state.editorHistoryIndex + 1);
-    state.editorHistory.push(source);
-    state.editorHistoryIndex = state.editorHistory.length - 1;
-}
-
-async function writeEditorSourceAndRender(source: string, options?: { recordHistory?: boolean }) {
-    codeBox.value = source;
-    const recordHistory = options?.recordHistory !== false;
-    if (recordHistory)
-        pushEditorHistoryEntry(source);
-    // // An Undo or a Redo replaces the text: the drawer's own undo must not cross it.
-    // else
-    //   codeBox.clearUndoHistory();
-    // Each write here replaces the text: the drawer's own undo must not cross it.
-    codeBox.clearUndoHistory();
-    updateHistoryButtons();
-    closeViewWithoutRoute();
-    await render();
-}
 
 export async function applyEditorSource(source: string, options?: { recordHistory?: boolean }) {
     // Text typed just before this edit is its own undo step.

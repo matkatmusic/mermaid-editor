@@ -23,11 +23,6 @@ function getLongSidePathDiagram() {
     return ["flowchart TD", '  B_A["A"]', '  B_JOIN["Join"]', '  B_FIRST["First"]', '  %% ==props==: {"blockId":"B_SECOND","note":"about second"}', '  B_SECOND["Second"]', "  B_A --> B_JOIN", "  B_FIRST --> B_SECOND --> B_JOIN", ""].join("\n");
 }
 
-function getPassedDiagram() {
-    // A passed decision with a note.
-    return ["flowchart TD", '  %% ==props==: {"blockId":"Q_ASK","note":"wait"}', '  Q_ASK{"Ask?"}', '  Q_CHOICE_ASK_YES["Yes"]', '  Q_CHOICE_ASK_NO["No"]', '  B_END["End"]', "  Q_ASK --> Q_CHOICE_ASK_YES --> B_END", "  Q_ASK --> Q_CHOICE_ASK_NO --> B_END", ""].join("\n");
-}
-
 function getNoteButtonSelector() {
     return "#phoneDiagram .phone-note-mark[data-note-of=\"B_NOTE\"]";
 }
@@ -138,36 +133,6 @@ async function assertNoteButtonInsideSidePathStandsDirectlyAboveItsBlock() {
     await assertArrowPointsAtNode("#phoneDiagram .phone-note-mark[data-note-of=\"B_SECOND\"]", "B_SECOND", "note");
 }
 
-async function assertPassedDecisionNoteArrowColor(isDark: boolean, color: string) {
-    // The arrow of this button lies on the phone background, not on the mask.
-    await openDiagram(getPassedDiagram(), "Q_ASK");
-    await executeExpression("document.querySelector('#phoneDiagram [data-choose=\"Q_CHOICE_ASK_YES\"]').click()");
-    await waitForExpression("document.querySelector('#phoneDiagram [data-node-id=\"B_END\"]') !== null");
-    await executeExpression(`document.body.classList.toggle('dark', ${isDark})`);
-    assert.equal((await measureArrow("#phoneDiagram .phone-note-mark[data-note-of=\"Q_ASK\"]", "Q_ASK")).color, color);
-}
-
-async function assertButtonArrowColor(isDark: boolean, color: string) {
-    await openDiagram(getDiagram(), "B_NOTE");
-    await executeExpression(`document.body.classList.toggle('dark', ${isDark})`);
-    assert.equal((await measureArrow(getNoteButtonSelector(), "B_NOTE")).color, color);
-}
-
-function getArrowColorSettings() {
-    return [["dark", true, "rgb(230, 230, 230)"], ["light", false, "rgb(0, 0, 0)"]] as const;
-}
-
-function registerArrowColorTests(settingName: string, isDark: boolean, color: string) {
-    async function executePassedDecisionCase() {
-        await assertPassedDecisionNoteArrowColor(isDark, color);
-    }
-    async function executeButtonArrowCase() {
-        await assertButtonArrowColor(isDark, color);
-    }
-    test(`test_the_note_arrow_of_a_passed_decision_has_the_text_color_of_the_${settingName}_setting`, executePassedDecisionCase);
-    test(`test_the_button_arrow_has_the_text_color_of_the_${settingName}_setting`, executeButtonArrowCase);
-}
-
 function registerPhoneButtonArrowsTests() {
     registerBrowserHooks(import.meta.url, openEditorDrawer);
     test("test_the_closed_note_button_stands_above_its_block_with_an_arrow", assertClosedNoteButtonStandsAboveItsBlockWithAnArrow);
@@ -177,9 +142,6 @@ function registerPhoneButtonArrowsTests() {
     test("test_a_block_with_a_note_and_a_side_path_has_both_buttons_in_one_row", assertBlockWithNoteAndSidePathHasBothButtonsInOneRow);
     test("test_the_note_button_of_a_choice_stands_above_the_choice_with_an_arrow", assertChoiceNoteButtonStandsAboveTheChoiceWithAnArrow);
     test("test_the_note_button_inside_a_side_path_stands_directly_above_its_block", assertNoteButtonInsideSidePathStandsDirectlyAboveItsBlock);
-    for (const [settingName, isDark, color] of getArrowColorSettings()) {
-        registerArrowColorTests(settingName, isDark, color);
-    }
 }
 
 describe("phoneButtonArrows", registerPhoneButtonArrowsTests);

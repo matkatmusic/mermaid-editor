@@ -1,6 +1,6 @@
 import { SERVER_PORT } from "../../browser-harness.ts";
 import { executeExpression, send } from "../../cdp.ts";
-import { EDITOR_FIXTURE_NAME } from "../../fixtures.ts";
+import { getEditorFixtureName } from "../../fixtures.ts";
 import { dispatchClickWithMouse } from "../../filtered-route-view-helpers.ts";
 import { dispatchMouseClickOnNode, Modifier } from "../../real-input.ts";
 
@@ -43,8 +43,8 @@ function getEditorSource(): string {
 
 export async function selectNodesAfterLoadingFixtureDiagram(firstId: string, ...moreIds: string[]) {
     await send("Emulation.setDeviceMetricsOverride", { width: 1500, height: 1000, deviceScaleFactor: 1, mobile: false });
-    await fetch(`http://localhost:${SERVER_PORT}/api/diagrams/${EDITOR_FIXTURE_NAME}`, { method: "PUT", body: getEditorSource() });
-    await executeExpression(`loadDiagram(${JSON.stringify(EDITOR_FIXTURE_NAME)})`);
+    await fetch(`http://localhost:${SERVER_PORT}/api/diagrams/${getEditorFixtureName()}`, { method: "PUT", body: getEditorSource() });
+    await executeExpression(`loadDiagram(${JSON.stringify(getEditorFixtureName())})`);
     await dispatchMouseClickOnNode(firstId);
     for (const id of moreIds)
         await dispatchMouseClickOnNode(id, Modifier.Meta);

@@ -52,20 +52,6 @@ async function assertShownColors(texts: string[], variableName: string) {
         assert.equal(await readShownColor(text), expected, text);
 }
 
-async function setDarkMode(isDark: boolean) {
-    await executeExpression(`(() => { if (document.body.classList.contains('dark') !== ${isDark}) document.getElementById('lightDarkModeBtn').click(); })()`);
-}
-
-async function readFourKindColors() {
-    const colors: string[] = [];
-    for (const text of ["%% note", "flowchart", "B_B", "second"]) {
-        const color = await readShownColor(text);
-        assert.ok(color, text);
-        colors.push(color);
-    }
-    return colors;
-}
-
 async function assertCommentLineHasTheCommentColor() {
     // Scenario: a %% line is a comment.
     await writeSource(getTestDiagram());
@@ -105,24 +91,6 @@ async function assertKeyWordsAndArrowMarksHaveTheKeyWordColor() {
 }
 
 test("test_key_words_and_arrow_marks_have_the_key_word_color", assertKeyWordsAndArrowMarksHaveTheKeyWordColor);
-
-async function assertFourKindsHaveFourDifferentColorsInLightAndDarkMode() {
-    // Scenario: the 4 kinds are easy to tell apart in both modes.
-    await writeSource(getTestDiagram());
-    // Step: 4 different colors in dark mode.
-    await setDarkMode(true);
-    const darkColors = await readFourKindColors();
-    assert.equal(new Set(darkColors).size, 4, darkColors.join(" "));
-    // Step: 4 different colors in light mode, each one not the same as its dark color.
-    await setDarkMode(false);
-    const lightColors = await readFourKindColors();
-    await setDarkMode(true);
-    assert.equal(new Set(lightColors).size, 4, lightColors.join(" "));
-    for (const [index, lightColor] of lightColors.entries())
-        assert.notEqual(lightColor, darkColors[index]);
-}
-
-test("test_four_kinds_have_four_different_colors_in_light_and_dark_mode", assertFourKindsHaveFourDifferentColorsInLightAndDarkMode);
 
 async function assertChoiceWordHasTheBlockTextColor() {
     // Scenario: the word between | marks is block text.

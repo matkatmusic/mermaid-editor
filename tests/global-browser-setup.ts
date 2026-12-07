@@ -2,7 +2,7 @@ import { afterAll } from "bun:test";
 // import { rmSync } from "node:fs";
 // import { join } from "node:path";
 // import { computeHashPort, startServerAndChrome, type BrowserSession } from "./browser-harness.ts";
-import { findFreePort } from "./find-free-port.ts";
+import { findFreePort } from "./findFreePort.ts";
 import { launchServerAndChrome, type BrowserSession } from "./start-server-and-chrome.ts";
 import { type TestProcesses } from "./test-process-count.ts";
 
@@ -74,6 +74,7 @@ export async function launchSharedBrowserSession() {
     BrowserTestState.getInstance().sampler = new Worker(new URL("./test-process-sampler.ts", import.meta.url).href);
     // The first message says that the first sample is done.
     await receiveSamplerMessage();
+    afterAll(stopSharedBrowserSession, 60_000);
 }
 
 export async function stopSharedBrowserSession() {
@@ -101,5 +102,4 @@ function reportWrongProcessCounts(foundProcesses: TestProcesses): void {
 }
 
 // bunfig.toml preloads this file, so this runs once per test run, before any test file loads.
-await launchSharedBrowserSession();
-afterAll(stopSharedBrowserSession, 60_000);
+export default await launchSharedBrowserSession();

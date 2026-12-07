@@ -1,7 +1,8 @@
+/* eslint-disable check-file/filename-naming-convention -- the filename matches the node-name.ts it tests */
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { parseEditorGraph } from "./editor-graph-parse.ts";
+import { parseEditorGraph } from "./editorGraphParse.ts";
 import { validateNodeName, getNodeNamePart, getParentQuestionId, getSubgraphNamePart } from "./node-name.ts";
 
 function buildGraph() {

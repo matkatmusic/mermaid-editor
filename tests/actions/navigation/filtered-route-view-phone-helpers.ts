@@ -1,39 +1,42 @@
+/* eslint-disable check-file/filename-naming-convention -- the filename matches the filtered-route-view-phone-helpers.ts naming of the sibling files, and a rename would edit files outside this job */
 import assert from 'node:assert/strict';
 // import { executeExpression, waitMilliseconds } from '../../cdp.ts';
 import { executeAndWaitForRender, executeExpression } from '../../cdp.ts';
 import { resetEditorFixture, setEditorSource } from '../../editor-helpers.ts';
 import { dispatchMouseClickOnNode } from '../../real-input.ts';
 // import { PATH_VIEW_SOURCE, dispatchMouseClickAndWaitForRender, readErrorLog, readShownNodeIds } from '../../path-view-helpers.ts';
-import { FILTERED_ROUTE_VIEW_SOURCE, FilteredRouteViewChoice, selectFilteredRouteView, dispatchMouseClickAndWaitForRender } from '../../filtered-route-view-helpers.ts';
+import { getFilteredRouteViewSource,FilteredRouteViewChoice, selectFilteredRouteView, dispatchMouseClickAndWaitForRender } from '../../filtered-route-view-helpers.ts';
 
-export const LOOP_SOURCE = [
-    'flowchart TD',
-    '  B_START["Start"]',
-    '  Q_LOOP{{"Loop?"}}',
-    '  Q_CHOICE_LOOP_A["A"]',
-    '  Q_CHOICE_LOOP_B["B"]',
-    '  Q_CHOICE_LOOP_EXIT["Exit"]',
-    '  B_A["A block"]',
-    '  B_B["B block"]',
-    '  B_END["End"]',
-    '  B_START --> Q_LOOP',
-    '  Q_LOOP --> Q_CHOICE_LOOP_A',
-    '  Q_LOOP --> Q_CHOICE_LOOP_B',
-    '  Q_LOOP --> Q_CHOICE_LOOP_EXIT',
-    '  Q_CHOICE_LOOP_A --> B_A',
-    '  Q_CHOICE_LOOP_B --> B_B',
-    '  Q_CHOICE_LOOP_EXIT --> B_END',
-    '  B_A --> Q_LOOP',
-    '  B_B --> Q_LOOP',
-].join('\n');
+export function getLoopSource(): string {
+    return [
+        'flowchart TD',
+        '  B_START["Start"]',
+        '  Q_LOOP{{"Loop?"}}',
+        '  Q_CHOICE_LOOP_A["A"]',
+        '  Q_CHOICE_LOOP_B["B"]',
+        '  Q_CHOICE_LOOP_EXIT["Exit"]',
+        '  B_A["A block"]',
+        '  B_B["B block"]',
+        '  B_END["End"]',
+        '  B_START --> Q_LOOP',
+        '  Q_LOOP --> Q_CHOICE_LOOP_A',
+        '  Q_LOOP --> Q_CHOICE_LOOP_B',
+        '  Q_LOOP --> Q_CHOICE_LOOP_EXIT',
+        '  Q_CHOICE_LOOP_A --> B_A',
+        '  Q_CHOICE_LOOP_B --> B_B',
+        '  Q_CHOICE_LOOP_EXIT --> B_END',
+        '  B_A --> Q_LOOP',
+        '  B_B --> Q_LOOP',
+    ].join('\n');
+}
 
-export async function loadFullDiagram(source: string = FILTERED_ROUTE_VIEW_SOURCE) {
+export async function loadFullDiagram(source: string = getFilteredRouteViewSource()) {
     await resetEditorFixture();
     await setEditorSource(source);
     // await waitMilliseconds(500);
 }
 
-export async function enableOnePathView(source: string = FILTERED_ROUTE_VIEW_SOURCE) {
+export async function enableOnePathView(source: string = getFilteredRouteViewSource()) {
     await loadFullDiagram(source);
     // await dispatchMouseClickAndWaitForRender('#onePathViewBtn');
     await selectFilteredRouteView(FilteredRouteViewChoice.OnePath);
@@ -59,9 +62,17 @@ export async function dispatchPhoneClick(selector: string) {
     await executeAndWaitForRender(executePhoneClick);
 }
 
-export const CHOOSE_YES = '[data-choose="Q_CHOICE_ASK_YES"]';
-export const CHOOSE_NO = '[data-choose="Q_CHOICE_ASK_NO"]';
-export const REVERT_TO_NO = '[data-revert$=":Q_CHOICE_ASK_NO"]';
+export function getChooseYesSelector(): string {
+    return '[data-choose="Q_CHOICE_ASK_YES"]';
+}
+
+export function getChooseNoSelector(): string {
+    return '[data-choose="Q_CHOICE_ASK_NO"]';
+}
+
+export function getRevertToNoSelector(): string {
+    return '[data-revert$=":Q_CHOICE_ASK_NO"]';
+}
 
 // function readJson(expression: string) {
 export function readJson<Shape>(expression: string): Promise<Shape> {
@@ -82,19 +93,21 @@ export function readPathLabel(): Promise<string> {
 }
 
 // A second decision that only the No answer reaches.
-export const SECOND_DECISION_SOURCE = FILTERED_ROUTE_VIEW_SOURCE.replace('  B_NO --> B_END', [
-    '  Q_SECOND{{"Second?"}}',
-    '  Q_CHOICE_SECOND_A["A"]',
-    '  Q_CHOICE_SECOND_B["B"]',
-    '  B_NO --> Q_SECOND',
-    '  Q_SECOND --> Q_CHOICE_SECOND_A',
-    '  Q_SECOND --> Q_CHOICE_SECOND_B',
-    '  Q_CHOICE_SECOND_A --> B_END',
-    '  Q_CHOICE_SECOND_B --> B_END',
-].join('\n'));
+export function getSecondDecisionSource(): string {
+    return getFilteredRouteViewSource().replace('  B_NO --> B_END', [
+        '  Q_SECOND{{"Second?"}}',
+        '  Q_CHOICE_SECOND_A["A"]',
+        '  Q_CHOICE_SECOND_B["B"]',
+        '  B_NO --> Q_SECOND',
+        '  Q_SECOND --> Q_CHOICE_SECOND_A',
+        '  Q_SECOND --> Q_CHOICE_SECOND_B',
+        '  Q_CHOICE_SECOND_A --> B_END',
+        '  Q_CHOICE_SECOND_B --> B_END',
+    ].join('\n'));
+}
 
 export async function enableOnePathViewAtLastPath() {
-    await enableOnePathView(SECOND_DECISION_SOURCE);
+    await enableOnePathView(getSecondDecisionSource());
     await dispatchMouseClickAndWaitForRender('#nextViewPathBtn');
     await dispatchMouseClickAndWaitForRender('#nextViewPathBtn');
     assert.equal(await readPathLabel(), 'Path 0x011');
@@ -104,8 +117,10 @@ export function isPhoneButtonDisabled(selector: string): Promise<boolean> {
     return executeExpression(`document.querySelector('#phoneTopBar ${selector}').disabled`);
 }
 
-export const TWO_START_SOURCE = FILTERED_ROUTE_VIEW_SOURCE.replace('  B_START --> Q_ASK', [
-    '  B_START --> Q_ASK',
-    '  B_OTHER["Other"]',
-    '  B_OTHER --> Q_ASK',
-].join('\n'));
+export function getTwoStartSource(): string {
+    return getFilteredRouteViewSource().replace('  B_START --> Q_ASK', [
+        '  B_START --> Q_ASK',
+        '  B_OTHER["Other"]',
+        '  B_OTHER --> Q_ASK',
+    ].join('\n'));
+}

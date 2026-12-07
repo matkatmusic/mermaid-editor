@@ -6,7 +6,7 @@ import { executeExpression, send } from "../../cdp.ts";
 import { dispatchNodeClick, openEditorDrawer, resetEditorFixture } from "../../editor-helpers.ts";
 // import { openEditorDrawer, resetEditorFixture, setEditorSource } from "../../editor-helpers.ts";
 // import { dispatchMouseClickOnNode } from "../../real-input.ts";
-import { triggerInspectorAction } from "../../inspector-helpers.ts";
+import { triggerInspectorAction } from "../../inspectorHelpers.ts";
 
 // registerBrowserHooks(import.meta.url, openEditorDrawer);
 
