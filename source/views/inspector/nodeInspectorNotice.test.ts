@@ -39,8 +39,7 @@ async function assertNoticeShowsAtOnceThenHidesAfterFourSeconds() {
 }
 
 async function assertSecondCallRestartsTheHideTimer() {
-    // Scenario: a second call restarts the four second timer.
-    // Step: show a notice, wait 2.5 seconds, show a notice again.
+    // Scenario: a second call restarts the four second timer.  Step: show a notice, wait 2.5 seconds, show a notice again.
     const nodeInspectorNotice = await loadNoticeModuleWithFakeDom();
     const fakeInspectorNotice = FakeInspectorNoticeHolder.getInstance().fakeInspectorNotice;
     nodeInspectorNotice.renderInspectorNotice("First");

@@ -1,4 +1,4 @@
-import type { EditorEdge, EditorGraph } from './editor-types.ts';
+import type { EditorEdge, EditorGraph } from './editorTypes.ts';
 import { getDeclarationSuffix } from './editorParse.ts';
 
 export function appendInlineDecl(edge: EditorEdge, keepEndpointId: string, graph: EditorGraph, newLines: string[]) {

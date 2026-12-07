@@ -21,8 +21,7 @@ function collectInsertClassesWindowEffects() {
 }
 
 function assertInsertClassesWindowAddsStyleAndElements() {
-    // Scenario: insertClassesWindow puts its own style and its own markup on the page.
-    // Step: stand-ins record what the function adds to document.head and to the parent.
+    // Scenario: insertClassesWindow puts its own style and its own markup on the page.  Step: stand-ins record what the function adds to document.head and to the parent.
     const { appendedElements, insertions } = collectInsertClassesWindowEffects();
     // Step: one style element holds the style text.
     assert.deepEqual(appendedElements, [{ tagName: "style", textContent: getClassesWindowStyle() }]);

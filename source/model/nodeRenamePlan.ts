@@ -1,5 +1,5 @@
 import { buildPropsLine, parsePropsLine } from './nodeProps.ts';
-import type { EditorGraph, EditorNode } from './editor-types.ts';
+import type { EditorGraph, EditorNode } from './editorTypes.ts';
 import { getChoicePrefix, getKindPrefixes } from './nodeNamePrefixes.ts';
 
 export type RenamePlan = { error: string } | { renames: Map<string, string> };

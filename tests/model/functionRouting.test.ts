@@ -1,4 +1,4 @@
-/* eslint-disable check-file/filename-naming-convention -- a rename would edit files outside this job */
+
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { filterToFunctions, isFunctionLabel } from "../../source/model/functionRouting.ts";

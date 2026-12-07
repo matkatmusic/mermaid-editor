@@ -41,8 +41,7 @@ async function assertDestinationFocusFocusesTheDestinationInput() {
 }
 
 async function assertClearFocusBlursAnElementInsideTheInspector() {
-    // Scenario: clearInspectorFocus blurs the active element when it is inside the inspector.
-    // load the module with an active element inside the inspector.
+    // Scenario: clearInspectorFocus blurs the active element when it is inside the inspector.  load the module with an active element inside the inspector.
     const activeElement = new FakeHTMLElement();
     const { clearInspectorFocus } = await loadFocusModuleWithFakeDom(activeElement, true);
     // clear the focus.

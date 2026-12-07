@@ -1,6 +1,6 @@
 import { codeBox } from '../../app/dom.ts';
 import { state } from '../../app/state.ts';
-import { renderNodeInspector } from '../../views/inspector/node-inspector.ts';
+import { renderNodeInspector } from '../../views/inspector/nodeInspector.ts';
 import { renderEditorSelection } from '../../views/main-diagram/renderHelpers.ts';
 import { isNodeDrawn } from '../navigation/filteredRouteViewState.ts';
 import { appendEditorAction, applyEditorSource, selectEditorNode } from './editorActions.ts';

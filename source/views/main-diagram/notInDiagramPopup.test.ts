@@ -59,7 +59,8 @@ async function assertOpenHidesPopupAfterThreeSeconds() {
     globalThis.setTimeout = realSetTimeout;
     assert.deepEqual(scheduled.delays, [3000]);
     assert.equal(fakePopup.hidden, false);
-    for (const callback of scheduled.callbacks) callback();
+    for (const callback of scheduled.callbacks)
+        callback();
     assert.equal(fakePopup.hidden, true);
 }
 

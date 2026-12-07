@@ -11,8 +11,7 @@ function listExpectedIconNames(): string[] {
 }
 
 function assertActionIconsHoldEveryExpectedIconName() {
-    // Scenario: the icon table has exactly the names the inspector buttons ask for.
-    // Step: list the keys of the icon table.
+    // Scenario: the icon table has exactly the names the inspector buttons ask for.  Step: list the keys of the icon table.
     const iconNames = Object.keys(getActionIcons()).sort();
     // Step: the keys equal the expected names.
     assert.deepEqual(iconNames, listExpectedIconNames().sort());
@@ -29,9 +28,7 @@ function assertActionIconsHoldOnlyFinishedSvgMarkup() {
 }
 
 function assertWalkBackIconDrawsTwoFootprints() {
-    // Scenario: the walk-back icon draws the left footprint twice, once mirrored.
-    // Step: count the toe circles in the walk-back icon.
-    // Each footprint has three toes.
+    // Scenario: the walk-back icon draws the left footprint twice, once mirrored.  Step: count the toe circles in the walk-back icon.  Each footprint has three toes.
     const toeCircleCount = getActionIcons()["walk-back"].match(/<circle/g)!.length;
     assert.equal(toeCircleCount, 6);
     // Step: one footprint is mirrored.

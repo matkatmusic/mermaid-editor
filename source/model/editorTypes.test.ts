@@ -1,8 +1,8 @@
-/* eslint-disable check-file/filename-naming-convention -- the filename matches the editor-types.ts it tests */
+
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { EditorValidationError, INSPECTOR_TITLES, PROPS_PREFIX } from "./editor-types.ts";
+import { EditorValidationError, INSPECTOR_TITLES, PROPS_PREFIX } from "./editorTypes.ts";
 
 function assertEditorValidationErrorHoldsTheGivenProblems() {
     // Build the error from two problems.

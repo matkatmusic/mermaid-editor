@@ -1,4 +1,4 @@
-import type { Edge, EditorGraph } from '../../model/editor-types.ts';
+import type { Edge, EditorGraph } from '../../model/editorTypes.ts';
 import { phonePath, state } from '../../app/state.ts';
 import { findParentNodeId } from '../../model/graphSlice.ts';
 import { parseEdges } from '../../model/diagramSource.ts';

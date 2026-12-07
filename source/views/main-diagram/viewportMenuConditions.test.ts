@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { isOneNodeOfKind, isRemovableSelection, isPairOfBlocksThatSwapChangesText } from "./viewportMenuConditions.ts";
 import type { MenuContext } from "./viewportMenuConditions.ts";
-import type { EditorGraph, EditorNodeKind } from "../../model/editor-types.ts";
+import type { EditorGraph, EditorNodeKind } from "../../model/editorTypes.ts";
 
 function createContext(kindsById: Record<string, EditorNodeKind>, selectedIds: string[]): MenuContext {
     const nodes = new Map();

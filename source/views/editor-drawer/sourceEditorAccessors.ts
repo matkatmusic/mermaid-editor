@@ -1,4 +1,4 @@
-/* eslint-disable check-file/filename-naming-convention -- source-editor.ts and the test import source-editor-accessors.ts by this name, and a rename would edit files outside this job */
+
 import { Compartment, EditorState } from '@codemirror/state';
 import type { EditorView } from '@codemirror/view';
 

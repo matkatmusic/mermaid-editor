@@ -4,7 +4,7 @@ import { registerBrowserHooks } from "../../browserHarness.ts";
 import { executeExpression, send } from "../../cdp.ts";
 import { openEditorDrawer } from "../../editorHelpers.ts";
 import { dispatchMouseClickOnNode, dispatchShiftEnterKeyPress } from "../../realInput.ts";
-import { getSourceLines, dispatchEnterKeyAndWaitForEditorWrite, selectNodeAndFocusBox } from "./node-text-line-breaks-helpers.ts";
+import { getSourceLines, dispatchEnterKeyAndWaitForEditorWrite, selectNodeAndFocusBox } from "./nodeTextLineBreaksHelpers.ts";
 
 async function getPropsLines(): Promise<string[]> {
     const lines = await getSourceLines();

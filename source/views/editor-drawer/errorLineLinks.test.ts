@@ -71,8 +71,7 @@ async function loadErrorLineLinksWithFakeDom(sourceText: string) {
 }
 
 async function assertEachLineReferenceBecomesAButton() {
-    // Scenario: one "Line 2" reference renders text, a button, then text.
-    // load the module with a stand-in page and editor.
+    // Scenario: one "Line 2" reference renders text, a button, then text.  load the module with a stand-in page and editor.
     const { renderErrorMessageWithLineLinks, fakeElement, fakeButtons, renderedPieces } = await loadErrorLineLinksWithFakeDom("a\nb\nc");
     // render the message.
     renderErrorMessageWithLineLinks(fakeElement, "Error on Line 2: bad");

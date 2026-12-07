@@ -1,4 +1,4 @@
-import type { EditorGraph } from '../../model/editor-types.ts';
+import type { EditorGraph } from '../../model/editorTypes.ts';
 import { buildChoiceAddedSource } from '../../model/sourceEditInsertAfter.ts';
 import { buildChoiceId } from '../../model/sourceEditIds.ts';
 import { applyEditorSource, selectEditorNode, setEditorActionPromise } from './editorActions.ts';

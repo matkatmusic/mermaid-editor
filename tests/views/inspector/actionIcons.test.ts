@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { registerBrowserHooks } from "../../browserHarness.ts";
 import { executeExpression } from "../../cdp.ts";
 import { dispatchNodeClick, openEditorDrawer, resetEditorFixture } from "../../editorHelpers.ts";
-import { CHOICE_REMOVAL_REFUSAL } from "../../../source/model/editor-types.ts";
+import { CHOICE_REMOVAL_REFUSAL } from "../../../source/model/editorTypes.ts";
 import { getActionIcons } from "../../../source/views/inspector/actionIcons.ts";
 
 /* Disabled: task 193 moved Walk back to the header, so the inspector shows no picture to draw into.

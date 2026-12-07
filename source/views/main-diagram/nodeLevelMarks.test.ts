@@ -42,8 +42,7 @@ async function loadMarksWithFakeDom(nodeEl: unknown, classFill: string) {
 }
 
 async function assertBlockWithoutLevelIsNotTouched() {
-    // Scenario: a block with no level gets no fill, no data, and no style.
-    // the graph holds block A with no level.
+    // Scenario: a block with no level gets no fill, no data, and no style.  the graph holds block A with no level.
     const { nodeEl, shape } = createFakeNode();
     const applyNodeLevelMarks = await loadMarksWithFakeDom(nodeEl, "rgb(255, 0, 0)");
     // apply the marks.
@@ -56,9 +55,7 @@ async function assertBlockWithoutLevelIsNotTouched() {
 test("test_applyNodeLevelMarks_does_not_touch_a_block_with_no_level", assertBlockWithoutLevelIsNotTouched);
 
 async function assertLevelFiveBlockGetsClassFillAndBorder() {
-    // Scenario: a level 5 block gets the class fill, a 6 px border, and its level in the data.
-    // the graph holds block A at level 5.
-    // the class fill is red.
+    // Scenario: a level 5 block gets the class fill, a 6 px border, and its level in the data.  the graph holds block A at level 5.  the class fill is red.
     const { nodeEl, shape } = createFakeNode();
     const applyNodeLevelMarks = await loadMarksWithFakeDom(nodeEl, "rgb(255, 0, 0)");
     // apply the marks.

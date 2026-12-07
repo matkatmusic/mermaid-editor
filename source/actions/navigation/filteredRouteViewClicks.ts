@@ -1,8 +1,8 @@
 import { diagramBox, outputBox, codeBox, backDownstreamViewBtn, resetDownstreamViewBtn } from '../../app/dom.ts';
-import type { Edge } from '../../model/editor-types.ts';
+import type { Edge } from '../../model/editorTypes.ts';
 import { moveNodeToViewportCenter } from '../../views/main-diagram/zoom.ts';
 import { getEditorGraph } from '../../model/editorGraph.ts';
-import { renderNodeInspector } from '../../views/inspector/node-inspector.ts';
+import { renderNodeInspector } from '../../views/inspector/nodeInspector.ts';
 import type { FilteredRouteView } from '../../model/filteredRouteViewModel.ts';
 import { isViewLimitingEdits } from '../../model/filteredRouteViewModel.ts';
 import { addFilterClick } from '../../model/filteredRouteViewModelFilterClick.ts';

@@ -17,8 +17,7 @@ async function selectNodeInSource(id: string) {
 }
 
 async function assertWalkBackButtonSelectsTheOnlyParent() {
-    // Scenario: the Walk back button selects the only parent.
-    // Steps: a block with one parent is selected.
+    // Scenario: the Walk back button selects the only parent.  Steps: a block with one parent is selected.
     await selectNodeInSource('Q_D');
     // the Walk back button is clicked.
     await executeExpression("document.getElementById('walkBackBtn').click()");
@@ -28,8 +27,7 @@ async function assertWalkBackButtonSelectsTheOnlyParent() {
 }
 
 async function assertWalkBackChoiceClickSelectsTheChosenParent() {
-    // Scenario: clicking a parent in the Walk back dialog selects it.
-    // The dialog then closes.  Steps: a block is selected.
+    // Scenario: clicking a parent in the Walk back dialog selects it.  The dialog then closes.  Steps: a block is selected.
     await selectNodeInSource('Q_D');
     // the Walk back dialog holds a button for the parent B_A and is open.
     await executeExpression("(() => { const choices = document.getElementById('walkBackChoices'); choices.innerHTML = '<button type=\"button\" data-node-id=\"B_A\"></button>'; document.getElementById('walkBackDialog').showModal(); })()");

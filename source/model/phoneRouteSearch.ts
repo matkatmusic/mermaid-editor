@@ -1,5 +1,5 @@
-import type { Edge } from './editor-types.ts';
-import type { EditorGraph } from './editor-types.ts';
+import type { Edge } from './editorTypes.ts';
+import type { EditorGraph } from './editorTypes.ts';
 import { getChoicesOf, findParentNodeId } from './graphSlice.ts';
 import { findRoots } from './pathWalk.ts';
 

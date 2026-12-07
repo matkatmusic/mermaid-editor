@@ -1,5 +1,5 @@
 // import type { EditorEdge, EditorGraph } from '../../model/editor-types.ts';
-import type { EditorGraph } from '../../model/editor-types.ts';
+import type { EditorGraph } from '../../model/editorTypes.ts';
 import { buildDecisionInsertedAfterSource } from '../../model/sourceEditInsertAfter.ts';
 import { getNextEditorId } from '../../model/sourceEditIds.ts';
 import { applyEditorSource, selectEditorNode } from './editorActions.ts';

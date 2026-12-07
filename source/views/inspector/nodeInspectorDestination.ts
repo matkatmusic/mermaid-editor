@@ -1,4 +1,4 @@
-import type { EditorGraph, EditorNode } from '../../model/editor-types.ts';
+import type { EditorGraph, EditorNode } from '../../model/editorTypes.ts';
 import { destinationRow, destinationSelect, nodeInspectorDismissBtn } from '../../app/dom.ts';
 import { NEW_DECISION_DESTINATION, NEW_STATIC_DESTINATION, state } from '../../app/state.ts';
 import { findOutgoingDestination } from '../../model/sourceEditIds.ts';

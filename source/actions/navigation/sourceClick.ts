@@ -36,8 +36,7 @@ function moveClickedLineBlockIntoView(event: Event) {
         moveBlockIntoView(names[0]);
 }
 
-// The title marks a line number whose click scrolls.
-// Each hover sets it new, because the editor reuses these elements.
+// The title marks a line number whose click scrolls.  Each hover sets it new, because the editor reuses these elements.
 function setHoveredLineNumberTooltip(event: Event) {
     const { lineStart, numberElement } = (event as CustomEvent<{ lineStart: number; numberElement: HTMLElement }>).detail;
     const names = listBlockNamesOnLine(lineStart);

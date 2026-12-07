@@ -35,8 +35,7 @@ async function assertPressShiftEnterSendsEnterWithShiftHeld() {
 }
 
 async function assertClickNodeWithMouseHighlightsTheNode() {
-    // Step: the editor shows its fixture.
-    // A load selects the first start block, so pick an unhighlighted node.
+    // Step: the editor shows its fixture.  A load selects the first start block, so pick an unhighlighted node.
     await resetEditorFixture();
     const nodeIds = await getNodeIds();
     const highlightedBefore = await getHighlightedNodeIds();

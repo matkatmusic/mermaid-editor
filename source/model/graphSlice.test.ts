@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { getContextualDecisionSliceIds, findParentNodeId, findSiblingIds, getSliceIds } from './graphSlice.ts';
-import type { Edge } from './editor-types.ts';
+import type { Edge } from './editorTypes.ts';
 import type { PhoneViewState } from './phoneRender.ts';
 
 function getIdleView(): PhoneViewState {

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { getFilteredRouteViewMarkup, getViewOptionsMenuMarkup } from "./headerBarViewAndHintMarkup.ts";
-import { DEFAULT_DRAWER_FONT_SIZE_PX } from "../../model/editor-types.ts";
+import { DEFAULT_DRAWER_FONT_SIZE_PX } from "../../model/editorTypes.ts";
 import { buildFontSizeOptions } from "./headerBarFontSizeOptions.ts";
 
 function assertViewOptionsMenuHoldsDrawerFontSizeOptions(): void {

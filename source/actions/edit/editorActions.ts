@@ -4,7 +4,7 @@ import { state } from '../../app/state.ts';
 import { buildEditorSourceWithMetadata, getMermaidLibrary, writeEditorSourceAndRender } from './editorSourceWrite.ts';
 import { saveDiagram } from '../file/diagramSave.ts';
 // import { buildSourceWithHexagonDecisions } from './editor-parse.ts';
-import { renderNodeInspector } from '../../views/inspector/node-inspector.ts';
+import { renderNodeInspector } from '../../views/inspector/nodeInspector.ts';
 import { renderSourceLines } from '../../views/editor-drawer/sourceLines.ts';
 import { refreshSearchMatches } from '../navigation/nodeSearch.ts';
 import { saveTypingBurstToEditorHistory } from './editorHistory.ts';

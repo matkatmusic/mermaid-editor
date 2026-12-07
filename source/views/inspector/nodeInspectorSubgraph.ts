@@ -1,5 +1,5 @@
-import type { EditorGraph } from '../../model/editor-types.ts';
-import { validateSubgraphId, getSubgraphNamePart } from '../../model/node-name.ts';
+import type { EditorGraph } from '../../model/editorTypes.ts';
+import { validateSubgraphId, getSubgraphNamePart } from '../../model/nodeName.ts';
 import { destinationRow, nodeClassRow, nodeInspector, nodeInspectorActions, nodeInspectorControls, nodeInspectorDismissBtn, nodeInspectorRemovalPreview, nodeInspectorTitle, nodeKindRow, nodeLevelRow, nodeNameInput, nodeNotesRow, nodeTextInput } from '../../app/dom.ts';
 import type { Subgraph } from '../../model/subgraph.ts';
 // import { decodeLabelLineBreaks, decodeLabelQuotes } from '../../model/editorParse.ts';

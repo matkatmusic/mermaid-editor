@@ -5,9 +5,9 @@ import { executeExpression } from '../../cdp.ts';
 import { openEditorDrawer } from '../../editorHelpers.ts';
 import { loadFilteredRouteViewSource } from '../../filteredRouteViewHelpers.ts';
 import { findNeighbourDigits } from '../../../source/model/pathNeighbourDigits.ts';
-import { computeDigitPath } from '../../../source/model/path-diagram.ts';
-import type { PathDiagram } from '../../../source/model/path-diagram.ts';
-import type { Edge } from '../../../source/model/editor-types.ts';
+import { computeDigitPath } from '../../../source/model/pathDiagram.ts';
+import type { PathDiagram } from '../../../source/model/pathDiagram.ts';
+import type { Edge } from '../../../source/model/editorTypes.ts';
 import { getLoopSource } from './filteredRouteViewOnePathHelpers.ts';
 
 function joinPathIds(pathIds: string[]): string {

@@ -1,4 +1,4 @@
-import type { Edge, EditorGraph } from '../../model/editor-types.ts';
+import type { Edge, EditorGraph } from '../../model/editorTypes.ts';
 
 // Drops a phonePath that no longer matches the diagram, like resetBtn does.
 export function clearStalePhonePath(phonePath: string[], edges: Edge[]) {

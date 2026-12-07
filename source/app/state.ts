@@ -1,6 +1,6 @@
 import { codeBox } from './dom.ts';
-import type { PendingRemoval } from '../model/editor-types.ts';
-import { DEFAULT_DRAWER_FONT_SIZE_PX, DEFAULT_INSPECTOR_FONT_SIZE_PX } from '../model/editor-types.ts';
+import type { PendingRemoval } from '../model/editorTypes.ts';
+import { DEFAULT_DRAWER_FONT_SIZE_PX, DEFAULT_INSPECTOR_FONT_SIZE_PX } from '../model/editorTypes.ts';
 import type { FilteredRouteView } from '../model/filteredRouteViewModel.ts';
 
 export const MAIN_ZOOM_STEP = 10;

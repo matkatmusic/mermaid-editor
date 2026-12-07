@@ -1,6 +1,6 @@
 import { test, mock } from "bun:test";
 import assert from "node:assert/strict";
-import type { EditorMetadata } from "../../model/editor-types.ts";
+import type { EditorMetadata } from "../../model/editorTypes.ts";
 
 class FakeViewChoicesPage {
     private static instance: FakeViewChoicesPage | undefined;
@@ -52,7 +52,7 @@ async function loadViewChoicesWithFakes() {
     mock.module("../../app/state.ts", createFakeStateModule);
     installFakeDocument();
     const viewChoices = await import("./viewChoices.ts");
-    const editorTypes = await import("../../model/editor-types.ts");
+    const editorTypes = await import("../../model/editorTypes.ts");
     return { viewChoices, editorTypes, fakePage: FakeViewChoicesPage.getInstance() };
 }
 

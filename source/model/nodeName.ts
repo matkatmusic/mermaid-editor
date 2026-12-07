@@ -1,6 +1,6 @@
-/* eslint-disable check-file/filename-naming-convention -- many files import node-name.ts by this name, and a rename would edit files outside this job */
+
 import { listSubgraphIds } from './editorSubgraphLine.ts';
-import type { EditorGraph, EditorNode } from './editor-types.ts';
+import type { EditorGraph, EditorNode } from './editorTypes.ts';
 import { findSubgraphPrefixRenames } from './subgraphPrefix.ts';
 import { getChoicePrefix, getKindPrefixes } from './nodeNamePrefixes.ts';
 import { buildRenamePlan } from './nodeRenamePlan.ts';

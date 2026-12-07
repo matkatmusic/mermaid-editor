@@ -1,6 +1,6 @@
 // import type { Edge } from '../app/dom.ts';
-import type { Edge } from './editor-types.ts';
-import type { EditorGraph, EditorNodeKind } from './editor-types.ts';
+import type { Edge } from './editorTypes.ts';
+import type { EditorGraph, EditorNodeKind } from './editorTypes.ts';
 // import { state } from '../app/state.ts';
 import { phonePath, state } from '../app/state.ts';
 import { findSiblingIds, getSliceIds } from './graphSlice.ts';

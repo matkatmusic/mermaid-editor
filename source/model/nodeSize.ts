@@ -4,10 +4,7 @@ import { parsePropsLine } from './nodeProps.ts';
 import type { Alignment, Justification, NodeAlign } from './nodeAlign.ts';
 import type { NodeProps } from './nodeProps.ts';
 
-// Mermaid (neo look) draws a rectangle 16 px wider and 12 px higher per side.
-// It draws a hexagon 16 px wider and 35 px higher per side.
-// Each label gets a negative margin that takes it all back except the text padding.
-// Hexagon label margin: 11 px per side keeps a one-line label at 2 px or more.
+// Mermaid (neo look) draws a rectangle 16 px wider and 12 px higher per side.  It draws a hexagon 16 px wider and 35 px higher per side.  Each label gets a negative margin that takes it all back except the text padding.  Hexagon label margin: 11 px per side keeps a one-line label at 2 px or more.
 function getBlockPaddings() {
     return { textPadding: 4, mermaidPaddingX: 16, mermaidRectPaddingY: 12, mermaidHexagonPaddingY: 35, hexagonLabelMarginY: 11 };
 }
@@ -27,8 +24,7 @@ export function getNodePaddingWidth() {
 export function getNodePaddingHeight() {
     return 2 * getBlockPaddings().textPadding;
 }
-// A hexagon is drawn this much higher than its text box.
-// Its points add this fraction of the outer height to the width.
+// A hexagon is drawn this much higher than its text box.  Its points add this fraction of the outer height to the width.
 export function getHexagonPaddingHeight() {
     return 2 * (getBlockPaddings().mermaidHexagonPaddingY - getBlockPaddings().hexagonLabelMarginY);
 }
@@ -52,8 +48,7 @@ function getDiamondDeclarationPattern() {
     return /^(\s*[A-Za-z0-9_]+)\{"(.*)"\}\s*$/;
 }
 
-// Mermaid cuts the spaces at both ends of a label.
-// A diamond has no size wrapper, so a div keeps them.
+// Mermaid cuts the spaces at both ends of a label.  A diamond has no size wrapper, so a div keeps them.
 function buildDiamondLineKeepingSpaces(line: string) {
     const diamond = line.match(getDiamondDeclarationPattern());
     if (!diamond)
@@ -147,9 +142,7 @@ function buildWrappedLine(line: string, layoutProps: NodeLayoutProps) {
     return buildSizedLabelLine(declaration, size, layoutProps.aligns.get(id), labelMargin, justification);
 }
 
-// Only the render path uses this text.
-// Each size wrapper has a width of at least 25 "0" characters.
-// It also has a height of at least 2 text rows.
+// Only the render path uses this text.  Each size wrapper has a width of at least 25 "0" characters.  It also has a height of at least 2 text rows.
 export function buildSourceWithSizeWrappers(source: string) {
     const lines = source.split('\n');
     // if (sizes.size === 0 && aligns.size === 0)

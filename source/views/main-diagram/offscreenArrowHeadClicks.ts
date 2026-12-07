@@ -3,7 +3,7 @@ import { codeBox, diagramBox, outputBox } from '../../app/dom.ts';
 import { getEditorGraph } from '../../model/editorGraph.ts';
 import { isCommandKeyHeld } from '../../model/keyNames.ts';
 import { listSubgraphIds } from '../../model/editorSubgraphLine.ts';
-import type { Edge } from '../../model/editor-types.ts';
+import type { Edge } from '../../model/editorTypes.ts';
 import { getEdgeEnds } from './renderHelpers.ts';
 
 // The ends of every arrow, also of an arrow to or from a subgraph.

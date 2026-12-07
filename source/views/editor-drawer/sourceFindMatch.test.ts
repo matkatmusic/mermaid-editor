@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { SearchQuery, search, setSearchQuery } from "@codemirror/search";
 import { EditorState } from "@codemirror/state";
-import { getFirstMatchOfChangedQuery } from "./source-find-match.ts";
+import { getFirstMatchOfChangedQuery } from "./sourceFindMatch.ts";
 
 function createState() {
     return EditorState.create({ doc: "one two\ntwo three", extensions: [search()] });

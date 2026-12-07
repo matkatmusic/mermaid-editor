@@ -96,8 +96,7 @@ function buildLineWithoutLevelKeys(line: string, levelKeys: string[]): string {
     return `${match[1]}classDef ${match[2]} ${buildStyleText(keptKeys, props)}`;
 }
 
-// Only the render path uses this text.
-// Mermaid would put the unknown keys into the drawn block style.
+// Only the render path uses this text.  Mermaid would put the unknown keys into the drawn block style.
 export function buildSourceWithoutClassLevelKeys(source: string) {
     const levelKeys: string[] = [...Object.values(LevelColorKey), LEVELS_TOGGLE_KEY];
     const result: string[] = [];

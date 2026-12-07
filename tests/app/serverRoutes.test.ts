@@ -1,4 +1,4 @@
-/* eslint-disable check-file/filename-naming-convention -- the filename matches the server routes it tests, and a rename would edit files outside this job */
+
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
@@ -14,7 +14,7 @@ interface LastOpenedDiagram {
 function getSharedServer() {
     const diagramsDir = process.env.SHARED_DIAGRAMS_DIR;
     if (!diagramsDir) {
-        throw new Error("server-routes.test.ts needs the shared server. Run it with: bun test <file>, from the mermaid-editor folder (bunfig.toml starts it).");
+        throw new Error("serverRoutes.test.ts needs the shared server. Run it with: bun test <file>, from the mermaid-editor folder (bunfig.toml starts it).");
     }
     const baseUrl = `http://localhost:${process.env.SHARED_SERVER_PORT}`;
     const lastOpenedFile = join(diagramsDir, ".last-opened.json");

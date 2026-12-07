@@ -37,8 +37,7 @@ function test_insertInspector_adds_its_style_and_its_elements() {
 }
 
 function test_insertInspectorRetiredTemplate_adds_a_template_element_and_no_style() {
-    // Scenario: the retired inspector markup stays on the page inside a template element.
-    // Step: run the function against the stand-ins.
+    // Scenario: the retired inspector markup stays on the page inside a template element.  Step: run the function against the stand-ins.
     const { appendedElements, insertions } = collectInsertions(insertInspectorRetiredTemplate);
     // Step: no style element goes on the page.
     assert.deepEqual(appendedElements, []);

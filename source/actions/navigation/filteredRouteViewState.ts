@@ -4,7 +4,7 @@ import { renderInspectorNotice } from '../../views/inspector/nodeInspectorNotice
 import { findViewEditRefusal, isViewRoutePresent,isViewLimitingEdits } from '../../model/filteredRouteViewModel.ts';
 import type { FilteredRouteView, ViewEdit } from '../../model/filteredRouteViewModel.ts';
 import { phonePath, state } from '../../app/state.ts';
-import type { EditorGraph } from '../../model/editor-types.ts';
+import type { EditorGraph } from '../../model/editorTypes.ts';
 
 // An edit or an undo that takes a clicked block away turns the view off.
 export function closeViewWithRemovedBlock(graph: EditorGraph) {

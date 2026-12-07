@@ -5,7 +5,7 @@ import { executeExpression } from '../../cdp.ts';
 import { openEditorDrawer } from '../../editorHelpers.ts';
 // import { PATH_VIEW_SOURCE, dispatchMouseClickAndWaitForRender, readErrorLog, readShownNodeIds } from '../../path-view-helpers.ts';
 import { FilteredRouteViewChoice, selectFilteredRouteView, dispatchMouseClickAndWaitForRender, readErrorLog, readShownNodeIds } from '../../filteredRouteViewHelpers.ts';
-import { getChooseNoSelector, getChooseYesSelector, getRevertToNoSelector,dispatchMouseClickOnBlock, loadFullDiagram, readJson, readPhoneIds, dispatchPhoneClick, enableDownstreamView } from './filtered-route-view-phone-helpers.ts';
+import { getChooseNoSelector, getChooseYesSelector, getRevertToNoSelector,dispatchMouseClickOnBlock, loadFullDiagram, readJson, readPhoneIds, dispatchPhoneClick, enableDownstreamView } from './filteredRouteViewPhoneHelpers.ts';
 
 async function assertPhoneViewInTheDownstreamViewStopsAtTheLatestClickedBlockWithItsChoicesOpen() {
     await enableDownstreamView();

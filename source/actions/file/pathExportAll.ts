@@ -2,7 +2,7 @@
 // import { classesMenuBtn, codeBox, destinationRow, multiNodeActions, nodeActions, nodeAlignRow, nodeClassRow, nodeInspectorActions, nodeInspectorRemovalPreview, nodeLevelRow, nodeTextInput, openFileBtn, phoneDiagramBox, selectBox } from '../../app/dom.ts';
 import { classesMenuBtn, codeBox, destinationRow, multiNodeActions, nodeActions, nodeAlignRow, nodeClassRow, nodeInspectorActions, nodeInspectorRemovalPreview, nodeLevelRow, nodeTextInput, openFileBtn, phoneDiagramBox } from '../../app/dom.ts';
 // import type { Edge } from '../../app/dom.ts';
-import type { Edge } from '../../model/editor-types.ts';
+import type { Edge } from '../../model/editorTypes.ts';
 // import { parseEdges } from './diagram-source.ts';
 // import { findUnusedChoices } from './path-view-model.ts';
 // import { findUnusedChoices, isViewLimitingEdits } from '../../model/path-view-model.ts';

@@ -1,4 +1,4 @@
-import { PROPS_PREFIX } from './editor-types.ts';
+import { PROPS_PREFIX } from './editorTypes.ts';
 import type { Alignment, Justification } from './nodeAlign.ts';
 
 export interface NodeProps {

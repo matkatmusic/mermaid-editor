@@ -3,7 +3,7 @@
 import { multiClassPickerBtn, multiClassPickerList, multiNodeAlignRow, multiNodeIdList, multiNodeInspector, multiNodeLevelSelect, nodeAlignRow, nodeInspector, nodeLevelSelect } from '../../app/dom.ts';
 import { state } from '../../app/state.ts';
 // import type { EditorGraph } from '../../model/editor-types.ts';
-import { CHOICE_REMOVAL_REFUSAL, type EditorGraph, type EditorNode } from '../../model/editor-types.ts';
+import { CHOICE_REMOVAL_REFUSAL, type EditorGraph, type EditorNode } from '../../model/editorTypes.ts';
 import { multiNodeButtons } from '../../app/dom.ts';
 import { setClassPickerListPositionInsideWindow } from './nodeInspectorClass.ts';
 import { findClassNamesOfNodes, findCommonNodeProperty, renderAlignButtons, renderClassPicker, renderDecisionShape, renderLevelSelect } from './multiNodeInspectorFields.ts';

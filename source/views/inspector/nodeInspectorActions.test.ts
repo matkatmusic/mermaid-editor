@@ -10,8 +10,7 @@ async function loadViewEditByAction() {
 
 async function assertRefusableActionMapsToItsViewEdit() {
     const VIEW_EDIT_BY_ACTION = await loadViewEditByAction();
-    // Scenario: a refusable inspector action maps to the view edit that a view can refuse.
-    // Step: look up the remove-choices action.
+    // Scenario: a refusable inspector action maps to the view edit that a view can refuse.  Step: look up the remove-choices action.
     const viewEdit = VIEW_EDIT_BY_ACTION["remove-choices"];
     // Step: the view edit is removeChoices.
     assert.equal(viewEdit, "removeChoices");

@@ -1,5 +1,5 @@
 import { parseEditorGraph } from './editorGraphParse.ts';
-import type { EditorGraph } from './editor-types.ts';
+import type { EditorGraph } from './editorTypes.ts';
 
 function listArrowsOfBlock(graph: EditorGraph, blockId: string): string[] {
     const arrows: string[] = [];

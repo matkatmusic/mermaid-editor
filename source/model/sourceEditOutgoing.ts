@@ -1,4 +1,4 @@
-import type { EditorGraph } from './editor-types.ts';
+import type { EditorGraph } from './editorTypes.ts';
 import { getDeclarationSuffix } from './editorParse.ts';
 import { buildSourceWithLinesReplaced } from './sourceEditLinesReplaced.ts';
 

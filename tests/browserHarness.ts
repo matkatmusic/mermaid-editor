@@ -35,8 +35,7 @@ function readSharedDiagramsDirOrThrow(fileName: string): string {
     return sharedDiagramsDir;
 }
 
-// A closed page does not stop a server handler.
-// A late diagram read then writes the last-opened file of the next test.
+// A closed page does not stop a server handler.  A late diagram read then writes the last-opened file of the next test.
 function getCountPageRequestsScript(): string {
     return `
     const pageFetch = window.fetch.bind(window);

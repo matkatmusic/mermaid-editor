@@ -1,6 +1,6 @@
 import { parsePropsLine } from './nodeProps.ts';
 import type { NodeProps } from './nodeProps.ts';
-import type { EditorEdge } from './editor-types.ts';
+import type { EditorEdge } from './editorTypes.ts';
 import { getDeclarationRequirement } from './editorDeclarationRules.ts';
 import type { DeclarationLine } from './editorGraphParseDeclarations.ts';
 

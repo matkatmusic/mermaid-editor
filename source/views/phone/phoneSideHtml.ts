@@ -1,4 +1,4 @@
-import type { Edge, EditorGraph } from '../../model/editor-types.ts';
+import type { Edge, EditorGraph } from '../../model/editorTypes.ts';
 import { state } from '../../app/state.ts';
 import { findMainPathParentId, listParentIds, listSideParentIds, listSidePath } from '../../model/phoneSidePaths.ts';
 import { buildNodeNameHtml, encodeHtml, getLabelHtml } from './phoneTextHtml.ts';
@@ -23,9 +23,7 @@ function getSideArrowHtml() {
     return '<div class="phone-side-arrow">&#8595;</div>';
 }
 
-// The side area goes after the arrow, so its button row stands directly above its node.
-// A side area draws its own arrow.
-// A choice sits right under its decision.
+// The side area goes after the arrow, so its button row stands directly above its node.  A side area draws its own arrow.  A choice sits right under its decision.
 function getSideArrowBeforeAreaHtml(sideAreaHtml: string, nodeId: string, previousId: string | undefined, graph: EditorGraph): string {
     const hasMergeArea = sideAreaHtml.includes('phone-merge-area');
     if (hasMergeArea)

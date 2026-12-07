@@ -46,7 +46,7 @@ export function getEditorDrawerMarkup(): string {
       <div id="editor">
         <div id="codeRow">
           <!-- <div id="sourceGutter" aria-hidden="true"></div> -->
-          <!-- <textarea id="code">: the source editor (source-editor.ts) fills this element -->
+          <!-- <textarea id="code">: the source editor (sourceEditor.ts) fills this element -->
           <div id="code">flowchart TD
   B_NEW[New idea]</div>
         </div>

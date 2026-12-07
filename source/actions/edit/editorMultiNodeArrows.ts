@@ -1,6 +1,6 @@
 import { state } from '../../app/state.ts';
 import { getEditorGraph } from '../../model/editorGraph.ts';
-import type { EditorGraph } from '../../model/editor-types.ts';
+import type { EditorGraph } from '../../model/editorTypes.ts';
 import { buildSourceWithNodesSwapped } from '../../model/sourceEditSwap.ts';
 // import { refuseEditInPathView } from '../navigation/path-view.ts';
 // import { buildSourceWithArrowAdded } from './editor-connect.ts';

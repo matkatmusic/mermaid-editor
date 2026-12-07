@@ -8,7 +8,7 @@ import { buildChoiceId, getChoiceSuffixFromLabel, getNextEditorId } from '../../
 import { buildSourceWithLinesReplaced } from '../../model/sourceEditLinesReplaced.ts';
 // import { applyEditorSource } from './editor-actions.ts';
 import { applyEditorSource, setEditorActionPromise } from './editorActions.ts';
-import type { EditorEdge, EditorGraph } from '../../model/editor-types.ts';
+import type { EditorEdge, EditorGraph } from '../../model/editorTypes.ts';
 
 function getOutgoingEdges(graph: EditorGraph, nodeId: string): EditorEdge[] {
     const outgoingEdges: EditorEdge[] = [];

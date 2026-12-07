@@ -1,4 +1,4 @@
-import type { EditorEdge, EditorGraph } from '../../model/editor-types.ts';
+import type { EditorEdge, EditorGraph } from '../../model/editorTypes.ts';
 
 // The edit of a Detach or a Merge button: one arrow gets a new end.
 export interface ArrowMove {

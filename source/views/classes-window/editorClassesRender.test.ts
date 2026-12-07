@@ -20,8 +20,7 @@ function getRedRgb() {
 }
 
 async function assertRenderListsARowForEachClassAfterTheHeader() {
-    // Scenario: two classDef lines give two rows under one header.
-    // The error text clears. The code box holds two classDef lines.
+    // Scenario: two classDef lines give two rows under one header.  The error text clears. The code box holds two classDef lines.
     const { renderClassesDialog, fakeClassesList, fakeClassesError } = await loadRenderWithFakeDom("classDef alpha fill:#112233,stroke:#445566\nclassDef beta fill:#aabbcc,stroke:#ddeeff");
     // render the dialog.
     renderClassesDialog();
@@ -35,8 +34,7 @@ async function assertRenderListsARowForEachClassAfterTheHeader() {
 }
 
 async function assertRenderUsesTheDarkShadeWhenLevel1HasNoPickedColor() {
-    // Scenario: with no level1 and no level5, level 1 is a hex shade of the fill.
-    // Level 5 is the fill. The code box holds a class with no level colors.
+    // Scenario: with no level1 and no level5, level 1 is a hex shade of the fill.  Level 5 is the fill. The code box holds a class with no level colors.
     const { renderClassesDialog, fakeClassesList } = await loadRenderWithFakeDom("classDef alpha fill:#112233,stroke:#445566");
     // render the dialog.
     renderClassesDialog();
@@ -47,8 +45,7 @@ async function assertRenderUsesTheDarkShadeWhenLevel1HasNoPickedColor() {
 }
 
 async function assertRenderHidesTheLevelPickersWhenLevelsAreOff() {
-    // Scenario: a class with levels:off has an unchecked box and hidden pickers.
-    // The code box holds a class with levels off and picked level colors.
+    // Scenario: a class with levels:off has an unchecked box and hidden pickers.  The code box holds a class with levels off and picked level colors.
     const { renderClassesDialog, fakeClassesList } = await loadRenderWithFakeDom("classDef alpha fill:#112233,stroke:#445566,levels:off,level1:#010101,level5:#020202");
     // render the dialog.
     renderClassesDialog();

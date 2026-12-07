@@ -1,4 +1,4 @@
-import type { EditorNode } from './editor-types.ts';
+import type { EditorNode } from './editorTypes.ts';
 import { parseRoutingGraph } from './functionRoutingParse.ts';
 import type { Edge, RoutingGraph } from './functionRoutingParse.ts';
 

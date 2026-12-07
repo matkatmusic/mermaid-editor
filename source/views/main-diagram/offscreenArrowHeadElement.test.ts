@@ -58,8 +58,7 @@ function test_buildArrowHead_copies_marker_shape_and_style() {
 }
 
 function test_buildArrowHead_places_tip_on_point_with_marker_scale_and_line_direction() {
-    // Scenario: a flat line going right gives angle 0.
-    // The scale is the smaller viewBox ratio. The ref point is shifted back.
+    // Scenario: a flat line going right gives angle 0.  The scale is the smaller viewBox ratio. The ref point is shifted back.
     const { attributes } = buildArrowHeadWithStandIns(10);
     assert.equal(attributes["transform"], "translate(10 5) rotate(0) scale(2) translate(-3 -4)");
 }

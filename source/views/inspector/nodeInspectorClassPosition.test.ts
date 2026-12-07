@@ -5,8 +5,7 @@ import { loadNodeInspectorClass, makeFakeDomModule, setWindowInnerHeight } from 
 mock.module("../../app/dom.ts", makeFakeDomModule);
 
 async function assertPositionOpensUpwardWhenTheListFitsAbove() {
-    // Scenario: there is more room above the button than below.
-    // Step: set a window of 600 high and a button at top 300, bottom 330.
+    // Scenario: there is more room above the button than below.  Step: set a window of 600 high and a button at top 300, bottom 330.
     const nodeInspectorClass = await loadNodeInspectorClass();
     setWindowInnerHeight(600);
     const button = { getBoundingClientRect: () => ({ top: 300, bottom: 330 }) } as unknown as HTMLElement;
@@ -20,8 +19,7 @@ async function assertPositionOpensUpwardWhenTheListFitsAbove() {
 }
 
 async function assertPositionOpensDownwardWhenThereIsMoreRoomBelow() {
-    // Scenario: the button is near the top and the list is too tall to fit above.
-    // Step: set a window of 600 high and a button at top 20, bottom 50.
+    // Scenario: the button is near the top and the list is too tall to fit above.  Step: set a window of 600 high and a button at top 20, bottom 50.
     const nodeInspectorClass = await loadNodeInspectorClass();
     setWindowInnerHeight(600);
     const button = { getBoundingClientRect: () => ({ top: 20, bottom: 50 }) } as unknown as HTMLElement;

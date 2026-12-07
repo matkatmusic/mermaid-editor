@@ -1,4 +1,4 @@
-import type { EditorEdge, EditorGraph, EditorNode } from './editor-types.ts';
+import type { EditorEdge, EditorGraph, EditorNode } from './editorTypes.ts';
 
 function compareLineIndex(a: EditorNode, b: EditorNode) {
     return a.lineIndex - b.lineIndex;

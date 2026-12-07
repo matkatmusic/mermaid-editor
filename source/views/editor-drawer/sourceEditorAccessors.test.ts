@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { EditorSelection, EditorState } from "@codemirror/state";
 import type { EditorView } from "@codemirror/view";
-import { SourceEditorAccessors } from "./source-editor-accessors.ts";
+import { SourceEditorAccessors } from "./sourceEditorAccessors.ts";
 
 class TestAccessors extends SourceEditorAccessors {
     protected readonly view: EditorView;

@@ -1,5 +1,5 @@
-import { EDITOR_METADATA_FENCE, EDITOR_METADATA_WARNING } from './editor-types.ts';
-import type { EditorMetadata } from './editor-types.ts';
+import { EDITOR_METADATA_FENCE, EDITOR_METADATA_WARNING } from './editorTypes.ts';
+import type { EditorMetadata } from './editorTypes.ts';
 // import { state } from '../app/state.ts';
 // import { outputBox } from '../app/dom.ts';
 import { buildSourceWithPropsLines, getFileFormatVersion } from './fileFormat.ts';

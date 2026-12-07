@@ -1,5 +1,5 @@
 import { afterEach, expect, mock, test } from "bun:test";
-import type { Edge } from "./editor-types.ts";
+import type { Edge } from "./editorTypes.ts";
 
 function createFakeStateModule() {
     return {

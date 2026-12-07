@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildPathEdges, collectDownstreamEdges, findShortestRouteIds, listRouteAndDownstreamEdges } from './routeEdges.ts';
-import type { Edge } from './editor-types.ts';
+import type { Edge } from './editorTypes.ts';
 
 function assertPathEdgesListEachArrowOfALoopingPathOnce(): void {
     // The path goes round the loop A, B twice before it leaves to C.

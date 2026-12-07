@@ -1,4 +1,4 @@
-/* eslint-disable check-file/filename-naming-convention -- source-editor.ts and source-highlight.test.ts import this file by this name, and a rename would edit files outside this job */
+
 import { HighlightStyle, StreamLanguage, syntaxHighlighting, type StringStream } from '@codemirror/language';
 import { tags } from '@lezer/highlight';
 import { createHighlightState, getQuotedTextPattern, readBlockTextToken, readCommentToken, readShapeOpener, readWordToken } from './sourceHighlightReaders.ts';

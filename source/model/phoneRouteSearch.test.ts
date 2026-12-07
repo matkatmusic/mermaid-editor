@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseEditorGraph } from './editorGraphParse.ts';
 import { findAnswersFromRoot, findRouteIdsToNode } from './phoneRouteSearch.ts';
-import type { Edge } from './editor-types.ts';
+import type { Edge } from './editorTypes.ts';
 
 function getDiagramLines(): string[] {
     return [

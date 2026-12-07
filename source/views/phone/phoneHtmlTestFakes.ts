@@ -1,10 +1,7 @@
 import { test, mock } from "bun:test";
 import assert from "node:assert/strict";
 
-// A bun module mock lasts for the whole test run.
-// It breaks the test files after it.
-// So the scenarios run in a child process.
-// The child starts with PHONE_HTML_TEST_CHILD set.
+// A bun module mock lasts for the whole test run.  It breaks the test files after it.  So the scenarios run in a child process.  The child starts with PHONE_HTML_TEST_CHILD set.
 export const isPhoneHtmlTestChild = process.env.PHONE_HTML_TEST_CHILD === "1";
 
 function executeNothing() {}
@@ -70,9 +67,7 @@ export const parseModule = isPhoneHtmlTestChild ? await import("../../model/edit
 export const scenarioTest = isPhoneHtmlTestChild ? test : test.skip;
 
 export async function assertPhoneHtmlScenariosPassInOwnProcess(testFilePath: string) {
-    // Scenario: the renderPhone() scenarios pass when the test file runs as a child process.
-    // Steps: the child starts with PHONE_HTML_TEST_CHILD set and an empty config.
-    // So no shared server starts.
+    // Scenario: the renderPhone() scenarios pass when the test file runs as a child process.  Steps: the child starts with PHONE_HTML_TEST_CHILD set and an empty config.  So no shared server starts.
     const child = Bun.spawn(["bun", "test", "--config=/dev/null", testFilePath], { env: { ...process.env, PHONE_HTML_TEST_CHILD: "1" }, stdout: "pipe", stderr: "pipe" });
     const [standardOutput, errorOutput, exitCode] = await Promise.all([new Response(child.stdout).text(), new Response(child.stderr).text(), child.exited]);
     // the child exits with code 0.

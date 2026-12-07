@@ -1,4 +1,4 @@
-import type { EditorNode } from '../../model/editor-types.ts';
+import type { EditorNode } from '../../model/editorTypes.ts';
 import { classPickerBtn, classPickerLabel, classPickerList, classPickerSwatch, codeBox } from '../../app/dom.ts';
 import { parseClassDefs } from '../../model/classLines.ts';
 import { findClassDef, findClassOfNode } from '../../model/classLookup.ts';

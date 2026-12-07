@@ -5,8 +5,7 @@ import { executeExpression } from "../../../tests/cdp.ts";
 import { executeEditorAction, openEditorDrawer, resetEditorFixture, selectEditorNode, setEditorSource } from "../../../tests/editorHelpers.ts";
 
 async function assertAddBlockAfterSplicesNewBlockBetweenNodeAndSuccessor() {
-    // Scenario: a block added after a node sits between that node and its old successor.
-    // Steps: the source holds two blocks joined by one arrow.
+    // Scenario: a block added after a node sits between that node and its old successor.  Steps: the source holds two blocks joined by one arrow.
     await resetEditorFixture();
     await setEditorSource('flowchart TD\n  B_A["A"]\n  B_B["B"]\n  B_A --> B_B');
     // select the first block, then add a block after it.
@@ -22,9 +21,7 @@ async function assertAddBlockAfterSplicesNewBlockBetweenNodeAndSuccessor() {
 }
 
 async function assertAddQuestionAfterSplicesNewQuestionWithTwoChoicesToOldSuccessor() {
-    // Scenario: a question added after a node gets a yes choice and a no choice.
-    // Both choices lead to the old successor.
-    // Steps: the source holds two blocks joined by one arrow.
+    // Scenario: a question added after a node gets a yes choice and a no choice.  Both choices lead to the old successor.  Steps: the source holds two blocks joined by one arrow.
     await resetEditorFixture();
     await setEditorSource('flowchart TD\n  B_A["A"]\n  B_B["B"]\n  B_A --> B_B');
     // select the first block, then add a question after it.
@@ -39,8 +36,7 @@ async function assertAddQuestionAfterSplicesNewQuestionWithTwoChoicesToOldSucces
 }
 
 async function assertAddChoiceOnQuestionWithLabelledArrowTurnsLabelIntoChoiceBlock() {
-    // Scenario: a labelled arrow from a question becomes a choice block with the same label.
-    // Steps: the source holds a question with one labelled arrow to a block.
+    // Scenario: a labelled arrow from a question becomes a choice block with the same label.  Steps: the source holds a question with one labelled arrow to a block.
     await resetEditorFixture();
     await setEditorSource('flowchart TD\n  Q_A{{"A?"}}\n  B_B["B"]\n  Q_A -->|Yes| B_B');
     // select the question, then add a choice.

@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import { parseEditorGraph } from "./editorGraphParse.ts";
-import { validateSubgraphId } from "./node-name.ts";
+import { validateSubgraphId } from "./nodeName.ts";
 import { buildSubgraphRenamedSource } from "./subgraphRename.ts";
 import { buildSubgraphPrefixedSource, findSubgraphPrefixRenames } from "./subgraphPrefix.ts";
 import { parseRoutingGraph } from "./functionRoutingParse.ts";

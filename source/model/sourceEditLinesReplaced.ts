@@ -1,5 +1,5 @@
 import { parsePropsLine } from './nodeProps.ts';
-import type { EditorGraph } from './editor-types.ts';
+import type { EditorGraph } from './editorTypes.ts';
 import { CLASS_LINE_RE } from './classLines.ts';
 
 function collectRemovedNodeIds(graph: EditorGraph, removedLineIndexes: Set<number>) {

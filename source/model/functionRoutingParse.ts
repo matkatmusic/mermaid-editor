@@ -1,4 +1,4 @@
-import type { EditorNode } from './editor-types.ts';
+import type { EditorNode } from './editorTypes.ts';
 // import { listSubgraphIds } from './editorParse.ts';
 // import { ID_PATTERN, listSubgraphIds } from './editorParse.ts';
 import { getIdPattern, listSubgraphIds } from './editorSubgraphLine.ts';

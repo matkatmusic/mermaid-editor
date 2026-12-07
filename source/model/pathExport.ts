@@ -8,9 +8,9 @@ import { buildHistoryRows } from './phoneHistoryRows.ts';
 // import { buildClassLines } from './subsetSource.ts';
 // import { buildPropsLine } from './nodeProps.ts';
 import { buildPathSource } from './subsetSource.ts';
-import type { EditorGraph } from './editor-types.ts';
+import type { EditorGraph } from './editorTypes.ts';
 // import type { Edge } from '../app/dom.ts';
-import type { Edge } from './editor-types.ts';
+import type { Edge } from './editorTypes.ts';
 
 // Node ids the phone history shows, in order; choices that were not taken are left out.
 // export function getChosenPathIds(): string[] {

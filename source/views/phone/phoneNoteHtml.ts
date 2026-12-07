@@ -1,4 +1,4 @@
-import type { EditorGraph } from '../../model/editor-types.ts';
+import type { EditorGraph } from '../../model/editorTypes.ts';
 import { state } from '../../app/state.ts';
 import { encodeHtml, getTextHtml } from './phoneTextHtml.ts';
 

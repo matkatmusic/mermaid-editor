@@ -1,6 +1,6 @@
 import { getChoicesOf } from './routeEdges.ts';
-import { formatPathNumber, listDigitMaximums, computeDigitPath } from './path-diagram.ts';
-import type { PathDiagram } from './path-diagram.ts';
+import { formatPathNumber, listDigitMaximums, computeDigitPath } from './pathDiagram.ts';
+import type { PathDiagram } from './pathDiagram.ts';
 import type { FilteredRouteView } from './filteredRouteViewModel.ts';
 
 // The printed part of a path: up to toId, or up to the last decision's choice.

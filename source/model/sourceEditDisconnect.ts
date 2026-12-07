@@ -1,4 +1,4 @@
-import type { EditorEdge, EditorGraph } from './editor-types.ts';
+import type { EditorEdge, EditorGraph } from './editorTypes.ts';
 import { buildSourceWithLinesReplaced } from './sourceEditLinesReplaced.ts';
 import { appendInlineDeclaration, listIdsWithChoices } from './sourceEditInlineDeclarations.ts';
 

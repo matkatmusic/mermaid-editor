@@ -1,10 +1,4 @@
-// No test, because the function starts tmux, claude, a network call or a live model:
-// - resetEditorToSource
-// No test, because the function calls code the script could not trace:
-// - executeButtonClick
-// - setMainViewScrollTop
-// - readSelectedId
-// - measureVerticalOffsetFromPaneCenter
+// No test, because the function starts tmux, claude, a network call or a live model: - resetEditorToSource No test, because the function calls code the script could not trace: - executeButtonClick - setMainViewScrollTop - readSelectedId - measureVerticalOffsetFromPaneCenter
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { getTallChainSource } from "./selectAfterRemoveSetup.ts";

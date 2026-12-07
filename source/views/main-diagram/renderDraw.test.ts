@@ -2,15 +2,13 @@ import { test } from "bun:test";
 import assert from "node:assert/strict";
 import { fakeElements, fakeMermaid, fakeState, installFakeGlobals, installFakeModules } from "./renderTestFakes.ts";
 
-// A bun module mock lasts for the whole test run and breaks later test files.
-// So the scenarios run in a child process: this file starts itself with RENDER_TEST_CHILD set.
+// A bun module mock lasts for the whole test run and breaks later test files.  So the scenarios run in a child process: this file starts itself with RENDER_TEST_CHILD set.
 function isRenderTestChild() {
     return process.env.RENDER_TEST_CHILD === "1";
 }
 
 async function assertRenderScenariosPassInOwnProcess() {
-    // Scenario: the render() scenarios below pass when this file runs as a child process.
-    // Steps: this file starts itself with RENDER_TEST_CHILD set and an empty config, so no shared server starts.
+    // Scenario: the render() scenarios below pass when this file runs as a child process.  Steps: this file starts itself with RENDER_TEST_CHILD set and an empty config, so no shared server starts.
     const child = Bun.spawn(["bun", "test", "--config=/dev/null", import.meta.path], { env: { ...process.env, RENDER_TEST_CHILD: "1" }, stdout: "pipe", stderr: "pipe" });
     const [standardOutput, errorOutput, exitCode] = await Promise.all([new Response(child.stdout).text(), new Response(child.stderr).text(), child.exited]);
     // the child exits with code 0.
@@ -18,8 +16,7 @@ async function assertRenderScenariosPassInOwnProcess() {
 }
 
 async function assertKeptDrawingIsNotDrawnAgain() {
-    // Scenario: a second render() of the same text keeps the drawing but takes a new render id.
-    // Steps: the page has a diagram text that no earlier render() used.
+    // Scenario: a second render() of the same text keeps the drawing but takes a new render id.  Steps: the page has a diagram text that no earlier render() used.
     const renderModule = await import("./render.ts");
     fakeElements.codeBox.value = "flowchart TD\n    A[kept]";
     // render() runs once and Mermaid draws the diagram.
@@ -41,7 +38,8 @@ function main(): void {
         installFakeGlobals();
         installFakeModules();
         test("test_render_does_not_draw_again_when_the_source_key_is_unchanged", assertKeptDrawingIsNotDrawnAgain);
-    } else {
+    }
+    else {
         test("test_render_scenarios_pass_in_their_own_process", assertRenderScenariosPassInOwnProcess);
     }
 }

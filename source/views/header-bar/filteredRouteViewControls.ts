@@ -2,8 +2,8 @@
 import { backDownstreamViewBtn, copyDownstreamCommandBtn, copyPathCommandBtn, downstreamViewControls, functionsOnlyToggle, nextViewPathBtn, filteredRouteViewControls, filteredRouteViewSelect, previousViewPathBtn, viewPathLabel } from '../../app/dom.ts';
 import { state } from '../../app/state.ts';
 import { findNeighbourDigits } from '../../model/pathNeighbourDigits.ts';
-import { formatPathNumber } from '../../model/path-diagram.ts';
-import type { PathDiagram } from '../../model/path-diagram.ts';
+import { formatPathNumber } from '../../model/pathDiagram.ts';
+import type { PathDiagram } from '../../model/pathDiagram.ts';
 
 export function renderFilteredRouteViewControls() {
     const view = state.filteredRouteView;

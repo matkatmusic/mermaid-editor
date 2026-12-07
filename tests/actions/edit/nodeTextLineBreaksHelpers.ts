@@ -1,4 +1,4 @@
-/* eslint-disable check-file/filename-naming-convention -- a rename would edit the importing files outside this job */
+
 import { executeExpression } from "../../cdp.ts";
 import { resetEditorFixture, setEditorSource } from "../../editorHelpers.ts";
 import { dispatchMouseClickOnNode, KeyName, dispatchKeyPress } from "../../realInput.ts";

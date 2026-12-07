@@ -1,4 +1,4 @@
-import type { Edge } from './editor-types.ts';
+import type { Edge } from './editorTypes.ts';
 import { findUnusedChoices } from './routeEdges.ts';
 
 // export interface NumberedPath {

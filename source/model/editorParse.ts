@@ -1,4 +1,4 @@
-import type { EditorNode } from './editor-types.ts';
+import type { EditorNode } from './editorTypes.ts';
 
 // Retired by task 87 change: both decision shapes stay valid, so nothing rewrites { } to {{ }}.
 // export function buildSourceWithHexagonDecisions(source: string) {

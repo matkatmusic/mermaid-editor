@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 export function getCheckDiagramScriptPath(): string {
-    return join(import.meta.dirname, "check-diagram.ts");
+    return join(import.meta.dirname, "checkDiagram.ts");
 }
 
 // check-diagram-chrome.test.ts still imports `cli`: remove this line after that file calls getCheckDiagramScriptPath().

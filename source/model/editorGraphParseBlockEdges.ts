@@ -1,4 +1,4 @@
-import type { EditorEdge } from './editor-types.ts';
+import type { EditorEdge } from './editorTypes.ts';
 
 export function filterBlockEdges(edges: EditorEdge[], subgraphIds: Set<string>): EditorEdge[] {
     const blockEdges: EditorEdge[] = [];

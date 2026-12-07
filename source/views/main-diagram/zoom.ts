@@ -12,7 +12,7 @@ import { updateMinimapView } from './minimap.ts';
 import { applySvgZoomKeepingCenter } from './zoomSvgSize.ts';
 import { updateZoomControls } from '../header-bar/zoomControls.ts';
 import { selectEditorNode } from '../../actions/edit/editorActions.ts';
-import type { EditorGraph, EditorMetadata, EditorNode } from '../../model/editor-types.ts';
+import type { EditorGraph, EditorMetadata, EditorNode } from '../../model/editorTypes.ts';
 
 // export async function baseScale(edges: Edge[]) {
 //   const saved = phonePath.splice(0);

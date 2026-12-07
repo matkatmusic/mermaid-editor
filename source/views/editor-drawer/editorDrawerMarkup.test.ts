@@ -18,8 +18,7 @@ function insertEditorDrawerWithFakeDocument(parent: Element, appendedElements: u
 }
 
 function assertInsertEditorDrawerAddsItsStyleAndItsElements(): void {
-    // Scenario: insertEditorDrawer puts its own style and its own markup on the page.
-    // Step: stand-ins record what the function adds to document.head and to the parent.
+    // Scenario: insertEditorDrawer puts its own style and its own markup on the page.  Step: stand-ins record what the function adds to document.head and to the parent.
     const appendedElements: unknown[] = [];
     const insertions: { position: string; markup: string }[] = [];
     const parent = { insertAdjacentHTML: (position: string, markup: string) => insertions.push({ position, markup }) } as unknown as Element;

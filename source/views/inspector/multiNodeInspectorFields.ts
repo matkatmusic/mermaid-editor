@@ -1,6 +1,6 @@
 import { multiClassPickerLabel, multiClassPickerList, multiClassPickerSwatch, multiDecisionShapeRow, multiDecisionShapeSwitch, multiNodeAlignRow, multiNodeClassRow, multiNodeLevelSelect } from '../../app/dom.ts';
 import { findClassDef, findClassOfNode } from '../../model/classLookup.ts';
-import type { EditorNode } from '../../model/editor-types.ts';
+import type { EditorNode } from '../../model/editorTypes.ts';
 import { getNodeAlign } from '../../model/nodeAlign.ts';
 import { buildClassPickerRows } from './nodeInspectorClass.ts';
 

@@ -2,7 +2,7 @@ import { state } from '../../app/state.ts';
 // import { renderEditorSelection, selectEditorNode } from './editor-actions.ts';
 import { selectEditorNode } from './editorActions.ts';
 import { renderEditorSelection } from '../../views/main-diagram/renderHelpers.ts';
-import { renderNodeInspector } from '../../views/inspector/node-inspector.ts';
+import { renderNodeInspector } from '../../views/inspector/nodeInspector.ts';
 
 export function getSelectedNodeIds(): string[] {
     if (state.multiSelectedNodeIds.length)

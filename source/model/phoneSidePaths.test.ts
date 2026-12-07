@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { findMainParentId, findMainPathParentId, listParentIds, listShownIds, listSideParentIds, listSidePath } from './phoneSidePaths.ts';
-import type { Edge } from './editor-types.ts';
+import type { Edge } from './editorTypes.ts';
 import type { Row } from './phoneHistoryRows.ts';
 
 // Graph: A -> C, B -> C, A -> M, M -> C, X -> B

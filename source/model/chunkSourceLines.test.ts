@@ -33,8 +33,7 @@ async function assertArrowBetweenTwoShownNodesIsSolid() {
 }
 
 async function assertArrowFromHiddenNodeIsDroppedWhenTargetHasShownPredecessor() {
-    // Scenario: h is hidden and b has the shown predecessor a, so `h --> b` goes.
-    // The arrow `a --> b` stays.
+    // Scenario: h is hidden and b has the shown predecessor a, so `h --> b` goes.  The arrow `a --> b` stays.
     const chunkSource = await buildChunkSourceFromCode("h --> b\na --> b", new Set(["a", "b"]), [], [["h", "b"], ["a", "b"]]);
     expect(chunkSource).toBe("a --> b");
 }

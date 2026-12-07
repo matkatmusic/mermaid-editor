@@ -1,5 +1,5 @@
-import { listDigitMaximums } from './path-diagram.ts';
-import type { PathDiagram } from './path-diagram.ts';
+import { listDigitMaximums } from './pathDiagram.ts';
+import type { PathDiagram } from './pathDiagram.ts';
 import { getChoicesOf, findUnusedChoices } from './routeEdges.ts';
 
 type ChosenDigits = (number | undefined)[];

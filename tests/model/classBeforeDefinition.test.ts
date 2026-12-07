@@ -9,10 +9,7 @@ function getClassLineBeforeDefinitionSource() {
 }
 
 async function assertNodeDefinedAfterItsClassLineStillGetsTheClassFill() {
-    // Scenario: the class line comes before the node definition.
-    // Mermaid alone drops the class in that order.
-    // Step: put the editor into a known state.
-    // Step: load a diagram whose class line comes first.
+    // Scenario: the class line comes before the node definition.  Mermaid alone drops the class in that order.  Step: put the editor into a known state.  Step: load a diagram whose class line comes first.
     await resetEditorFixture();
     await setEditorSource(getClassLineBeforeDefinitionSource());
     // Step: read the fill of the late node's rectangle in the main view.

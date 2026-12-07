@@ -1,4 +1,4 @@
-import type { EditorGraph } from './editor-types.ts';
+import type { EditorGraph } from './editorTypes.ts';
 
 // The odd parts of a split arrow line are the arrows with their texts.
 function getArrowPartsPattern() {

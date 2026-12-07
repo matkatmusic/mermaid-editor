@@ -1,4 +1,4 @@
-/* eslint-disable check-file/filename-naming-convention -- more than 100 files import editor-types.ts by this name */
+
 export type EditorNodeKind = 'question' | 'block' | 'choice';
 
 // eslint-disable-next-line no-restricted-syntax -- more than 100 files import this value by name

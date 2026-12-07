@@ -83,8 +83,7 @@ function createClickOnArrowHead() {
 }
 
 async function assertPlainClickOnArrowHeadScrollsToEndBlock() {
-    // Scenario: a plain click on an off-screen arrow head scrolls to the end block.
-    // load the module with command key up, and install the two click listeners.
+    // Scenario: a plain click on an off-screen arrow head scrolls to the end block.  load the module with command key up, and install the two click listeners.
     const { clickListeners, scrolledElementSelectors } = await loadAndInstallClicks(false);
     expect(clickListeners.length).toBe(2);
     // click on an arrow head.
@@ -97,8 +96,7 @@ async function assertPlainClickOnArrowHeadScrollsToEndBlock() {
 }
 
 async function assertCommandClickOnArrowHeadScrollsToStartBlock() {
-    // Scenario: a command click on an off-screen arrow head scrolls to the start block.
-    // load the module with command key down, and install the two click listeners.
+    // Scenario: a command click on an off-screen arrow head scrolls to the start block.  load the module with command key down, and install the two click listeners.
     const { clickListeners, scrolledElementSelectors } = await loadAndInstallClicks(true);
     // click on an arrow head.
     const click = createClickOnArrowHead();

@@ -1,5 +1,5 @@
-/* eslint-disable check-file/filename-naming-convention -- many files import path-diagram.ts by this name, and a rename would edit files outside this job */
-import type { Edge, EditorGraph } from './editor-types.ts';
+
+import type { Edge, EditorGraph } from './editorTypes.ts';
 import { findRoots } from './pathWalk.ts';
 import { getChoicesOf, findUnusedChoices } from './routeEdges.ts';
 

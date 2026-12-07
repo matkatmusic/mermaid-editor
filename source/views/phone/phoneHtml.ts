@@ -1,8 +1,8 @@
 import { codeBox, phoneDiagramBox } from '../../app/dom.ts';
 import './phoneResize.ts';
 // import type { Edge } from '../../app/dom.ts';
-import type { Edge } from '../../model/editor-types.ts';
-import type { EditorGraph } from '../../model/editor-types.ts';
+import type { Edge } from '../../model/editorTypes.ts';
+import type { EditorGraph } from '../../model/editorTypes.ts';
 import { phonePath, state } from '../../app/state.ts';
 // import { isPhoneAwaitingStartNode, isPhoneShowingHistory, type Row } from './phone-render.ts';
 // import { findRoots, isPhoneAwaitingStartNode, isPhoneShowingHistory, type Row } from '../../model/phoneRender.ts';

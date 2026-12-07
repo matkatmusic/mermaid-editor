@@ -1,4 +1,4 @@
-import type { EditorGraph } from './editor-types.ts';
+import type { EditorGraph } from './editorTypes.ts';
 
 export function getNextEditorId(prefix: string, graph: EditorGraph) {
     let n = 1;

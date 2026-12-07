@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { findPrintedRoute, findRouteDigits } from './pathPrintedRoute.ts';
-import type { PathDiagram } from './path-diagram.ts';
+import type { PathDiagram } from './pathDiagram.ts';
 import { getLoopDiagram, getNestedDiagram } from './filteredRouteViewModelTestDiagrams.ts';
 
 function assertPrintedRouteEndsAtChoiceOfLastDecision() {

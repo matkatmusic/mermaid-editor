@@ -1,6 +1,6 @@
 // import type { Edge } from '../app/dom.ts';
-import type { Edge } from './editor-types.ts';
-import type { EditorGraph } from './editor-types.ts';
+import type { Edge } from './editorTypes.ts';
+import type { EditorGraph } from './editorTypes.ts';
 // import { phonePath, state } from '../app/state.ts';
 import { findRoots } from './pathWalk.ts';
 

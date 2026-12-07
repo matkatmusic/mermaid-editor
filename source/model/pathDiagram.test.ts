@@ -1,9 +1,9 @@
-/* eslint-disable check-file/filename-naming-convention -- the filename matches the path-diagram.ts it tests */
+
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { formatPathNumber, listDigitMaximums, parsePathNumber, computeDigitPath } from './path-diagram.ts';
-import type { PathDiagram } from './path-diagram.ts';
-import type { Edge } from './editor-types.ts';
+import { formatPathNumber, listDigitMaximums, parsePathNumber, computeDigitPath } from './pathDiagram.ts';
+import type { PathDiagram } from './pathDiagram.ts';
+import type { Edge } from './editorTypes.ts';
 import { getLoopDiagram, getNestedDiagram, getReversedDiagram } from './filteredRouteViewModelTestDiagrams.ts';
 
 function assertDigitWalkTakesChoiceEachDigitNames() {

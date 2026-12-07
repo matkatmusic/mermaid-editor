@@ -1,6 +1,6 @@
-import { INSPECTOR_TITLES } from '../../model/editor-types.ts';
-import type { EditorGraph, EditorNode } from '../../model/editor-types.ts';
-import { getNodeNamePart, getParentQuestionId } from '../../model/node-name.ts';
+import { INSPECTOR_TITLES } from '../../model/editorTypes.ts';
+import type { EditorGraph, EditorNode } from '../../model/editorTypes.ts';
+import { getNodeNamePart, getParentQuestionId } from '../../model/nodeName.ts';
 import { decisionShapeRow, decisionShapeSwitch, nodeKindChoiceBox, nodeKindQuestionBox, nodeKindStaticBox, nodeNameInput, nodeParentLabel, nodeAlignRow, nodeClassRow, nodeNotesInput, nodeNotesRow, nodeTextInput, nodeLevelRow, nodeLevelSelect, nodeKindRow, nodeInspectorTitle } from '../../app/dom.ts';
 import { decodeLabelLineBreaks } from '../../model/editorLabelText.ts';
 import { getNodeTextFieldText } from '../../model/blockText.ts';

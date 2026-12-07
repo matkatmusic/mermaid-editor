@@ -1,4 +1,4 @@
-/* eslint-disable check-file/filename-naming-convention -- a rename would edit files outside this job */
+
 // Behavioral checks for scripts/create-mermaid/mermaid.ts. Run alone: bun test ./tests/scripts/create-mermaid-basic.test.ts
 import { test } from "node:test";
 import assert from "node:assert/strict";

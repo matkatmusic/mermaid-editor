@@ -74,8 +74,7 @@ function buildMainSource(viewSource: string) {
 }
 
 function computeSourceKey(mainSource: string) {
-    // The view lines at the end of the text change on each click.
-    // The marks read keys that are not in mainSource.
+    // The view lines at the end of the text change on each click.  The marks read keys that are not in mainSource.
     return JSON.stringify([isDarkTheme(), splitEditorMetadata(codeBox.value).source, splitEditorMetadata(mainSource).source]);
 }
 

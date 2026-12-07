@@ -1,4 +1,4 @@
-import type { EditorGraph } from '../../model/editor-types.ts';
+import type { EditorGraph } from '../../model/editorTypes.ts';
 import { codeBox, diagramBox } from '../../app/dom.ts';
 import { getNodeId } from './renderHelpers.ts';
 import { buildClassStyleIndex, findNodeStyle } from '../../model/classStyleIndex.ts';

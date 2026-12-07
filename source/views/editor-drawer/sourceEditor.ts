@@ -1,14 +1,14 @@
-/* eslint-disable check-file/filename-naming-convention -- dom.ts, dom.test.ts and state.test.ts import source-editor.ts by this name, and a rename would edit files outside this job */
+
 import { basicSetup, EditorView } from 'codemirror';
 import { indentWithTab } from '@codemirror/commands';
 import { Annotation, Compartment, EditorState, Prec, Transaction, type Extension } from '@codemirror/state';
 // import { Decoration, keymap, type DecorationSet, type ViewUpdate } from '@codemirror/view';
 import { keymap, lineNumbers, type BlockInfo, type ViewUpdate } from '@codemirror/view';
 import { getClickedWord } from './sourceClick.ts';
-import { SourceEditorAccessors } from './source-editor-accessors.ts';
+import { SourceEditorAccessors } from './sourceEditorAccessors.ts';
 import { removeTextSelectionAndPassKey } from './sourceEscapeKey.ts';
-import { getFirstMatchOfChangedQuery } from './source-find-match.ts';
-import { sourceHighlighting } from './source-highlight.ts';
+import { getFirstMatchOfChangedQuery } from './sourceFindMatch.ts';
+import { sourceHighlighting } from './sourceHighlight.ts';
 import { selectedLineEffect, selectedLineField } from './sourceSelectedLine.ts';
 import { getChangedMiddleReplacement } from './sourceTextReplacement.ts';
 

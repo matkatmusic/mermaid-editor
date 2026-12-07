@@ -1,4 +1,4 @@
-import type { EditorGraph } from '../../model/editor-types.ts';
+import type { EditorGraph } from '../../model/editorTypes.ts';
 import type { ClassDef } from '../../model/classLines.ts';
 import { selectLevelTextColor,computeLevelFill, computeLevelShade } from '../../model/nodeLevel.ts';
 import type { Rgb } from '../../model/nodeLevel.ts';

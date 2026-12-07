@@ -68,8 +68,7 @@ async function readTextUntilEndTime(readUrl: string, savedTexts: string[], endTi
     }
 }
 
-// Two loops save two texts and four loops read.
-// Returns each reply that is not a full text.
+// Two loops save two texts and four loops read.  Returns each reply that is not a full text.
 export async function findPartialReplies(saveUrl: string, readUrl: string) {
     const savedTexts = getSavedTexts();
     await (await fetch(saveUrl, { method: "PUT", body: savedTexts[0] })).text();

@@ -1,6 +1,6 @@
-import type { Edge } from '../../model/editor-types.ts';
+import type { Edge } from '../../model/editorTypes.ts';
 import { getEditorGraph } from '../../model/editorGraph.ts';
-import { renderNodeInspector } from '../../views/inspector/node-inspector.ts';
+import { renderNodeInspector } from '../../views/inspector/nodeInspector.ts';
 import { findUndoDecisionId, isViewLimitingEdits, type FilteredRouteView } from '../../model/filteredRouteViewModel.ts';
 import { render } from '../../views/main-diagram/render.ts';
 import { state } from '../../app/state.ts';
@@ -28,8 +28,7 @@ async function executeUndoTapInView(view: FilteredRouteView): Promise<boolean> {
         await removeLastFilterClick();
         return true;
     }
-    // One-path view: the last answered decision goes back to its first choice.
-    // The button is enabled only when such a decision exists.
+    // One-path view: the last answered decision goes back to its first choice.  The button is enabled only when such a decision exists.
     view.decisionDigits[findUndoDecisionId(view, getEditorGraph())!] = 0;
     await renderAfterPhoneTap();
     return true;

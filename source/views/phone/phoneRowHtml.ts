@@ -1,4 +1,4 @@
-import type { Edge, EditorGraph, EditorNode } from '../../model/editor-types.ts';
+import type { Edge, EditorGraph, EditorNode } from '../../model/editorTypes.ts';
 import { getChoicesOf } from '../../model/graphSlice.ts';
 import type { Row } from '../../model/phoneHistoryRows.ts';
 import { buildNodeNameHtml, getLabelHtml } from './phoneTextHtml.ts';

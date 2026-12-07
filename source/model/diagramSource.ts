@@ -1,5 +1,5 @@
 // import type { Edge } from '../app/dom.ts';
-import type { Edge } from './editor-types.ts';
+import type { Edge } from './editorTypes.ts';
 // import { listSubgraphIds } from './editorParse.ts';
 import { listSubgraphIds } from './editorSubgraphLine.ts';
 import { replaceBlockTextsWithUnderscores } from './editorEdgeLine.ts';

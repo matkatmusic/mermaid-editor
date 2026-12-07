@@ -1,4 +1,4 @@
-import type { EditorNodeKind } from './editor-types.ts';
+import type { EditorNodeKind } from './editorTypes.ts';
 import { getSubgraphPrefix } from './subgraph.ts';
 
 // const KIND_PREFIXES: Record<EditorNodeKind, string> = { question: 'Q_', block: 'B_', choice: 'Q_CHOICE_' };

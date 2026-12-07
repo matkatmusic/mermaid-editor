@@ -1,5 +1,5 @@
-import { EditorValidationError } from './editor-types.ts';
-import type { EditorGraph } from './editor-types.ts';
+import { EditorValidationError } from './editorTypes.ts';
+import type { EditorGraph } from './editorTypes.ts';
 // import type { EditorEdge, EditorNode, EditorNodeKind } from './editor-types.ts';
 import { codeBox } from '../app/dom.ts';
 import { reportEditorValidationError } from '../views/main-diagram/renderHelpers.ts';

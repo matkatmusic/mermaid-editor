@@ -1,4 +1,4 @@
-import type { EditorEdge, EditorGraph, EditorNode, EditorNodeKind } from './editor-types.ts';
+import type { EditorEdge, EditorGraph, EditorNode, EditorNodeKind } from './editorTypes.ts';
 // import { getDeclarationRequirement, parseEditorEdgeLine, parseEditorToken, validateDeclaration } from './editorParse.ts';
 // import { getDeclarationRequirement, listSubgraphIds, parseEditorEdgeLine, parseEditorToken, validateDeclaration } from './editorParse.ts';
 // import { getDeclarationRequirement, ID_PATTERN, listSubgraphIds, parseEditorEdgeLine, parseEditorToken, validateDeclaration } from './editorParse.ts';

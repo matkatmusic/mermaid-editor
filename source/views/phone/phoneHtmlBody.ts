@@ -1,5 +1,5 @@
-import type { Edge } from '../../model/editor-types.ts';
-import type { EditorGraph } from '../../model/editor-types.ts';
+import type { Edge } from '../../model/editorTypes.ts';
+import type { EditorGraph } from '../../model/editorTypes.ts';
 import type { Row } from '../../model/phoneHistoryRows.ts';
 // import { isViewLimitingEdits } from '../../model/path-view-model.ts';
 // import { findUndoDecisionId } from '../../actions/navigation/path-view.ts';

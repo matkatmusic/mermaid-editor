@@ -32,8 +32,7 @@ async function assertClickingABlockSelectsIt() {
 }
 
 async function assertClickingAnotherBlockMovesTheSelection() {
-    // Scenario: a plain click on a second block moves the selection to that block.
-    // Steps: the source has two blocks and the first is selected.
+    // Scenario: a plain click on a second block moves the selection to that block.  Steps: the source has two blocks and the first is selected.
     await loadTwoBlockSource();
     await dispatchNodeClick("B_A");
     await executeExpression("window.editorActionPromise");
@@ -45,8 +44,7 @@ async function assertClickingAnotherBlockMovesTheSelection() {
 }
 
 async function assertShiftMouseDownOnTheOutputIsPrevented() {
-    // Scenario: a shift mouse-down on the output stops the browser from extending the text selection.
-    // The mouse-down event is cancelled.
+    // Scenario: a shift mouse-down on the output stops the browser from extending the text selection.  The mouse-down event is cancelled.
     assert.equal(await dispatchShiftMouseDownOnOutput(), true);
 }
 

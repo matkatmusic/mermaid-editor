@@ -20,8 +20,7 @@ function copyMarkerPathLook(head: SVGPathElement, markerPath: SVGPathElement) {
     head.style.stroke = markerPathStyle.stroke;
 }
 
-// Same shape and style as the line's normal arrow head marker.
-// The tip lands on the point.
+// Same shape and style as the line's normal arrow head marker.  The tip lands on the point.
 export function buildArrowHead(path: SVGPathElement, length: number, marker: SVGMarkerElement) {
     const point = path.getPointAtLength(length);
     const angleDegrees = computeDirectionAngleDegrees(path, length);

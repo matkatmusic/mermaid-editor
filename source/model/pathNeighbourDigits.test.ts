@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { findNeighbourDigits } from './pathNeighbourDigits.ts';
-import { listDigitMaximums, computeDigitPath } from './path-diagram.ts';
-import type { PathDiagram } from './path-diagram.ts';
+import { listDigitMaximums, computeDigitPath } from './pathDiagram.ts';
+import type { PathDiagram } from './pathDiagram.ts';
 import { getNestedDiagram, getReversedDiagram } from './filteredRouteViewModelTestDiagrams.ts';
 
 function test_assert_next_digits_count_up_and_skip_numbers_that_draw_the_same_path() {

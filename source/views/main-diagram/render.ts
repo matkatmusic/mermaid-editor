@@ -73,8 +73,7 @@ function setDiagramSvgSize(graph: ReturnType<typeof getEditorGraph>, regularSvg:
 }
 
 function updateDiagramOnPage(draw: DiagramDraw, regularSvg: string) {
-    // Set the scale before the DOM write: awaiting after innerHTML flashes unsized, overlapping nodes.
-    // A diagram with nodes but no edges still needs the scale and the pixel size.
+    // Set the scale before the DOM write: awaiting after innerHTML flashes unsized, overlapping nodes.  A diagram with nodes but no edges still needs the scale and the pixel size.
     updateDiagramScale(draw.graph);
     if (!draw.isKeptDrawing) {
         RenderedDiagramMemory.getInstance().drawnKey = '';

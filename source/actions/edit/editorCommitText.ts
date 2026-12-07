@@ -5,7 +5,7 @@ import { encodeLabelLineBreaks, encodeLabelQuotes } from '../../model/editorLabe
 import { setInspectorDestinationFocus } from '../../views/inspector/nodeInspectorFocus.ts';
 import { getEditorGraph } from '../../model/editorGraph.ts';
 import { nodeTextInput } from '../../app/dom.ts';
-import type { EditorGraph, EditorNode } from '../../model/editor-types.ts';
+import type { EditorGraph, EditorNode } from '../../model/editorTypes.ts';
 import { buildSubgraphTitledSource, findSubgraph } from '../../model/subgraph.ts';
 
 async function applySubgraphTitle(graph: EditorGraph, id: string, text: string) {

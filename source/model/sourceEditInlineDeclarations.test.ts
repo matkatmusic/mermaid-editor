@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import type { EditorEdge, EditorGraph, EditorNode } from "./editor-types.ts";
+import type { EditorEdge, EditorGraph, EditorNode } from "./editorTypes.ts";
 import { appendInlineDecl, appendInlineDeclaration, listIdsWithChoices } from "./sourceEditInlineDeclarations.ts";
 
 function createNode(id: string, kind: EditorNode["kind"], lineIndex: number): EditorNode {

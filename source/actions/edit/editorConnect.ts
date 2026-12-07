@@ -8,7 +8,7 @@ import { replaceOutgoing } from '../../model/sourceEditOutgoing.ts';
 // import { applyEditorSource, selectEditorNode } from './editor-actions.ts';
 // import { refuseEditInPathView } from '../navigation/path-view.ts';
 // import type { EditorGraph } from '../../model/editor-types.ts';
-import type { EditorEdge, EditorGraph } from '../../model/editor-types.ts';
+import type { EditorEdge, EditorGraph } from '../../model/editorTypes.ts';
 import type { ArrowMove } from './editorDetachMerge.ts';
 
 export function buildSourceWithArrowAdded(graph: EditorGraph, fromId: string, toId: string) {

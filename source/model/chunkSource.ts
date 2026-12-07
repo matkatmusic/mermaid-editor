@@ -1,6 +1,6 @@
 // import { codeBox, darkModeToggle } from '../app/dom.ts';
 import { codeBox } from '../app/dom.ts';
-import type { Edge } from './editor-types.ts';
+import type { Edge } from './editorTypes.ts';
 import { appendChunkLines, appendStubLines, appendUnchosenLines, collectInitiallyHiddenIds } from './chunkSourceLines.ts';
 import type { ChunkContext } from './chunkSourceLines.ts';
 

@@ -1,5 +1,5 @@
-import type { Edge } from '../../model/editor-types.ts';
-import type { EditorGraph } from '../../model/editor-types.ts';
+import type { Edge } from '../../model/editorTypes.ts';
+import type { EditorGraph } from '../../model/editorTypes.ts';
 import { phonePath, state } from '../../app/state.ts';
 import { listStartNodes } from '../../model/phoneRender.ts';
 import { findUndoDecisionId, isViewLimitingEdits } from '../../model/filteredRouteViewModel.ts';

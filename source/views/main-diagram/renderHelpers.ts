@@ -3,7 +3,7 @@
 import { codeBox, diagramBox, errorBox, errorLog, multiSelectBadge } from '../../app/dom.ts';
 import { renderErrorMessageWithLineLinks } from '../editor-drawer/errorLineLinks.ts';
 // import type { Edge } from '../../app/dom.ts';
-import type { Edge } from '../../model/editor-types.ts';
+import type { Edge } from '../../model/editorTypes.ts';
 import { chosenAnswers, state } from '../../app/state.ts';
 import { parseEdges } from '../../model/diagramSource.ts';
 import { findTrail } from '../../model/decisionTrail.ts';

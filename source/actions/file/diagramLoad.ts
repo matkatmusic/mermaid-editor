@@ -4,7 +4,7 @@
 import { codeBox, statusBox } from '../../app/dom.ts';
 import { phonePath, state } from '../../app/state.ts';
 import { selectEditorNode } from '../edit/editorActions.ts';
-import type { EditorGraph } from '../../model/editor-types.ts';
+import type { EditorGraph } from '../../model/editorTypes.ts';
 import { getEditorGraph } from '../../model/editorGraph.ts';
 import { applyTypeMetadata, buildSourceInCurrentFileFormat, splitEditorMetadata } from '../../model/editorMetadata.ts';
 import { render } from '../../views/main-diagram/render.ts';

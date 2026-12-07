@@ -4,7 +4,7 @@ import { registerBrowserHooks } from '../../browserHarness.ts';
 import { executeExpression } from '../../cdp.ts';
 import { openEditorDrawer } from '../../editorHelpers.ts';
 import { dispatchMouseClickAndWaitForRender } from '../../filteredRouteViewHelpers.ts';
-import { dispatchMouseClickOnBlock, isPhoneButtonDisabled, loadFullDiagram, readJson, readPhoneIds, dispatchPhoneClick, enableDownstreamView } from './filtered-route-view-phone-helpers.ts';
+import { dispatchMouseClickOnBlock, isPhoneButtonDisabled, loadFullDiagram, readJson, readPhoneIds, dispatchPhoneClick, enableDownstreamView } from './filteredRouteViewPhoneHelpers.ts';
 
 async function assertRevertButtonIsDisabledWhenNoPhoneChoiceIsPicked() {
     await loadFullDiagram();

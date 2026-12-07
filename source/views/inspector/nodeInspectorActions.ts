@@ -1,4 +1,4 @@
-import type { EditorGraph } from '../../model/editor-types.ts';
+import type { EditorGraph } from '../../model/editorTypes.ts';
 import { state } from '../../app/state.ts';
 import { getActionIcons } from './actionIcons.ts';
 // import { disableRefusedButtons } from '../../actions/navigation/path-view.ts';

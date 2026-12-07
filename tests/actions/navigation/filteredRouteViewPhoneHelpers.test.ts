@@ -1,9 +1,9 @@
-/* eslint-disable check-file/filename-naming-convention -- the filename matches the filtered-route-view-phone-helpers.ts naming of the sibling files, and a rename would edit files outside this job */
+
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { registerBrowserHooks } from '../../browserHarness.ts';
 import { openEditorDrawer } from '../../editorHelpers.ts';
-import { getSecondDecisionSource, getTwoStartSource, loadFullDiagram, readJson, readPhoneIds } from './filtered-route-view-phone-helpers.ts';
+import { getSecondDecisionSource, getTwoStartSource, loadFullDiagram, readJson, readPhoneIds } from './filteredRouteViewPhoneHelpers.ts';
 
 function assertSecondDecisionSourceAddsSecondDecisionAfterNoAnswer() {
     assert.ok(getSecondDecisionSource().includes('B_NO --> Q_SECOND'));

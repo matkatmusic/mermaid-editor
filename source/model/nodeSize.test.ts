@@ -80,9 +80,7 @@ function test_wrap_label_of_a_block_in_size_wrapper(): void {
 test("test_size_wrapper_goes_around_the_label_of_a_block", test_wrap_label_of_a_block_in_size_wrapper);
 
 function test_wrap_label_of_a_hexagon_decision_in_size_wrapper(): void {
-    // Scenario: stored size is the outer box.
-    // Outer height = wrapper height + 48.
-    // Outer width = wrapper width + 8 + 4/7 outer height.
+    // Scenario: stored size is the outer box.  Outer height = wrapper height + 48.  Outer width = wrapper width + 8 + 4/7 outer height.
     const propsLine = '%% ==props==: {"blockId":"Q_A","width":352,"height":154}';
     const source = `flowchart TD\n  Q_A{{"Hi?"}}\n${propsLine}`;
     const hexagonStyle = "display:flex;align-items:center;justify-content:center;width:max(256px,25ch);min-height:max(106px,2lh);white-space:normal;margin:-11px -12px";

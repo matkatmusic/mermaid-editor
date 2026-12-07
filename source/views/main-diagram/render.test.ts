@@ -2,8 +2,7 @@ import { test } from "bun:test";
 import assert from "node:assert/strict";
 import { doNothing, fakeElements, fakeGraphBehavior, fakeMermaid, fakeState, fakeSvgElement, installFakeGlobals, installFakeModules, reportedErrors } from "./renderTestFakes.ts";
 
-// A bun module mock lasts for the whole test run and breaks the test files after it.
-// So the scenarios run in a child process: this file starts itself with RENDER_TEST_CHILD set.
+// A bun module mock lasts for the whole test run and breaks the test files after it.  So the scenarios run in a child process: this file starts itself with RENDER_TEST_CHILD set.
 function isRenderTestChild() {
     return process.env.RENDER_TEST_CHILD === "1";
 }
@@ -13,9 +12,7 @@ function loadRenderModule() {
 }
 
 async function assertRenderScenariosPassInOwnProcess() {
-    // Scenario: the render() scenarios below pass when this file runs as a child process.
-    // Steps: this file starts itself with RENDER_TEST_CHILD set and an empty config.
-    // So no shared server starts.
+    // Scenario: the render() scenarios below pass when this file runs as a child process.  Steps: this file starts itself with RENDER_TEST_CHILD set and an empty config.  So no shared server starts.
     const child = Bun.spawn(["bun", "test", "--config=/dev/null", import.meta.path], { env: { ...process.env, RENDER_TEST_CHILD: "1" }, stdout: "pipe", stderr: "pipe" });
     const [standardOutput, errorOutput, exitCode] = await Promise.all([new Response(child.stdout).text(), new Response(child.stderr).text(), child.exited]);
     // the child exits with code 0.
@@ -23,9 +20,7 @@ async function assertRenderScenariosPassInOwnProcess() {
 }
 
 async function assertMermaidStartsOnlyOnce() {
-    // Scenario: the first render() sets up Mermaid and the pointerdown listener.
-    // A second render() does not repeat it.
-    // Steps: the page has a diagram text.
+    // Scenario: the first render() sets up Mermaid and the pointerdown listener.  A second render() does not repeat it.  Steps: the page has a diagram text.
     const renderModule = await loadRenderModule();
     fakeElements.codeBox.value = "flowchart TD\n    A[once]";
     // render() runs twice.
@@ -39,9 +34,7 @@ async function assertMermaidStartsOnlyOnce() {
 }
 
 async function assertSvgIsPlacedAndSized() {
-    // Scenario: a new text gets its SVG in the diagram box.
-    // The width and height come from the view box and the scale.
-    // Steps: the page has a new diagram text, and the scale is not set.
+    // Scenario: a new text gets its SVG in the diagram box.  The width and height come from the view box and the scale.  Steps: the page has a new diagram text, and the scale is not set.
     const renderModule = await loadRenderModule();
     fakeElements.codeBox.value = "flowchart TD\n    A[sized]";
     fakeState.diagramScale = null;
@@ -56,8 +49,7 @@ async function assertSvgIsPlacedAndSized() {
 }
 
 async function assertInvalidGraphIsReported() {
-    // Scenario: an invalid diagram shows its editor error and a decision counter of 0 / 0.
-    // Steps: the editor graph throws an error.
+    // Scenario: an invalid diagram shows its editor error and a decision counter of 0 / 0.  Steps: the editor graph throws an error.
     const renderModule = await loadRenderModule();
     const graphError = new Error("bad diagram");
     fakeGraphBehavior.error = graphError;
@@ -85,8 +77,7 @@ function createWaitingDraw() {
 }
 
 async function assertStaleRenderWritesNothing() {
-    // Scenario: a render() that waits for Mermaid while a newer render() starts writes nothing.
-    // Steps: the first render() waits on a Mermaid draw that has not finished.
+    // Scenario: a render() that waits for Mermaid while a newer render() starts writes nothing.  Steps: the first render() waits on a Mermaid draw that has not finished.
     const renderModule = await loadRenderModule();
     fakeElements.codeBox.value = "flowchart TD\n    A[stale first]";
     const waitingDraw = createWaitingDraw();
@@ -113,7 +104,8 @@ function main(): void {
         test("test_render_puts_the_svg_in_the_diagram_box_and_sizes_it", assertSvgIsPlacedAndSized);
         test("test_render_reports_the_error_and_zeroes_the_decision_counter_when_the_graph_is_invalid", assertInvalidGraphIsReported);
         test("test_render_drops_the_result_of_a_render_that_a_newer_render_passed", assertStaleRenderWritesNothing);
-    } else {
+    }
+    else {
         test("test_render_scenarios_pass_in_their_own_process", assertRenderScenariosPassInOwnProcess);
     }
 }

@@ -1,4 +1,4 @@
-/* eslint-disable check-file/filename-naming-convention -- the command-line name check-diagram.ts is used by the README and the test helpers */
+
 import { spawn, type ChildProcess } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { createServer } from "node:net";

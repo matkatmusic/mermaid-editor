@@ -1,4 +1,4 @@
-import type { EditorGraph, EditorNode } from '../../model/editor-types.ts';
+import type { EditorGraph, EditorNode } from '../../model/editorTypes.ts';
 import { chosenAnswers, phonePath, state } from '../../app/state.ts';
 import { diagramBox, nextDecisionBtn, outputBox, phoneDiagramBox, previousDecisionBtn } from '../../app/dom.ts';
 import { applyPathHighlight } from '../../views/main-diagram/renderHelpers.ts';

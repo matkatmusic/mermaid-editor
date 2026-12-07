@@ -1,4 +1,4 @@
-import type { EditorGraph } from '../../model/editor-types.ts';
+import type { EditorGraph } from '../../model/editorTypes.ts';
 import { decodeLabelQuotes } from '../../model/editorLabelText.ts';
 import { getCodeBlockStyle, getCodeLineBreakPattern, getFencedCodeBlockPattern } from '../../model/labelCode.ts';
 

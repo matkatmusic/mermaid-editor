@@ -12,8 +12,7 @@ const validSource = [
 ].join("\n");
 
 test("test_assertNewDecisionHasOneLeadingChoiceInto_accepts_a_valid_source", () => {
-    // Step 1: call the function with a source that has the decision, the choice, and both links.
-    // Step 2: check that the function does not throw.
+    // Step 1: call the function with a source that has the decision, the choice, and both links.  Step 2: check that the function does not throw.
     assert.doesNotThrow(() => assertNewDecisionHasOneLeadingChoiceInto(validSource, targetId));
 });
 
@@ -53,13 +52,11 @@ test("test_assertNewDecisionHasOneLeadingChoiceInto_throws_when_the_choice_does_
 });
 
 test("test_assertNewDecisionHasOneLeadingChoiceInto_throws_when_the_choice_links_to_a_different_target", () => {
-    // Step 1: ask for a target id that the choice does not link to.
-    // Step 2: check that the function throws.
+    // Step 1: ask for a target id that the choice does not link to.  Step 2: check that the function throws.
     assert.throws(() => assertNewDecisionHasOneLeadingChoiceInto(validSource, "B_ELSEWHERE"));
 });
 
 test("test_assertNewDecisionHasOneLeadingChoiceInto_throws_for_an_empty_source", () => {
-    // Step 1: call the function with an empty source.
-    // Step 2: check that the function throws.
+    // Step 1: call the function with an empty source.  Step 2: check that the function throws.
     assert.throws(() => assertNewDecisionHasOneLeadingChoiceInto("", targetId));
 });

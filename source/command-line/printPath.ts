@@ -6,7 +6,7 @@ import { buildSourceWithPropsLines } from '../model/fileFormat.ts';
 // import { buildSourceWithOneClassPerClassDef } from '../model/class-source.ts';
 import { buildSourceWithClassLinesForClassMarks } from '../model/classMarkConversion.ts';
 import { buildSourceWithOneClassPerClassDef } from '../model/classDefLines.ts';
-import { buildPathDiagram, parsePathNumber } from '../model/path-diagram.ts';
+import { buildPathDiagram, parsePathNumber } from '../model/pathDiagram.ts';
 import { findPrintedRoute } from '../model/pathPrintedRoute.ts';
 import { listRouteAndDownstreamEdges } from '../model/routeEdges.ts';
 import { buildPathSource, buildSubsetSource } from '../model/subsetSource.ts';

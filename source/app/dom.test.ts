@@ -26,7 +26,7 @@ function createFakeDocument(fakeBody: object): Document {
 
 async function loadDomModule(): Promise<LoadedDom> {
     mock.module("./pageShellOnLoad.ts", createEmptyModule);
-    mock.module("../views/editor-drawer/source-editor.ts", createSourceEditorModule);
+    mock.module("../views/editor-drawer/sourceEditor.ts", createSourceEditorModule);
     const previousDocument = globalThis.document;
     const fakeBody = { isBody: true };
     globalThis.document = createFakeDocument(fakeBody);
@@ -38,8 +38,7 @@ async function loadDomModule(): Promise<LoadedDom> {
 }
 
 async function assertTextBoxTargetIsTrueForTextElements() {
-    // Scenario: isTextBoxTarget says true for every element where the user types or picks text.
-    // Step: load the module with a fake page.
+    // Scenario: isTextBoxTarget says true for every element where the user types or picks text.  Step: load the module with a fake page.
     const { domModule, resetDocument } = await loadDomModule();
     try {
         // Step: each text element kind gives true.
@@ -54,8 +53,7 @@ async function assertTextBoxTargetIsTrueForTextElements() {
 }
 
 async function assertTextBoxTargetIsFalseForPlainElement() {
-    // Scenario: isTextBoxTarget says false for an element where the user cannot type.
-    // Step: load the module with a fake page.
+    // Scenario: isTextBoxTarget says false for an element where the user cannot type.  Step: load the module with a fake page.
     const { domModule, resetDocument } = await loadDomModule();
     try {
         // Step: a plain div that is not editable gives false.
@@ -67,8 +65,7 @@ async function assertTextBoxTargetIsFalseForPlainElement() {
 }
 
 async function assertDiagramViewTargetIsTrueForBody() {
-    // Scenario: isDiagramViewTarget says true when the target is the page body.
-    // Step: load the module with a fake page.
+    // Scenario: isDiagramViewTarget says true when the target is the page body.  Step: load the module with a fake page.
     const { domModule, fakeBody, resetDocument } = await loadDomModule();
     try {
         // Step: the body gives true.
@@ -80,8 +77,7 @@ async function assertDiagramViewTargetIsTrueForBody() {
 }
 
 async function assertDiagramViewTargetIsTrueForOutputBoxChild() {
-    // Scenario: isDiagramViewTarget says true when the target is inside the output box.
-    // Step: load the module with a fake page, where the output box holds one known child.
+    // Scenario: isDiagramViewTarget says true when the target is inside the output box.  Step: load the module with a fake page, where the output box holds one known child.
     const outputBoxChild = { isOutputBoxChild: true };
     const { domModule, resetDocument } = await loadDomModule();
     try {
@@ -94,9 +90,7 @@ async function assertDiagramViewTargetIsTrueForOutputBoxChild() {
 }
 
 async function assertDiagramViewTargetIsFalseOutsideOutputBox() {
-    // Scenario: isDiagramViewTarget says false for an element that is not the body.
-    // Also, the element is not in the output box.
-    // Step: load the module with a fake page.
+    // Scenario: isDiagramViewTarget says false for an element that is not the body.  Also, the element is not in the output box.  Step: load the module with a fake page.
     const { domModule, resetDocument } = await loadDomModule();
     try {
         // Step: an unrelated element gives false.

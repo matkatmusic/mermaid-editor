@@ -1,7 +1,7 @@
 import '../../../tests/replacePageElements.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import type { Edge, EditorGraph } from '../../model/editor-types.ts';
+import type { Edge, EditorGraph } from '../../model/editorTypes.ts';
 
 // Loaded here: a static import links the page elements before the first file replaces them.
 async function loadBuildSideAreaHtml() {

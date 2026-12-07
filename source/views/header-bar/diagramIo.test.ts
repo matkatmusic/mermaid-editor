@@ -56,8 +56,7 @@ async function assertSetStatusWritesTextThenClearsItAfterTwoSeconds() {
 
 async function assertOlderEqualMessageTimerDoesNotClearNewerMessage() {
     const { fakeDom, diagramIo } = await loadFakesAndDiagramIo();
-    // Scenario: a second setStatus call cancels the timer of the first call.
-    // Step: set the same text, wait 1.5 seconds, set the same text again.
+    // Scenario: a second setStatus call cancels the timer of the first call.  Step: set the same text, wait 1.5 seconds, set the same text again.
     diagramIo.setStatus("Same");
     await waitMilliseconds(1500);
     diagramIo.setStatus("Same");
@@ -71,8 +70,7 @@ async function assertOlderEqualMessageTimerDoesNotClearNewerMessage() {
 
 async function assertLoadListShowsFileNameFromLoadedPathAndShowsCopyButton() {
     const { fakeDom, fakeState, diagramIo } = await loadFakesAndDiagramIo();
-    // Scenario: with no current name, the file name is the last part of the loaded path.
-    // Step: set a loaded path and no name.
+    // Scenario: with no current name, the file name is the last part of the loaded path.  Step: set a loaded path and no name.
     fakeState.currentName = null;
     fakeState.loadedPath = "/a/b/diagram.mmd";
     // Step: load the list.

@@ -6,8 +6,7 @@ import { dispatchNodeClick, openEditorDrawer, resetEditorFixture, setEditorSourc
 import { triggerInspectorAction, readInspectorFocus } from "../../../tests/inspectorHelpers.ts";
 
 async function assertInsertDecisionAfterBlockAddsADecisionAndSelectsIt() {
-    // Scenario: the insert-decision-after button puts a new decision between a block and its destination.
-    // Steps: the source holds two blocks joined by one arrow.
+    // Scenario: the insert-decision-after button puts a new decision between a block and its destination.  Steps: the source holds two blocks joined by one arrow.
     const fixture = 'flowchart TD\n  B_START["Start"]\n  B_END["End"]\n  B_START --> B_END';
     await resetEditorFixture();
     await setEditorSource(fixture);

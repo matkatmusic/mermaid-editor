@@ -21,16 +21,14 @@ async function triggerPhoneUndoClick() {
 }
 
 async function assertClickingAPhoneChoiceAddsItToThePhonePath() {
-    // Scenario: a click on a phone choice button adds that choice to the phone path.
-    // Steps: click the first choice button in the phone view.
+    // Scenario: a click on a phone choice button adds that choice to the phone path.  Steps: click the first choice button in the phone view.
     await triggerFirstPhoneChoiceClick();
     // the phone path holds exactly that choice.
     assert.deepEqual(await executeExpression("phonePath.slice()"), ["Q_CHOICE_THEM_DONE_SPEAKING_Y"]);
 }
 
 async function assertClickingUndoRemovesTheLastChoiceFromThePhonePath() {
-    // Scenario: a click on the undo button takes the last choice off the phone path.
-    // Steps: click a choice, then click undo. The test before left its choice in the path.
+    // Scenario: a click on the undo button takes the last choice off the phone path.  Steps: click a choice, then click undo. The test before left its choice in the path.
     await resetLoadedPhonePath();
     await triggerFirstPhoneChoiceClick();
     await triggerPhoneUndoClick();

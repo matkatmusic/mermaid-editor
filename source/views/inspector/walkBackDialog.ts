@@ -1,6 +1,6 @@
 import { walkBackCancelBtn, walkBackChoices, walkBackDialog } from '../../app/dom.ts';
 import { getOneLineLabel } from '../../model/editorLabelText.ts';
-import type { EditorGraph } from '../../model/editor-types.ts';
+import type { EditorGraph } from '../../model/editorTypes.ts';
 
 function closeWalkBackDialog() {
     walkBackDialog.close();

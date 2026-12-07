@@ -1,5 +1,5 @@
-import type { Edge } from './editor-types.ts';
-import type { EditorGraph, EditorNode } from './editor-types.ts';
+import type { Edge } from './editorTypes.ts';
+import type { EditorGraph, EditorNode } from './editorTypes.ts';
 import { getChoicesOf, findParentNodeId } from './graphSlice.ts';
 import { listStartNodes } from './phoneRender.ts';
 import { findAnswersFromRoot } from './phoneRouteSearch.ts';

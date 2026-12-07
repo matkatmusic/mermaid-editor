@@ -1,4 +1,4 @@
-import type { EditorGraph } from './editor-types.ts';
+import type { EditorGraph } from './editorTypes.ts';
 import { parseEditorGraph } from './editorGraphParse.ts';
 import { parsePropsLine } from './nodeProps.ts';
 import { isCommented } from './classLines.ts';

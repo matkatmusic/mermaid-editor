@@ -1,4 +1,4 @@
-import type { EditorGraph, EditorNode } from '../../model/editor-types.ts';
+import type { EditorGraph, EditorNode } from '../../model/editorTypes.ts';
 import { buildClassStyleIndex, findNodeStyle, type ClassStyleIndex } from '../../model/classStyleIndex.ts';
 import { getNodeAlign } from '../../model/nodeAlign.ts';
 

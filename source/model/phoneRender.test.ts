@@ -17,7 +17,7 @@ import { parseEditorGraph } from './editorGraphParse.ts';
 import { isPhoneAwaitingStartNode, isPhoneShowingHistory } from './phoneRender.ts';
 import type { PhoneViewState } from './phoneRender.ts';
 // import type { Edge } from '../app/dom.ts';
-import type { Edge } from './editor-types.ts';
+import type { Edge } from './editorTypes.ts';
 
 function assertPhoneAwaitsStartNodeWithSeveralStartNodesAndNoClick(): void {
     // Two start blocks lead to the same end block.

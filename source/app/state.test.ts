@@ -15,7 +15,7 @@ function createFakeElement(id: string): object {
 
 async function loadStateModule(): Promise<typeof import("./state.ts")> {
     mock.module("./pageShellOnLoad.ts", getEmptyModule);
-    mock.module("../views/editor-drawer/source-editor.ts", getFakeSourceEditorModule);
+    mock.module("../views/editor-drawer/sourceEditor.ts", getFakeSourceEditorModule);
     const previousDocument = globalThis.document;
     globalThis.document = { body: {}, getElementById: createFakeElement } as unknown as Document;
     const stateModule = await import("./state.ts");
@@ -32,8 +32,7 @@ function getFakeSourceEditorModule(): object {
 }
 
 async function executeStartsWithDefaultsTest(): Promise<void> {
-    // Scenario: a fresh state has the default zoom and shows the phone view.
-    // Step: load the module with a fake page.
+    // Scenario: a fresh state has the default zoom and shows the phone view.  Step: load the module with a fake page.
     const { state } = await loadStateModule();
     // Step: check the default values.
     assert.equal(state.mainZoomPercent, 100);
@@ -41,8 +40,7 @@ async function executeStartsWithDefaultsTest(): Promise<void> {
 }
 
 async function executeGlobalNameReadTest(): Promise<void> {
-    // Scenario: old test code reads a state field as a bare global name.
-    // Step: load the module with a fake page.
+    // Scenario: old test code reads a state field as a bare global name.  Step: load the module with a fake page.
     const { state } = await loadStateModule();
     // Step: change a field on the state object.
     state.mainZoomPercent = 150;
@@ -52,8 +50,7 @@ async function executeGlobalNameReadTest(): Promise<void> {
 }
 
 async function executeGlobalNameWriteTest(): Promise<void> {
-    // Scenario: old test code sets a state field through a bare global name.
-    // Step: load the module with a fake page.
+    // Scenario: old test code sets a state field through a bare global name.  Step: load the module with a fake page.
     const { state } = await loadStateModule();
     // Step: set the global name.
     (globalThis as unknown as ZoomGlobal).mainZoomPercent = 200;

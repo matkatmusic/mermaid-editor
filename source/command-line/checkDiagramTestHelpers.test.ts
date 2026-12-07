@@ -6,7 +6,7 @@ import { executeCheckDiagramOnSource, getCheckDiagramScriptPath } from "./checkD
 
 function verifyCliPointsAtExistingCheckDiagramScript(): void {
     const cli = getCheckDiagramScriptPath();
-    assert.equal(basename(cli), "check-diagram.ts");
+    assert.equal(basename(cli), "checkDiagram.ts");
     assert.ok(existsSync(cli));
 }
 

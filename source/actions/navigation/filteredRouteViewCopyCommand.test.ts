@@ -7,8 +7,7 @@ import { FilteredRouteViewChoice, selectFilteredRouteView, dispatchMouseClickAnd
 import { openDiagramFile, readCopiedTexts } from '../../../tests/actions/navigation/filteredRouteViewCopyHelpers.ts';
 
 async function test_one_path_copy_button_copies_the_print_path_command(): Promise<void> {
-    // Scenario: the one path copy button copies the command that prints the shown path.
-    // Steps: a file is open and the one path view shows its second path.
+    // Scenario: the one path copy button copies the command that prints the shown path.  Steps: a file is open and the one path view shows its second path.
     const file = await openDiagramFile();
     await selectFilteredRouteView(FilteredRouteViewChoice.OnePath);
     await dispatchMouseClickAndWaitForRender('#nextViewPathBtn');

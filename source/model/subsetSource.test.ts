@@ -6,7 +6,7 @@ import { parseEditorGraph } from './editorGraphParse.ts';
 // import { buildDownstreamSource, buildOnePathSource, buildPathSource, buildSubsetSource } from './subsetSource.ts';
 import { buildPathSource, buildSubsetSource } from './subsetSource.ts';
 // import type { Edge } from '../app/dom.ts';
-import type { Edge } from './editor-types.ts';
+import type { Edge } from './editorTypes.ts';
 
 function getSourceBlockLines(): string[] {
     return [

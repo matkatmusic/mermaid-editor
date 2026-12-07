@@ -39,8 +39,7 @@ async function loadNameCheckWithFakeDom(selectedSubgraphId: string | null) {
 }
 
 async function assertShowNameCheckShowsTheFullIdAndKeepsTheCopyButton() {
-    // Scenario: a good name check shows the full id and keeps the copy button visible.
-    // load the module with a fake page.
+    // Scenario: a good name check shows the full id and keeps the copy button visible.  load the module with a fake page.
     const { nameCheck, fakeNodeNameCheck, fakeNodeCopyIdBtn } = await loadNameCheckWithFakeDom(null);
     // show a check that holds a full id.
     nameCheck.renderNameCheck({ fullId: "Q_ONE" });
@@ -52,8 +51,7 @@ async function assertShowNameCheckShowsTheFullIdAndKeepsTheCopyButton() {
 }
 
 async function assertShowNameCheckShowsTheErrorAndHidesTheCopyButton() {
-    // Scenario: a failed name check shows the error text and hides the copy button.
-    // load the module with a fake page.
+    // Scenario: a failed name check shows the error text and hides the copy button.  load the module with a fake page.
     const { nameCheck, fakeNodeNameCheck, fakeNodeCopyIdBtn } = await loadNameCheckWithFakeDom(null);
     // show a check that holds an error.
     nameCheck.renderNameCheck({ error: "bad name" });
@@ -65,8 +63,7 @@ async function assertShowNameCheckShowsTheErrorAndHidesTheCopyButton() {
 }
 
 async function assertNormalizeNodeNameFormatUppercasesAndReplacesSpaces() {
-    // Scenario: a node name typed as "q one" becomes "Q_ONE" and the cursor stays.
-    // load the module with a fake page and no selected subgraph.
+    // Scenario: a node name typed as "q one" becomes "Q_ONE" and the cursor stays.  load the module with a fake page and no selected subgraph.
     const { nameCheck, fakeNodeNameInput } = await loadNameCheckWithFakeDom(null);
     // the box holds "q one" with the cursor at 3.
     fakeNodeNameInput.value = "q one";
@@ -80,8 +77,7 @@ async function assertNormalizeNodeNameFormatUppercasesAndReplacesSpaces() {
 }
 
 async function assertNormalizeNodeNameFormatLeavesASubgraphIdAlone() {
-    // Scenario: with a subgraph selected, the typed text stays as it is.
-    // load the module with a fake page and a selected subgraph.
+    // Scenario: with a subgraph selected, the typed text stays as it is.  load the module with a fake page and a selected subgraph.
     const { nameCheck, fakeNodeNameInput } = await loadNameCheckWithFakeDom("sub1");
     // the box holds "my Id".
     fakeNodeNameInput.value = "my Id";
@@ -92,8 +88,7 @@ async function assertNormalizeNodeNameFormatLeavesASubgraphIdAlone() {
 }
 
 async function assertRegisterNodeNameFormatListenerListensToInput() {
-    // Scenario: registering adds the normalize function as the input listener of the name box.
-    // load the module with a fake page.
+    // Scenario: registering adds the normalize function as the input listener of the name box.  load the module with a fake page.
     const { nameCheck, fakeNodeNameInput } = await loadNameCheckWithFakeDom(null);
     // register the listener.
     nameCheck.registerNodeNameFormatListener();

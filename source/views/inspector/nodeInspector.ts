@@ -1,7 +1,7 @@
-/* eslint-disable check-file/filename-naming-convention -- many files import node-inspector.ts by this name, and a rename would edit files outside this job */
+
 // import { INSPECTOR_TITLES } from '../../model/editor-types.ts';
 // import { CHOICE_REMOVAL_REFUSAL, INSPECTOR_TITLES } from '../../model/editor-types.ts';
-import type { EditorGraph, EditorNode } from '../../model/editor-types.ts';
+import type { EditorGraph, EditorNode } from '../../model/editorTypes.ts';
 import { getEditorGraph } from '../../model/editorGraph.ts';
 // import { decisionShapeRow, decisionShapeSwitch, nodeKindChoiceBox, nodeKindQuestionBox, nodeKindStaticBox, nodeNameInput, nodeParentLabel, destinationRow, destinationSelect, nodeAlignRow, nodeClassRow, nodeInspector, nodeInspectorActions, nodeInspectorControls, nodeInspectorDismissBtn, nodeInspectorRemovalPreview, nodeInspectorTitle, nodeNotesInput, nodeNotesRow, nodeTextInput, walkBackBtn } from '../../app/dom.ts';
 import { decisionShapeRow, nodeAlignRow, nodeInspector, nodeInspectorActions, nodeInspectorControls, nodeInspectorRemovalPreview, nodeNotesInput, nodeTextInput, walkBackBtn, nodeLevelSelect } from '../../app/dom.ts';

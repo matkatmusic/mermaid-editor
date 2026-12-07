@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { parseEditorGraph } from './editorGraphParse.ts';
 import { buildHistoryRows } from './phoneHistoryRows.ts';
 // import type { Edge } from '../app/dom.ts';
-import type { Edge } from './editor-types.ts';
+import type { Edge } from './editorTypes.ts';
 
 function assertHistoryStartsAtTheClickedStartNode() {
     // Two start blocks lead to the same end block.

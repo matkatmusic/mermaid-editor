@@ -1,4 +1,4 @@
-/* eslint-disable check-file/filename-naming-convention -- source-editor.ts imports this file by this name, and a rename would edit files outside this job */
+
 import { getSearchQuery } from '@codemirror/search';
 import type { EditorState } from '@codemirror/state';
 

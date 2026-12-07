@@ -16,8 +16,7 @@ async function selectNodeInSource(id: string) {
 }
 
 async function assertNoteBoxChangeWritesTheNoteIntoThePropsLine() {
-    // Scenario: a change event on the notes box writes the note as a props line.
-    // Steps: a block is selected.
+    // Scenario: a change event on the notes box writes the note as a props line.  Steps: a block is selected.
     await selectNodeInSource('B_A');
     // the notes box holds "Hello" and fires a change event.
     await executeExpression("(() => { const box = document.getElementById('nodeNotesInput'); box.value = 'Hello'; box.dispatchEvent(new Event('change', { bubbles: true })); return window.editorActionPromise; })()");
@@ -27,8 +26,7 @@ async function assertNoteBoxChangeWritesTheNoteIntoThePropsLine() {
 }
 
 async function assertNoteBoxShiftEnterDoesNotWriteTheNote() {
-    // Scenario: Shift+Enter in the notes box adds a line break and does not write the note.
-    // Steps: a block is selected.
+    // Scenario: Shift+Enter in the notes box adds a line break and does not write the note.  Steps: a block is selected.
     await selectNodeInSource('B_A');
     // the notes box holds "Hello" and Shift+Enter is pressed.
     await executeExpression("(() => { const box = document.getElementById('nodeNotesInput'); box.value = 'Hello'; box.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', shiftKey: true, bubbles: true, cancelable: true })); return window.editorActionPromise; })()");

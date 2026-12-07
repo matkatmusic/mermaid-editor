@@ -1,8 +1,4 @@
-// No test, because the function starts tmux, claude, a network call or a live model:
-// - executeMenuActionInView
-// No test, because the function calls code the script could not trace:
-// - createNodeClickAction
-// - assertViewIsOffWithSelectionKept
+// No test, because the function starts tmux, claude, a network call or a live model: - executeMenuActionInView No test, because the function calls code the script could not trace: - createNodeClickAction - assertViewIsOffWithSelectionKept
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { getSourceLines, getChainLines } from './filteredRouteViewMultiNodeButtonsSetup.ts';

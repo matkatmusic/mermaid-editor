@@ -1,6 +1,6 @@
 // import type { Edge } from '../app/dom.ts';
-import type { EditorGraph, Edge } from './editor-types.ts';
-import { buildPathDiagram } from './path-diagram.ts';
+import type { EditorGraph, Edge } from './editorTypes.ts';
+import { buildPathDiagram } from './pathDiagram.ts';
 import { collectDownstreamEdges } from './routeEdges.ts';
 
 export type FilteredRouteViewKind = 'onePath' | 'downstream';

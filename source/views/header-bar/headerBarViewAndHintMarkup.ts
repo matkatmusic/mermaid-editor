@@ -1,5 +1,5 @@
 import { getPlatformKeyText } from "../../model/keyNames.ts";
-import { DEFAULT_DRAWER_FONT_SIZE_PX, DEFAULT_INSPECTOR_FONT_SIZE_PX } from "../../model/editor-types.ts";
+import { DEFAULT_DRAWER_FONT_SIZE_PX, DEFAULT_INSPECTOR_FONT_SIZE_PX } from "../../model/editorTypes.ts";
 import { buildKeyTableRows } from "./headerBarKeyTableRows.ts";
 import { buildFontSizeOptions } from "./headerBarFontSizeOptions.ts";
 

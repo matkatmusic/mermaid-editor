@@ -1,4 +1,4 @@
-import type { Edge } from './editor-types.ts';
+import type { Edge } from './editorTypes.ts';
 import type { Row } from './phoneHistoryRows.ts';
 
 // Every node with an arrow into nodeId, in the order the edges list them.
@@ -104,8 +104,7 @@ function isSideParentId(parentId: string, parentIds: string[], mainPathParentId:
     return true;
 }
 
-// Parents that start a side path share no ancestor with the main path.
-// With no main path, they share none with another parent.
+// Parents that start a side path share no ancestor with the main path.  With no main path, they share none with another parent.
 export function listSideParentIds(nodeId: string, mainParentId: string | undefined, edges: Edge[]) {
     const parentIds = listParentIds(nodeId, edges);
     const mainPathParentId = findMainPathParentId(nodeId, mainParentId, edges);

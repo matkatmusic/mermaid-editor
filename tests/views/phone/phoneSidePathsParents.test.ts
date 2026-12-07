@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import type { Edge } from "../../../source/model/editor-types.ts";
+import type { Edge } from "../../../source/model/editorTypes.ts";
 import { listSideParentIds } from "../../../source/model/phoneSidePaths.ts";
 
 function assertNoMainPathParentsWithCommonAncestorGetNoBadge(): void {

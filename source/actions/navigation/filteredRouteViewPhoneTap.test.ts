@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { registerBrowserHooks } from '../../../tests/browserHarness.ts';
 import { openEditorDrawer } from '../../../tests/editorHelpers.ts';
 import { readErrorLog } from '../../../tests/filteredRouteViewHelpers.ts';
-import { getChooseNoSelector, getRevertToNoSelector,dispatchMouseClickOnBlock, readJson, dispatchPhoneClick, enableDownstreamView, enableOnePathView } from '../../../tests/actions/navigation/filtered-route-view-phone-helpers.ts';
+import { getChooseNoSelector, getRevertToNoSelector,dispatchMouseClickOnBlock, readJson, dispatchPhoneClick, enableDownstreamView, enableOnePathView } from '../../../tests/actions/navigation/filteredRouteViewPhoneHelpers.ts';
 
 async function assertOnePathChoiceTapSetsTheDecisionDigit() {
     // Scenario: in the one-path view a tap on the second choice sets the digit of its decision to 1.

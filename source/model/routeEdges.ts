@@ -1,4 +1,4 @@
-import type { Edge } from './editor-types.ts';
+import type { Edge } from './editorTypes.ts';
 
 // Each arrow between two neighbor blocks of the path, once.
 export function buildPathEdges(pathIds: string[]): Edge[] {
@@ -63,8 +63,7 @@ function collectUnreachedChoices(id: string, reachedIds: Set<string>, edges: Edg
     return unreachedChoices;
 }
 
-// A breadth-first search: the ids from one block to another, both included.
-// An array that grows during the loop is also visited, so a shorter route comes first.
+// A breadth-first search: the ids from one block to another, both included.  An array that grows during the loop is also visited, so a shorter route comes first.
 export function findShortestRouteIds(fromId: string, toId: string, edges: Edge[]): string[] {
     const routes: string[][] = [[fromId]];
     const reachedIds = new Set([fromId]);

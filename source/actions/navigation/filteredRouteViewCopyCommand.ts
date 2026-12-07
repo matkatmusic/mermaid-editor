@@ -1,6 +1,6 @@
 import { copyPathCommandBtn, copyDownstreamCommandBtn } from '../../app/dom.ts';
 import { getEditorGraph } from '../../model/editorGraph.ts';
-import { buildPathDiagram, formatPathNumber } from '../../model/path-diagram.ts';
+import { buildPathDiagram, formatPathNumber } from '../../model/pathDiagram.ts';
 import { findRouteDigits, listViewDigits } from '../../model/pathPrintedRoute.ts';
 import { state } from '../../app/state.ts';
 

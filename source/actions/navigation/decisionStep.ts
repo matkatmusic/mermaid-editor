@@ -1,4 +1,4 @@
-import type { EditorGraph, EditorNode } from '../../model/editor-types.ts';
+import type { EditorGraph, EditorNode } from '../../model/editorTypes.ts';
 import { getEditorGraph } from '../../model/editorGraph.ts';
 import { state } from '../../app/state.ts';
 import { reportEditorValidationError } from '../../views/main-diagram/renderHelpers.ts';

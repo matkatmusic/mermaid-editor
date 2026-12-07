@@ -1,4 +1,4 @@
-import type { EditorGraph } from './editor-types.ts';
+import type { EditorGraph } from './editorTypes.ts';
 import { getIdPattern } from './editorSubgraphLine.ts';
 import { CLASS_LINE_RE } from './classLines.ts';
 import { findSubgraph } from './subgraph.ts';

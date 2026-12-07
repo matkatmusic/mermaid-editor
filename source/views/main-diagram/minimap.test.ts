@@ -66,8 +66,7 @@ class MinimapTestHarness {
 }
 
 async function assertRenderMinimapInstallsTheButtonClickListenerOnlyOnce() {
-    // Scenario: two draws must not add two click listeners.
-    // A fresh page has a closed minimap and a button with no listeners.
+    // Scenario: two draws must not add two click listeners.  A fresh page has a closed minimap and a button with no listeners.
     const harness = await MinimapTestHarness.getInstance();
     const button = harness.resetFakeMinimapPage();
     // the map is drawn twice.
@@ -78,8 +77,7 @@ async function assertRenderMinimapInstallsTheButtonClickListenerOnlyOnce() {
 }
 
 async function assertClickOnMinimapButtonOpensTheMapAndSecondClickClosesIt() {
-    // Scenario: the button toggles the map and keeps its pressed state in step.
-    // A fresh page has a closed minimap and the first draw installs the click listener.
+    // Scenario: the button toggles the map and keeps its pressed state in step.  A fresh page has a closed minimap and the first draw installs the click listener.
     const harness = await MinimapTestHarness.getInstance();
     const button = harness.resetFakeMinimapPage();
     const minimap = harness.fakeElementsById["minimap"];

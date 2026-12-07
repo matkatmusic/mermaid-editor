@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { EditorState } from "@codemirror/state";
 import { ensureSyntaxTree } from "@codemirror/language";
-import { sourceHighlighting } from "./source-highlight.ts";
+import { sourceHighlighting } from "./sourceHighlight.ts";
 
 function listTokens(source: string): string[] {
     const state = EditorState.create({ doc: source, extensions: [sourceHighlighting] });
@@ -56,8 +56,7 @@ function assertDoubleBracketsNeedDoubleClosers(): void {
 }
 
 function assertPercentLineIsComment(): void {
-    // Scenario: a line that starts with two percent signs is a comment.
-    // Step: the source "%% note" is split into tokens.
+    // Scenario: a line that starts with two percent signs is a comment.  Step: the source "%% note" is split into tokens.
     const tokens = listTokens("%% note");
     // Step: the words are comment tokens.
     assert.deepEqual(tokens, ["comment:%% note"]);
@@ -78,11 +77,9 @@ function assertChoiceLabelBetweenBarsIsString(): void {
 }
 
 function assertClassStatementListsBlockNamesThenPlainRest(): void {
-    // Scenario: the class statement names blocks, then gives a class name.
-    // Step: the source "class A,B foo" is split into tokens.
+    // Scenario: the class statement names blocks, then gives a class name.  Step: the source "class A,B foo" is split into tokens.
     const tokens = listTokens("class A,B foo");
-    // Step: the word class is a keyword.
-    // The block names are one variable name token. The rest has no token.
+    // Step: the word class is a keyword.  The block names are one variable name token. The rest has no token.
     assert.deepEqual(tokens, ["keyword:class", "variableName:A,B"]);
 }
 
@@ -94,16 +91,14 @@ function assertClassMarkerIsKeywordAndClassNameHasNoToken(): void {
 }
 
 function assertLinkStyleRestOfLineHasNoToken(): void {
-    // Scenario: the linkStyle statement keeps the rest of its line plain.
-    // Step: the source "linkStyle 0 stroke:red" is split into tokens.
+    // Scenario: the linkStyle statement keeps the rest of its line plain.  Step: the source "linkStyle 0 stroke:red" is split into tokens.
     const tokens = listTokens("linkStyle 0 stroke:red");
     // Step: only the first word has a token.
     assert.deepEqual(tokens, ["keyword:linkStyle"]);
 }
 
 function assertCommentStateEndsAtNextLine(): void {
-    // Scenario: a comment line must not change the next line.
-    // Step: the source has a comment line, then an arrow line.
+    // Scenario: a comment line must not change the next line.  Step: the source has a comment line, then an arrow line.
     const tokens = listTokens("%% note\nA --> B");
     // Step: the second line is read as normal source.
     assert.deepEqual(tokens, ["comment:%% note", "variableName:A", "keyword:-->", "variableName:B"]);

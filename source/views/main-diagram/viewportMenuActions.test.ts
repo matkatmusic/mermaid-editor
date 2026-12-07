@@ -6,8 +6,7 @@ async function executeAddStandaloneBlockInViewRunsTheBlockActionWhenTheViewAllow
     // Loaded here: a static import links the page elements before the first file replaces them.
     const { addStandaloneBlockInView } = await import("./viewportMenuActions.ts");
     const { state } = await import("../../app/state.ts");
-    // Scenario: addStandaloneBlockInView queues the add-block action when no route filter refuses the edit.
-    // Step: pass a stand-in action that records each call.
+    // Scenario: addStandaloneBlockInView queues the add-block action when no route filter refuses the edit.  Step: pass a stand-in action that records each call.
     let callCount = 0;
     async function addBlock() {
         callCount += 1;

@@ -1,4 +1,4 @@
-import type { PathDiagram } from './path-diagram.ts';
+import type { PathDiagram } from './pathDiagram.ts';
 
 // Q has two answers that loop back and one that leaves.
 export function getLoopDiagram(): PathDiagram {

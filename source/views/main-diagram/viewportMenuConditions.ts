@@ -1,6 +1,6 @@
 import { isAlreadyLinked } from '../../actions/edit/editorConnect.ts';
 import { findDetachMove } from '../../actions/edit/editorDetachMerge.ts';
-import type { EditorGraph, EditorNodeKind } from '../../model/editor-types.ts';
+import type { EditorGraph, EditorNodeKind } from '../../model/editorTypes.ts';
 import { buildSourceWithNodesSwapped } from '../../model/sourceEditSwap.ts';
 
 export interface MenuContext {

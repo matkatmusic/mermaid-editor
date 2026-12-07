@@ -1,5 +1,5 @@
 import './pageShellOnLoad.ts';
-import { SourceEditor } from '../views/editor-drawer/source-editor.ts';
+import { SourceEditor } from '../views/editor-drawer/sourceEditor.ts';
 // import { LABEL_MARGIN_X } from '../model/node-size.ts';
 // declare const mermaid: any;
 // declare const mermaid: import('mermaid').Mermaid;

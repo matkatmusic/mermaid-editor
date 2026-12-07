@@ -5,7 +5,7 @@ import { executeExpression, waitForRender, waitMilliseconds } from "../../cdp.ts
 import { getScrollFixtureName, loadScrollFixtureSource } from "../../fixtures.ts";
 import { dispatchNodeClick, openEditorDrawer, getOutputScrollTop } from "../../editorHelpers.ts";
 import { readInspectorFocus, getInspectorPlacement } from "../../inspectorHelpers.ts";
-import type { EditorMetadata } from "../../../source/model/editor-types.ts";
+import type { EditorMetadata } from "../../../source/model/editorTypes.ts";
 
 async function resetScrollFixtureFile() {
     await fetch(`http://localhost:${SERVER_PORT}/api/diagrams/${getScrollFixtureName()}`, { method: "PUT", body: loadScrollFixtureSource() });

@@ -1,7 +1,7 @@
 import { buildSourceWithArrowMoved } from '../../actions/edit/editorConnect.ts';
 import { findDetachMove } from '../../actions/edit/editorDetachMerge.ts';
 import type { ArrowMove } from '../../actions/edit/editorDetachMerge.ts';
-import type { EditorGraph } from '../../model/editor-types.ts';
+import type { EditorGraph } from '../../model/editorTypes.ts';
 import { buildBlockRemovedSource } from '../../model/sourceEditRemoveBlock.ts';
 import { buildQuestionRemovedSource } from '../../model/sourceEditRemoveQuestion.ts';
 import { buildSourceWithNodesRemoved } from '../../model/sourceEditNodesRemoved.ts';

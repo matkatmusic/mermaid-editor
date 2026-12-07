@@ -1,5 +1,5 @@
 // import type { Edge } from '../app/dom.ts';
-import type { Edge } from './editor-types.ts';
+import type { Edge } from './editorTypes.ts';
 
 function listNextNodes(edges: Edge[], node: string) {
     const nextNodes: string[] = [];

@@ -1,7 +1,7 @@
 import '../../../tests/replacePageElements.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import type { Edge } from '../../model/editor-types.ts';
+import type { Edge } from '../../model/editorTypes.ts';
 
 async function loadRowHtmlFixture() {
     // Loaded here: a static import links the page elements before the first file replaces them.
