@@ -28,7 +28,7 @@ function assertNodePaddingHeightIsTwoTextPaddings() {
 }
 
 function assertHexagonPaddingHeightIsDrawnPaddingMinusLabelMargins() {
-    // Scenario: a hexagon grows 35 px per side; the label margin takes back 11 px, so padding is 48 px.
+    // Scenario: a hexagon grows 35 px per side; the label margin takes back 11 px.
     assert.equal(getHexagonPaddingHeight(), 48);
 }
 

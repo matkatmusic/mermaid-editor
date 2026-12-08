@@ -3,6 +3,13 @@ import { parseEditorGraph } from './editorGraphParse.ts';
 import { getSubgraphPrefix, buildSubgraphTitledSource, findSubgraph } from './subgraph.ts';
 import { buildSubgraphRenamedSource } from './subgraphRename.ts';
 
+function buildUnusedPrefixedId(subgraphPrefix: string, id: string, usedIds: Set<string>) {
+    let newId = subgraphPrefix + id;
+    for (let number = 2; usedIds.has(newId); number++)
+        newId = `${subgraphPrefix}${id}_${number}`;
+    return newId;
+}
+
 // Maps each unprefixed subgraph id to its SG_ id; a taken id gets a number.
 export function findSubgraphPrefixRenames(lines: string[]) {
     const usedIds = listSubgraphIds(lines);
@@ -12,9 +19,7 @@ export function findSubgraphPrefixRenames(lines: string[]) {
         const isAlreadyPrefixed = id.startsWith(subgraphPrefix);
         if (isAlreadyPrefixed)
             continue;
-        let newId = subgraphPrefix + id;
-        for (let number = 2; usedIds.has(newId); number++)
-            newId = `${subgraphPrefix}${id}_${number}`;
+        const newId = buildUnusedPrefixedId(subgraphPrefix, id, usedIds);
         usedIds.add(newId);
         renames.set(id, newId);
     }

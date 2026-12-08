@@ -16,8 +16,7 @@ async function assertFunctionsOnlyToggleExistsAndIsUncheckedByDefault() {
     // Step: the checkbox is in the page and unchecked.
     assert.equal(await executeExpression("document.getElementById('functionsOnlyToggle').type"), 'checkbox');
     assert.equal(await executeExpression("document.getElementById('functionsOnlyToggle').checked"), false);
-    // Disabled for task #127: source text checks are not wanted.
-    // Step: state.functionsOnly defaults to false.
+    // Disabled for task #127: source text checks are not wanted.  Step: state.functionsOnly defaults to false.
     assert.equal(await executeExpression('state.functionsOnly'), false);
 }
 test('test_functions_only_toggle_exists_and_is_unchecked_by_default', assertFunctionsOnlyToggleExistsAndIsUncheckedByDefault);

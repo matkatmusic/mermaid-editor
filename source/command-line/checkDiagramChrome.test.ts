@@ -106,5 +106,4 @@ async function assertCheckDiagramUsesTheGivenChromeAndStartsNone(t: TestContext)
 
 test("test_check_diagram_uses_the_given_chrome_and_starts_none", { timeout: 30_000 }, assertCheckDiagramUsesTheGivenChromeAndStartsNone);
 
-// Disabled for task #128: it starts a second Chrome. Lost: no test shows check-diagram's Chrome stops on kill.
-// // The command text must match too, so a reused process number never counts.
+// Disabled for task #128: it starts a second Chrome. No test shows check-diagram's Chrome stops on kill.

@@ -101,8 +101,7 @@ function getWrappedIndex(fromIndex: number, offset: number, step: 1 | -1, length
     return ((unwrapped % length) + length) % length;
 }
 
-// The first shown match from the index, in the step's direction. undefined means all are hidden.
-// A match that names no block counts as shown.
+// First shown match from the index, in step direction, else undefined. A blockless match counts as shown.
 export function findShownMatchIndex(source: string, searchMatches: SearchMatch[], fromIndex: number, step: 1 | -1, isDrawn: (id: string) => boolean) {
     const { graph, problems } = parseEditorGraph(source);
     for (let offset = 0; offset < searchMatches.length; offset++) {

@@ -87,8 +87,7 @@ function removeNoteFromDiagram(diagram: string): string {
 function getCases() {
     return [
         ["block_in_the_top_part", removeNoteFromDiagram(getTopPartDiagram()), false, ".phone-block", "phoneHistory"],
-        // A note opens above its own block, so it is not last in a side path.
-        // ["note_in_the_top_part", getTopPartDiagram(), true, ".phone-note", "phoneHistory"],
+        // Notes open above their block, so none is last in side paths.  ["note_in_the_top_part", getTopPartDiagram(), true, ".phone-note", "phoneHistory"],
         ["block_in_the_bottom_part", removeNoteFromDiagram(getBottomPartDiagram()), false, ".phone-block", "phoneFooter"],
         // ["note_in_the_bottom_part", getBottomPartDiagram(), true, ".phone-note", "phoneFooter"],
         ["choice_in_the_top_part", getChoiceParentDiagram(), false, ".phone-choice", "phoneHistory"],

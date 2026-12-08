@@ -67,7 +67,7 @@ function createDestinationChangeAction(id: string, destination: string) {
     return applyDestinationChange;
 }
 
-function queueDestinationChangeWhenChanged(id: string, label: string, destination: string, graph: EditorGraph) {
+function appendDestinationChangeWhenChanged(id: string, label: string, destination: string, graph: EditorGraph) {
     const isUnchanged = isDestinationUnchanged(id, destination, graph);
     if (isUnchanged)
         return;
@@ -85,7 +85,7 @@ export function applyDestination(destination: string) {
     const isUnsupported = isUnsupportedNode(node);
     if (isUnsupported)
         return;
-    queueDestinationChangeWhenChanged(id, node!.label, destination, graph);
+    appendDestinationChangeWhenChanged(id, node!.label, destination, graph);
 }
 
 export function applyDestinationSelection() {

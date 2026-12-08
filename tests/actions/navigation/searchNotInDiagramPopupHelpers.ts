@@ -3,7 +3,7 @@ import { selectEditorNode, setEditorSource, resetEditorFixture } from "../../edi
 import { getFilteredRouteViewSource,FilteredRouteViewChoice, selectFilteredRouteView } from "../../filteredRouteViewHelpers.ts";
 import { setSearchQuery } from "../../searchHelpers.ts";
 
-// "hidden" is only in comments. "mixed" is in a comment, then a block. "information" is first in a class line.
+// Popup sample: "hidden" only in comments; "mixed" in comment, then block; "information" first in class line.
 function getPopupSource(): string {
     return [
         'flowchart TD',

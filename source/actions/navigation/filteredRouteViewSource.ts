@@ -33,19 +33,23 @@ function buildOnePathViewSource(view: FilteredRouteView, graph: EditorGraph): st
     return onePath.source;
 }
 
+function buildUnfilteredViewSource(isFunctionsOnly: boolean): string {
+    if (isFunctionsOnly)
+        return filterToFunctions(codeBox.value);
+    return codeBox.value;
+}
+
 // The diagram text the main view draws: the whole file, or the blocks and arrows of the view.
 export function buildMainViewSource(graph: EditorGraph): string {
     closeViewWithRemovedBlock(graph);
     renderFilteredRouteViewControls();
     const state = getState();
     const view = state.filteredRouteView;
-    if (!view) {
-        if (state.functionsOnly)
-            return filterToFunctions(codeBox.value);
-        return codeBox.value;
-    }
+    if (!view)
+        return buildUnfilteredViewSource(state.functionsOnly);
     const source = view.kind === 'downstream' ? buildDownstreamViewSource(view, graph) : buildOnePathViewSource(view, graph);
-    if (isViewLimitingEdits(view))
+    const isLimitingEdits = isViewLimitingEdits(view);
+    if (isLimitingEdits)
         setPhonePathFromRouteView(view, graph);
     return source;
 }

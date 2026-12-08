@@ -60,8 +60,7 @@ async function openFileFromDialog(): Promise<Response> {
     return Response.json({ path, text: await Bun.file(path).text() });
 }
 
-// exists() keeps the old file size, so read through a new file object.
-// A gone file gives 404; the page then shows "Open a file".
+// exists() keeps old size, so use a new file object. Gone file: 404, page shows "Open a file".
 async function readLastOpenedFile(): Promise<Response> {
     const LAST_OPENED_FILE = getLastOpenedFile();
     const lastOpenedExists = await Bun.file(LAST_OPENED_FILE).exists();

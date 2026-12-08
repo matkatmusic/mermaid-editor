@@ -1,5 +1,4 @@
-// Neo look pads per side: rectangle 16 px wide, 12 px high; hexagon 16 wide, 35 high.
-// Label margins take it back, not text padding. Hexagon height: only 11 px, one line keeps 2 px+.
+// Neo look pads per side: rectangle 16 px wide, 12 high; hexagon 16 wide, 35 high.
 function getBlockPaddings() {
     return { textPadding: 4, mermaidPaddingX: 16, mermaidRectPaddingY: 12, mermaidHexagonPaddingY: 35, hexagonLabelMarginY: 11 };
 }
@@ -19,8 +18,7 @@ export function getNodePaddingWidth() {
 export function getNodePaddingHeight() {
     return 2 * getBlockPaddings().textPadding;
 }
-// A hexagon is drawn this much higher than its text box.
-// Its points add 4/7 of the outer height to the width.
+// A hexagon is this much higher than its text box. Points add 4/7 of outer height to width.
 export function getHexagonPaddingHeight() {
     return 2 * (getBlockPaddings().mermaidHexagonPaddingY - getBlockPaddings().hexagonLabelMarginY);
 }

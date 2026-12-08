@@ -63,5 +63,4 @@ async function assertStandInStopsWhenStarterIsKilled(t: TestContext) {
 
 test("test_stopProcessWhenParentExits_stops_a_stand_in_when_its_starter_is_killed", { timeout: 30_000 }, assertStandInStopsWhenStarterIsKilled);
 
-// Disabled for task #128: it starts a second server and Chrome.
-// Lost: no single test shows the real server and Chrome stop with their starter.
+// Disabled for task #128: starts a second server and Chrome. No single test shows both stop with starter.

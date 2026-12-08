@@ -5,7 +5,7 @@ import { findUnusedChoices } from './routeEdges.ts';
 
 // // One path at a time, depth first, each arrow once per path: the order of Export all paths.
 
-// // The path with this number, or the last path when there are fewer. It walks one path further to know if a next path exists.
+// // The path with this number, or last if fewer. Walks one further to find a next path.
 
 // Every start block (no incoming arrow), in the order the arrows list them.
 export function findRoots(edges: Edge[]): string[] {

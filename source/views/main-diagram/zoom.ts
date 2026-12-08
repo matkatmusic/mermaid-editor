@@ -82,7 +82,7 @@ export function applyMainViewport(metadata: EditorMetadata | null, graph: Editor
         if (didMoveToStartBlock)
             return;
     }
-    // // With no saved selected block and no saved scroll except 0,0, the view shows the first starting block of the file.
+    // // With no saved selected block and no saved scroll except 0,0, view shows first starting block.
     const hasBothSavedScrolls = applySavedScroll(metadata);
     if (hasBothSavedScrolls)
         return;

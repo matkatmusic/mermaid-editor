@@ -21,7 +21,10 @@ function installStateMock(filteredRouteView: unknown, loadedPath: string | null)
     function getState() {
         return state;
     }
-    mock.module("../../app/state.ts", () => ({ getState }));
+    function createStateModule() {
+        return { getState };
+    }
+    mock.module("../../app/state.ts", createStateModule);
 }
 
 function installModuleMocksWithFakeValues(fakeDom: ReturnType<typeof createFakeDom>, filteredRouteView: unknown, loadedPath: string | null, neighbourDigits: number[] | null) {

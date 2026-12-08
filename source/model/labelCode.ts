@@ -35,8 +35,7 @@ function replaceQuotedTextWithCodeTags(quoted: string) {
     if (!startsWithQuote)
         return quoted;
     const withBackticks = quoted.slice(1, -1).replace(/#96;/g, '`');
-    // Mermaid reads "#word;" as a code. The text field reads only #quot; #96; #35; #92; #60;
-    // as codes; other "#" show as typed.
+    // Mermaid reads "#word;" as code; text field reads only #quot; #96; #35; #92; #60;. Others stay as typed.
     const withLiteralNumberSigns = withBackticks.replace(/#(?!quot;|35;|92;|60;)(?=\w+;)/g, '#35;');
     // Mermaid reads "&", "<" and ">" as HTML, so they are coded. Only a line break tag stays.
     const withLiteralTags = withLiteralNumberSigns.replace(/<br\s*\/?>|[&<>]/gi, replaceLiteralTagWithCode);
@@ -49,7 +48,7 @@ function replaceQuotedTextWithCodeTags(quoted: string) {
 
 // Mermaid sizes nodes before the page can change their text, so code tags go into the render source only.
 export function buildSourceWithCodeTags(source: string) {
-    // The first alternative takes a whole comment or click line, so its JSON or web address stays as it is.
+    // The first alternative takes a whole comment or click line, so its JSON or address stays.
     return buildSourceWithEmptyTextsNamed(source).replace(/^[ \t]*(?:%%|click ).*$|"[^"\n]*"/gm, replaceQuotedTextWithCodeTags);
 }
 
