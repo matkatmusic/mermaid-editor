@@ -103,8 +103,7 @@ async function assertLoadUsesFirstNodePositionWhenScrollMetadataIsMissing() {
     assert.equal(restored.firstVisible, true, JSON.stringify({ oldViewport, restored }));
     assertRestoredViewportIsEarlierThanOldViewport(restored, oldViewport);
 
-    // Disabled by task 157: with no saved selected block, a saved scroll position is not applied; the starting block is shown.
-    // open-start-block.test.ts proves the new behavior.
+    // Disabled by task 157: open-start-block.test.ts proves the new behavior.
     await writeEditorFixtureFile(loadEditorFixtureSource());
 }
 

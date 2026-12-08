@@ -82,7 +82,7 @@ function findPartIdAtOffset(parts: NodePart[], matchOffset: number) {
     return parts[0]?.id;
 }
 
-// Each node part of a line is the text between two arrows, from the node name to the end of its text.
+// A node part is the text between two arrows.
 export function findNodeIdAtMatch(source: string, graph: EditorGraph, match: SearchMatch) {
     const { line, lineStart } = getLineAtMatch(source, match);
     const propsNodeId = findNodeIdOfPropsLine(line, graph);
@@ -101,8 +101,7 @@ function getWrappedIndex(fromIndex: number, offset: number, step: 1 | -1, length
     return ((unwrapped % length) + length) % length;
 }
 
-// The first match at or after the index, in the step's direction, whose block is on screen.
-// A match that names no block counts. undefined means every match is in a hidden block.
+// The first match from the index whose block is on screen. undefined means all are hidden.
 export function findShownMatchIndex(source: string, searchMatches: SearchMatch[], fromIndex: number, step: 1 | -1, isDrawn: (id: string) => boolean) {
     const { graph, problems } = parseEditorGraph(source);
     for (let offset = 0; offset < searchMatches.length; offset++) {

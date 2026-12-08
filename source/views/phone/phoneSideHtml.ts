@@ -18,7 +18,7 @@ function getSideArrowHtml() {
     return '<div class="phone-side-arrow">&#8595;</div>';
 }
 
-// The side area goes after the arrow, so its button row sits above its node.  No arrow here: a merge area draws its own, and a choice sits right under its decision.
+// The side area follows the arrow. A merge area or a choice under its decision gets no arrow.
 function getSideArrowBeforeAreaHtml(sideAreaHtml: string, nodeId: string, previousId: string | undefined, graph: EditorGraph): string {
     const hasMergeArea = sideAreaHtml.includes('phone-merge-area');
     if (hasMergeArea)
@@ -48,17 +48,20 @@ function buildSideBadgeHtml(key: string, sidePathLength: number, isOpen: boolean
     return `<button type="button" class="phone-undo phone-side-badge" data-open-toggle="${encodeHtml(key)}">${getButtonArrowHtml()}${text}</button>`;
 }
 
+// The file path in the key keeps a side path closed in another file with the same node names.
+function getSidePathOpenKey(parentId: string, nodeId: string): string {
+    return `${getState().loadedPath}|${parentId}>${nodeId}`;
+}
+
 function collectSidePathParts(nodeId: string, sideParentIds: string[], shownIds: Set<string>, edges: Edge[], graph: EditorGraph) {
     const paths: string[] = [];
     const buttons: string[] = [];
-    const state = getState();
     for (const parentId of sideParentIds) {
         const sidePath = listSidePath(parentId, edges, shownIds);
         if (sidePath.length === 0)
             continue;
-        // The file path in the key keeps a side path closed in another file with the same node names.
-        const key = `${state.loadedPath}|${parentId}>${nodeId}`;
-        const isOpen = state.phoneOpenKeys.has(key);
+        const key = getSidePathOpenKey(parentId, nodeId);
+        const isOpen = getState().phoneOpenKeys.has(key);
         buttons.push(buildSideBadgeHtml(key, sidePath.length, isOpen));
         if (isOpen)
             paths.push(buildSidePathHtml(sidePath, new Set([...shownIds, ...sidePath]), edges, graph));

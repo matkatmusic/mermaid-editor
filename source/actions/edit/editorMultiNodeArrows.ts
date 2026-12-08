@@ -46,7 +46,7 @@ export function moveArrowOfSelectedNodes(findMove: (graph: EditorGraph, ids: str
     appendEditorAction(applyMove);
 }
 
-// One of the two buttons moves into the place of the other, so the second push of a double push does nothing.
+// The other button takes this button's place, so the second click of a double click does nothing.
 function splitOffSelectedNode(event: MouseEvent) {
     if (event.detail > 1)
         return;

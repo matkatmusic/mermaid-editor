@@ -10,12 +10,8 @@ function createFakeStateModule() {
         functionsOnly: false,
     };
     const phonePath: string[] = [];
-    function getState() {
-        return state;
-    }
-    function getPhonePath() {
-        return phonePath;
-    }
+    const getState = () => state;
+    const getPhonePath = () => phonePath;
     return { getState, getPhonePath };
 }
 

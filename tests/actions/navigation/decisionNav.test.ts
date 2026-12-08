@@ -78,5 +78,4 @@ if (import.meta.main) {
     main();
 }
 
-// Old nearest-graph-neighbor assertions:
-// // Step: Next starts at the selected block's closest downstream decision, even if the counter is already there.
+// Old nearest-graph-neighbor assertions: // Step: Next starts at the selected block's closest downstream decision.

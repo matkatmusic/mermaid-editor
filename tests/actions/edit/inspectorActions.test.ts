@@ -57,8 +57,7 @@ async function assertRemoveOnStaticBlockReconnectsPredecessorsToSuccessors() {
 }
 
 async function assertRemoveChoiceOrphansDownstreamPath() {
-    // Disabled: a choice cannot be removed alone.
-    // // Step: Remove on an explicit choice node orphans its downstream path.
+    // Disabled: a choice cannot be removed alone.  // Step: Remove on an explicit choice node orphans its downstream path.
 
     // Step: Remove choice on an explicit choice node orphans its downstream path.
     await resetEditorFixture();

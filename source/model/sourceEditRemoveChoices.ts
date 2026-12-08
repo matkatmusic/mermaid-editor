@@ -59,7 +59,7 @@ function isEdgeKeptFromRemovedLine(edge: EditorEdge, questionId: string, state: 
 }
 
 function appendKeptEdgesOfRemovedChoiceLines(graph: EditorGraph, questionId: string, state: ChoicesRemovalState): void {
-    // An arrow that shares a removed line stays, if it does not leave the decision and does not touch a removed choice.
+    // An arrow on a removed line stays if it does not leave the decision or touch a removed choice.
     for (const edge of graph.allEdges) {
         const isKept = isEdgeKeptFromRemovedLine(edge, questionId, state);
         if (!isKept)

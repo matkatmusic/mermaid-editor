@@ -48,8 +48,7 @@ function renderInspectorForGraph(graph: EditorGraph) {
     if (state.selectedSubgraphId) {
         const subgraph = findSubgraph(graph.lines, state.selectedSubgraphId);
         if (subgraph) {
-            renderSubgraphInspector(subgraph, graph);
-            return;
+            return renderSubgraphInspector(subgraph, graph);
         }
     }
     renderSelectedNodeInspector(graph);

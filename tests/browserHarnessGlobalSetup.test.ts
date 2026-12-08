@@ -73,4 +73,4 @@ async function test_registerBrowserHooks_fails_with_the_full_command_without_glo
 
 test("test_registerBrowserHooks_fails_with_the_full_command_without_global_setup", { timeout: 60_000 }, test_registerBrowserHooks_fails_with_the_full_command_without_global_setup);
 
-// Disabled for task #128: computeHashPort is unused. Lost: no test shows that it gives a stable port in its range, or different ports for different file names.
+// Disabled for task #128: computeHashPort is unused. Lost: no test shows its port is stable and file-specific.

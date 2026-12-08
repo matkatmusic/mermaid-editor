@@ -6,8 +6,7 @@ export function getViewportMenuStyle(): string {
   #actionMenuPicture svg { display: block; width: 100%; height: auto; }`;
 }
 
-// The items come from the table in viewport-menu.ts when the menu opens.
-// The picture box beside the menu shows the picture of the hovered item.
+// viewport-menu.ts fills the menu items on open. The picture box beside the menu shows the hovered item.
 function getViewportMenuMarkup(): string {
     return `<div id="viewportMenu" role="menu" hidden></div><div id="actionMenuPicture" hidden></div>`;
 }

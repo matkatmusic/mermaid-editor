@@ -20,7 +20,7 @@ export function storeViewDigits(view: FilteredRouteView, diagram: PathDiagram, d
 }
 
 
-// // The diagram text the main view draws: the whole file, or the blocks and arrows of the shown path.
+// The diagram text of a one-path view. It also stores the path data on the view.
 
 
 function buildOnePathViewSource(view: FilteredRouteView, graph: EditorGraph): string {
@@ -45,8 +45,7 @@ export function buildMainViewSource(graph: EditorGraph): string {
         return codeBox.value;
     }
     const source = view.kind === 'downstream' ? buildDownstreamViewSource(view, graph) : buildOnePathViewSource(view, graph);
-    const isLimitingEdits = isViewLimitingEdits(view);
-    if (isLimitingEdits)
+    if (isViewLimitingEdits(view))
         setPhonePathFromRouteView(view, graph);
     return source;
 }

@@ -28,9 +28,7 @@ export async function writeEditorSourceAndRender(source: string, options?: { rec
     const recordHistory = options?.recordHistory !== false;
     if (recordHistory)
         pushEditorHistoryEntry(source);
-    // // An Undo or a Redo replaces the text: the drawer's own undo must not cross it.
-    // else
-    // Each write here replaces the text: the drawer's own undo must not cross it.
+    // Each write replaces the text: the drawer's own undo must not cross it.
     codeBox.clearUndoHistory();
     updateHistoryButtons();
     closeViewWithoutRoute();

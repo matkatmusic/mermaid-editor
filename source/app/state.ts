@@ -25,16 +25,16 @@ export function getNewDecisionDestination(): string {
 class SharedAppState {
     private static readonly instance = new SharedAppState();
 
-    static getInstance(): SharedAppState {
+    public static getInstance(): SharedAppState {
         return SharedAppState.instance;
     }
 
     private constructor() {}
 
-    readonly chosenAnswers = new Set<string>();
-    readonly phonePath: string[] = []; // decision node ids clicked in phone view, in order
-    readonly phoneInner = { width: 327, height: 514 };
-    readonly state = {
+    public readonly chosenAnswers = new Set<string>();
+    public readonly phonePath: string[] = []; // decision node ids clicked in phone view, in order
+    public readonly phoneInner = { width: 327, height: 514 };
+    public readonly state = {
         renderId: 0,
         currentName: null as string | null,
         openedFileHandle: null as FileSystemFileHandle | null, // a disk file from File -> Open File or the Save-As dialog

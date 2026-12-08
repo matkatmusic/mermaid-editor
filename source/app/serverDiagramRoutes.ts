@@ -22,7 +22,7 @@ async function readDiagram(name: string): Promise<Response> {
     if (!fileExists)
         return new Response("Not found", { status: 404 });
     await writeFileByRename(LAST_OPENED_FILE, JSON.stringify({ name }));
-    // A new file object: exists() keeps the old size, and a save during the write above can make the file longer.
+    // A new file object, because exists() keeps the old size and a save can grow the file.
     return new Response(Bun.file(resolve(DIAGRAMS_DIR, name)), { headers: { "X-Diagram-Path": resolve(DIAGRAMS_DIR, name) } });
 }
 

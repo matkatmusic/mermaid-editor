@@ -60,7 +60,6 @@ async function assertLastOpenedAnswersNotFoundForDeletedFile() {
     // Step: the last-opened file names a file that is not there.
     const missingPath = join(mkdtempSync(join(tmpdir(), "last-opened-missing-")), "gone.mmd");
     writeFileSync(lastOpenedFile, JSON.stringify({ path: missingPath }));
-    // Step: the server answers as when nothing is opened, so the page loads its start diagram.
     // Step: the server answers "not found", so the page shows "Open a file".
     assert.equal((await fetch(`${baseUrl}/api/last-opened`)).status, 404);
     // Step: later test files do not see this path.

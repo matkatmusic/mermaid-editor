@@ -16,22 +16,23 @@ function createFakeDom() {
     };
 }
 
+function installStateMock(filteredRouteView: unknown, loadedPath: string | null) {
+    const state = { filteredRouteView, loadedPath, functionsOnly: false };
+    function getState() {
+        return state;
+    }
+    mock.module("../../app/state.ts", () => ({ getState }));
+}
+
 function installModuleMocksWithFakeValues(fakeDom: ReturnType<typeof createFakeDom>, filteredRouteView: unknown, loadedPath: string | null, neighbourDigits: number[] | null) {
     function createDomModule() {
         return fakeDom;
-    }
-    function createStateModule() {
-        const state = { filteredRouteView, loadedPath, functionsOnly: false };
-        function getState() {
-            return state;
-        }
-        return { getState };
     }
     function createNeighbourDigitsModule() {
         return { findNeighbourDigits: () => neighbourDigits };
     }
     mock.module("../../app/dom.ts", createDomModule);
-    mock.module("../../app/state.ts", createStateModule);
+    installStateMock(filteredRouteView, loadedPath);
     mock.module("../../model/pathNeighbourDigits.ts", createNeighbourDigitsModule);
 }
 

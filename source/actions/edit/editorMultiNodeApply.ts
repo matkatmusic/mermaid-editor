@@ -29,16 +29,19 @@ export async function applySourceAndKeepSelection(source: string, ids: string[])
     renderNodeInspector();
 }
 
+function setCollectingEdits(isCollectingEdits: boolean) {
+    const state = getState();
+    state.isCollectingEdits = isCollectingEdits;
+}
+
 function createEditCollectionActions(ids: string[]) {
     let sourceBefore = '';
     async function markEditCollectionStart() {
         sourceBefore = codeBox.value;
-        const state = getState();
-        state.isCollectingEdits = true;
+        setCollectingEdits(true);
     }
     async function saveCollectedEdits() {
-        const state = getState();
-        state.isCollectingEdits = false;
+        setCollectingEdits(false);
         if (codeBox.value === sourceBefore)
             return;
         await applySourceAndKeepSelection(codeBox.value, ids);

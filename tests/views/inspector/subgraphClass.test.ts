@@ -7,12 +7,7 @@ import { openEditorDrawer } from "../../editorHelpers.ts";
 function getDiagramName() {
     return "subgraph-class.mmd";
 }
-//   B_Start["Start"]
-//   subgraph SG_group [The group]
-//     B_One["One"]
-//   end
-//   B_Start --> SG_group
-//   classDef red fill:#ff0000,stroke:#00ff00`;
+// B_Start["Start"] subgraph SG_group [The group] B_One["One"] end B_Start --> SG_group classDef red fill:#ff0000,stroke:#00ff00`;
 function getDiagram() {
     return `flowchart TD
   B_Start["Start"]
@@ -78,7 +73,7 @@ async function assertClassChoiceColorsTheSubgraphBoxAndWritesAClassLine() {
 }
 
 async function assertTitleOfSubgraphWithClassIsBlackInDarkMode() {
-    // The light title of the dark default can not be read on a class fill; blocks with a class have black text.
+    // Blocks with a class have black text: the light default title is unreadable there.
     await loadAndSelectSubgraph(`${getDiagram()}\n  class SG_group red`);
     assert.equal(await executeExpression("getComputedStyle(document.querySelector('#diagram g.cluster .nodeLabel p')).color"), "rgb(0, 0, 0)");
 }

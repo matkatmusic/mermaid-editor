@@ -113,7 +113,6 @@ async function renderDiagram() {
 }
 
 export async function render() {
-    const state = getState();
     initRenderingOnce();
     if (codeBox.value !== '')
         openFileMessage.hidden = true;
@@ -124,7 +123,7 @@ export async function render() {
         await renderDiagram();
     }
     catch (err) {
-        state.currentDecisionId = null;
+        getState().currentDecisionId = null;
         decisionCounter.textContent = '0 / 0';
         reportEditorValidationError(err);
     }

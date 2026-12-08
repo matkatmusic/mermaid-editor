@@ -49,8 +49,7 @@ export async function writeToOpenedFileFolder(openedFileName: string, source: st
         console.log('User canceled Write chosen path');
         return;
     }
-    const state = getState();
-    const folder = state.pathFolderHandle!;
+    const folder = getState().pathFolderHandle!;
     const existingNames = await listFolderNames(folder);
     const fileName = findNextPathFileName(openedFileName.replace(/\.mmd$/, ''), existingNames);
     const fileHandle = await folder.getFileHandle(fileName, { create: true });

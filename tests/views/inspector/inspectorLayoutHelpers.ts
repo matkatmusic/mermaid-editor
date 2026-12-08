@@ -19,7 +19,7 @@ interface InspectorMeasurement {
     classPicker: ItemBox & { height: number }; destination: ItemBox & { height: number };
 }
 
-// The action buttons moved to the right-click menu, so the Walk back button is the first button of the row.
+// The action buttons moved to the right-click menu, so Walk back is the first button.
 async function measureInspector(): Promise<InspectorMeasurement> {
     return executeExpression<string>(`JSON.stringify((() => {
     const box = (element) => { const rect = element.getBoundingClientRect(); return { top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right, height: rect.height }; };

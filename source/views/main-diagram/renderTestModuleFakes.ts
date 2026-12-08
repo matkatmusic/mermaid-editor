@@ -40,18 +40,12 @@ type FakeModuleEntry = [string, () => object];
 function getAppAndActionModuleEntries(): FakeModuleEntry[] {
     const fakeState = RenderTestFakes.getInstance().fakeState;
     const fakePhonePath: string[] = [];
-    function getState() {
-        return fakeState;
-    }
-    function getPhonePath() {
-        return fakePhonePath;
-    }
     return [
         ["../../app/dom.ts", createModuleFactory(RenderTestFakes.getInstance().fakeElements)],
         ["../../actions/navigation/decisionNav.ts", createModuleFactory({ updateDecisionCounter: executeNothing })],
         ["../../actions/navigation/phonePathSelection.ts", createModuleFactory({ clearInvalidPhonePreview: executeNothing })],
         // ["../../app/state.ts", createModuleFactory({ state: RenderTestFakes.getInstance().fakeState, phonePath: [] })],
-        ["../../app/state.ts", createModuleFactory({ getState, getPhonePath })],
+        ["../../app/state.ts", createModuleFactory({ getState: () => fakeState, getPhonePath: () => fakePhonePath })],
         ["../../actions/navigation/filteredRouteViewSource.ts", createModuleFactory({ buildMainViewSource: getCodeBoxValue })],
     ];
 }

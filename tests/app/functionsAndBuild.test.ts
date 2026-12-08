@@ -16,9 +16,7 @@ async function assertFunctionsOnlyToggleExistsAndIsUncheckedByDefault() {
     // Step: the checkbox is in the page and unchecked.
     assert.equal(await executeExpression("document.getElementById('functionsOnlyToggle').type"), 'checkbox');
     assert.equal(await executeExpression("document.getElementById('functionsOnlyToggle').checked"), false);
-    // Disabled for task #127: source text checks are not wanted.
-    // // Step: dom.ts exports it as a typed constant.
-    // Step: state.functionsOnly defaults to false.
+    // Disabled for task #127: source text checks are not wanted. Step: state.functionsOnly defaults to false.
     assert.equal(await executeExpression('state.functionsOnly'), false);
 }
 test('test_functions_only_toggle_exists_and_is_unchecked_by_default', assertFunctionsOnlyToggleExistsAndIsUncheckedByDefault);
@@ -82,8 +80,6 @@ async function assertOriginalDiagramIsRestored() {
 }
 
 async function assertFunctionsOnlyToggleFiltersBothViewsAndRestoresOnToggleOff() {
-    // is filtered down to only its function nodes with edges rerouted directly between them in both the main and
-    // phone views; turning the toggle back off restores the original diagram.
     // Step: build the code-flow diagram inline; B_SETUP is a non-function step between two functions.
     await setEditorSource('flowchart TD\n  B_MAIN["main()"]\n  B_SETUP["prepare data"]\n  B_PARSE["parse()"]\n  B_DONE["cleanup()"]\n  B_MAIN --> B_SETUP\n  B_SETUP --> B_PARSE\n  B_PARSE --> B_DONE');
     // Step: with the toggle off, the main view shows every node, including the non-function step.

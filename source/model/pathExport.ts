@@ -54,7 +54,6 @@ function buildDecisionComment(ids: string[], graph: EditorGraph): string[] {
 }
 
 // Moved to subset-source.ts, which takes the source as an argument.
-// // Copies each used classDef line verbatim, then one class line per class for the path's nodes.
 
 export function buildChosenPathSource(ids: string[], graph: EditorGraph): string {
     return [...buildDecisionComment(ids, graph), buildPathSource(graph, ids)].join('\n');

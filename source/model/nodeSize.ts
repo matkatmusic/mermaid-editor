@@ -21,7 +21,7 @@ function getDiamondDeclarationPattern() {
     return /^(\s*[A-Za-z0-9_]+)\{"(.*)"\}\s*$/;
 }
 
-// Mermaid cuts the spaces at both ends of a label. A diamond has no wrapper, so a div keeps them.
+// Mermaid cuts spaces at both ends of a label. A diamond has no wrapper, so a div keeps them.
 function buildDiamondLineKeepingSpaces(line: string) {
     const diamond = line.match(getDiamondDeclarationPattern());
     if (!diamond)
@@ -109,7 +109,7 @@ function buildWrappedLine(line: string, layoutProps: NodeLayoutProps) {
     return buildSizedLabelLine(declaration, size, layoutProps.aligns.get(id), labelMargin, justification);
 }
 
-// Only the render path uses this text. Each size wrapper is at least 25 "0" characters wide and 2 rows high.
+// Only the render path uses this text. Each size wrapper is 25 "0" characters wide, 2 rows high.
 export function buildSourceWithSizeWrappers(source: string) {
     const lines = source.split('\n');
     const layoutProps = collectNodeLayoutProps(lines);

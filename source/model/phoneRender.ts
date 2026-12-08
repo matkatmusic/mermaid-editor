@@ -2,8 +2,7 @@ import type { Edge } from './editorTypes.ts';
 import type { EditorGraph } from './editorTypes.ts';
 import { findRoots } from './pathWalk.ts';
 
-// Every start node (no incoming edge), in the order the edges list them.
-// Callers still import it from here.
+// Every start node (no incoming edge), in the order the edges list them.  Callers still import it from here.
 export { findRoots };
 
 // The first start node: where the phone starts before any answer.

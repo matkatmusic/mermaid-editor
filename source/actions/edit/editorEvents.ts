@@ -34,13 +34,7 @@ function renderSelectedNode(id: string) {
     render();
 }
 
-function selectPlainClickedNode(id: string | null, isRightClick: boolean) {
-    if (id)
-        selectNodeSourceLine(id);
-    selectEditorNode(id);
-    saveEditorViewState();
-    if (!id)
-        return;
+function renderOrFilterSelectedNode(id: string, isRightClick: boolean) {
     // In the downstream view a plain click filters; shift-click and command-click returned above.
     const state = getState();
     const isDownstreamView = state.filteredRouteView?.kind === 'downstream';
@@ -51,6 +45,16 @@ function selectPlainClickedNode(id: string | null, isRightClick: boolean) {
         return;
     }
     renderSelectedNode(id);
+}
+
+function selectPlainClickedNode(id: string | null, isRightClick: boolean) {
+    if (id)
+        selectNodeSourceLine(id);
+    selectEditorNode(id);
+    saveEditorViewState();
+    if (!id)
+        return;
+    renderOrFilterSelectedNode(id, isRightClick);
 }
 
 function getClickedNodeId(event: MouseEvent) {

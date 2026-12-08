@@ -46,7 +46,6 @@ export function renameStateIds(renames: Map<string, string>) {
     state.phonePreviewChoiceId = getRenamedNullableId(renames, state.phonePreviewChoiceId);
     state.currentDecisionId = getRenamedNullableId(renames, state.currentDecisionId);
     state.selectedSubgraphId = getRenamedNullableId(renames, state.selectedSubgraphId);
-    const view = state.filteredRouteView;
-    if (view)
-        renameFilteredRouteViewIds(renames, view);
+    if (state.filteredRouteView)
+        renameFilteredRouteViewIds(renames, state.filteredRouteView);
 }

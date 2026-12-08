@@ -21,8 +21,7 @@ function getSelectedIdForArrowKey(event: KeyboardEvent): string | null {
     const isDiagramTarget = isDiagramViewTarget(event.target);
     if (!isDiagramTarget)
         return null;
-    const state = getState();
-    const selectedId = state.selectedEditorNodeId;
+    const selectedId = getState().selectedEditorNodeId;
     if (!selectedId)
         return null;
     const isMoveRefused = blockMoveWhileNodeNameIsInvalid();
@@ -35,8 +34,6 @@ function findDrawnNeighborId(selectedId: string, isArrowDown: boolean): string |
     const { graph, problems } = parseEditorGraph(codeBox.value);
     if (problems.length)
         throw new Error(problems.join('; '));
-    //   ? graph.edges.find((edge) => edge.from === selectedId)
-    //   : graph.edges.find((edge) => edge.to === selectedId);
     // A view leaves some blocks out; the arrow keys skip them.
     for (const edge of graph.edges) {
         const neighborId = isArrowDown ? edge.to : edge.from;

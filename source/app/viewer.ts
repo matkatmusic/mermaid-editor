@@ -71,7 +71,7 @@ async function loadServerLastOpened() {
     renderOpenedFile(saved.path, saved.text);
 }
 async function loadLastOpened() {
-    // A reloaded tab keeps the file it had; only a tab with no history asks the server for the last opened file.
+    // A reloaded tab keeps its file; a tab with no history asks the server.
     const tabOpenedFile: { name?: string; path?: string } | null = JSON.parse(sessionStorage.getItem('tabOpenedFile') ?? 'null');
     if (tabOpenedFile?.name)
         return loadPreviousDiagram(tabOpenedFile.name);

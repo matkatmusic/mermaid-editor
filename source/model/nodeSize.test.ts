@@ -25,7 +25,7 @@ function test_parse_editor_graph_stores_the_size_on_the_node(): void {
 }
 test("test_parse_editor_graph_stores_the_size_on_the_node", test_parse_editor_graph_stores_the_size_on_the_node);
 
-// Obsolete: a props line is JSON, and a broken one throws (no try/catch rule) instead of becoming a "Line N" problem.
+// Obsolete: a broken props line is JSON that throws, so it never becomes a "Line N" problem.
 
 function parseBrokenPropsLine(): void {
     parseEditorGraph(`${getBaseSource()}\n%% ==props==: {"blockId":"B_A","width":wide,"height":154}`);

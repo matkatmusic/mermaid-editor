@@ -31,7 +31,7 @@ async function selectBlockWithNoDragHistory() {
     await resetEditorFixture();
     await setEditorSource(getTwoBlocksSource());
     await dispatchMouseClickOnNode("B_START");
-    // The page keeps the chosen height between tests, so drag the top edge far down to get back to the natural height.
+    // The page keeps the chosen height, so drag the top edge far down to reset it.
     await moveHandleByMouse(3000);
 }
 

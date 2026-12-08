@@ -90,8 +90,7 @@ async function assertCheckDiagramUsesTheGivenChromeAndStartsNone(t: TestContext)
     // Step 3: start the command on a small valid diagram and collect its output.
     const file = join(mkdtempSync(join(tmpdir(), "check-diagram-")), "test.mmd");
     writeFileSync(file, 'flowchart TD\n  B_A["A"]\n');
-    const cli = getCheckDiagramScriptPath();
-    const checker = spawn("bun", [cli, file]);
+    const checker = spawn("bun", [getCheckDiagramScriptPath(), file]);
     t.after(checker.kill.bind(checker, "SIGKILL"));
     const checkerClose = once(checker, "close");
     const stdoutText = readAllText(checker.stdout);
@@ -107,5 +106,5 @@ async function assertCheckDiagramUsesTheGivenChromeAndStartsNone(t: TestContext)
 
 test("test_check_diagram_uses_the_given_chrome_and_starts_none", { timeout: 30_000 }, assertCheckDiagramUsesTheGivenChromeAndStartsNone);
 
-// Disabled for task #128: it starts a second Chrome. Lost: no test shows that the Chrome of check-diagram stops when check-diagram is killed.
+// Disabled for task #128: it starts a second Chrome. Lost: no test shows check-diagram's Chrome stops on kill.
 // // The command text must match too, so a reused process number never counts.

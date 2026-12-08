@@ -10,8 +10,7 @@ export interface FilteredRouteView {
     clickedIds: string[];
     // The earlier click lists, oldest first, for the Back button.
     clickHistory: string[][];
-    // // null is the downstream view of all paths.
-    // The one-path view's number: which start block, then one choice index for each decision.
+    // null is the downstream view of all paths. The one-path view number: start block, then one choice per decision.
     startDigit: number;
     decisionDigits: Record<string, number>;
     pathIds: string[] | null;

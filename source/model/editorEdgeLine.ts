@@ -8,8 +8,7 @@ export function replaceBlockTextsWithUnderscores(line: string) {
 }
 
 function splitLineAtArrows(line: string) {
-    // Mermaid allows several edge segments per line (`A --> B --> C`); split them to match its render.
-    // The label forms are `-- label -->` and `-->|label|`.
+    // Split `A --> B --> C` like Mermaid does. Labels look like `-- label -->` or `-->|label|`.
     const separator = /(?<!-)--\s+(?:"([^"]*)"|(.+?))\s*-->|\s*-->\s*\|(?:"([^"]*)"|([^|]*))\||\s-->/g;
     const tokens: string[] = [];
     const labels: (string | undefined)[] = [];

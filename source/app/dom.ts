@@ -1,7 +1,6 @@
 import './pageShellOnLoad.ts';
 import { SourceEditor } from '../views/editor-drawer/sourceEditor.ts';
-// declare const mermaid: any;
-// declare const mermaid: import('mermaid').Mermaid;
+// declare const mermaid: any; declare const mermaid: import('mermaid').Mermaid;
 
 export * from './domInspectorElements.ts';
 

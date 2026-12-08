@@ -7,7 +7,7 @@ export function getButtonArrowHtml() {
     return '<i class="phone-button-arrow"></i>';
 }
 
-// A node with a note has a mark above it; a tap on the mark opens the note above the mark.
+// A node with a note has a mark above it; tapping the mark opens the note.
 export function buildNoteParts(nodeId: string, graph: EditorGraph) {
     const note = graph.nodes.get(nodeId)?.note;
     if (!note)

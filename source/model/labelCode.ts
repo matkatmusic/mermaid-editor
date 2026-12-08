@@ -35,23 +35,20 @@ function replaceQuotedTextWithCodeTags(quoted: string) {
     if (!startsWithQuote)
         return quoted;
     const withBackticks = quoted.slice(1, -1).replace(/#96;/g, '`');
-    // Mermaid reads "#word;" as a code. The Node text field reads only #quot; as one, so each other "#" is drawn as typed.
-    // And #60; as a less than sign.
+    // Mermaid reads "#word;" as a code. The Node text field reads only #quot; and #60; as codes.
     const withLiteralNumberSigns = withBackticks.replace(/#(?!quot;|35;|92;|60;)(?=\w+;)/g, '#35;');
     // Mermaid reads "&", "<" and ">" as HTML, so they are coded. Only a line break tag stays.
     const withLiteralTags = withLiteralNumberSigns.replace(/<br\s*\/?>|[&<>]/gi, replaceLiteralTagWithCode);
     const withCodeBlocks = withLiteralTags.replace(getFencedCodeBlockPattern(), replaceFencedBlockWithCodeTag);
     const withCodeTags = withCodeBlocks.replace(/`([^`]+)`/g, '<code>$1</code>');
-    // Mermaid reads the codes first, then a backslash and "n" as a line break: an empty span keeps the two apart.
-    // And "%%{" as the start of a setting line, which it cuts out of the diagram.
+    // An empty span keeps apart pairs Mermaid would merge: a code and "n", and "%%{" as a setting line.
     const withPartsApart = withCodeTags.replace(/#92;(?=n)|:(?=fa-)|\$(?=\$)|%(?=%\{)/g, '$&<span></span>');
     return '"' + withPartsApart.replace(/`/g, '#96;') + '"';
 }
 
 // Mermaid sizes nodes before the page can change their text, so code tags go into the render source only.
 export function buildSourceWithCodeTags(source: string) {
-    // The first alternative takes a whole comment line, so the JSON of a props line stays as it is.
-    // A click line holds a web address and no block text.
+    // The first alternative takes a whole comment or click line, so its JSON or web address stays as it is.
     return buildSourceWithEmptyTextsNamed(source).replace(/^[ \t]*(?:%%|click ).*$|"[^"\n]*"/gm, replaceQuotedTextWithCodeTags);
 }
 
@@ -61,4 +58,4 @@ export function buildSourceWithSpareSemicolons(source: string) {
     return withClassDefSpares.replace(/^(?![ \t]*(?:classDef|style) ).*style.*:\S*#.*;/gm, '$&;');
 }
 
-// Retired by task 76: this ran after Mermaid had sized the node, so the wider fixed-width text overflowed the box.
+// Retired by task 76: it ran after Mermaid sized the node, so wider text overflowed the box.

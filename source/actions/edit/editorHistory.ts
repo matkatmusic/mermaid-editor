@@ -29,8 +29,7 @@ async function applyUndoOneStep() {
     await saveTypingBurstToEditorHistory();
     if (state.editorHistoryIndex <= 0)
         return;
-    // state.editorHistoryIndex--;
-    // Text that Mermaid cannot read has no step of its own: this Undo removes only that text.
+    // state.editorHistoryIndex--; Text that Mermaid cannot read has no step of its own: this Undo removes only that text.
     const isReadable = await isTextReadable(codeBox.value);
     if (isReadable)
         state.editorHistoryIndex--;

@@ -49,7 +49,7 @@ async function assertWritingNoteReplacesOnlyNoteLinesOfBlock() {
     // Step: write a new note for B_A.
     await openSourceAndSelectAlpha();
     await replaceTextInBoxAndPressEnter("nodeNotesInput", "new text");
-    // Step: the old note line of B_A is gone, the new one is above B_A, and the note of B_B stays.
+    // Step: B_A's old note is gone, its new note is above it, B_B's note stays.
     const lines: string[] = (await executeExpression<string>("codeBox.value")).split("\n");
     assert.deepEqual(lines.slice(0, 5), [
         "flowchart TD",

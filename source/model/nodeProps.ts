@@ -20,7 +20,7 @@ export function parsePropsLine(line: string): NodeProps | null {
     return JSON.parse(trimmed.slice(PROPS_PREFIX.length)) as NodeProps;
 }
 
-// The keys are named one by one so every line has the same key order; JSON leaves out an undefined value.
+// Naming each key fixes the key order, so every props line looks the same.
 export function buildPropsLine({ blockId, level, alignment, justification, width, height, note }: NodeProps) {
     return `${PROPS_PREFIX} ${JSON.stringify({ blockId, level, alignment, justification, width, height, note })}`;
 }

@@ -9,7 +9,7 @@ import { buildSourceWithLinesReplaced } from "./sourceEditLinesReplaced.ts";
 import { removeOutgoing, replaceOutgoing } from "./sourceEditOutgoing.ts";
 
 
-// Obsolete: a note is now linked to a block by the id in the note line, not by its position.
+// Obsolete: a note links to a block by id, not by position.
 
 function getChoiceDeclarations() {
     return 'flowchart TD\n  Q1{"one"}\n  Q_CHOICE1["yes"]\n  Q2{"two"}\n  Q3{"three"}';

@@ -32,7 +32,7 @@ async function assertInsertDecisionAfterInAViewSplicesOneChoiceIntoTheArrow() {
     await assertDecisionSplicedWithOneChoice('insert-decision-after');
 }
 
-// Disabled: the menu has no Add Decision After item; the Insert Decision After test above proves the same splice (task 188).
+// Disabled: no Add Decision After menu item; the Insert Decision After test above proves the same splice.
 
 async function assertInsertDecisionAfterInTheFullDiagramKeepsTwoChoices() {
     await loadFullDiagram();

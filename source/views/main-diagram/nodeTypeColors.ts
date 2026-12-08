@@ -4,8 +4,7 @@ import { getNodeId } from './renderHelpers.ts';
 import { buildClassStyleIndex, findNodeStyle } from '../../model/classStyleIndex.ts';
 import { getUnclassedStripeColors, addStripePattern } from './stripePattern.ts';
 
-// Retired: colors used to come from state.typeColors/state.nodeTypes metadata (a second system
-// that fought mermaid's own `classDef`/`class` lines). Color now comes only from those lines.
+// Retired: color now comes only from mermaid's `classDef` and `class` lines, not from state metadata.
 
 // Dead code: no caller.
 

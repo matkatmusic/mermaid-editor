@@ -43,8 +43,7 @@ function spawnChrome(cdpPort: number): ChildProcess {
 
 export async function launchServerAndChrome(serverPort: number, cdpPort: number): Promise<BrowserSession> {
     await assertPortsAreFree(serverPort, cdpPort);
-    // No build here: the server builds viewer.js when it starts, so the browser tests prove that build.
-    // The server saves into a temp copy so tests never overwrite the real diagrams.
+    // No build here: the server builds viewer.js. The server saves into a temp copy of the diagrams.
     const diagramsCopyDir = mkdtempSync(join(tmpdir(), "diagrams-copy-"));
     cpSync(join(process.cwd(), "..", "diagrams"), diagramsCopyDir, { recursive: true });
     // A new folder for each run: only this server start can create the bundle, and no run shares it.

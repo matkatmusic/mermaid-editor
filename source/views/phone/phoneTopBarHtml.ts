@@ -29,7 +29,7 @@ function computeFilteredViewButtons(graph: EditorGraph, fallback: { canUndo: boo
     return fallback;
 }
 
-// The one rule for the phone top bar: a button is enabled only when it has an action to take.
+// Phone top bar rule: a button is enabled only when it has an action.
 export function buildTopBarHtml(edges: Edge[], graph: EditorGraph, rowCount: number) {
     const state = getState();
     const phonePath = getPhonePath();

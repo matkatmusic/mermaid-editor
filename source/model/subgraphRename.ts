@@ -90,9 +90,7 @@ export function buildSubgraphRenamedSource(graph: EditorGraph, oldId: string, ne
     const subgraphKeywordRegex = new RegExp(`(subgraph\\s+)${getIdPattern()}`);
     // lines[subgraph.lineIndex] = lines[subgraph.lineIndex].replace(/(subgraph\s+)[A-Za-z0-9_]+/, (_, keyword) => keyword + newId);
     lines[subgraph.lineIndex] = lines[subgraph.lineIndex].replace(subgraphKeywordRegex, keywordPrefixer);
-    // // An arrow end is at the start of its line or after an arrow.
-    // // const arrowEnd = new RegExp(`(^\\s*|-->\\s*)${oldId}(?![A-Za-z0-9_])`, 'g');
-    //     lines[lineIndex] = lines[lineIndex].replace(arrowEnd, (_, before) => before + newId);
+    // An arrow end is at the start of its line or after an arrow.
     for (const [lineIndex, line] of lines.entries())
         lines[lineIndex] = buildLineWithRenamedLinkEnds(line, oldId, newId);
     const styleTarget = new RegExp(`^(\\s*style\\s+)${oldId}(?![A-Za-z0-9_-])`);

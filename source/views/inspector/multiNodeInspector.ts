@@ -40,14 +40,7 @@ function renderPanelVisibility(isMultiSelection: boolean) {
     multiNodeIdList.value = state.multiSelectedNodeIds.join('\n');
 }
 
-// The panel lies over the single-node inspector, which keeps its place hidden: both have one height.
-export function renderMultiNodeInspector(graph: EditorGraph) {
-    initMultiNodeInspector();
-    const state = getState();
-    const isMultiSelection = state.multiSelectedNodeIds.length >= 2;
-    renderPanelVisibility(isMultiSelection);
-    if (!isMultiSelection)
-        return;
+function renderMultiNodeFields(graph: EditorGraph) {
     const source = graph.lines.join('\n');
     const nodes = findSelectedNodes(graph);
     const classNames = findClassNamesOfNodes(source, nodes);
@@ -56,6 +49,17 @@ export function renderMultiNodeInspector(graph: EditorGraph) {
     renderAlignButtons(graph.lines, nodes);
     renderDecisionShape(nodes, kind);
     renderClassPicker(source, classNames, kind);
+}
+
+// The panel lies over the single-node inspector, which keeps its place hidden: both have one height.
+export function renderMultiNodeInspector(graph: EditorGraph) {
+    initMultiNodeInspector();
+    const state = getState();
+    const isMultiSelection = state.multiSelectedNodeIds.length >= 2;
+    renderPanelVisibility(isMultiSelection);
+    if (!isMultiSelection)
+        return;
+    renderMultiNodeFields(graph);
     // Task 188: the graph actions are in the right-click menu (viewport-menu.ts), so the panel has no action buttons.
 }
 

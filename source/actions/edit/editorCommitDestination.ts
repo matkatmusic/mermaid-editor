@@ -67,6 +67,14 @@ function createDestinationChangeAction(id: string, destination: string) {
     return applyDestinationChange;
 }
 
+function queueDestinationChangeWhenChanged(id: string, label: string, destination: string, graph: EditorGraph) {
+    const isUnchanged = isDestinationUnchanged(id, destination, graph);
+    if (isUnchanged)
+        return;
+    updateNodeTextWhenChanged(id, label);
+    appendEditorAction(createDestinationChangeAction(id, destination));
+}
+
 export function applyDestination(destination: string) {
     const state = getState();
     const id = state.selectedEditorNodeId;
@@ -77,11 +85,7 @@ export function applyDestination(destination: string) {
     const isUnsupported = isUnsupportedNode(node);
     if (isUnsupported)
         return;
-    const isUnchanged = isDestinationUnchanged(id, destination, graph);
-    if (isUnchanged)
-        return;
-    updateNodeTextWhenChanged(id, node!.label);
-    appendEditorAction(createDestinationChangeAction(id, destination));
+    queueDestinationChangeWhenChanged(id, node!.label, destination, graph);
 }
 
 export function applyDestinationSelection() {

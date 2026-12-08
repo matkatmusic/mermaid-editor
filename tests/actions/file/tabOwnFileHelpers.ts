@@ -36,7 +36,7 @@ class OpenedSecondPages {
 }
 
 async function createSecondPageTarget(): Promise<PageTarget> {
-    // A new window, not a new tab: a new tab hides the first page, and Chrome stops the frames of a hidden page.
+    // Use a new window, not a new tab: Chrome stops the frames of a hidden page.
     const { targetId } = await send<{ targetId: string }>("Target.createTarget", { url: "about:blank", newWindow: true });
     return { id: targetId, webSocketDebuggerUrl: `ws://localhost:${getCdpPort()}/devtools/page/${targetId}` };
 }
@@ -94,7 +94,7 @@ export async function refreshFirstPage() {
 
 // The server accepts only paths from the Open dialog or the last-opened file; this seeds the second source.
 export async function setServerLastOpenedPath(path: string, runBeforeRequest: () => Promise<unknown> = async () => {}) {
-    // A page's GET of a named diagram writes the same file, so seed again until the server answers with this path.
+    // A page's GET writes the same file, so seed again until the server answers with this path.
     for (let attempt = 0; attempt < 20; attempt++) {
         writeFileSync(join(getSharedDiagramsDir(), ".last-opened.json"), JSON.stringify({ path }));
         await runBeforeRequest();

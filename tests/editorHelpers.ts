@@ -81,8 +81,7 @@ export async function getOutputScrollTop() {
 }
 
 export async function measureSourceLineBounds(lineIndex: number): Promise<{ top: number; bottom: number; lineHeight: number }> {
-    // // Measure one soft-wrapped source line with a hidden copy of the textarea text.
-    // Top and bottom of one source line, measured from the top of the editor text.
+    // Measure the top and bottom of one wrapped source line, from the top of the editor text.
     return executeExpression<string>(`JSON.stringify((() => {
     const text = codeBox.value.split('\\n')[${lineIndex}];
     const line = [...document.querySelectorAll('#code .cm-line')].find((element) => element.textContent === text);

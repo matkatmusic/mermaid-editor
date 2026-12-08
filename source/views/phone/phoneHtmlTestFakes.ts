@@ -84,7 +84,7 @@ export const parseModule = isPhoneHtmlTestChild ? await import("../../model/edit
 export const scenarioTest =isPhoneHtmlTestChild ? test : test.skip;
 
 export async function assertPhoneHtmlScenariosPassInOwnProcess(testFilePath: string) {
-    // Scenario: renderPhone() scenarios pass in a child process.  Step: the child gets PHONE_HTML_TEST_CHILD and an empty config.  An empty config starts no shared server.
+    // Scenario: renderPhone() scenarios pass in a child process with an empty config, so no shared server starts.
     const child = Bun.spawn(["bun", "test", "--config=/dev/null", testFilePath], { env: { ...process.env, PHONE_HTML_TEST_CHILD: "1" }, stdout: "pipe", stderr: "pipe" });
     const [standardOutput, errorOutput, exitCode] = await Promise.all([new Response(child.stdout).text(), new Response(child.stderr).text(), child.exited]);
     // the child exits with code 0.

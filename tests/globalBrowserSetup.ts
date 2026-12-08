@@ -39,8 +39,7 @@ export function formatProcessCountMessage(foundProcesses: TestProcesses): string
 export async function launchSharedBrowserSession() {
     const serverPort = Number(process.env.SERVER_PORT) || await findFreePort();
     const cdpPort = Number(process.env.CDP_PORT) || await findFreePort();
-    // Remove viewer.js so that only the server start can supply it.
-    // Disabled: pages of other test runs read this file, and the server start replaces it with a rename.
+    // Disabled: removing viewer.js would break pages of other test runs that read it.
     const session = await launchServerAndChrome(serverPort, cdpPort);
     BrowserTestState.getInstance().session = session;
     process.env.SHARED_SERVER_PORT = String(session.serverPort);
