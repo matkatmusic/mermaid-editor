@@ -109,7 +109,8 @@ function buildWrappedLine(line: string, layoutProps: NodeLayoutProps) {
     return buildSizedLabelLine(declaration, size, layoutProps.aligns.get(id), labelMargin, justification);
 }
 
-// Only the render path uses this text. Each size wrapper is 25 "0" characters wide, 2 rows high.
+// Only the render path uses this text.
+// Each size wrapper is at least 25 "0" characters wide and 2 rows high.
 export function buildSourceWithSizeWrappers(source: string) {
     const lines = source.split('\n');
     const layoutProps = collectNodeLayoutProps(lines);

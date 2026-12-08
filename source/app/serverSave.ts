@@ -47,7 +47,7 @@ export async function writeFileByRename(path: string, text: string) {
     await save;
 }
 
-// Write a new file next to the target, then rename it into place.
+// A reader must never get a half file: write a new file, then rename it.
 async function replaceFileByRename(targetPath: string, text: string) {
     const targetFacts = statSync(targetPath, { throwIfNoEntry: false });
     // A rename also replaces a read-only file, so refuse that here.

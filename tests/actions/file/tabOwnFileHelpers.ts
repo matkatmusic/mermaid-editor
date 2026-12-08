@@ -94,7 +94,7 @@ export async function refreshFirstPage() {
 
 // The server accepts only paths from the Open dialog or the last-opened file; this seeds the second source.
 export async function setServerLastOpenedPath(path: string, runBeforeRequest: () => Promise<unknown> = async () => {}) {
-    // A page's GET writes the same file, so seed again until the server answers with this path.
+    // A GET of a named diagram writes the same file, so seed again.
     for (let attempt = 0; attempt < 20; attempt++) {
         writeFileSync(join(getSharedDiagramsDir(), ".last-opened.json"), JSON.stringify({ path }));
         await runBeforeRequest();

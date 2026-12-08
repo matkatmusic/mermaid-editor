@@ -48,7 +48,8 @@ async function assertHexagonKeepsItsTextInsideThePolygon() {
     assert.ok(measured.text.width <= measured.columnWidthPx + tolerance, JSON.stringify(measured));
     assert.ok(measured.text.left >= measured.box.left - tolerance, JSON.stringify(measured));
     assert.ok(measured.text.right <= measured.box.right + tolerance, JSON.stringify(measured));
-    // Mermaid draws a hexagon 70 px taller than its label box, so 48 px padding centres text.
+    // Mermaid draws a hexagon 70 px taller than its label box.
+    // So 48 px is the smallest padding that centres text.
     const topPadding = measured.text.top - measured.box.top;
     const bottomPadding = measured.box.bottom - measured.text.bottom;
     assert.ok(Math.abs(topPadding - bottomPadding) <= tolerance, `hexagon text is not centred: ${JSON.stringify(measured)}`);

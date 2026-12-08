@@ -61,7 +61,8 @@ export function getSubgraphNamePart(id: string) {
     return id;
 }
 
-// A subgraph id needs no Q_ or B_ prefix. An unchanged name keeps its id first.
+// A subgraph id needs no Q_ or B_ prefix.
+// Check an unchanged name first (its id can hold "-"); it gives the next save's id.
 export function validateSubgraphId(graph: EditorGraph, oldId: string, name: string): NameCheck {
     const isNameUnchanged = name === getSubgraphNamePart(oldId);
     if (isNameUnchanged)

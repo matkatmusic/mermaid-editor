@@ -18,7 +18,8 @@ function getSideArrowHtml() {
     return '<div class="phone-side-arrow">&#8595;</div>';
 }
 
-// The side area follows the arrow. A merge area or a choice under its decision gets no arrow.
+// The button row sits above its node; a merge area draws its own arrow.
+// A choice under its decision gets no arrow.
 function getSideArrowBeforeAreaHtml(sideAreaHtml: string, nodeId: string, previousId: string | undefined, graph: EditorGraph): string {
     const hasMergeArea = sideAreaHtml.includes('phone-merge-area');
     if (hasMergeArea)

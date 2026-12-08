@@ -6,7 +6,7 @@ import { findNoBlockReason } from '../../model/notInDiagramReason.ts';
 import type { SearchMatch } from '../../model/sourceSearch.ts';
 import { hideNotInDiagramPopup, openNotInDiagramPopup } from '../../views/main-diagram/notInDiagramPopup.ts';
 
-// Retired: the search is a plain text search of the source editor now.
+// Retired: a plain text search cannot break on a parse error.
 
 export function findNodeIdOfSearchMatch(match: SearchMatch) {
     hideNotInDiagramPopup();

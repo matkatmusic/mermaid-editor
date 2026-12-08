@@ -40,6 +40,7 @@ export async function launchSharedBrowserSession() {
     const serverPort = Number(process.env.SERVER_PORT) || await findFreePort();
     const cdpPort = Number(process.env.CDP_PORT) || await findFreePort();
     // Disabled: removing viewer.js would break pages of other test runs that read it.
+    // The server start replaces viewer.js by rename.
     const session = await launchServerAndChrome(serverPort, cdpPort);
     BrowserTestState.getInstance().session = session;
     process.env.SHARED_SERVER_PORT = String(session.serverPort);

@@ -90,7 +90,7 @@ async function assertDiagramViewTargetIsTrueForOutputBoxChild() {
 }
 
 async function assertDiagramViewTargetIsFalseOutsideOutputBox() {
-    // Scenario: isDiagramViewTarget says false for an element outside the body and the output box.
+    // Scenario: isDiagramViewTarget says false for an element that is not the body and not in the output box.
     const { domModule, resetDocument } = await loadDomModule();
     try {
         // Step: an unrelated element gives false.

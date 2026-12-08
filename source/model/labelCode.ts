@@ -35,13 +35,14 @@ function replaceQuotedTextWithCodeTags(quoted: string) {
     if (!startsWithQuote)
         return quoted;
     const withBackticks = quoted.slice(1, -1).replace(/#96;/g, '`');
-    // Mermaid reads "#word;" as a code. The Node text field reads only #quot; and #60; as codes.
+    // Mermaid reads "#word;" as a code. The text field reads only #quot; #96; #35; #92; #60;
+    // as codes; other "#" show as typed.
     const withLiteralNumberSigns = withBackticks.replace(/#(?!quot;|35;|92;|60;)(?=\w+;)/g, '#35;');
     // Mermaid reads "&", "<" and ">" as HTML, so they are coded. Only a line break tag stays.
     const withLiteralTags = withLiteralNumberSigns.replace(/<br\s*\/?>|[&<>]/gi, replaceLiteralTagWithCode);
     const withCodeBlocks = withLiteralTags.replace(getFencedCodeBlockPattern(), replaceFencedBlockWithCodeTag);
     const withCodeTags = withCodeBlocks.replace(/`([^`]+)`/g, '<code>$1</code>');
-    // An empty span keeps apart pairs Mermaid would merge: a code and "n", and "%%{" as a setting line.
+    // A span stops backslash-n becoming a line break and "%%{" being cut out.
     const withPartsApart = withCodeTags.replace(/#92;(?=n)|:(?=fa-)|\$(?=\$)|%(?=%\{)/g, '$&<span></span>');
     return '"' + withPartsApart.replace(/`/g, '#96;') + '"';
 }
