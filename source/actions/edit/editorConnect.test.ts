@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import { parseEditorGraph } from "../../model/editorGraphParse.ts";
 import { findClassOfNode } from "../../model/classLookup.ts";
 import { buildSourceWithArrowAdded, buildSourceWithArrowMoved, buildSourceWithNodesLinked, findArrowReplacedByLink, isAlreadyLinked } from "./editorConnect.ts";
-// import { findDetachMove } from "./editorDetachMerge.ts";
 
 function parseGraph(lines: string[]) {
     return parseEditorGraph(["flowchart TD", ...lines].join("\n")).graph;
@@ -57,9 +56,6 @@ function test_buildSourceWithNodesLinked_from_a_block_with_no_arrow_adds_an_arro
 
 function test_buildSourceWithArrowMoved_changes_the_end_of_an_arrow_alone_on_its_line(): void {
     const graph = buildChainGraph();
-    // const move = findDetachMove(graph, ["B_A", "B_B", "B_C"]);
-    // assert.notEqual(typeof move, "string");
-    // const source = buildSourceWithArrowMoved(graph, move as Exclude<typeof move, string>);
     const source = buildSourceWithArrowMoved(graph, { arrow: graph.allEdges[0], newEndId: "B_C", tooltip: "" });
     assert.ok(source.includes("  B_A --> B_C"));
     assert.ok(!source.includes("B_A --> B_B"));

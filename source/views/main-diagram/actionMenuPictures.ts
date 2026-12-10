@@ -8,7 +8,6 @@ import {
 import {
     createAddChoicePicture, createRemoveAndDelinkPicture, createRemoveAndDisconnectPicture, createRemoveChoicePicture, createRemoveChoicesPicture,
 } from './actionMenuPicturesRemove.ts';
-// import { createDetachPicture, createLinkPicture, createMergePicture, createSwapPicture } from './actionMenuPicturesRearrange.ts';
 import { createLinkPicture, createMergePicture, createSwapPicture } from './actionMenuPicturesRearrange.ts';
 
 function getInsertionPictures(): Record<string, string> {

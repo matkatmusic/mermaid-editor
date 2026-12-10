@@ -14,12 +14,6 @@ async function assertMergePutsOneNodeIntoTheMiddle(lines: readonly string[], ids
     assert.equal(await readHistoryLength(), lengthBefore + 1);
 }
 
-// async function assertDetachThenMergeGivesTheFirstTextAgain() {
-//     await loadLinesAndSelectNodes(getChain(),"B_A", "B_B", "B_C");
-//     await triggerClickAndWait("#multiDetachBtn");
-//     await triggerClickAndWait("#multiMergeBtn");
-//     assert.deepEqual(await readBodyLines(), getChain());
-// }
 
 async function assertOneUndoTakesAMergeBack() {
     await loadLinesAndSelectNodes(getDetached(),"B_A", "B_B", "B_C");
@@ -60,7 +54,6 @@ function registerMergeIntoTheMiddleTests() {
 }
 
 function registerMergeUndoAndDoublePushTests() {
-    // test("test_detach_then_merge_of_the_same_selection_gives_the_first_text_again",assertDetachThenMergeGivesTheFirstTextAgain);
     test("test_one_undo_takes_a_merge_back", assertOneUndoTakesAMergeBack);
     test("test_two_fast_pushes_of_the_merge_button_are_one_step", assertTwoFastPushesOfTheMergeButtonAreOneStep);
 

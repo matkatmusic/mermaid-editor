@@ -67,26 +67,3 @@ if (import.meta.main) {
     main();
 }
 
-/* Disabled: the inspector has no Remove button to sit on the line of (task 188).
-test("test_walk_back_button_sits_on_the_remove_button_line_and_has_a_tooltip", async () => {
-  // Step: select a block that has a parent.
-  const measured = await selectChoiceAndMeasure();
-  assert.ok(measured.firstAction.height > 0);
-  // Step: measure the Walk back button, the Remove button and the Destination picker.
-  const walkBack: { walkBackTop: number; removeTop: number; isInActionsRow: boolean; isInDestinationRow: boolean; title: string } = JSON.parse(await executeExpression<string>(`JSON.stringify((() => {
-    const walkBackBtn = document.getElementById('walkBackBtn');
-    // A choice has the "Remove choice" button in the place of the Remove button.
-    const removeBtn = document.querySelector('#nodeInspectorActions button[data-action="remove-choice"]');
-    return {
-      walkBackTop: walkBackBtn.getBoundingClientRect().top, removeTop: removeBtn.getBoundingClientRect().top,
-      isInActionsRow: walkBackBtn.parentElement.id === 'nodeInspectorButtonsRow' && removeBtn.closest('#nodeInspectorButtonsRow') !== null, isInDestinationRow: !!walkBackBtn.closest('#nodeInspectorControls'),
-      title: walkBackBtn.title,
-    };
-  })())`));
-  // Step: Walk back is in the buttons row, on the same line as Remove, and has a tooltip.
-  assert.equal(walkBack.isInActionsRow, true);
-  assert.equal(walkBack.isInDestinationRow, false);
-  assert.ok(Math.abs(walkBack.walkBackTop - walkBack.removeTop) <= 2, `walk back top ${walkBack.walkBackTop}px, remove top ${walkBack.removeTop}px`);
-  assert.ok(walkBack.title.length > 20, `title: "${walkBack.title}"`);
-});
-*/

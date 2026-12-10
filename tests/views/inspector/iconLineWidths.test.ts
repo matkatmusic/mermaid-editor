@@ -25,57 +25,6 @@ function readBlurredBlocksOf(svgSelector: string) {
 
 
 // The multiple-node Swap button is gone (task 188), so the pictures are drawn into the Walk back button only.
-/* Disabled: task 193 moved Walk back to the header, so the inspector shows no picture button (17 line width tests, 1 size test, 3 wide window tests).
-const THICK_LINE = "2px non-scaling-stroke round round";
-// The number of selected node outlines in each picture: the blue blocks, and the crossed-out choice of "remove-choice".
-const WORKED_ON_NODE_COUNTS: Record<string, number> = {
-    // "remove": 1, "remove-disconnect-child": 1, "swap-nodes": 4, "link-nodes": 2, "link-nodes-replace": 2, "detach-node": 1, "merge-node": 1, "walk-back": 1,
-    "remove": 1, "remove-disconnect-child": 1, "swap-nodes": 4, "link-nodes": 2, "link-nodes-replace": 2, "merge-node": 1, "walk-back": 1,
-    "add-choice": 1, "remove-choices": 1, "remove-choice": 1, "add-static-after": 1, "insert-static-after": 1, "insert-static-before": 1,
-    "add-decision-after": 1, "insert-decision-after": 1, "insert-decision-before": 1,
-};
-for (const [container, svgSelector] of [["single_node", "#walkBackBtn svg"]] as const) {
-    for (const [name, workedOnCount] of Object.entries(WORKED_ON_NODE_COUNTS)) {
-        test(`test_the_${name}_picture_has_2_px_node_lines_and_1_px_other_lines_in_the_${container}_inspector`, async () => {
-            await resetEditorFixture();
-            await executeExpression(`document.querySelector('${svgSelector}').innerHTML = ${JSON.stringify(ACTION_ICONS[name])}`);
-            const lines = await readLinesOf(svgSelector);
-            assert.deepEqual([...new Set(lines)].sort(), [THIN_LINE, THICK_LINE]);
-            assert.equal(lines.filter((line) => line === THICK_LINE).length, workedOnCount);
-            assert.deepEqual(await readBlurredBlocksOf(svgSelector), []);
-        });
-    }
-}
-
-test("test_a_picture_shows_at_one_screen_pixel_for_each_drawing_unit", async () => {
-    await send("Emulation.setDeviceMetricsOverride", { width: 1500, height: 1000, deviceScaleFactor: 1, mobile: false });
-    await resetEditorFixture();
-    await dispatchNodeClick("Q_Q1");
-    const size = await executeExpression<number[]>("(() => { const box = document.querySelector('#walkBackBtn svg').getBoundingClientRect(); return [box.width, box.height]; })()");
-    assert.deepEqual(size, [48, 40]);
-});
-
-async function readShownPictureSizes(windowWidth: number, nodeId: string) {
-    await send("Emulation.setDeviceMetricsOverride", { width: windowWidth, height: 1000, deviceScaleFactor: 1, mobile: false });
-    await resetEditorFixture();
-    await dispatchNodeClick(nodeId);
-    return executeExpression<{ pictures: string[]; outside: number }>(`(() => {
-        const panel = nodeInspector.getBoundingClientRect();
-        const buttons = [...document.querySelectorAll('#nodeInspectorButtonsRow button')].filter((button) => button.querySelector('svg') && button.checkVisibility());
-        const pictures = buttons.map((button) => { const box = button.querySelector('svg').getBoundingClientRect(); const frame = button.getBoundingClientRect(); return [box.width, box.height, Math.round(frame.width), Math.round(frame.height)].join(' '); });
-        const outside = buttons.filter((button) => { const box = button.getBoundingClientRect(); return box.bottom > panel.bottom || box.right > panel.right; }).length;
-        return { pictures, outside };
-    })()`);
-}
-
-for (const nodeId of ["B_LetGo", "Q_CHOICE_Q1_NEW2", "Q_Q1"]) {
-    test(`test_every_picture_of_${nodeId}_shows_at_48_by_40_px_in_a_wide_window`, async () => {
-        const { pictures, outside } = await readShownPictureSizes(1500, nodeId);
-        assert.deepEqual([...new Set(pictures.map((picture) => picture.split(" ").slice(0, 2).join(" ")))], ["48 40"], pictures.join(" | "));
-        assert.equal(outside, 0);
-    });
-}
-*/
 
 async function assertEveryLineOfTextAlignPicturesIsThin(rowId: string) {
     await resetEditorFixture();

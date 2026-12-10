@@ -3,7 +3,6 @@ import { getEditorGraph } from '../../model/editorGraph.ts';
 import type { EditorGraph } from '../../model/editorTypes.ts';
 import { buildSourceWithNodesSwapped } from '../../model/sourceEditSwap.ts';
 import { buildSourceWithArrowMoved, buildSourceWithNodesLinked, isAlreadyLinked } from './editorConnect.ts';
-// import { findDetachMove, findMergeMove, type ArrowMove } from './editorDetachMerge.ts';
 import { findMergeMove, type ArrowMove } from './editorDetachMerge.ts';
 import { appendEditorAction } from './editorActions.ts';
 import { applySourceAndKeepSelection } from './editorMultiNodeApply.ts';
@@ -48,11 +47,6 @@ export function moveArrowOfSelectedNodes(findMove: (graph: EditorGraph, ids: str
 }
 
 // The other button takes this button's place, so the second click of a double click does nothing.
-// function splitOffSelectedNode(event: MouseEvent) {
-//     if (event.detail > 1)
-//         return;
-//     moveArrowOfSelectedNodes(findDetachMove);
-// }
 
 function mergeSelectedNodes(event: MouseEvent) {
     if (event.detail > 1)

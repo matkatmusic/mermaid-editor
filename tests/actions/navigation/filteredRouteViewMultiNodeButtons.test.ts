@@ -68,17 +68,6 @@ async function assertMergeButtonPutsTheBlockIntoTheChainInView(view: string) {
     await assertViewStaysOnWithSelectionDrawn(view, selectedIds);
 }
 
-// async function assertDetachButtonTakesTheMiddleBlockOutInView(view: string) {
-//     await executeMenuActionInView(view, ["B_P", "B_C", "Q_ASK"], "detach-node");
-//     assert.deepEqual(await readBodyLines(), replaceLines({ "  B_P --> B_C": "  B_P --> Q_ASK" }));
-//     assert.equal(await readErrorLog(), "");
-// }
-//
-// async function assertPanelDropsTheSelectedBlockThatLeavesTheView(view: string) {
-//     await executeMenuActionInView(view, ["B_A", "B_B", "B_C"], "detach-node", getChainLines());
-//     assert.equal(await executeExpression("state.filteredRouteView.kind"), view);
-//     assert.equal(await executeExpression("document.getElementById('multiNodeIdList').value"), "B_A\nB_C");
-// }
 
 async function assertViewTurnsOffWhenAMergeLeavesNoStartBlock(view: string) {
     await executeMenuActionInView(view, ["B_P", "B_R", "B_C"], "merge-node", getOneStartLoopLines());
@@ -90,8 +79,6 @@ function registerTestsForEachView() {
         test(`test_the_link_button_adds_the_arrow_in_the_${view}_view`, assertLinkButtonAddsTheArrowInView.bind(null, view));
         test(`test_the_swap_button_swaps_the_two_blocks_in_the_${view}_view`, assertSwapButtonSwapsTheTwoBlocksInView.bind(null, view));
         test(`test_the_merge_button_puts_the_block_into_the_chain_in_the_${view}_view`, assertMergeButtonPutsTheBlockIntoTheChainInView.bind(null, view));
-        // test(`test_the_detach_button_takes_the_middle_block_out_in_the_${view}_view`, assertDetachButtonTakesTheMiddleBlockOutInView.bind(null, view));
-        // test(`test_the_panel_drops_the_selected_block_that_leaves_the_${view}_view`, assertPanelDropsTheSelectedBlockThatLeavesTheView.bind(null, view));
         test(`test_the_${view}_view_turns_off_when_a_merge_leaves_no_start_block`, assertViewTurnsOffWhenAMergeLeavesNoStartBlock.bind(null, view));
     }
 }

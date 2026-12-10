@@ -3,25 +3,6 @@ import { getInsertActionIcons } from './insertActionIcons.ts';
 
 // Blue: the selected block. Green: new. Red: removed. Black: kept. inspectorMarkup.ts holds the colors.
 
-/* Retired picture parts: larger arrow heads and corners off the pixel grid.
-const REMOVED_ARROW_BETWEEN_BLOCKS = '<path class="removed" d="M9.5 11V28M7 25l2.5 3.5L12 25"/>';
-const CROSSED_ARROW = `${REMOVED_ARROW_BETWEEN_BLOCKS}<path class="cross" d="M6 16l7 7M13 16l-7 7"/>`;
-const PLUS = '<path class="plus" d="M19.5 15.5v7M16 19h7"/>';
-
-const SELECTED_TOP_BLOCK = '<rect class="selected" x="2" y="2" width="15" height="9" rx="2"/><rect x="2" y="29" width="15" height="9" rx="2"/>';
-const SELECTED_BOTTOM_BLOCK = '<rect x="2" y="2" width="15" height="9" rx="2"/><rect class="selected" x="2" y="29" width="15" height="9" rx="2"/>';
-
-const NEW_STATIC_BLOCK = '<path class="new" d="M17 6.5H36.5V14M34 11l2.5 3 2.5-3"/><rect class="new" x="28" y="15" width="17" height="10" rx="2"/>';
-const RETURN_FROM_STATIC_BLOCK = '<path class="new" d="M36.5 25V33.5H18M21 31l-3 2.5 3 2.5"/>';
-
-const NEW_DECISION = '<path class="new" d="M17 6.5H35V10"/><path class="decision new" d="M35 10l7 6-7 6-7-6z"/><path class="new" d="M28 16H26V25M42 16H44V25"/>';
-const NEW_CHOICES = `${NEW_DECISION}<rect class="new" x="21" y="26" width="10" height="6" rx="1.5"/><rect class="new" x="37" y="26" width="10" height="6" rx="1.5"/>`;
-const NEW_LEADING_CHOICE = '<path class="new" d="M17 6.5H35V10"/><path class="decision new" d="M35 10l7 6-7 6-7-6z"/><path class="new" d="M28 16H26V24"/><rect class="new" x="21" y="25" width="10" height="6" rx="1.5"/>';
-const RETURN_PATH_FROM_CHOICE = 'M26 32V34.5H18M21 32l-3 2.5 3 2.5';
-// The old destination hangs on the new choice.
-const OLD_DESTINATION_AFTER_CHOICE = `<path class="joined new" d="${RETURN_PATH_FROM_CHOICE}"/>`;
-const RETURN_FROM_LEADING_CHOICE = `<path class="new" d="${RETURN_PATH_FROM_CHOICE}"/>`;
-*/
 
 // A left footprint on a 5 x 10 field: three toes and a sole.
 function getFootprint(): string {

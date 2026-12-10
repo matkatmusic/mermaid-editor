@@ -27,48 +27,5 @@ async function assertEveryValueIs(selector: string, styleName: string, expected:
     assert.deepEqual(values, expectedValues, selector);
 }
 
-/* Disabled: task 193 moved Walk back to the header, so the inspector shows no picture button.
-test("test_selected_block_outline_is_blue_in_both_modes", async () => {
-    await assertEveryValueIs("#nodeInspectorButtonsRow svg .selected", "stroke", BLUE);
-});
 
-test("test_the_walk_back_picture_has_blue_footprints_in_both_modes", async () => {
-    await assertEveryValueIs("#walkBackBtn svg .feet", "fill", BLUE);
-});
-*/
 
-/* Disabled: the inspector has no action buttons, so their pictures are not checked (task 188).
-test("test_new_parts_are_green_in_both_modes", async () => {
-    await assertEveryValueIs("#nodeInspectorActions [data-action=\"add-choice\"] svg .new", "stroke", GREEN);
-});
-
-test("test_the_plus_is_green_in_both_modes", async () => {
-    await assertEveryValueIs("#nodeInspectorActions svg .plus", "stroke", GREEN);
-});
-
-test("test_the_cross_and_the_removed_arrows_are_red_in_both_modes", async () => {
-    await assertEveryValueIs("#nodeInspectorActions svg .cross", "stroke", RED);
-});
-
-test("test_removed_blocks_and_arrows_are_red_in_both_modes", async () => {
-    await assertEveryValueIs("#nodeInspectorActions svg .removed", "stroke", RED);
-});
-*/
-
-/* Disabled: task 193 moved Walk back to the header, so the inspector shows no picture button.
-test("test_kept_blocks_and_arrows_are_black_in_both_modes", async () => {
-    await assertEveryValueIs("#nodeInspectorButtonsRow svg > :not([class])", "stroke", BLACK);
-});
-
-test("test_picture_buttons_have_the_same_grey_background_in_both_modes", async () => {
-    await assertEveryValueIs("#nodeInspectorButtonsRow button", "backgroundColor", GREY);
-});
-
-test("test_a_disabled_button_shows_a_faded_picture", async () => {
-    await resetEditorFixture();
-    await dispatchNodeClick("Q_Q1");
-    await executeExpression("document.getElementById('walkBackBtn').disabled = true");
-    const values = await readStyleInBothModes("#walkBackBtn svg", "opacity");
-    assert.deepEqual(values, ["0.35", "0.35"]);
-});
-*/

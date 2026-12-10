@@ -2,7 +2,6 @@ import { addStandaloneDecisionBlock, addStandaloneStaticBlock } from '../../acti
 import { executeInspectorAction } from '../../actions/edit/editorInspectorActions.ts';
 import { addLeadingStaticBlock, insertDecisionWithTwoChoicesBefore } from '../../actions/edit/editorInsertBefore.ts';
 import { buildSourceWithNodesLinked } from '../../actions/edit/editorConnect.ts';
-// import { findDetachMove, findMergeMove } from '../../actions/edit/editorDetachMerge.ts';
 import { findMergeMove } from '../../actions/edit/editorDetachMerge.ts';
 import { addArrowBetweenSelectedNodes,moveArrowOfSelectedNodes, applySwapToSelectedNodes } from '../../actions/edit/editorMultiNodeArrows.ts';
 import { getState } from '../../app/state.ts';

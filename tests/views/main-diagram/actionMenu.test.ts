@@ -55,7 +55,6 @@ async function assertMenuOfTwoUnlinkedBlocksListsLink() {
     assert.ok((await readActionMenuTexts()).includes("Link"));
 }
 
-// async function assertMenuOfThreeBlocksInChainListsSplitOffAndRemoveAndDelink() {
 async function assertMenuOfThreeBlocksInChainHasNoSplitOffAndPanelHasNoDetachButton() {
     await loadSourceIntoEditor(getActionMenuSource());
     await dispatchMouseClickOnNode("B_ONE");
@@ -63,7 +62,6 @@ async function assertMenuOfThreeBlocksInChainHasNoSplitOffAndPanelHasNoDetachBut
     await dispatchMouseClickOnNode("B_THREE", Modifier.Meta);
     await triggerRightClickOnNodeWithMouse("B_TWO");
     const texts = await readActionMenuTexts();
-    // assert.ok(texts.includes("Split Off"));
     assert.equal(texts.includes("Split Off"), false);
     assert.equal(await executeExpression("document.getElementById('multiDetachBtn')"), null);
     assert.ok(texts.includes("Remove & delink"));
@@ -77,7 +75,6 @@ function registerActionMenuTests() {
     test("test_the_menu_of_empty_space_with_no_selection_lists_only_the_two_add_items", assertMenuOfEmptySpaceWithNoSelectionListsOnlyTwoAddItems);
     test("test_the_menu_of_two_linked_blocks_lists_remove_and_swap_and_has_no_link", assertMenuOfTwoLinkedBlocksListsRemoveAndSwapAndHasNoLink);
     test("test_the_menu_of_two_blocks_with_no_arrow_between_them_lists_link", assertMenuOfTwoUnlinkedBlocksListsLink);
-    // test("test_the_menu_of_three_blocks_in_a_chain_lists_split_off_and_splice_between", assertMenuOfThreeBlocksInChainListsSplitOffAndRemoveAndDelink);
     test("test_the_menu_of_three_blocks_in_a_chain_has_no_split_off_item_and_the_panel_no_detach_button", assertMenuOfThreeBlocksInChainHasNoSplitOffAndPanelHasNoDetachButton);
 }
 

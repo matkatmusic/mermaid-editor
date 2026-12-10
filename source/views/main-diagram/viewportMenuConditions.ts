@@ -1,5 +1,4 @@
 import { isAlreadyLinked } from '../../actions/edit/editorConnect.ts';
-// import { findDetachMove } from '../../actions/edit/editorDetachMerge.ts';
 import { findMergeMove } from '../../actions/edit/editorDetachMerge.ts';
 import type { EditorGraph, EditorNodeKind } from '../../model/editorTypes.ts';
 import { buildSourceWithNodesSwapped } from '../../model/sourceEditSwap.ts';
@@ -80,7 +79,6 @@ export function isPairNotLinked(context: MenuContext) {
     return !isAlreadyLinked(context.graph, context.selectedIds[0], context.selectedIds[1]);
 }
 
-// export function createArrowMovableCheck(findMove: typeof findDetachMove) {
 export function createArrowMovableCheck(findMove: typeof findMergeMove) {
     return (context: MenuContext) => typeof findMove(context.graph, context.selectedIds) !== 'string';
 }

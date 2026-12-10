@@ -1,5 +1,4 @@
 import { buildSourceWithArrowMoved } from '../../actions/edit/editorConnect.ts';
-// import { findDetachMove } from '../../actions/edit/editorDetachMerge.ts';
 import { findMergeMove } from '../../actions/edit/editorDetachMerge.ts';
 import type { ArrowMove } from '../../actions/edit/editorDetachMerge.ts';
 import type { EditorGraph } from '../../model/editorTypes.ts';
@@ -41,7 +40,6 @@ export function buildSourceAfterRemoveAndDelink(context: MenuContext) {
     return buildQuestionRemovedSource(context.graph, nodeId, choiceIds, 0);
 }
 
-// export function buildSourceAfterArrowMove(findMove: typeof findDetachMove) {
 export function buildSourceAfterArrowMove(findMove: typeof findMergeMove) {
     return (context: MenuContext) => buildSourceWithArrowMoved(context.graph, findMove(context.graph, context.selectedIds) as ArrowMove);
 }

@@ -20,12 +20,6 @@ async function test_assertLinkSelectedNodesAddsOneArrowFromFirstToSecond(): Prom
     assert.ok((await readArrows()).includes("B_ONE --> B_THREE"));
 }
 
-// async function test_assertMoveArrowOfSelectedNodesDetachTurnsAChainIntoADetachedNode(): Promise<void> {
-//     // Scenario: the split off item moves the arrow of the middle block.
-//     await startWithChainSelection(getChain(),"B_A", "B_B", "B_C");
-//     await triggerInspectorAction("detach-node");
-//     assert.deepEqual(await readBodyLines(), getDetached());
-// }
 
 async function test_assertMoveArrowOfSelectedNodesMergeTurnsADetachedNodeIntoAChain(): Promise<void> {
     // Scenario: the splice between item moves the arrow into the middle.
@@ -38,7 +32,6 @@ function main(): void {
     registerBrowserHooks(import.meta.url);
     test("test_swap_selected_nodes_changes_the_source", test_assertSwapSelectedNodesChangesTheSource);
     test("test_link_selected_nodes_adds_one_arrow_from_first_to_second", test_assertLinkSelectedNodesAddsOneArrowFromFirstToSecond);
-    // test("test_move_arrow_of_selected_nodes_detach_turns_a_chain_into_a_detached_node",test_assertMoveArrowOfSelectedNodesDetachTurnsAChainIntoADetachedNode);
     test("test_move_arrow_of_selected_nodes_merge_turns_a_detached_node_into_a_chain", test_assertMoveArrowOfSelectedNodesMergeTurnsADetachedNodeIntoAChain);
 }
 
