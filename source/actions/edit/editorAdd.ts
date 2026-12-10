@@ -5,6 +5,7 @@ import { appendInlineDecl } from '../../model/sourceEditInlineDeclarations.ts';
 import { buildChoiceId, getChoiceSuffixFromLabel, getNextEditorId } from '../../model/sourceEditIds.ts';
 import { buildSourceWithLinesReplaced } from '../../model/sourceEditLinesReplaced.ts';
 import { applyEditorSource, setEditorActionPromise } from './editorActions.ts';
+import { applyAddedNodeSource } from './editorAddedNodeSource.ts';
 import type { EditorEdge, EditorGraph } from '../../model/editorTypes.ts';
 
 function getOutgoingEdges(graph: EditorGraph, nodeId: string): EditorEdge[] {
@@ -60,7 +61,7 @@ export function addQuestionAfter() {
     const qId = getNextEditorId('Q_NEW', graph);
     const newLines = buildNewQuestionLines(graph, selected, qId, outgoingEdges);
     const removedLineIndexes = collectEdgeLineIndexes(outgoingEdges);
-    setEditorActionPromise(applyEditorSource(buildSourceWithLinesReplaced(graph, removedLineIndexes, newLines)));
+    setEditorActionPromise(applyAddedNodeSource(buildSourceWithLinesReplaced(graph, removedLineIndexes, newLines)));
 }
 
 function buildNewBlockLines(graph: EditorGraph, selected: string, bId: string, outgoingEdges: EditorEdge[]): string[] {
@@ -82,7 +83,7 @@ export function addBlockAfter() {
     const bId = getNextEditorId('B_NEW', graph);
     const newLines = buildNewBlockLines(graph, selected, bId, outgoingEdges);
     const removedLineIndexes = collectEdgeLineIndexes(outgoingEdges);
-    setEditorActionPromise(applyEditorSource(buildSourceWithLinesReplaced(graph, removedLineIndexes, newLines)));
+    setEditorActionPromise(applyAddedNodeSource(buildSourceWithLinesReplaced(graph, removedLineIndexes, newLines)));
 }
 
 function findLabelledEdgeFrom(graph: EditorGraph, questionId: string): EditorEdge | undefined {

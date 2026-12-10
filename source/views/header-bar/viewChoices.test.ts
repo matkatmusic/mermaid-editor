@@ -5,7 +5,7 @@ import type { EditorMetadata } from "../../model/editorTypes.ts";
 class FakeViewChoicesPage {
     private static instance: FakeViewChoicesPage | undefined;
 
-    public readonly state = { phoneViewShown: true, drawerFontSizePx: 0, inspectorFontSizePx: 0 };
+    public readonly state = { phoneViewShown: true, drawerFontSizePx: 0, inspectorFontSizePx: 0, isDefaultClassDefPromptDisabled: false };
     public readonly phoneWorkspace = { hidden: false };
     public readonly phoneViewButton = { pressed: "", setAttribute(_name: string, value: string) {
         this.pressed = value;
@@ -88,5 +88,22 @@ async function assertDefaultChoicesWithoutMetadata() {
     assert.equal(fakePage.state.inspectorFontSizePx, editorTypes.DEFAULT_INSPECTOR_FONT_SIZE_PX);
 }
 
+async function assertSavedPromptChoiceSetsState() {
+    // Scenario: saved metadata with "do not ask again" sets the state field.
+    const { viewChoices, fakePage } = await loadViewChoicesWithFakes();
+    viewChoices.setViewChoicesFromMetadata({ isDefaultClassDefPromptDisabled: true } as EditorMetadata);
+    assert.equal(fakePage.state.isDefaultClassDefPromptDisabled, true);
+}
+
+async function assertPromptChoiceIsOffWithoutMetadata() {
+    // Scenario: a file with no saved prompt choice asks again.
+    const { viewChoices, fakePage } = await loadViewChoicesWithFakes();
+    fakePage.state.isDefaultClassDefPromptDisabled = true;
+    viewChoices.setViewChoicesFromMetadata(null);
+    assert.equal(fakePage.state.isDefaultClassDefPromptDisabled, false);
+}
+
 test("test_setViewChoicesFromMetadata_uses_saved_choices", assertSavedChoicesSetStateAndPage);
+test("test_setViewChoicesFromMetadata_uses_the_saved_prompt_choice", assertSavedPromptChoiceSetsState);
+test("test_setViewChoicesFromMetadata_resets_the_prompt_choice_without_metadata", assertPromptChoiceIsOffWithoutMetadata);
 test("test_setViewChoicesFromMetadata_uses_defaults_without_metadata", assertDefaultChoicesWithoutMetadata);

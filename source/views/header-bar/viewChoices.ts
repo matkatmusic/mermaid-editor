@@ -19,5 +19,6 @@ export function setViewChoicesFromMetadata(metadata: EditorMetadata | null) {
     state.phoneViewShown = metadata?.phoneViewShown ?? true;
     state.drawerFontSizePx = metadata?.drawerFontSizePx ?? DEFAULT_DRAWER_FONT_SIZE_PX;
     state.inspectorFontSizePx = metadata?.inspectorFontSizePx ?? DEFAULT_INSPECTOR_FONT_SIZE_PX;
+    state.isDefaultClassDefPromptDisabled = metadata?.isDefaultClassDefPromptDisabled ?? false;
     renderViewChoices();
 }

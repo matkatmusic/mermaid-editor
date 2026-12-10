@@ -13,7 +13,7 @@ export function getMermaidLibrary(): Mermaid {
 
 export function buildEditorSourceWithMetadata(source: string): string {
     const state = getState();
-    return buildSourceWithMetadata(source, { lastSelectedNodeId: state.selectedEditorNodeId, outputScrollLeft: outputBox.scrollLeft, outputScrollTop: outputBox.scrollTop, mainZoomPercent: state.mainZoomPercent, phoneViewShown: state.phoneViewShown, drawerFontSizePx: state.drawerFontSizePx, inspectorFontSizePx: state.inspectorFontSizePx });
+    return buildSourceWithMetadata(source, { lastSelectedNodeId: state.selectedEditorNodeId, outputScrollLeft: outputBox.scrollLeft, outputScrollTop: outputBox.scrollTop, mainZoomPercent: state.mainZoomPercent, phoneViewShown: state.phoneViewShown, drawerFontSizePx: state.drawerFontSizePx, inspectorFontSizePx: state.inspectorFontSizePx, isDefaultClassDefPromptDisabled: state.isDefaultClassDefPromptDisabled });
 }
 
 function pushEditorHistoryEntry(source: string) {

@@ -9,6 +9,7 @@ import { insertViewportMenu } from "../views/main-diagram/viewportMenuMarkup.ts"
 import { insertClassEditorDialog } from "../views/classes-window/classEditorDialogMarkup.ts";
 import { insertClassesWindow } from "../views/classes-window/classesWindowMarkup.ts";
 import { insertWalkBackDialog } from "../views/inspector/walkBackDialogMarkup.ts";
+import { insertMissingClassDefsDialog } from "../views/inspector/missingClassDefsDialogMarkup.ts";
 
 function getThemeStyle(): string {
     return `  :root { --bg: #fff; --bg-light: #f5f5f5; --bg-card: #fafafa; --text: #000; --text-quiet: #666; --line: #ccc; --line-soft: #ddd; --border-strong: #333; --border-input: #555; --border-mid: #888; --error: red; --select-stroke: #1565c0; --preview-stroke: #ef6c00; --mask: rgba(0,0,0,0.55); --tok-comment: #6e7781; --tok-keyword: #8250df; --tok-block-name: #0550ae; --tok-block-text: #116329; }
@@ -68,4 +69,5 @@ export function insertPageShell(): void {
     insertClassEditorDialog(document.body);
     insertClassesWindow(document.body);
     insertWalkBackDialog(document.body);
+    insertMissingClassDefsDialog(document.body);
 }

@@ -43,11 +43,23 @@ export async function stopPageRequests() {
     await waitForExpression("window.openRequestCount === 0");
 }
 
+// An open dialog blocks the page: answer No, unless a test sets the flag to false.
+function getAnswerMissingClassDefsDialogScript(): string {
+    return `
+    window.isMissingClassDefsDialogAnsweredNo = true;
+    new MutationObserver(() => {
+        const dialog = document.getElementById('missingClassDefsDialog');
+        if (dialog?.open && window.isMissingClassDefsDialogAnsweredNo)
+            dialog.querySelector('#missingClassDefsNoBtn').click();
+    }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['open'] });
+`;
+}
+
 async function openCdpPageAtServer(serverPort: number, cdpPort: number) {
     await openCdp(cdpPort);
     await send("Page.enable");
     await send("Runtime.enable");
-    await send("Page.addScriptToEvaluateOnNewDocument", { source: getCountPageRequestsScript() });
+    await send("Page.addScriptToEvaluateOnNewDocument", { source: getCountPageRequestsScript() + getAnswerMissingClassDefsDialogScript() });
     // Tall viewport so the phone frame's bottom buttons aren't below the fold for elementFromPoint checks.
     await send("Emulation.setDeviceMetricsOverride", { width: 1500, height: 1000, deviceScaleFactor: 1, mobile: false });
     await send("Page.navigate", { url: `http://localhost:${serverPort}` });

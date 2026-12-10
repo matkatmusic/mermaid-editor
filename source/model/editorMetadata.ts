@@ -29,6 +29,7 @@ function buildEditorMetadataFromParsed(parsed: Partial<Record<keyof EditorMetada
         phoneViewShown: typeof parsed.phoneViewShown === 'boolean' ? parsed.phoneViewShown : undefined,
         drawerFontSizePx: typeof parsed.drawerFontSizePx === 'number' ? parsed.drawerFontSizePx : undefined,
         inspectorFontSizePx: typeof parsed.inspectorFontSizePx === 'number' ? parsed.inspectorFontSizePx : undefined,
+        isDefaultClassDefPromptDisabled: typeof parsed.isDefaultClassDefPromptDisabled === 'boolean' ? parsed.isDefaultClassDefPromptDisabled : undefined,
         typeColors: getStringRecord(parsed.typeColors),
         nodeTypes: getStringRecord(parsed.nodeTypes),
     };
@@ -50,7 +51,7 @@ function parseEditorMetadataJson(json: string): EditorMetadata | null {
     }
 }
 
-export function buildSourceWithMetadata(source: string, viewState: Required<Pick<EditorMetadata, 'lastSelectedNodeId' | 'outputScrollLeft' | 'outputScrollTop' | 'mainZoomPercent' | 'phoneViewShown' | 'drawerFontSizePx' | 'inspectorFontSizePx'>>) {
+export function buildSourceWithMetadata(source: string, viewState: Required<Pick<EditorMetadata, 'lastSelectedNodeId' | 'outputScrollLeft' | 'outputScrollTop' | 'mainZoomPercent' | 'phoneViewShown' | 'drawerFontSizePx' | 'inspectorFontSizePx' | 'isDefaultClassDefPromptDisabled'>>) {
     const body = splitEditorMetadata(source).source;
     const metadata: EditorMetadata = {
         fileFormatVersion: getFileFormatVersion(),
@@ -61,6 +62,7 @@ export function buildSourceWithMetadata(source: string, viewState: Required<Pick
         phoneViewShown: viewState.phoneViewShown,
         drawerFontSizePx: viewState.drawerFontSizePx,
         inspectorFontSizePx: viewState.inspectorFontSizePx,
+        isDefaultClassDefPromptDisabled: viewState.isDefaultClassDefPromptDisabled,
     // Retired: typeColors/nodeTypes metadata is no longer written; color lives in classDef/class lines.
     };
     return `${body}\n${EDITOR_METADATA_FENCE}\n%% ${EDITOR_METADATA_WARNING}\n%% ${JSON.stringify(metadata)}\n${EDITOR_METADATA_FENCE}`;

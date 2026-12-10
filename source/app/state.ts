@@ -52,10 +52,11 @@ class SharedAppState {
         phoneOpenKeys: new Set<string>(), // the side paths and notes the phone shows open; view state only
         diagramScale: null as number | null,
         mainZoomPercent: 100,
-        // The next three are saved in the diagram file.
+        // The next four are saved in the diagram file.
         phoneViewShown: true,
         drawerFontSizePx: DEFAULT_DRAWER_FONT_SIZE_PX,
         inspectorFontSizePx: DEFAULT_INSPECTOR_FONT_SIZE_PX,
+        isDefaultClassDefPromptDisabled: false,
         functionsOnly: false,
         filteredRouteView: null as FilteredRouteView | null, // the main view draws one path while this is set
         selectedEditorNodeId: null as string | null,

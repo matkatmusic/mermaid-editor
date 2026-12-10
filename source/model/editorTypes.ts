@@ -64,6 +64,7 @@ export interface EditorMetadata {
     phoneViewShown?: boolean;
     drawerFontSizePx?: number;
     inspectorFontSizePx?: number;
+    isDefaultClassDefPromptDisabled?: boolean;
     typeColors?: Record<string, string>;
     nodeTypes?: Record<string, string>;
 }
