@@ -1,0 +1,121 @@
+import { getLastOpenedFile } from "./serverPaths.ts";
+import { writeFileByRename } from "./serverSave.ts";
+import { getDeviceHeaders, readMountTable } from "./networkDevice.ts";
+import { createOpenedFileChangeStream } from "./serverOpenedFileWatch.ts";
+
+type RouteHandler = (req: Request, url: URL) => Promise<Response>;
+
+class AllowedOpenedPaths {
+    private static instance: AllowedOpenedPaths | undefined = undefined;
+    private readonly paths = new Set<string>();
+
+    private constructor() {}
+
+    public static getInstance(): AllowedOpenedPaths {
+        if (AllowedOpenedPaths.instance === undefined)
+            AllowedOpenedPaths.instance = new AllowedOpenedPaths();
+        return AllowedOpenedPaths.instance;
+    }
+
+    public add(path: string) {
+        this.paths.add(path);
+    }
+
+    public contains(path: string): boolean {
+        return this.paths.has(path);
+    }
+}
+
+function getRequestedOpenedPath(url: URL) {
+    const requestedPath = url.searchParams.get("path");
+    if (requestedPath === null)
+        return null;
+    const isAllowedPath = AllowedOpenedPaths.getInstance().contains(requestedPath);
+    if (!isAllowedPath)
+        return null;
+    return requestedPath;
+}
+
+async function spawnOpenFileDialog() {
+    const dialog = Bun.spawn(["osascript", "-e", 'POSIX path of (choose file with prompt "Open diagram")'], { stdout: "pipe", stderr: "pipe" });
+    const [stdout, stderr, exitCode] = await Promise.all([new Response(dialog.stdout).text(), new Response(dialog.stderr).text(), dialog.exited]);
+    return { stdout, stderr, exitCode };
+}
+
+function createOpenFileDialogFailureResponse(stderr: string): Response {
+    const userCanceled = stderr.includes("-128");
+    if (userCanceled)
+        return new Response(null, { status: 204 });
+    throw new Error(stderr);
+}
+
+async function openFileFromDialog(): Promise<Response> {
+    const dialog = await spawnOpenFileDialog();
+    if (dialog.exitCode !== 0)
+        return createOpenFileDialogFailureResponse(dialog.stderr);
+    const path = dialog.stdout.trim();
+    AllowedOpenedPaths.getInstance().add(path);
+    const LAST_OPENED_FILE = getLastOpenedFile();
+    await writeFileByRename(LAST_OPENED_FILE, JSON.stringify({ path }));
+    return Response.json({ path, text: await Bun.file(path).text() });
+}
+
+// exists() keeps old size, so use a new file object. Gone file: 404, page shows "Open a file".
+async function readLastOpenedFile(): Promise<Response> {
+    const LAST_OPENED_FILE = getLastOpenedFile();
+    const lastOpenedExists = await Bun.file(LAST_OPENED_FILE).exists();
+    if (!lastOpenedExists)
+        return new Response(null, { status: 204 });
+    const saved: { name?: string; path: string } = await Bun.file(LAST_OPENED_FILE).json();
+    if (saved.name)
+        return Response.json(saved);
+    AllowedOpenedPaths.getInstance().add(saved.path);
+    const savedFileExists = await Bun.file(saved.path).exists();
+    if (!savedFileExists)
+        return new Response("Not found", { status: 404 });
+    return Response.json({ path: saved.path, text: await Bun.file(saved.path).text() });
+}
+
+async function readOpenedFile(_req: Request, url: URL): Promise<Response> {
+    const openedFilePath = getRequestedOpenedPath(url);
+    if (openedFilePath === null)
+        return new Response("No file opened", { status: 400 });
+    const openedFileExists = await Bun.file(openedFilePath).exists();
+    if (!openedFileExists)
+        return new Response("Not found", { status: 404 });
+    return new Response(Bun.file(openedFilePath));
+}
+
+async function openOpenedFileWatch(_req: Request, url: URL): Promise<Response> {
+    const openedFilePath = getRequestedOpenedPath(url);
+    if (openedFilePath === null)
+        return new Response("No file opened", { status: 400 });
+    const headers = { "Content-Type": "text/event-stream", "Cache-Control": "no-cache" };
+    return new Response(createOpenedFileChangeStream(openedFilePath), { headers });
+}
+
+async function writeOpenedFile(req: Request, url: URL): Promise<Response> {
+    const openedFilePath = getRequestedOpenedPath(url);
+    if (openedFilePath === null)
+        return new Response("No file opened", { status: 400 });
+    await writeFileByRename(openedFilePath, await req.text());
+    return new Response("OK", { headers: await getDeviceHeaders(openedFilePath, readMountTable()) });
+}
+
+function getOpenedFileRouteHandlers(): Map<string, RouteHandler> {
+    return new Map<string, RouteHandler>([
+        ["GET /api/open-file", openFileFromDialog],
+        ["GET /api/last-opened", readLastOpenedFile],
+        ["GET /api/opened-file", readOpenedFile],
+        ["GET /api/watch-opened", openOpenedFileWatch],
+        ["PUT /api/open-file", writeOpenedFile],
+    ]);
+}
+
+export async function dispatchOpenedFileRoutes(req: Request, url: URL): Promise<Response | undefined> {
+    const routeKey = `${req.method} ${url.pathname}`;
+    const routeHandler = getOpenedFileRouteHandlers().get(routeKey);
+    if (routeHandler === undefined)
+        return undefined;
+    return routeHandler(req, url);
+}

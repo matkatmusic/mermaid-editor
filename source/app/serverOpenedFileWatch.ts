@@ -1,0 +1,17 @@
+import { registerFileChangeReporter } from "./serverWatch.ts";
+
+export function createOpenedFileChangeStream(openedFilePath: string) {
+    let stopWatching: (() => void) | undefined = undefined;
+    return new ReadableStream<Uint8Array>({
+        start(controller) {
+            controller.enqueue(new TextEncoder().encode(":ok\n\n"));
+            function pushChange() {
+                controller.enqueue(new TextEncoder().encode("data: changed\n\n"));
+            }
+            stopWatching = registerFileChangeReporter(openedFilePath, pushChange);
+        },
+        cancel() {
+            stopWatching!();
+        },
+    });
+}

@@ -1,0 +1,47 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { registerBrowserHooks } from '../../browserHarness.ts';
+import { executeExpression } from '../../cdp.ts';
+import { openEditorDrawer, resetEditorFixture } from '../../editorHelpers.ts';
+import { FilteredRouteViewChoice, selectFilteredRouteView } from '../../filteredRouteViewHelpers.ts';
+import { getFilteredRouteViewSource,dispatchMouseClickAndWaitForRender, dispatchClickWithMouse, readShownNodeIds } from '../../filteredRouteViewHelpers.ts';
+import { getAllNodeIds, assertViewIsOff, enableOnePathViewForSource } from './filteredRouteViewOnePathHelpers.ts';
+
+async function assertAllPathsChoiceClosesTheOnePathView() {
+    await enableOnePathViewForSource();
+    await selectFilteredRouteView(FilteredRouteViewChoice.All);
+    assert.deepEqual(await readShownNodeIds(), getAllNodeIds());
+    await assertViewIsOff();
+}
+
+async function assertLoadingAnotherDiagramTurnsTheViewOff() {
+    await enableOnePathViewForSource();
+    await resetEditorFixture();
+    await assertViewIsOff();
+}
+
+async function assertOpeningAFileTurnsTheViewOff() {
+    await enableOnePathViewForSource();
+    await executeExpression(`renderOpenedFile('/tmp/path-view-other.mmd', ${JSON.stringify(getFilteredRouteViewSource())})`);
+    await assertViewIsOff();
+}
+
+async function assertNewDiagramTurnsTheViewOff() {
+    await enableOnePathViewForSource();
+    // #newBtn is inside the closed File menu, so open the menu first.
+    await dispatchClickWithMouse('#fileMenu summary');
+    await dispatchMouseClickAndWaitForRender('#newBtn');
+    await assertViewIsOff();
+}
+
+function main() {
+    registerBrowserHooks(import.meta.url, openEditorDrawer);
+    test('test_all_paths_choice_closes_the_one_path_view', assertAllPathsChoiceClosesTheOnePathView);
+    test('test_loading_another_diagram_turns_the_view_off', assertLoadingAnotherDiagramTurnsTheViewOff);
+    test('test_opening_a_file_turns_the_view_off', assertOpeningAFileTurnsTheViewOff);
+    test('test_new_diagram_turns_the_view_off', assertNewDiagramTurnsTheViewOff);
+}
+
+if (import.meta.main) {
+    main();
+}

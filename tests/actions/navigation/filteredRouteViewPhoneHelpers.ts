@@ -1,0 +1,124 @@
+
+import assert from 'node:assert/strict';
+import { executeAndWaitForRender, executeExpression } from '../../cdp.ts';
+import { resetEditorFixture, setEditorSource } from '../../editorHelpers.ts';
+import { dispatchMouseClickOnNode } from '../../realInput.ts';
+import { getFilteredRouteViewSource,FilteredRouteViewChoice, selectFilteredRouteView, dispatchMouseClickAndWaitForRender } from '../../filteredRouteViewHelpers.ts';
+
+function getLoopBlockLines(): string[] {
+    return [
+        'flowchart TD',
+        '  B_START["Start"]',
+        '  Q_LOOP{{"Loop?"}}',
+        '  Q_CHOICE_LOOP_A["A"]',
+        '  Q_CHOICE_LOOP_B["B"]',
+        '  Q_CHOICE_LOOP_EXIT["Exit"]',
+        '  B_A["A block"]',
+        '  B_B["B block"]',
+        '  B_END["End"]',
+    ];
+}
+
+function getLoopArrowLines(): string[] {
+    return [
+        '  B_START --> Q_LOOP',
+        '  Q_LOOP --> Q_CHOICE_LOOP_A',
+        '  Q_LOOP --> Q_CHOICE_LOOP_B',
+        '  Q_LOOP --> Q_CHOICE_LOOP_EXIT',
+        '  Q_CHOICE_LOOP_A --> B_A',
+        '  Q_CHOICE_LOOP_B --> B_B',
+        '  Q_CHOICE_LOOP_EXIT --> B_END',
+        '  B_A --> Q_LOOP',
+        '  B_B --> Q_LOOP',
+    ];
+}
+
+export function getLoopSource(): string {
+    return [...getLoopBlockLines(), ...getLoopArrowLines()].join('\n');
+}
+
+export async function loadFullDiagram(source: string = getFilteredRouteViewSource()) {
+    await resetEditorFixture();
+    await setEditorSource(source);
+}
+
+export async function enableOnePathView(source: string = getFilteredRouteViewSource()) {
+    await loadFullDiagram(source);
+    await selectFilteredRouteView(FilteredRouteViewChoice.OnePath);
+}
+
+export async function enableDownstreamView() {
+    await loadFullDiagram();
+    await selectFilteredRouteView(FilteredRouteViewChoice.Downstream);
+}
+
+export async function dispatchMouseClickOnBlock(id: string) {
+    await dispatchMouseClickOnNode(id);
+}
+
+export async function dispatchPhoneClick(selector: string) {
+    function executePhoneClick() {
+        return executeExpression(`document.querySelector('#phoneDiagram ${selector}').click()`);
+    }
+    await executeAndWaitForRender(executePhoneClick);
+}
+
+export function getChooseYesSelector(): string {
+    return '[data-choose="Q_CHOICE_ASK_YES"]';
+}
+
+export function getChooseNoSelector(): string {
+    return '[data-choose="Q_CHOICE_ASK_NO"]';
+}
+
+export function getRevertToNoSelector(): string {
+    return '[data-revert$=":Q_CHOICE_ASK_NO"]';
+}
+
+export function readJson<Shape>(expression: string): Promise<Shape> {
+    function parseJsonAsShape(json: string) {
+        return JSON.parse(json) as Shape;
+    }
+    return executeExpression<string>(`JSON.stringify(${expression})`).then(parseJsonAsShape);
+}
+
+export function readPhoneIds(selector: string): Promise<string[]> {
+    return readJson(`[...document.querySelectorAll('#phoneDiagram ${selector}')].map((el) => el.dataset.nodeId)`);
+}
+
+export function readPathLabel(): Promise<string> {
+    return executeExpression("document.getElementById('viewPathLabel').textContent");
+}
+
+// A second decision that only the No answer reaches.
+export function getSecondDecisionSource(): string {
+    return getFilteredRouteViewSource().replace('  B_NO --> B_END', [
+        '  Q_SECOND{{"Second?"}}',
+        '  Q_CHOICE_SECOND_A["A"]',
+        '  Q_CHOICE_SECOND_B["B"]',
+        '  B_NO --> Q_SECOND',
+        '  Q_SECOND --> Q_CHOICE_SECOND_A',
+        '  Q_SECOND --> Q_CHOICE_SECOND_B',
+        '  Q_CHOICE_SECOND_A --> B_END',
+        '  Q_CHOICE_SECOND_B --> B_END',
+    ].join('\n'));
+}
+
+export async function enableOnePathViewAtLastPath() {
+    await enableOnePathView(getSecondDecisionSource());
+    await dispatchMouseClickAndWaitForRender('#nextViewPathBtn');
+    await dispatchMouseClickAndWaitForRender('#nextViewPathBtn');
+    assert.equal(await readPathLabel(), 'Path 0x011');
+}
+
+export function isPhoneButtonDisabled(selector: string): Promise<boolean> {
+    return executeExpression(`document.querySelector('#phoneTopBar ${selector}').disabled`);
+}
+
+export function getTwoStartSource(): string {
+    return getFilteredRouteViewSource().replace('  B_START --> Q_ASK', [
+        '  B_START --> Q_ASK',
+        '  B_OTHER["Other"]',
+        '  B_OTHER --> Q_ASK',
+    ].join('\n'));
+}

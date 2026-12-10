@@ -1,0 +1,55 @@
+
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { registerBrowserHooks } from "../../../tests/browserHarness.ts";
+import { executeExpression, waitForRender } from "../../../tests/cdp.ts";
+import { dispatchNodeClick, openEditorDrawer, resetEditorFixture, setEditorSource } from "../../../tests/editorHelpers.ts";
+
+async function selectNodeInSource(id: string) {
+    const source = 'flowchart TD\n  B_A["Alpha"]\n  Q_D{"Pick?"}\n  B_A --> Q_D';
+    await resetEditorFixture();
+    await setEditorSource(source);
+    await waitForRender();
+    await dispatchNodeClick(id);
+    await executeExpression('window.editorActionPromise');
+}
+
+async function readInspectorState(): Promise<{ isHidden: boolean; title: string; text: string; isWalkBackDisabled: boolean }> {
+    const json = await executeExpression<string>(`JSON.stringify({
+        isHidden: document.getElementById('nodeInspector').hidden,
+        title: document.getElementById('nodeInspectorTitle').textContent,
+        text: document.getElementById('nodeTextInput').value,
+        isWalkBackDisabled: document.getElementById('walkBackBtn').disabled,
+    })`);
+    return JSON.parse(json);
+}
+
+async function assertWalkBackIsEnabledOnlyForBlockWithParent() {
+    // Scenario: the Walk back button is enabled when an arrow points to the selected block Q_D.
+    await selectNodeInSource('Q_D');
+    assert.equal((await readInspectorState()).isWalkBackDisabled, false);
+    // the block B_A, which has no parent, is selected. The button is disabled.
+    await dispatchNodeClick('B_A');
+    await executeExpression('window.editorActionPromise');
+    assert.equal((await readInspectorState()).isWalkBackDisabled, true);
+}
+
+async function assertInspectorIsHiddenWhenNoBlockIsSelected() {
+    // Scenario: clearing the selection hides the inspector and empties the text field.
+    await selectNodeInSource('Q_D');
+    await executeExpression('window.selectEditorNode(null)');
+    // the inspector is hidden and the text field is empty.
+    const inspectorState = await readInspectorState();
+    assert.equal(inspectorState.isHidden, true);
+    assert.equal(inspectorState.text, '');
+}
+
+function main(): void {
+    registerBrowserHooks(import.meta.url, openEditorDrawer);
+    test('test_renderNodeInspector_enables_walk_back_only_for_a_block_with_a_parent', assertWalkBackIsEnabledOnlyForBlockWithParent);
+    test('test_renderNodeInspector_hides_the_inspector_when_no_block_is_selected', assertInspectorIsHiddenWhenNoBlockIsSelected);
+}
+
+if (import.meta.main) {
+    main();
+}

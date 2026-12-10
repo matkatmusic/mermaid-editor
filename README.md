@@ -37,8 +37,12 @@ You can also run the two parts yourself, each in its own terminal:
 
 ```sh
 bun --watch source/app/server.ts --port 3000
-bun build source/app/viewer.ts --format=iife --outfile source/app/viewer.js --watch
+bun build source/app/viewer.ts --format=iife --define import.meta.main=true --outfile source/app/viewer.js --watch
 ```
+
+## Run the tests
+
+Run the full test suite with `bun run test`. A plain `bun test <folder>` breaks when the folder has mixed test files.
 
 ## Node names
 
@@ -68,7 +72,7 @@ bun /Users/matkatmusicllc/Programming/relationship-mermaid/mermaid-editor/source
 
 - If the file is correct, the command prints `OK <file>` and exits with code 0.
 - If the file has problems, the command prints one problem on each line and exits with code 1. A problem from Mermaid's own parser starts with `Mermaid: `.
-- The command uses the same rules as the editor (`source/model/editor-graph-parse.ts`), so a file that passes also opens in the editor.
+- The command uses the same rules as the editor (`source/model/editorGraphParse.ts`), so a file that passes also opens in the editor.
 - The Mermaid check starts Google Chrome with no window, so each check takes a few seconds. Chrome must be at `/Applications/Google Chrome.app`.
 - The command changes no diagram file. It makes a temporary Chrome folder and deletes it at the end.
 

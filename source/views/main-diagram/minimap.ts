@@ -1,104 +1,133 @@
-import { diagramBox, outputBox } from '../../app/dom.ts';
+import { outputBox } from '../../app/dom.ts';
+import { getDiagramSvg, getMinimapElements, getMinimapSettings } from './minimapElements.ts';
 
-const MINIMAP_GAP_RIGHT_PX = 16;
-const MINIMAP_GAP_BOTTOM_PX = 12;
-const MINIMAP_MAX_MAP_WIDTH_PX = 320;
-const MINIMAP_MAX_MAP_HEIGHT_PX = 224;
-const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
-
-const minimap = document.getElementById('minimap')!;
-const minimapDrawing = document.getElementById('minimapDrawing') as unknown as SVGSVGElement;
-const minimapShapes = document.getElementById('minimapShapes')!;
-const minimapView = document.getElementById('minimapView')!;
-const minimapBtn = document.getElementById('minimapBtn')!;
-
-function getDiagramSvg() {
-    return diagramBox.querySelector('svg') as SVGSVGElement | null;
+function moveMinimapToCorner(minimap: HTMLElement) {
+    const settings = getMinimapSettings();
+    minimap.style.right = settings.gapRightPx + 'px';
+    minimap.style.top = outputBox.offsetTop + outputBox.offsetHeight - minimap.offsetHeight - settings.gapBottomPx + 'px';
 }
 
 // Every number is in the coordinates of the diagram's viewBox, so zoom changes only the view rectangle.
-export function updateMinimapView() {
-    if (minimap.hidden)
-        return;
-    const svg = getDiagramSvg();
-    if (!svg)
-        return;
-    minimap.style.right = MINIMAP_GAP_RIGHT_PX + 'px';
-    minimap.style.top = outputBox.offsetTop + outputBox.offsetHeight - minimap.offsetHeight - MINIMAP_GAP_BOTTOM_PX + 'px';
+function updateMinimapViewRectangle(svg: SVGSVGElement) {
+    const { view } = getMinimapElements();
     const toDiagram = svg.getScreenCTM()!.inverse();
     const paneRect = outputBox.getBoundingClientRect();
     const corner = new DOMPoint(paneRect.left + outputBox.clientLeft, paneRect.top + outputBox.clientTop).matrixTransform(toDiagram);
-    minimapView.setAttribute('x', String(corner.x));
-    minimapView.setAttribute('y', String(corner.y));
-    minimapView.setAttribute('width', String(outputBox.clientWidth * toDiagram.a));
-    minimapView.setAttribute('height', String(outputBox.clientHeight * toDiagram.d));
+    view.setAttribute('x', String(corner.x));
+    view.setAttribute('y', String(corner.y));
+    view.setAttribute('width', String(outputBox.clientWidth * toDiagram.a));
+    view.setAttribute('height', String(outputBox.clientHeight * toDiagram.d));
 }
 
-export function drawMinimap() {
+export function updateMinimapView() {
+    installMinimapListeners();
+    const { minimap } = getMinimapElements();
     if (minimap.hidden)
         return;
     const svg = getDiagramSvg();
     if (!svg)
         return;
-    const viewBox = svg.viewBox.baseVal;
-    minimapDrawing.setAttribute('viewBox', `${viewBox.x} ${viewBox.y} ${viewBox.width} ${viewBox.height}`);
-    const mapScale = Math.min(1, MINIMAP_MAX_MAP_WIDTH_PX / viewBox.width, MINIMAP_MAX_MAP_HEIGHT_PX / viewBox.height);
-    minimapDrawing.style.width = viewBox.width * mapScale + 'px';
-    minimapDrawing.style.height = viewBox.height * mapScale + 'px';
-    const toDiagram = svg.getScreenCTM()!.inverse();
-    const shapes: SVGElement[] = [];
+    moveMinimapToCorner(minimap);
+    updateMinimapViewRectangle(svg);
+}
+
+function setMinimapDrawingSize(drawing: SVGSVGElement, viewBox: SVGRect) {
+    const settings = getMinimapSettings();
+    drawing.setAttribute('viewBox', `${viewBox.x} ${viewBox.y} ${viewBox.width} ${viewBox.height}`);
+    const mapScale = Math.min(1, settings.maxMapWidthPx / viewBox.width, settings.maxMapHeightPx / viewBox.height);
+    drawing.style.width = viewBox.width * mapScale + 'px';
+    drawing.style.height = viewBox.height * mapScale + 'px';
+}
+
+function buildMinimapLinkLines(svg: SVGSVGElement, toDiagram: DOMMatrix) {
+    const settings = getMinimapSettings();
+    const lines: SVGElement[] = [];
     for (const path of svg.querySelectorAll<SVGPathElement>('path.flowchart-link')) {
-        const line = document.createElementNS(SVG_NAMESPACE, 'path');
+        const line = document.createElementNS(settings.svgNamespace, 'path');
         const matrix = toDiagram.multiply(path.getScreenCTM()!);
         line.setAttribute('d', path.getAttribute('d')!);
         line.setAttribute('transform', `matrix(${matrix.a} ${matrix.b} ${matrix.c} ${matrix.d} ${matrix.e} ${matrix.f})`);
-        shapes.push(line);
+        lines.push(line);
     }
+    return lines;
+}
+
+function buildMinimapNodeBoxes(svg: SVGSVGElement, toDiagram: DOMMatrix) {
+    const settings = getMinimapSettings();
+    const boxes: SVGElement[] = [];
     for (const node of svg.querySelectorAll('g.node')) {
         const nodeRect = node.getBoundingClientRect();
         const corner = new DOMPoint(nodeRect.left, nodeRect.top).matrixTransform(toDiagram);
-        const box = document.createElementNS(SVG_NAMESPACE, 'rect');
+        const box = document.createElementNS(settings.svgNamespace, 'rect');
         box.setAttribute('x', String(corner.x));
         box.setAttribute('y', String(corner.y));
         box.setAttribute('width', String(nodeRect.width * toDiagram.a));
         box.setAttribute('height', String(nodeRect.height * toDiagram.d));
-        shapes.push(box);
+        boxes.push(box);
     }
-    minimapShapes.replaceChildren(...shapes);
+    return boxes;
+}
+
+export function renderMinimap() {
+    const { minimap, drawing, shapes } = getMinimapElements();
+    installMinimapListeners();
+    if (minimap.hidden)
+        return;
+    const svg = getDiagramSvg();
+    if (!svg)
+        return;
+    setMinimapDrawingSize(drawing, svg.viewBox.baseVal);
+    const toDiagram = svg.getScreenCTM()!.inverse();
+    const linkLines = buildMinimapLinkLines(svg, toDiagram);
+    const nodeBoxes = buildMinimapNodeBoxes(svg, toDiagram);
+    shapes.replaceChildren(...linkLines, ...nodeBoxes);
     updateMinimapView();
 }
 
-function centerMainViewOnMinimapPoint(event: PointerEvent) {
+function moveMainViewToMinimapPoint(event: PointerEvent) {
+    const { drawing } = getMinimapElements();
     const svg = getDiagramSvg()!;
-    const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(minimapDrawing.getScreenCTM()!.inverse());
+    const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(drawing.getScreenCTM()!.inverse());
     const target = point.matrixTransform(svg.getScreenCTM()!);
     const paneRect = outputBox.getBoundingClientRect();
     outputBox.scrollLeft += target.x - (paneRect.left + outputBox.clientLeft + outputBox.clientWidth / 2);
     outputBox.scrollTop += target.y - (paneRect.top + outputBox.clientTop + outputBox.clientHeight / 2);
 }
 
-function startMinimapDrag(event: PointerEvent) {
-    minimapDrawing.setPointerCapture(event.pointerId);
-    centerMainViewOnMinimapPoint(event);
+function setMinimapPointerCapture(event: PointerEvent) {
+    const { drawing } = getMinimapElements();
+    drawing.setPointerCapture(event.pointerId);
+    moveMainViewToMinimapPoint(event);
 }
-minimapDrawing.addEventListener('pointerdown', startMinimapDrag);
 
-function followMinimapDrag(event: PointerEvent) {
-    if (!minimapDrawing.hasPointerCapture(event.pointerId))
+function moveMainViewWithMinimapDrag(event: PointerEvent) {
+    const { drawing } = getMinimapElements();
+    const pointerIsCaptured = drawing.hasPointerCapture(event.pointerId);
+    if (!pointerIsCaptured)
         return;
-    centerMainViewOnMinimapPoint(event);
+    moveMainViewToMinimapPoint(event);
 }
-minimapDrawing.addEventListener('pointermove', followMinimapDrag);
 
 function toggleMinimap() {
+    const { minimap, shapes, button } = getMinimapElements();
     minimap.hidden = !minimap.hidden;
-    minimapBtn.setAttribute('aria-pressed', String(!minimap.hidden));
+    button.setAttribute('aria-pressed', String(!minimap.hidden));
     // A closed map keeps no shapes: it is drawn again from the diagram when it opens.
     if (minimap.hidden)
-        minimapShapes.replaceChildren();
-    drawMinimap();
+        shapes.replaceChildren();
+    renderMinimap();
 }
-minimapBtn.addEventListener('click', toggleMinimap);
 
-outputBox.addEventListener('scroll', updateMinimapView);
-new ResizeObserver(updateMinimapView).observe(outputBox);
+// The module has no top-level code, so the first draw or update installs the listeners once.
+function installMinimapListeners() {
+    const { drawing, button } = getMinimapElements();
+    const listenersAreInstalled = button.dataset.minimapListeners === 'installed';
+    if (listenersAreInstalled)
+        return;
+    button.dataset.minimapListeners = 'installed';
+    drawing.addEventListener('pointerdown', setMinimapPointerCapture);
+    drawing.addEventListener('pointermove', moveMainViewWithMinimapDrag);
+    button.addEventListener('click', toggleMinimap);
+    outputBox.addEventListener('scroll', updateMinimapView);
+    new ResizeObserver(updateMinimapView).observe(outputBox);
+}

@@ -3,9 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "bun build source/app/viewer.ts --format=iife --outfile source/app/viewer.js",
-    "dev": "bash -c 'trap \"kill \\$(jobs -p)\" EXIT; bun build source/app/viewer.ts --format=iife --outfile source/app/viewer.js --watch & bun --watch source/app/server.ts \"$@\" & wait' dev",
-    "test": "bun tests/run-test-groups.ts"
+    "build": "bun build source/app/viewer.ts --format=iife --define import.meta.main=true --outfile source/app/viewer.js",
+    "dev": "bash -c 'trap \"kill \\$(jobs -p)\" EXIT; bun build source/app/viewer.ts --format=iife --define import.meta.main=true --outfile source/app/viewer.js --watch & bun --watch source/app/server.ts \"$@\" & wait' dev",
+    "test": "bun tests/runTestGroups.ts"
   },
   "devDependencies": {
     "@types/bun": "^1.4.5",
