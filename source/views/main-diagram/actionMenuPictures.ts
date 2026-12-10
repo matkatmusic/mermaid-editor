@@ -2,13 +2,14 @@
 
 import { PictureColor } from './actionMenuPictureParts.ts';
 import {
-    createAddStandaloneDecisionPicture, createAddStandaloneStaticPicture, createAddLeadingStaticPicture, createAddStaticAfterPicture,
+    createAddStandaloneDecisionPicture, createAddStandaloneStaticPicture, createAddLeadingStaticPicture, createAddStaticAfterPicture, createConvertToLeadingPicture,
     createBlockInsertionPicture, createDecisionInsertionPicture,
 } from './actionMenuPicturesInsert.ts';
 import {
     createAddChoicePicture, createRemoveAndDelinkPicture, createRemoveAndDisconnectPicture, createRemoveChoicePicture, createRemoveChoicesPicture,
 } from './actionMenuPicturesRemove.ts';
-import { createDetachPicture, createLinkPicture, createMergePicture, createSwapPicture } from './actionMenuPicturesRearrange.ts';
+// import { createDetachPicture, createLinkPicture, createMergePicture, createSwapPicture } from './actionMenuPicturesRearrange.ts';
+import { createLinkPicture, createMergePicture, createSwapPicture } from './actionMenuPicturesRearrange.ts';
 
 function getInsertionPictures(): Record<string, string> {
     return {
@@ -33,7 +34,7 @@ function getRemovalPictures(): Record<string, string> {
 function getRearrangePictures(): Record<string, string> {
     return {
         "swap-nodes": createSwapPicture(),
-        "detach-node": createDetachPicture(),
+        // "detach-node": createDetachPicture(),
         "merge-node": createMergePicture(),
         "link-nodes": createLinkPicture(),
     };
@@ -45,6 +46,7 @@ function getStandalonePictures(): Record<string, string> {
         "add-standalone-decision": createAddStandaloneDecisionPicture(),
         "add-standalone-static": createAddStandaloneStaticPicture(),
         "add-leading-static": createAddLeadingStaticPicture(),
+        "convert-to-leading-static": createConvertToLeadingPicture(),
     };
 }
 

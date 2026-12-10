@@ -1,5 +1,6 @@
 import { isAlreadyLinked } from '../../actions/edit/editorConnect.ts';
-import { findDetachMove } from '../../actions/edit/editorDetachMerge.ts';
+// import { findDetachMove } from '../../actions/edit/editorDetachMerge.ts';
+import { findMergeMove } from '../../actions/edit/editorDetachMerge.ts';
 import type { EditorGraph, EditorNodeKind } from '../../model/editorTypes.ts';
 import { buildSourceWithNodesSwapped } from '../../model/sourceEditSwap.ts';
 
@@ -23,6 +24,30 @@ export function isOneNodeOfKind(...kinds: EditorNodeKind[]) {
             return false;
         return kinds.includes(context.graph.nodes.get(context.selectedIds[0])!.kind);
     };
+}
+
+// One block with exactly 1 child, and 1 or more parents that are all blocks or choices.
+export function isBlockConvertibleToLeading(context: MenuContext) {
+    if (!isOneNodeOfKind('block')(context))
+        return false;
+    const nodeId = context.selectedIds[0];
+    let numberOfParents = 0;
+    let numberOfChildren = 0;
+    for (const edge of context.graph.allEdges) {
+        if (edge.from === nodeId)
+            numberOfChildren++;
+        if (edge.to === nodeId) {
+            // A subgraph has no kind, so it is not an allowed parent.
+            const parentKind = context.graph.nodes.get(edge.from)?.kind;
+            const isAllowedParent = parentKind === 'block' || parentKind === 'choice';
+            if (!isAllowedParent)
+                return false;
+            numberOfParents++;
+        }
+    }
+    if (numberOfParents === 0)
+        return false;
+    return numberOfChildren === 1;
 }
 
 // One block or several, and none of them is a choice.
@@ -55,6 +80,7 @@ export function isPairNotLinked(context: MenuContext) {
     return !isAlreadyLinked(context.graph, context.selectedIds[0], context.selectedIds[1]);
 }
 
-export function createArrowMovableCheck(findMove: typeof findDetachMove) {
+// export function createArrowMovableCheck(findMove: typeof findDetachMove) {
+export function createArrowMovableCheck(findMove: typeof findMergeMove) {
     return (context: MenuContext) => typeof findMove(context.graph, context.selectedIds) !== 'string';
 }

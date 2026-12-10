@@ -54,6 +54,18 @@ export function createAddLeadingStaticPicture(): string {
     ]);
 }
 
+// The selected block in a chain moves aside and leads to the block below it.
+export function createConvertToLeadingPicture(): string {
+    return createPicture({ left: 297, top: 7, right: 560, bottom: 144 }, [
+        createBlock(297, 7, PictureColor.Green), createBlock(297, 64, PictureColor.Blue), createBlock(297, 121, PictureColor.Green),
+        createDownArrow(335, 33, 61), createDownArrow(335, 90, 118),
+        createBigArrow(373, 424, 72),
+        createBlock(414, 7, PictureColor.Green), createBlock(414, 121, PictureColor.Green), createDownArrow(451, 33, 118),
+        createBlock(484, 53, PictureColor.Blue),
+        createArrow("M522,79V87Q522,99 510,99H488Q476,99 476,111V118", 476, 118),
+    ]);
+}
+
 // The blue block gets a new arrow to a new block; the green block loses its arrow.
 export function createAddStaticAfterPicture(): string {
     return createPicture({ left: 1505, top: 742, right: 1798, bottom: 821 }, [

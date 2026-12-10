@@ -1,3 +1,5 @@
+import { buildSourceWithAssignedClass } from '../../model/classAssignment.ts';
+import { buildLineWithoutClassMarks, listClassMarks } from '../../model/classMarks.ts';
 import { buildSourceWithLinesReplaced } from '../../model/sourceEditLinesReplaced.ts';
 import { replaceOutgoing } from '../../model/sourceEditOutgoing.ts';
 import type { EditorEdge, EditorGraph } from '../../model/editorTypes.ts';
@@ -60,6 +62,9 @@ function buildArrowLines(lineArrows: EditorEdge[], movedArrow: EditorEdge, newEn
 export function buildSourceWithArrowMoved(graph: EditorGraph, move: ArrowMove) {
     const { arrow, newEndId } = move;
     const lines = graph.lines.slice();
+    // A ":::" mark colors its own block, so it must not move to the new end of the arrow.
+    const marks = listClassMarks(lines[arrow.lineIndex]);
+    lines[arrow.lineIndex] = buildLineWithoutClassMarks(lines[arrow.lineIndex], () => true);
     const lineArrows: EditorEdge[] = [];
     for (const edge of graph.allEdges) {
         if (edge.lineIndex === arrow.lineIndex)
@@ -69,7 +74,10 @@ export function buildSourceWithArrowMoved(graph: EditorGraph, move: ArrowMove) {
         lines[arrow.lineIndex] = lines[arrow.lineIndex].replace(new RegExp(`${arrow.to}(?!.*\\w)`), newEndId);
     else
         lines[arrow.lineIndex] = buildArrowLines(lineArrows, arrow, newEndId);
-    return lines.join('\n');
+    let source = lines.join('\n');
+    for (const { nodeId, className } of marks)
+        source = buildSourceWithAssignedClass(source, nodeId, className);
+    return source;
 }
 
 // Shift-click linking is off: the Link button of the multiple-node inspector adds an arrow.

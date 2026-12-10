@@ -6,7 +6,7 @@ import { setClassPickerListPositionInsideWindow } from './nodeInspectorClass.ts'
 import { findClassNamesOfNodes, findCommonNodeProperty, renderAlignButtons, renderClassPicker, renderDecisionShape, renderLevelSelect } from './multiNodeInspectorFields.ts';
 import { getActionIcons } from './actionIcons.ts';
 import { findArrowReplacedByLink, isAlreadyLinked } from '../../actions/edit/editorConnect.ts';
-import { findDetachMove, findMergeMove, type ArrowMove } from '../../actions/edit/editorDetachMerge.ts';
+// import { findDetachMove, findMergeMove, type ArrowMove } from '../../actions/edit/editorDetachMerge.ts';
 import { buildSourceWithNodesSwapped } from '../../model/sourceEditSwap.ts';
 
 // The panel uses the level choices and the align buttons of the single-node inspector.

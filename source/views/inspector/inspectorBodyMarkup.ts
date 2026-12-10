@@ -129,7 +129,7 @@ export class InspectorBodyMarkup {
         <span class="button-divider" role="separator" aria-orientation="vertical"></span>
         <button type="button" id="multiSwapBtn" title="Swap Positions" aria-label="Swap Positions" hidden><svg viewBox="0 0 48 40" aria-hidden="true">${getActionIcons()['swap-nodes']}</svg></button>
         <button type="button" id="multiLinkBtn" title="Link: add an arrow from the first selected node to the second" aria-label="Link the two nodes" hidden><svg viewBox="0 0 48 40" aria-hidden="true">${getActionIcons()['link-nodes']}</svg></button>
-        <button type="button" id="multiDetachBtn" aria-label="Detach the middle node from the chain"><svg viewBox="0 0 48 40" aria-hidden="true">${getActionIcons()['detach-node']}</svg></button>
+        <button type="button" id="multiDetachBtn" aria-label="Detach the middle node from the chain"><svg viewBox="0 0 48 40" aria-hidden="true">\${getActionIcons()['detach-node']}</svg></button>
         <button type="button" id="multiMergeBtn" aria-label="Merge a node into the chain"><svg viewBox="0 0 48 40" aria-hidden="true">${getActionIcons()['merge-node']}</svg></button>
         <span id="multiArrowDivider" class="button-divider" role="separator" aria-orientation="vertical"></span>
         -->

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { PictureColor } from "./actionMenuPictureParts.ts";
 import {
     createAddLeadingStaticPicture,
+    createConvertToLeadingPicture,
     createAddStandaloneDecisionPicture,
     createAddStandaloneStaticPicture,
     createAddStaticAfterPicture,
@@ -54,6 +55,15 @@ function test_createAddLeadingStaticPicture_has_one_svg(): void {
     assert.equal(countOccurrences(markup, /<rect/g), 5);
 }
 test("test_createAddLeadingStaticPicture_has_one_svg", test_createAddLeadingStaticPicture_has_one_svg);
+
+function test_createConvertToLeadingPicture_has_six_blocks(): void {
+    // Step: make the picture.
+    const markup = createConvertToLeadingPicture();
+    // Step: it is one svg with 3 blocks before and 3 blocks after.
+    assert.match(markup, /^<svg /);
+    assert.equal(countOccurrences(markup, /<rect/g), 6);
+}
+test("test_createConvertToLeadingPicture_has_six_blocks", test_createConvertToLeadingPicture_has_six_blocks);
 
 function test_createAddStaticAfterPicture_has_a_dashed_arrow(): void {
     // Step: make the picture.

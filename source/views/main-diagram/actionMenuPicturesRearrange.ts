@@ -8,16 +8,16 @@ export function createSwapPicture(): string {
     ]);
 }
 
-export function createDetachPicture(): string {
-    return createPicture({ left: 1503, top: 920, right: 1770, bottom: 1062 }, [
-        createBlock(1505, 922, PictureColor.Green), createBlock(1505, 978, PictureColor.Blue), createBlock(1505, 1036, PictureColor.Green),
-        createDownArrow(1542, 948, 974), createDownArrow(1542, 1004, 1032),
-        createBigArrow(1593, 1645, 985),
-        createBlock(1622, 922, PictureColor.Green), createBlock(1622, 1036, PictureColor.Green), createDownArrow(1659, 948, 1032),
-        createBlock(1692, 968, PictureColor.Blue),
-        createArrow("M1731,994V1004Q1731,1013 1721,1013H1696Q1685,1013 1685,1024V1032", 1685, 1032),
-    ]);
-}
+// export function createDetachPicture(): string {
+//     return createPicture({ left: 1503, top: 920, right: 1770, bottom: 1062 }, [
+//         createBlock(1505, 922, PictureColor.Green), createBlock(1505, 978, PictureColor.Blue), createBlock(1505, 1036, PictureColor.Green),
+//         createDownArrow(1542, 948, 974), createDownArrow(1542, 1004, 1032),
+//         createBigArrow(1593, 1645, 985),
+//         createBlock(1622, 922, PictureColor.Green), createBlock(1622, 1036, PictureColor.Green), createDownArrow(1659, 948, 1032),
+//         createBlock(1692, 968, PictureColor.Blue),
+//         createArrow("M1731,994V1004Q1731,1013 1721,1013H1696Q1685,1013 1685,1024V1032", 1685, 1032),
+//     ]);
+// }
 
 export function createMergePicture(): string {
     return createPicture({ left: 1455, top: 1100, right: 1697, bottom: 1246 }, [

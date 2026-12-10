@@ -34,7 +34,8 @@ export async function loadLinesAndSelectNodes(lines: string[], firstId: string, 
 
 export async function triggerClickAndWait(selector: string) {
     // The two buttons moved into the right-click menu (task 188).
-    const menuActionByButtonSelector: Record<string, string> = { "#multiDetachBtn": "detach-node", "#multiMergeBtn": "merge-node" };
+    // const menuActionByButtonSelector: Record<string, string> = { "#multiDetachBtn": "detach-node", "#multiMergeBtn": "merge-node" };
+    const menuActionByButtonSelector: Record<string, string> = { "#multiMergeBtn": "merge-node" };
     const menuAction = menuActionByButtonSelector[selector];
     if (menuAction) {
         await triggerInspectorAction(menuAction);

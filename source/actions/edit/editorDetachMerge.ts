@@ -30,31 +30,32 @@ function listArrowsAmong(graph: EditorGraph, ids: string[]) {
     return arrowsAmong;
 }
 
-function buildDetachMoveOfChain(arrows: EditorEdge[]): ArrowMove | undefined {
-    for (const [upper, lower] of [arrows, [arrows[1], arrows[0]]]) {
-        if (upper.to !== lower.from)
-            continue;
-        const chainIds = new Set([upper.from, upper.to, lower.to]);
-        if (chainIds.size === 3)
-            return { arrow: upper, newEndId: lower.to, tooltip: `Detach: take ${upper.to} out of the chain ${upper.from} --> ${upper.to} --> ${lower.to}` };
-    }
-    return undefined;
-}
-
-// Returns the move of the Detach button, or the text that tells why the button is off.
-export function findDetachMove(graph: EditorGraph, ids: string[]): ArrowMove | string {
-    const refusal = findThreeNodeRefusal(graph, ids, 'Detach');
-    if (refusal)
-        return refusal;
-    const noChain = 'Detach needs 3 nodes in one chain: A --> B --> C';
-    const arrows = listArrowsAmong(graph, ids);
-    if (arrows.length !== 2)
-        return noChain;
-    const detachMove = buildDetachMoveOfChain(arrows);
-    if (detachMove)
-        return detachMove;
-    return noChain;
-}
+// 'Split Off' is off: 'Convert to Leading Block' replaces it.
+// function buildDetachMoveOfChain(arrows: EditorEdge[]): ArrowMove | undefined {
+//     for (const [upper, lower] of [arrows, [arrows[1], arrows[0]]]) {
+//         if (upper.to !== lower.from)
+//             continue;
+//         const chainIds = new Set([upper.from, upper.to, lower.to]);
+//         if (chainIds.size === 3)
+//             return { arrow: upper, newEndId: lower.to, tooltip: `Detach: take ${upper.to} out of the chain ${upper.from} --> ${upper.to} --> ${lower.to}` };
+//     }
+//     return undefined;
+// }
+//
+// // Returns the move of the Detach button, or the text that tells why the button is off.
+// export function findDetachMove(graph: EditorGraph, ids: string[]): ArrowMove | string {
+//     const refusal = findThreeNodeRefusal(graph, ids, 'Detach');
+//     if (refusal)
+//         return refusal;
+//     const noChain = 'Detach needs 3 nodes in one chain: A --> B --> C';
+//     const arrows = listArrowsAmong(graph, ids);
+//     if (arrows.length !== 2)
+//         return noChain;
+//     const detachMove = buildDetachMoveOfChain(arrows);
+//     if (detachMove)
+//         return detachMove;
+//     return noChain;
+// }
 
 function findCommonChildId(arrows: EditorEdge[]) {
     if (arrows.length !== 2)

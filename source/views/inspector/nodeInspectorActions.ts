@@ -36,6 +36,7 @@ export class VIEW_EDIT_BY_ACTION {
     public static 'insert-static-after': ViewEdit = 'insertStaticAfter';
     // A view hides a new block that nothing leads to.
     public static 'add-leading-static': ViewEdit = 'addStandaloneBlock';
+    public static 'convert-to-leading-static': ViewEdit = 'addStandaloneBlock';
 }
 
 function disableRefusedButtons(buttons: HTMLButtonElement[], graph: EditorGraph, nodeId: string) {

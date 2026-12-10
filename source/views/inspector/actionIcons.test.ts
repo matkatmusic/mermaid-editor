@@ -4,7 +4,8 @@ import { getActionIcons } from "./actionIcons.ts";
 
 function listExpectedIconNames(): string[] {
     return [
-        "remove", "remove-disconnect-child", "swap-nodes", "link-nodes", "link-nodes-replace", "detach-node", "merge-node",
+        // "remove", "remove-disconnect-child", "swap-nodes", "link-nodes", "link-nodes-replace", "detach-node", "merge-node",
+        "remove", "remove-disconnect-child", "swap-nodes", "link-nodes", "link-nodes-replace", "merge-node",
         "walk-back", "add-choice", "remove-choices", "remove-choice", "add-static-after", "insert-static-after",
         "insert-static-before", "add-decision-after", "insert-decision-after", "insert-decision-before",
     ];

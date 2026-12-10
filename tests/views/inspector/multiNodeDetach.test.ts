@@ -100,6 +100,7 @@ function main() {
     registerDetachRefusalTests();
 }
 
-if (import.meta.main) {
-    main();
-}
+// 'Split Off' is off, so no case in this file runs.
+// if (import.meta.main) {
+//     main();
+// }

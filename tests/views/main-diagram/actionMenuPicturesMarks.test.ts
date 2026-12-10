@@ -32,13 +32,14 @@ function getMarksOfLastPictures(): Record<string, Marks> {
     return {
         "remove": { pinkBlocks: 0, crosses: 1, dashedArrows: 1, diamonds: 0 },
         "swap-nodes": { pinkBlocks: 2, crosses: 0, dashedArrows: 0, diamonds: 0 },
-        "detach-node": { pinkBlocks: 0, crosses: 0, dashedArrows: 0, diamonds: 0 },
+        // "detach-node": { pinkBlocks: 0, crosses: 0, dashedArrows: 0, diamonds: 0 },
         "merge-node": { pinkBlocks: 0, crosses: 0, dashedArrows: 0, diamonds: 0 },
         "link-nodes": { pinkBlocks: 0, crosses: 0, dashedArrows: 1, diamonds: 0 },
         "add-static-after": { pinkBlocks: 1, crosses: 0, dashedArrows: 1, diamonds: 0 },
         "add-standalone-decision": { pinkBlocks: 2, crosses: 0, dashedArrows: 2, diamonds: 1 },
         "add-standalone-static": { pinkBlocks: 1, crosses: 0, dashedArrows: 0, diamonds: 0 },
         "add-leading-static": { pinkBlocks: 0, crosses: 0, dashedArrows: 0, diamonds: 0 },
+        "convert-to-leading-static": { pinkBlocks: 0, crosses: 0, dashedArrows: 0, diamonds: 0 },
     };
 }
 

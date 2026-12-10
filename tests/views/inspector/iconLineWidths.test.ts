@@ -29,7 +29,8 @@ function readBlurredBlocksOf(svgSelector: string) {
 const THICK_LINE = "2px non-scaling-stroke round round";
 // The number of selected node outlines in each picture: the blue blocks, and the crossed-out choice of "remove-choice".
 const WORKED_ON_NODE_COUNTS: Record<string, number> = {
-    "remove": 1, "remove-disconnect-child": 1, "swap-nodes": 4, "link-nodes": 2, "link-nodes-replace": 2, "detach-node": 1, "merge-node": 1, "walk-back": 1,
+    // "remove": 1, "remove-disconnect-child": 1, "swap-nodes": 4, "link-nodes": 2, "link-nodes-replace": 2, "detach-node": 1, "merge-node": 1, "walk-back": 1,
+    "remove": 1, "remove-disconnect-child": 1, "swap-nodes": 4, "link-nodes": 2, "link-nodes-replace": 2, "merge-node": 1, "walk-back": 1,
     "add-choice": 1, "remove-choices": 1, "remove-choice": 1, "add-static-after": 1, "insert-static-after": 1, "insert-static-before": 1,
     "add-decision-after": 1, "insert-decision-after": 1, "insert-decision-before": 1,
 };
