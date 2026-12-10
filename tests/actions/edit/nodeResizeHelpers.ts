@@ -15,7 +15,8 @@ function getBlockAndArrowLines(): string[] {
         "  B_START --> Q_A",
         "  Q_A --> Q_CHOICE_A_Y --> Q_D",
         "  Q_A --> Q_CHOICE_A_N --> B_END",
-        "  Q_D --> B_END",
+        // A decision must not lead straight to a block.
+        // "  Q_D --> B_END",
     ];
 }
 

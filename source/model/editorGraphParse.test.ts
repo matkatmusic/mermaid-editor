@@ -121,3 +121,101 @@ function assertUndeclaredIdIsReported() {
 }
 
 test("test_parse_editor_graph_reports_an_undeclared_id", assertUndeclaredIdIsReported);
+
+function getDecisionToBlockSource(arrowLine: string): string {
+    return ['flowchart TD', '  B_A["a"]', '  Q_X{"x?"}', '  B_Y["y"]', arrowLine].join('\n');
+}
+
+function getOnlyProblemOfArrowLine(arrowLine: string): string {
+    const { problems } = parseEditorGraph(getDecisionToBlockSource(arrowLine));
+    assert.equal(problems.length, 1);
+    return problems[0];
+}
+
+// The lines after "with:" are the text that the user pastes.
+function getSnippetLines(problem: string): string[] {
+    return problem.split('with:\n')[1].split('\n');
+}
+
+// Puts the snippet of the problem in place of the bad arrow line and parses the new text.
+function parseWithSnippetInPlaceOfArrowLine(arrowLine: string) {
+    const snippet = getSnippetLines(getOnlyProblemOfArrowLine(arrowLine)).join('\n');
+    return parseEditorGraph(getDecisionToBlockSource(arrowLine).replace(arrowLine, () => snippet));
+}
+
+function listArrowTexts(edges: { from: string; to: string }[]): string[] {
+    const arrowTexts: string[] = [];
+    for (const edge of edges)
+        arrowTexts.push(`${edge.from} --> ${edge.to}`);
+    return arrowTexts;
+}
+
+function assertDecisionToBlockProblemNamesTheLineAndBothIds() {
+    // Step: one arrow goes from a decision straight to a block.
+    const problem = getOnlyProblemOfArrowLine('  Q_X --> B_Y');
+    // Step: the one problem states the line, the broken rule and both ids.
+    assert.ok(problem.startsWith('Line 5: rule violation: missing Choice block between a linked Decision block and Static block.\n'));
+    assert.ok(problem.includes('A Q_CHOICE block is missing between Q_X and B_Y.'));
+    assert.ok(problem.includes('Replace the arrow Q_X --> B_Y with:\n'));
+}
+
+function assertDecisionToBlockProblemHoldsTheThreeSnippetLines() {
+    // Step: the pasted text is the new choice, the arrow to it and the arrow from it.
+    const snippetLines = getSnippetLines(getOnlyProblemOfArrowLine('  Q_X --> B_Y'));
+    assert.deepEqual(snippetLines, ['Q_CHOICE_X_Y_1[""]', 'Q_X --> Q_CHOICE_X_Y_1', 'Q_CHOICE_X_Y_1 --> B_Y']);
+}
+
+function assertSnippetRepairsTheDiagram() {
+    // Step: the snippet replaces the bad arrow line.
+    const { graph, problems } = parseWithSnippetInPlaceOfArrowLine('  Q_X --> B_Y');
+    // Step: no problem is left, and the arrows go through the choice.
+    assert.deepEqual(problems, []);
+    assert.deepEqual(listArrowTexts(graph.allEdges), ['Q_X --> Q_CHOICE_X_Y_1', 'Q_CHOICE_X_Y_1 --> B_Y']);
+}
+
+function assertSnippetOfAChainLineKeepsTheOtherArrows() {
+    // Step: the bad arrow is the second arrow of a chain line.
+    const arrowLine = '  B_A -- "go" --> Q_X --> B_Y';
+    const problem = getOnlyProblemOfArrowLine(arrowLine);
+    assert.ok(problem.includes('Replace line 5 with:\n'));
+    // Step: the new text has no problem and keeps the first arrow and its text.
+    const { graph, problems } = parseWithSnippetInPlaceOfArrowLine(arrowLine);
+    assert.deepEqual(problems, []);
+    assert.deepEqual(listArrowTexts(graph.allEdges), ['B_A --> Q_X', 'Q_X --> Q_CHOICE_X_Y_1', 'Q_CHOICE_X_Y_1 --> B_Y']);
+    assert.equal(graph.allEdges[0].label, 'go');
+}
+
+function assertSnippetGivesTheArrowTextToTheNewChoice() {
+    // Step: the bad arrow has a text.
+    const arrowLine = '  Q_X -- "No" --> B_Y';
+    // Step: the text is on the new choice, and the two new arrows have no text.
+    assert.deepEqual(getSnippetLines(getOnlyProblemOfArrowLine(arrowLine)), ['Q_CHOICE_X_Y_1["No"]', 'Q_X --> Q_CHOICE_X_Y_1', 'Q_CHOICE_X_Y_1 --> B_Y']);
+    // Step: the pasted lines give a valid diagram.
+    assert.deepEqual(parseWithSnippetInPlaceOfArrowLine(arrowLine).problems, []);
+}
+
+test("test_the_snippet_gives_the_arrow_text_to_the_new_choice", assertSnippetGivesTheArrowTextToTheNewChoice);
+
+function assertDecisionToChoiceToBlockHasNoProblem() {
+    // Step: a choice stands between the decision and the block, so the text is valid.
+    const { problems } = parseEditorGraph(getDecisionToBlockSource('  Q_CHOICE_X_YES["yes"]\n  Q_X --> Q_CHOICE_X_YES --> B_Y'));
+    assert.deepEqual(problems, []);
+}
+
+function assertDecisionToDecisionHasNoProblem() {
+    // Step: a decision that follows a decision stays valid.
+    const { problems } = parseEditorGraph(getDecisionToBlockSource('  Q_Z{"z?"}\n  Q_X --> Q_Z'));
+    assert.deepEqual(problems, []);
+}
+
+test("test_parse_editor_graph_reports_a_decision_to_block_arrow_with_the_line_and_both_ids", assertDecisionToBlockProblemNamesTheLineAndBothIds);
+
+test("test_the_decision_to_block_problem_holds_the_three_snippet_lines", assertDecisionToBlockProblemHoldsTheThreeSnippetLines);
+
+test("test_the_snippet_of_the_decision_to_block_problem_repairs_the_diagram", assertSnippetRepairsTheDiagram);
+
+test("test_the_snippet_for_a_chain_line_keeps_the_other_arrows", assertSnippetOfAChainLineKeepsTheOtherArrows);
+
+test("test_parse_editor_graph_accepts_a_decision_to_choice_to_block", assertDecisionToChoiceToBlockHasNoProblem);
+
+test("test_parse_editor_graph_accepts_a_decision_to_decision_arrow", assertDecisionToDecisionHasNoProblem);

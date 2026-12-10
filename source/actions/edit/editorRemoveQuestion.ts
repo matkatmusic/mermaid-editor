@@ -2,7 +2,7 @@ import { getState } from '../../app/state.ts';
 import { getEditorGraph } from '../../model/editorGraph.ts';
 import { buildQuestionRemovedSource } from '../../model/sourceEditRemoveQuestion.ts';
 import { executeEditorAction, selectEditorNode, renderRemovalPreview } from './editorActions.ts';
-import { applyRemovalAndSelectNeighbor } from './editorRemoveSelect.ts';
+import { applyRemovalAndSelectNeighbor, blockRemovalThatBreaksRule } from './editorRemoveSelect.ts';
 import { nodeActions } from '../../app/dom.ts';
 
 function getQuestionChoiceIds(graph: ReturnType<typeof getEditorGraph>, questionId: string): string[] {
@@ -48,10 +48,13 @@ export function applyQuestionRemoval() {
         return;
     const { questionId, choices, index } = state.pendingRemoval;
     const graph = getEditorGraph();
+    const newSource = buildQuestionRemovedSource(graph, questionId, choices, index);
+    const isRefusedByRule = blockRemovalThatBreaksRule(newSource);
+    if (isRefusedByRule)
+        return;
     if (!choices.length)
     // Clear selection before committing so the saved metadata doesn't point at the node this removes.
         selectEditorNode(null);
-    const newSource = buildQuestionRemovedSource(graph, questionId, choices, index);
     function applyRemovedQuestionSource() {
         return applyRemovalAndSelectNeighbor(newSource, questionId, choices[index]);
     }

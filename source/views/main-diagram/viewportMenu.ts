@@ -3,6 +3,8 @@ import { selectClickedNode } from '../../actions/edit/editorEvents.ts';
 import { getSelectedNodeIds } from '../../actions/edit/editorMultiselect.ts';
 import { getState } from '../../app/state.ts';
 import { getEditorGraph } from '../../model/editorGraph.ts';
+import { parseEditorGraph } from '../../model/editorGraphParse.ts';
+import { DECISION_TO_BLOCK_REFUSAL, listDecisionToBlockArrows } from '../../model/editorGraphParseChecks.ts';
 import { findViewEditRefusal } from '../../model/filteredRouteViewModel.ts';
 import { VIEW_EDIT_BY_ACTION } from '../inspector/nodeInspectorActions.ts';
 import { getNodeId } from './renderHelpers.ts';
@@ -24,6 +26,18 @@ function disableMenuButtonWhenViewRefuses(button: HTMLButtonElement, item: MenuI
     button.title = refusal;
 }
 
+function disableMenuButtonWhenResultBreaksRule(button: HTMLButtonElement, item: MenuItem, context: MenuContext) {
+    // The view reason wins.
+    if (button.disabled)
+        return;
+    const resultGraph = parseEditorGraph(item.buildSourceAfter(context)).graph;
+    const isRuleBroken = listDecisionToBlockArrows(resultGraph).length > 0;
+    if (!isRuleBroken)
+        return;
+    button.disabled = true;
+    button.title = DECISION_TO_BLOCK_REFUSAL;
+}
+
 function createMenuButton(item: MenuItem, context: MenuContext) {
     const button = document.createElement('button');
     button.type = 'button';
@@ -31,6 +45,7 @@ function createMenuButton(item: MenuItem, context: MenuContext) {
     button.textContent = item.text;
     button.dataset.menuAction = item.action;
     disableMenuButtonWhenViewRefuses(button, item, context);
+    disableMenuButtonWhenResultBreaksRule(button, item, context);
     return button;
 }
 

@@ -57,7 +57,15 @@ function assertAnArrowThatChangesOnlyItsTextKeepsItsTwoBlocksUnchanged(): void {
     assert.deepEqual(getChangedBlockIdsSorted(linesBefore, linesAfter), []);
 }
 
-test("test_a_new_block_between_two_blocks_changes_the_new_block_and_its_two_neighbors", assertANewBlockBetweenTwoBlocksChangesTheNewBlockAndItsTwoNeighbors);
+function assertAResultThatPointsADecisionAtABlockStillGivesTheChangedBlocks(): void {
+    // Step: the menu greys such an item, and its hover still marks the blocks that the action changes.
+    const { graph } = parseEditorGraph('flowchart TD\n  Q_A{"A?"}\n  B_M["M"]');
+    const changedBlockIds = findChangedBlockIds(graph, 'flowchart TD\n  Q_A{"A?"}\n  B_M["M"]\n  Q_A --> B_M');
+    assert.deepEqual(changedBlockIds, ["Q_A", "B_M"]);
+}
+
+test("test_a_result_that_points_a_decision_at_a_block_still_gives_the_changed_blocks", assertAResultThatPointsADecisionAtABlockStillGivesTheChangedBlocks);
+test("test_a_new_block_between_two_blocks_changes_the_new_block_and_its_two_neighbors",assertANewBlockBetweenTwoBlocksChangesTheNewBlockAndItsTwoNeighbors);
 test("test_a_block_that_gets_an_arrow_is_a_changed_block", assertABlockThatGetsAnArrowIsAChangedBlock);
 test("test_a_block_that_loses_an_arrow_is_a_changed_block", assertABlockThatLosesAnArrowIsAChangedBlock);
 test("test_a_block_that_the_action_removes_is_a_changed_block", assertABlockThatTheActionRemovesIsAChangedBlock);

@@ -111,10 +111,14 @@ function executeHiddenFakeAction() {
     MenuTestMemory.getInstance().ranActions.push("hiddenAction");
 }
 
+function buildFakeSourceAfter() {
+    return "flowchart TD";
+}
+
 function getFakeMenuItems() {
     return [
-        { action: "shownAction", text: "Shown", isShown: isFakeItemShown, run: executeShownFakeAction },
-        { action: "hiddenAction", text: "Hidden", isShown: isFakeItemHidden, run: executeHiddenFakeAction },
+        { action: "shownAction", text: "Shown", isShown: isFakeItemShown, run: executeShownFakeAction, buildSourceAfter: buildFakeSourceAfter },
+        { action: "hiddenAction", text: "Hidden", isShown: isFakeItemHidden, run: executeHiddenFakeAction, buildSourceAfter: buildFakeSourceAfter },
     ];
 }
 

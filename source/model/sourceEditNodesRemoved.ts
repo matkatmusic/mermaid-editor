@@ -1,4 +1,5 @@
 import { parseEditorGraph } from './editorGraphParse.ts';
+import { listDecisionToBlockArrows } from './editorGraphParseChecks.ts';
 import type { EditorGraph } from './editorTypes.ts';
 import { buildBlockRemovedSource } from './sourceEditRemoveBlock.ts';
 import { buildQuestionRemovedSource } from './sourceEditRemoveQuestion.ts';
@@ -18,7 +19,9 @@ function getChoiceIds(graph: EditorGraph, id: string): string[] {
 
 function buildSourceWithNodeRemoved(source: string, id: string): string {
     const { graph, problems } = parseEditorGraph(source);
-    if (problems.length)
+    // A removal before this one can point a decision at a block; a later removal can take that arrow away.
+    const hasOtherProblem = problems.length > listDecisionToBlockArrows(graph).length;
+    if (hasOtherProblem)
         throw new Error(problems.join('; '));
     const node = graph.nodes.get(id);
     // An earlier removal in this same delete can already have taken this node away.

@@ -7,7 +7,7 @@ import { buildSourceWithNodesRemoved } from '../../model/sourceEditNodesRemoved.
 import { codeBox } from '../../app/dom.ts';
 import { blockEditInFilteredRouteView } from '../navigation/filteredRouteViewState.ts';
 import { executeEditorAction, selectEditorNode, setEditorActionPromise } from './editorActions.ts';
-import { applyRemovalAndSelectNeighbor } from './editorRemoveSelect.ts';
+import { applyRemovalAndSelectNeighbor, blockRemovalThatBreaksRule } from './editorRemoveSelect.ts';
 
 // // "Remove choices" on the decision is the only way to remove a choice.
 export function removeChoice() {
@@ -57,6 +57,9 @@ export function removeNodesAndConnectParentsToChild(ids: string[]) {
     if (isStopped)
         return;
     const newSource = buildSourceWithNodesRemoved(codeBox.value, ids);
+    const isRefusedByRule = blockRemovalThatBreaksRule(newSource);
+    if (isRefusedByRule)
+        return;
     const lastId = ids[ids.length - 1];
     function applyRemovalAndSelectLastNeighbor() {
         return applyRemovalAndSelectNeighbor(newSource, lastId);

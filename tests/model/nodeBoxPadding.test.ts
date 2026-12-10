@@ -39,7 +39,7 @@ async function assertHundredCharacterLabelWrapsIntoTwoLines() {
     assertPaddingBetweenThreeAndFivePixels(measured);
 }
 async function assertHexagonKeepsItsTextInsideThePolygon() {
-    const sourceLines = ["flowchart TD", `  Q_ONE{{"${getHundredCharacters()}"}}`, '  B_TWO["Two"]', "  Q_ONE --> B_TWO"];
+    const sourceLines = ["flowchart TD", `  Q_ONE{{"${getHundredCharacters()}"}}`, '  B_TWO["Two"]', '  Q_CHOICE_ONE_GO["Go"]', "  Q_ONE --> Q_CHOICE_ONE_GO --> B_TWO"];
     await loadSource(sourceLines.join("\n"));
     const measured = await measureNode("Q_ONE", "polygon");
     const tolerance = getTolerancePx();

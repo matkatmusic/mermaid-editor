@@ -67,8 +67,29 @@ async function assertMenuOfThreeBlocksInChainHasNoSplitOffAndPanelHasNoDetachBut
     assert.ok(texts.includes("Remove & delink"));
 }
 
+async function assertMenuOfDecisionThenUnlinkedBlockHasNoLink() {
+    await loadSourceIntoEditor(getActionMenuSource());
+    // Step: the decision is selected first, a block with no arrow from it second.
+    await dispatchMouseClickOnNode("Q_ASK");
+    await dispatchMouseClickOnNode("B_LONE", Modifier.Meta);
+    await triggerRightClickOnNodeWithMouse("B_LONE");
+    // Step: a decision must not point straight at a block, so the menu has no Link item.
+    assert.equal((await readActionMenuTexts()).includes("Link"), false);
+}
+
+async function assertMenuOfTwoUnlinkedDecisionsListsLink() {
+    // Step: a decision may follow a decision, so the menu keeps the Link item.
+    await loadSourceIntoEditor(`${getActionMenuSource()}\n  Q_MORE{"More?"}`);
+    await dispatchMouseClickOnNode("Q_ASK");
+    await dispatchMouseClickOnNode("Q_MORE", Modifier.Meta);
+    await triggerRightClickOnNodeWithMouse("Q_MORE");
+    assert.ok((await readActionMenuTexts()).includes("Link"));
+}
+
 function registerActionMenuTests() {
     registerBrowserHooks(import.meta.url);
+    test("test_the_menu_of_a_decision_and_then_a_block_has_no_link", assertMenuOfDecisionThenUnlinkedBlockHasNoLink);
+    test("test_the_menu_of_two_decisions_with_no_arrow_between_them_lists_link", assertMenuOfTwoUnlinkedDecisionsListsLink);
     test("test_the_menu_of_a_static_block_lists_the_insert_and_remove_items", assertMenuOfStaticBlockListsInsertAndRemoveItems);
     test("test_the_menu_of_a_decision_lists_the_choice_items_and_has_no_insert_after", assertMenuOfDecisionListsChoiceItemsAndHasNoInsertAfter);
     test("test_the_menu_of_a_choice_has_add_block_after_and_no_remove_block_item", assertMenuOfChoiceHasAddBlockAfterAndNoRemoveBlockItem);

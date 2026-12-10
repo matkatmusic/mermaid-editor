@@ -1,4 +1,5 @@
 import { parseEditorGraph } from './editorGraphParse.ts';
+import { listDecisionToBlockArrows } from './editorGraphParseChecks.ts';
 import type { EditorGraph } from './editorTypes.ts';
 
 function listArrowsOfBlock(graph: EditorGraph, blockId: string): string[] {
@@ -27,7 +28,9 @@ function isBlockChanged(graphBefore: EditorGraph, graphAfter: EditorGraph, block
 // A block changes when it is added, removed, or gains or loses an arrow. Arrow text does not count.
 export function findChangedBlockIds(graphBefore: EditorGraph, sourceAfter: string): string[] {
     const { graph: graphAfter, problems } = parseEditorGraph(sourceAfter);
-    if (problems.length)
+    // The menu greys an item whose result points a decision at a block, and its hover still shows the changes.
+    const hasOtherProblem = problems.length > listDecisionToBlockArrows(graphAfter).length;
+    if (hasOtherProblem)
         throw new Error(`The diagram text after the action is not valid:\n${problems.join('\n')}`);
     const allBlockIds = new Set([...graphBefore.nodes.keys(), ...graphAfter.nodes.keys()]);
     const changedBlockIds: string[] = [];

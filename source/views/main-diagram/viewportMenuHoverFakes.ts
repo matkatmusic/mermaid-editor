@@ -119,6 +119,7 @@ export async function resetFakesAndLoadHover(): Promise<HoverModule> {
     fakes.nodeElements.length = 0;
     fakes.nodeElements.push(createFakeNodeElement("A"), createFakeNodeElement("B"), createFakeNodeElement("C"));
     fakes.changedBlockIds = [];
+    fakes.buttonBox = { top: 50 };
     fakes.actionMenuPicture.hidden = true;
     fakes.actionMenuPicture.innerHTML = "";
     hover.setOpenMenuContext({ graph: {} as never, selectedIds: [] });

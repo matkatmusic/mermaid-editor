@@ -26,7 +26,7 @@ export function buildRectSource(label: string, extraLines: string[] = []) {
     return ["flowchart TD", `  B_ONE["${label}"]`, '  B_TWO["Two"]', "  B_ONE --> B_TWO", ...extraLines].join("\n");
 }
 export function buildHexagonSource(label: string, extraLines: string[] = []) {
-    return ["flowchart TD", `  Q_ONE{{"${label}"}}`, '  B_TWO["Two"]', "  Q_ONE --> B_TWO", ...extraLines].join("\n");
+    return ["flowchart TD", `  Q_ONE{{"${label}"}}`, '  B_TWO["Two"]', '  Q_CHOICE_ONE_GO["Go"]', "  Q_ONE --> Q_CHOICE_ONE_GO --> B_TWO", ...extraLines].join("\n");
 }
 export interface MainMeasure {
     codeCount: number;

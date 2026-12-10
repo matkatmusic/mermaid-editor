@@ -4,7 +4,7 @@ import { parseEditorEdgeLine } from './editorEdgeLine.ts';
 import { parseEditorToken, validateDeclaration } from './editorDeclarationRules.ts';
 import { buildDuplicateIdProblem, parseEdgeEnd, storeDeclaration } from './editorGraphParseDeclarations.ts';
 import type { DeclarationLine } from './editorGraphParseDeclarations.ts';
-import { validateBlocksLeadToOneNode, validateReferencesAreDeclared, collectPropsById } from './editorGraphParseChecks.ts';
+import { validateBlocksLeadToOneNode, validateReferencesAreDeclared, collectPropsById, validateDecisionsDoNotLeadToBlocks } from './editorGraphParseChecks.ts';
 import { findClassDefLineProblem } from './classNameRules.ts';
 import { findTwoColorNameProblems } from './classMarkConversion.ts';
 import type { NodeProps } from './nodeProps.ts';
@@ -125,8 +125,10 @@ export function parseEditorGraph(source: string): { graph: EditorGraph; problems
     validateBlocksLeadToOneNode(state.edges, subgraphIds, state.problems);
     const propsById = collectPropsById(lines, state.declLines, state.problems);
     state.problems.push(...findTwoColorNameProblems(source));
-    const uniqueProblems = [...new Set(state.problems)];
     const nodes = buildNodes(state.declLines, propsById);
     const blockEdges = filterBlockEdges(state.edges, subgraphIds);
-    return { graph: { lines, nodes, edges: blockEdges, allEdges: state.edges }, problems: uniqueProblems };
+    const graph = { lines, nodes, edges: blockEdges, allEdges: state.edges };
+    validateDecisionsDoNotLeadToBlocks(graph, state.problems);
+    const uniqueProblems = [...new Set(state.problems)];
+    return { graph, problems: uniqueProblems };
 }

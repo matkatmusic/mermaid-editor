@@ -28,7 +28,14 @@ function assertRemovingFromSourceWithProblemsThrows(): void {
     assert.throws(executeRemovalFromSourceWithProblems, /non-compliant prefix/);
 }
 
-test("test_removing_a_question_removes_its_choice_and_keeps_the_next_question", assertRemovingAQuestionRemovesItsChoiceAndKeepsTheNextQuestion);
+function assertRemovingTwoNodesPassesAStepThatPointsADecisionAtABlock(): void {
+    // Scenario: removing Q_B first points Q_A straight at B_END; removing B_END then takes that arrow away.
+    const source = 'flowchart TD\n  Q_A{"A?"}\n  Q_B{"B?"}\n  Q_CHOICE_B_Y["yes"]\n  B_END["End"]\n  Q_A --> Q_B\n  Q_B --> Q_CHOICE_B_Y\n  Q_CHOICE_B_Y --> B_END';
+    assert.equal(buildSourceWithNodesRemoved(source, ["Q_B", "B_END"]), 'flowchart TD\n  Q_A{"A?"}');
+}
+
+test("test_removing_two_nodes_passes_a_step_that_points_a_decision_at_a_block", assertRemovingTwoNodesPassesAStepThatPointsADecisionAtABlock);
+test("test_removing_a_question_removes_its_choice_and_keeps_the_next_question",assertRemovingAQuestionRemovesItsChoiceAndKeepsTheNextQuestion);
 test("test_removing_blocks_keeps_the_other_blocks", assertRemovingBlocksKeepsTheOtherBlocks);
 test("test_removing_an_unknown_id_returns_the_source_unchanged", assertRemovingAnUnknownIdReturnsTheSourceUnchanged);
 test("test_removing_from_a_source_with_problems_throws", assertRemovingFromSourceWithProblemsThrows);

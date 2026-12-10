@@ -32,8 +32,13 @@ function buildLargeDiagram(stepCount: number) {
         lines.push(`  B_${step}["Step ${step}:<br/>#96;for( file in files ) { ... }#96;"]`);
         lines.push(`  Q_${step}{"Is step ${step} done?"}`);
         lines.push(`  B_${step} --> Q_${step}`);
-        lines.push(`  Q_${step} -- "yes" --> B_${step + 1}`);
-        lines.push(`  Q_${step} -- "no" --> B_${step}`);
+        // A decision straight to a block is a problem in the diagram text, so a choice sits between.
+        // lines.push(`  Q_${step} -- "yes" --> B_${step + 1}`);
+        // lines.push(`  Q_${step} -- "no" --> B_${step}`);
+        lines.push(`  Q_CHOICE_${step}_YES["yes"]`);
+        lines.push(`  Q_CHOICE_${step}_NO["no"]`);
+        lines.push(`  Q_${step} -- "yes" --> Q_CHOICE_${step}_YES --> B_${step + 1}`);
+        lines.push(`  Q_${step} -- "no" --> Q_CHOICE_${step}_NO --> B_${step}`);
         lines.push(`  class B_${step} done`);
     }
     lines.push(`  B_${stepCount + 1}["End"]`);

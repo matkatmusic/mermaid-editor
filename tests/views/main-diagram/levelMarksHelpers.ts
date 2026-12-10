@@ -24,8 +24,10 @@ function buildLevelBlockLines() {
 
 function buildPickArrowLines() {
     const lines: string[] = [];
-    for (const id of [...getShapeTargets(), 'Q_DIAMOND', 'B_HATCH'])
-        lines.push(`  Q_PICK --> ${id}`);
+    for (const [index, id] of [...getShapeTargets(), 'Q_DIAMOND', 'B_HATCH'].entries()) {
+        const choiceId = `Q_CHOICE_PICK_${index + 1}`;
+        lines.push(`  ${choiceId}["Go"]`, `  Q_PICK --> ${choiceId} --> ${id}`);
+    }
     return lines;
 }
 

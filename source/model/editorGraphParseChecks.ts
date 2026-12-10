@@ -1,7 +1,8 @@
 import { parsePropsLine } from './nodeProps.ts';
 import type { NodeProps } from './nodeProps.ts';
-import type { EditorEdge } from './editorTypes.ts';
+import type { EditorEdge, EditorGraph } from './editorTypes.ts';
 import { getDeclarationRequirement } from './editorDeclarationRules.ts';
+import { buildChoiceId, getNextEditorId } from './sourceEditIds.ts';
 import type { DeclarationLine } from './editorGraphParseDeclarations.ts';
 
 export function validateReferencesAreDeclared(references: Map<string, number>, declLines: Map<string, DeclarationLine>, subgraphIds: Set<string>, multiLineIds: Set<string>, problems: string[]) {
@@ -42,6 +43,60 @@ export function validateBlocksLeadToOneNode(edges: EditorEdge[], subgraphIds: Se
         if (leadsToManyNodes)
             problems.push(`Line ${exit.firstEdgeLineIndex + 1}: block "${id}" leads to ${exit.nextIds.size} nodes (${[...exit.nextIds].join(', ')}); a block must lead to one node, so the phone view can follow one question at a time.`);
     }
+}
+
+function formatArrowLine(fromId: string, label: string | undefined, toId: string): string {
+    return label ? `${fromId} -- "${label}" --> ${toId}` : `${fromId} --> ${toId}`;
+}
+
+// The arrows that share the line of the bad arrow, so that a replaced line loses none.
+function listOtherArrowLines(graph: EditorGraph, badEdge: EditorEdge): string[] {
+    const otherArrowLines: string[] = [];
+    for (const edge of graph.allEdges) {
+        if (edge === badEdge)
+            continue;
+        if (edge.lineIndex === badEdge.lineIndex)
+            otherArrowLines.push(formatArrowLine(edge.from, edge.label, edge.to));
+    }
+    return otherArrowLines;
+}
+
+function buildDecisionToBlockProblem(graph: EditorGraph, edge: EditorEdge): string {
+    const choiceId = getNextEditorId(buildChoiceId(edge.from, edge.to.replace(/^B_/, '')), graph);
+    const lineNumber = edge.lineIndex + 1;
+    const otherArrowLines = listOtherArrowLines(graph, edge);
+    let instruction = `Replace the arrow ${edge.from} --> ${edge.to} with:`;
+    if (otherArrowLines.length)
+        instruction = `Replace line ${lineNumber} with:`;
+    // The text of the bad arrow is the answer, so it becomes the text of the new choice.
+    return [
+        `Line ${lineNumber}: rule violation: missing Choice block between a linked Decision block and Static block.`,
+        `A Q_CHOICE block is missing between ${edge.from} and ${edge.to}. ${instruction}`,
+        ...otherArrowLines,
+        `${choiceId}["${edge.label ?? ''}"]`,
+        formatArrowLine(edge.from, undefined, choiceId),
+        formatArrowLine(choiceId, undefined, edge.to),
+    ].join('\n');
+}
+
+export const DECISION_TO_BLOCK_REFUSAL = 'action would produce an invalid diagram: Decision --> Block. Violated Rule: A Choice block must always follow a Decision block';
+
+export function listDecisionToBlockArrows(graph: EditorGraph): EditorEdge[] {
+    const decisionToBlockArrows: EditorEdge[] = [];
+    for (const edge of graph.allEdges) {
+        const isFromDecision = graph.nodes.get(edge.from)?.kind === 'question';
+        if (isFromDecision) {
+            const isToBlock = graph.nodes.get(edge.to)?.kind === 'block';
+            if (isToBlock)
+                decisionToBlockArrows.push(edge);
+        }
+    }
+    return decisionToBlockArrows;
+}
+
+export function validateDecisionsDoNotLeadToBlocks(graph: EditorGraph, problems: string[]) {
+    for (const edge of listDecisionToBlockArrows(graph))
+        problems.push(buildDecisionToBlockProblem(graph, edge));
 }
 
 function parsePropsLineWithLineNumber(line: string, lineIndex: number): NodeProps | null {

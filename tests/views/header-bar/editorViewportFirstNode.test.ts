@@ -8,7 +8,7 @@ import { openEditorDrawer, setEditorSource } from "../../editorHelpers.ts";
 function buildWideNodeLines(): string[] {
     const lines: string[] = [];
     for (let number = 1; number <= 10; number++) {
-        lines.push(`  B_WIDE_${number}["Wide ${number}"]`);
+        lines.push(`  Q_CHOICE_PICK_${number}["Go"]`, `  B_WIDE_${number}["Wide ${number}"]`);
     }
     return lines;
 }
@@ -24,7 +24,7 @@ function buildDeepNodeLines(): string[] {
 function buildWideEdgeLines(): string[] {
     const lines = ['  B_FIRST --> Q_PICK'];
     for (let number = 1; number <= 10; number++) {
-        lines.push(`  Q_PICK --> B_WIDE_${number}`);
+        lines.push(`  Q_PICK --> Q_CHOICE_PICK_${number} --> B_WIDE_${number}`);
     }
     return lines;
 }

@@ -76,7 +76,14 @@ export function isPairOfBlocksThatSwapChangesText(context: MenuContext) {
 export function isPairNotLinked(context: MenuContext) {
     if (context.selectedIds.length !== 2)
         return false;
-    return !isAlreadyLinked(context.graph, context.selectedIds[0], context.selectedIds[1]);
+    const [firstId, secondId] = context.selectedIds;
+    const isFromDecision = context.graph.nodes.get(firstId)!.kind === 'question';
+    if (isFromDecision) {
+        const isToBlock = context.graph.nodes.get(secondId)!.kind === 'block';
+        if (isToBlock)
+            return false;
+    }
+    return !isAlreadyLinked(context.graph, firstId, secondId);
 }
 
 export function createArrowMovableCheck(findMove: typeof findMergeMove) {

@@ -32,8 +32,8 @@ function buildOneStartBody() {
     const wideArrows: string[] = [];
     // The wide row puts the centred starting block out of view at scroll 0,0.
     for (let number = 1; number <= 20; number++) {
-        wideDeclarations.push(`  B_WIDE_${number}["Wide ${number}"]`);
-        wideArrows.push(`  Q_PICK --> B_WIDE_${number}`);
+        wideDeclarations.push(`  Q_CHOICE_PICK_${number}["Go"]`, `  B_WIDE_${number}["Wide ${number}"]`);
+        wideArrows.push(`  Q_PICK --> Q_CHOICE_PICK_${number} --> B_WIDE_${number}`);
     }
     const lines = ['flowchart TD', `  B_END["End"]`, `  B_START["Start"]`, `  Q_PICK{"Pick"}`, ...wideDeclarations, ...getChainDeclarations()];
     lines.push('  B_START --> Q_PICK', ...wideArrows, '  B_WIDE_1 --> B_DEEP_1', ...getChainArrows(), `  B_DEEP_${getChainLength()} --> B_END`);

@@ -22,7 +22,7 @@ function assertBuildLevelsDiagramTextHasBlockAndArrowForEachLevel() {
     const diagramText = buildLevelsDiagramText();
     for (const level of getLevels()) {
         assert.ok(diagramText.includes(`  B_L${level}["Text"]`));
-        assert.ok(diagramText.includes(`  Q_PICK --> B_L${level}`));
+        assert.ok(diagramText.includes(`  Q_PICK --> Q_CHOICE_PICK_${level + 1} --> B_L${level}`));
     }
 }
 
