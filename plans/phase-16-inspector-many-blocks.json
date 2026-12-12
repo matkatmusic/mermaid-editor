@@ -1,0 +1,160 @@
+{
+  "phase": 16,
+  "title": "Inspector (many blocks)",
+  "intent": "Give the multi-block inspector the same pickers as the single-block inspector, on the row of the align buttons, applied to all selected blocks in one undo step and one save.",
+  "dependsOn": [15],
+  "conventions": "Same as phase 15. Paths under mermaid-editor/. Names of phase 15 are used as they are: renderDecoratorPickers, renderDecoratorPicker, applyDecoratorPick, registerDecoratorPickEvents, selectItemInInspector, selectLevelInInspector, readPickerButtonText, buildDecoratorFixtureText, enum DecoratorPickerClass, applyDecoratorPickerClick (the delegated click function of phase 15). Every edit of existing code or tests: comment the old line out with one line why, and write the new line under it. Never delete it. Each test body starts with comment lines, one per step: setup, action, check (the implementer writes them from the behavior text). No test reads source text. Function names start with a verb of FUNCTION_VERBS and a function has at most 15 lines.",
+  "files": [
+    "source/views/inspector/inspectorBodyMarkup.ts",
+    "source/app/domInspectorElements.ts (not in the master list)",
+    "source/views/inspector/multiNodeInspector.ts",
+    "source/views/inspector/multiNodeInspectorFields.ts",
+    "source/actions/edit/editorMultiNode.ts",
+    "source/actions/edit/editorDecoratorPickEvents.ts (phase 15 file: one line)",
+    "source/actions/edit/editorCommitNodeProps.ts (not in the master list: updateNodeLevel has no caller left)",
+    "source/actions/edit/editorCommit.ts (not in the master list: line 1 re-exports updateNodeLevel)",
+    "source/views/inspector/inspectorMultiNodeStyle.ts",
+    "tests/views/inspector/multiNodeDecoratorPickers.test.ts (new)",
+    "tests/views/inspector/multiNodeActionsHelpers.ts",
+    "tests/views/inspector/multiNodeLevel.test.ts",
+    "source/views/inspector/multiNodeInspectorFields.test.ts",
+    "source/actions/edit/editorMultiNode.test.ts (read only: should stay green with no edit)"
+  ],
+  "newNames": [
+    "DOM ids: multiDecoratorPickers (container, element constant in domInspectorElements.ts), multiNodeAlignAndPickersRow (the row that holds #multiNodeAlignRow and #multiDecoratorPickers)"
+  ],
+  "decisionsOfThisPhase": [
+    "Row layout of the multi panel after this phase: row 1 = decision shape switch (shown only for decisions); row 2 = the align buttons with the pickers to their right; row 3 = copy IDs. The Level select and the Class row leave their old rows.",
+    "#multiNodeAlignRow stays a pure row of align buttons. Its code (renderAlignButtons, writeAlignOfSelectedNodes) reads every <button> inside it, so a picker button must never sit inside it. The pickers go into a sibling, and a new wrapper row holds both.",
+    "The existing #multiNodeClassRow element (label, #multiClassPickerBtn, #multiClassPickerList, all ids kept) is moved into #multiDecoratorPickers by renderDecoratorPickers, at the place of the Class group. Its hidden rule stays: hidden when the selected blocks are not all of one kind.",
+    "A pick uses applyDecoratorPick from phase 15: it already writes one buildSourceWithItemAssigned for all selected ids and one applySourceAndKeepSelection. So many blocks = one undo step and one save by construction; a test proves it.",
+    "Mixed values: when the selected blocks have different items in a group, the button text is empty (the rule of renderDecoratorPicker). A pick then writes the chosen item to every selected block."
+  ],
+  "steps": [
+    {
+      "intent": "Prove the behavior with 2 and 3 selected blocks first, with tests that fail before any code changes.",
+      "where": "tests/views/inspector/multiNodeDecoratorPickers.test.ts (new, browser test, node:test; same scaffold as tests/views/inspector/multiNodeLevel.test.ts: registerBrowserHooks(import.meta.url); selectNodesAfterLoadingFixtureDiagram(...ids) from multiNodeActionsHelpers.ts; readGraphValues, readHistoryLength)",
+      "how": "The fixture of selectNodesAfterLoadingFixtureDiagram has blocks B_ONE to B_FOUR and no decorator lines: the app adds the default groups on load (Q1 answer: written on load), so all three built-in pickers exist. Use selectItemInInspector(groupId, itemId | null) of phase 15: it targets the multi panel when #multiNodeInspector is visible. Save count: copy the fetch counter of multiNodeLevel.test.ts. Run the file: all tests fail (no #multiDecoratorPickers).",
+      "testFile": "tests/views/inspector/multiNodeDecoratorPickers.test.ts",
+      "tests": [
+        "test_the_multi_inspector_has_one_picker_per_group_to_the_right_of_the_align_buttons: select B_ONE and B_TWO; the pickers Level:, Badge:, Class: stand in group order; the left edge of the first picker is at or right of the right edge of #multiNodeAlignRow; the boxes share a vertical range",
+        "test_the_multi_inspector_has_no_level_select_and_the_class_picker_is_in_the_picker_row: there is no #multiNodeLevelSelect on the page; #multiClassPickerBtn is inside #multiDecoratorPickers",
+        "test_the_level_picker_is_empty_when_the_blocks_have_different_levels: B_ONE has level 2, B_TWO has none; the Level button text is ''",
+        "test_the_level_picker_shows_the_common_level: both blocks have level 3; the button reads '⇧3'",
+        "test_the_level_picker_shows_none_when_no_selected_block_has_a_level: the button reads '(none)'",
+        "test_picking_a_level_sets_it_on_all_selected_blocks: pick '⇧3' with 3 blocks selected; readGraphValues('node.level', ids) = [3,3,3,null]",
+        "test_picking_a_level_for_three_blocks_is_one_undo_step: history length + 1",
+        "test_picking_a_level_for_three_blocks_saves_the_file_one_time: saveCount = 1",
+        "test_undo_after_a_multi_pick_takes_the_level_back_for_all_blocks: pick, undo, node.level of the three blocks is the old value",
+        "test_picking_none_clears_the_group_of_all_selected_blocks: blocks with levels 1, 2, 3 are selected; pick '(none)'; all three have no level",
+        "test_the_panel_keeps_the_selection_after_a_pick: #multiNodeIdList value is unchanged and #multiNodeInspector is not hidden",
+        "test_picking_a_badge_sets_it_on_all_selected_blocks: pick the badge 'in testing'; all selected blocks hold it, the others do not",
+        "test_a_pick_in_the_badge_group_leaves_the_levels_alone: levels stay after a badge pick",
+        "test_the_multi_class_picker_still_sets_the_class_of_every_selected_block: the old class flow works from the picker row",
+        "test_picking_a_level_for_a_block_and_a_decision_gives_a_hexagon_only_to_the_decision: the fixture holds B_ONE[One] and the diamond Q_ONE{Pick?}; select both and pick the Level '⇧3'. codeBox holds Q_ONE{{Pick?}} and still holds B_ONE[One] unchanged, and one level line names both ids (Q30)",
+        "test_the_class_picker_is_hidden_for_blocks_of_different_types_in_the_picker_row: a block and a decision selected; #multiNodeClassRow is not shown, the Level and Badge pickers are shown",
+        "test_a_multi_picker_list_closes_after_a_click_outside: open a list, click the id list, the list is hidden",
+        "test_picking_a_badge_that_asks_for_a_block_with_three_blocks_selected_is_refused_with_a_notice: the fixture holds the user-made badge line %% ==badge==: {\"id\":6,\"description\":\"needs review\",\"icon\":\"🔎\",\"decoratorGroup\":2,\"asksForBlock\":true}; select 3 blocks, pick that row; #inspectorNotice is visible and codeBox is unchanged (phase 17 comments this test out and replaces it with the dialog tests)",
+        "test_the_shape_switch_still_shows_only_for_decisions: the row 1 switch behavior of multiNodeStyle.test.ts is unchanged (this test is a copy of the idea in the old file; the old tests keep running as they are)"
+      ]
+    },
+    {
+      "intent": "Build the new multi layout in the markup and give the container an element constant.",
+      "where": "source/views/inspector/inspectorBodyMarkup.ts (the #multiNodeInspector part), source/app/domInspectorElements.ts",
+      "how": "1) Row 1 (class multi-node-row): comment out the Level label (<label class=\"inspector-text-row\"><span>Level:</span><select id=\"multiNodeLevelSelect\">...) with one line why; keep #multiDecisionShapeRow. 2) Comment out <div id=\"multiNodeAlignRow\" class=\"multi-node-row\"></div> (HTML comment with one line why) and write the wrapper (snippet) under it. 3) Comment out the old #multiNodeClassRow block (label + #multiClassPicker) where it is, and let the wrapper of the snippet hold the same block INSIDE #multiDecoratorPickers, so the page has it in the right place before the first render (the ids exist once, in the wrapper). 4) domInspectorElements.ts: add export const multiDecoratorPickers = document.getElementById('multiDecoratorPickers')!. Do NOT comment out the multiNodeLevelSelect line yet: editorMultiNode.ts and multiNodeInspector.ts still import it until step 4. Step 4 comments it out last.",
+      "testFile": "tests/views/inspector/multiNodeDecoratorPickers.test.ts",
+      "snippet": [
+        "<div id=\"multiNodeAlignAndPickersRow\" class=\"multi-node-row\">",
+        "  <div id=\"multiNodeAlignRow\" class=\"multi-node-row\"></div>",
+        "  <div id=\"multiDecoratorPickers\">",
+        "    <div id=\"multiNodeClassRow\" class=\"inspector-text-row\">",
+        "      <span>Class:</span>",
+        "      <div id=\"multiClassPicker\">",
+        "        <button type=\"button\" id=\"multiClassPickerBtn\"><span id=\"multiClassPickerSwatch\" class=\"class-swatch\"></span><span id=\"multiClassPickerLabel\"></span></button>",
+        "        <div id=\"multiClassPickerList\" hidden></div>",
+        "      </div>",
+        "    </div>",
+        "  </div>",
+        "</div>"
+      ],
+      "tests": [
+        "green after steps 2 and 3 together: test_the_multi_inspector_has_no_level_select_and_the_class_picker_is_in_the_picker_row"
+      ]
+    },
+    {
+      "intent": "Render the pickers of the selected blocks, and stop rendering the old Level select.",
+      "where": "source/views/inspector/multiNodeInspector.ts (initMultiNodeInspector, renderMultiNodeFields), source/views/inspector/multiNodeInspectorFields.ts (renderLevelSelect, findAnyClassWithLevelsOff, renderClassPicker)",
+      "how": "1) multiNodeInspector.ts initMultiNodeInspector: comment out the interim line multiNodeLevelSelect.innerHTML = ... that phase 15 wrote, and the import names multiNodeLevelSelect and nodeLevelSelect. 2) renderMultiNodeFields: replace the call renderLevelSelect(source, nodes, classNames) by the call in the snippet. The call order is: render pickers (moves the class row into place), then renderClassPicker (fills it), as in the single inspector. 3) multiNodeInspectorFields.ts: comment out renderLevelSelect (findAnyClassWithLevelsOff, the isLevelsOff check of this file, is already commented out by phase 9; it went away with the levels:off switch, D5/Q14); comment out the multiNodeLevelSelect import name (comment the old import line, write the new one under it). Keep renderClassPicker, findClassNamesOfNodes, findCommonNodeProperty. 4) The Class row still gets multiNodeClassRow.hidden = kind === undefined from renderClassPicker (existing line).",
+      "testFile": "tests/views/inspector/multiNodeDecoratorPickers.test.ts",
+      "snippet": [
+        "function renderMultiNodeFields(graph: EditorGraph) {",
+        "    const source = graph.lines.join('\\n');",
+        "    const nodes = findSelectedNodes(graph);",
+        "    const classNames = findClassNamesOfNodes(source, nodes);",
+        "    const kind = findCommonNodeProperty(nodes, 'kind');",
+        "    const nodeIds: string[] = [];",
+        "    for (const node of nodes)",
+        "        nodeIds.push(node.id);",
+        "    renderDecoratorPickers(multiDecoratorPickers, multiNodeClassRow, graph, nodeIds);",
+        "    renderAlignButtons(graph.lines, nodes);",
+        "    renderDecisionShape(nodes, kind);",
+        "    renderClassPicker(source, classNames, kind);",
+        "}"
+      ],
+      "tests": [
+        "green after this step: test_the_multi_inspector_has_one_picker_per_group_to_the_right_of_the_align_buttons, test_the_level_picker_is_empty_when_the_blocks_have_different_levels, test_the_level_picker_shows_the_common_level, test_the_level_picker_shows_none_when_no_selected_block_has_a_level, test_the_class_picker_is_hidden_for_blocks_of_different_types_in_the_picker_row"
+      ]
+    },
+    {
+      "intent": "Make a click on a multi picker write the pick for all selected blocks, and retire the old Level listener.",
+      "where": "source/actions/edit/editorDecoratorPickEvents.ts function registerDecoratorPickEvents, source/actions/edit/editorMultiNode.ts (writeLevelOfSelectedNodes, registerMultiNodeEvents), source/actions/edit/editorCommitNodeProps.ts function updateNodeLevel",
+      "how": "1) registerDecoratorPickEvents: add multiDecoratorPickers.addEventListener('click', applyDecoratorPickerClick) (the same function as for #decoratorPickers; applyDecoratorPick reads the selection, so no new code). 2) editorMultiNode.ts: comment out writeLevelOfSelectedNodes, the line multiNodeLevelSelect.addEventListener('change', ...), and the import names multiNodeLevelSelect and updateNodeLevel. 3) editorCommitNodeProps.ts: updateNodeLevel has no caller now. Comment it out (and its import names that become unused). source/actions/edit/editorCommit.ts line 1 re-exports it (export { updateDecisionShape, updateNodeNote, updateNodeLevel } from './editorCommitNodeProps.ts'): comment that line out and write it again under it without updateNodeLevel, or the module fails to link. Comment out the updateNodeLevel test in source/actions/edit/editorCommitNodeProps.test.ts with one line why: 'the level pick is tested in decoratorPickers.test.ts'. Check with rg -n 'updateNodeLevel' source tests first: nothing outside comments may remain. 4) The class rows inside #multiDecoratorPickers are .class-picker-row buttons: applyDecoratorPickerClick ignores them (it reacts only to the DecoratorPickerClass classes), and writeClassOfSelectedNodes (listener on #multiClassPickerList) still handles them. 5) LAST item: in source/app/domInspectorElements.ts comment out the multiNodeLevelSelect line (rg shows no importer left).",
+      "testFile": "tests/views/inspector/multiNodeDecoratorPickers.test.ts",
+      "tests": [
+        "green after this step: test_picking_a_level_sets_it_on_all_selected_blocks, test_picking_a_level_for_a_block_and_a_decision_gives_a_hexagon_only_to_the_decision (phase 3 owns the code: it needs none here, a red result is a phase 3 fault), test_picking_a_level_for_three_blocks_is_one_undo_step, test_picking_a_level_for_three_blocks_saves_the_file_one_time, test_undo_after_a_multi_pick_takes_the_level_back_for_all_blocks, test_picking_none_clears_the_group_of_all_selected_blocks, test_the_panel_keeps_the_selection_after_a_pick, test_picking_a_badge_sets_it_on_all_selected_blocks, test_a_pick_in_the_badge_group_leaves_the_levels_alone, test_the_multi_class_picker_still_sets_the_class_of_every_selected_block, test_a_multi_picker_list_closes_after_a_click_outside"
+      ]
+    },
+    {
+      "intent": "Style the multi row so that the pickers sit to the right of the align buttons, and the class picker keeps its look.",
+      "where": "source/views/inspector/inspectorMultiNodeStyle.ts functions getMultiNodeInspectorLayoutStyle and getMultiDecisionShapeSwitchStyle",
+      "how": "The .decorator-picker rules of phase 15 are shared: do not copy them. Add only the rules of the new wrapper and container (snippet). The old #multiClassPicker rules stay (they style the moved element). In the first style function the hidden-rule line mentions #multiNodeClassRow[hidden]: it stays. The existing test inspectorMultiNodeStyle.test.ts checks that the style holds only multi-node rules: run it. If the new rule text breaks its check, read the check and put the new rules in a new function getMultiDecoratorPickerStyle() that getInspectorMultiNodeStyle adds to its list.",
+      "testFile": "tests/views/inspector/multiNodeDecoratorPickers.test.ts",
+      "snippet": [
+        "  #multiNodeAlignAndPickersRow { flex-wrap: wrap; }",
+        "  #multiDecoratorPickers { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; flex: 1 1 auto; min-width: 0; }",
+        "  #multiDecoratorPickers #multiNodeClassRow { flex: 0 1 auto; display: flex; align-items: center; gap: 4px; }",
+        "  #multiDecoratorPickers #multiClassPicker { flex: 0 1 auto; }"
+      ],
+      "tests": [
+        "green after this step: test_the_multi_inspector_has_one_picker_per_group_to_the_right_of_the_align_buttons (measured, not only present)",
+        "must stay green: source/views/inspector/inspectorMultiNodeStyle.test.ts, tests/views/inspector/multiNodeStyle.test.ts"
+      ]
+    },
+    {
+      "intent": "Repair the old multi tests that read the Level select, with the fewest edits.",
+      "where": "tests/views/inspector/multiNodeActionsHelpers.ts function selectMultiNodeLevel; tests/views/inspector/multiNodeLevel.test.ts (two lines that read #multiNodeLevelSelect); source/views/inspector/multiNodeInspectorFields.test.ts",
+      "how": "1) selectMultiNodeLevel(level: string) keeps its name and its callers (editorMultiNode.test.ts, multiNodeLevel.test.ts): comment out its old body (it dispatches change on #multiNodeLevelSelect) with one line why and write the new body under it: selectItemInInspector(1, level === '' ? null : Number(level)) (a ternary is allowed for a value choice). 2) multiNodeLevel.test.ts: assertThePanelKeepsTheSelectionAndShowsTheNewLevelAfterAChange reads the Level button text readPickerButtonText(1) and expects '⇧4' instead of the select value '4'; assertTheLevelPickerIsEmptyForBlocksWithDifferentLevels expects readPickerButtonText(1) to equal ''. 3) multiNodeInspectorFields.test.ts: the check about the Level choices (comparison with 6 options, written in phase 15) is commented out with one line why; the align-buttons part of the same test stays. 4) Find leftovers: rg -n 'multiNodeLevelSelect' source tests. Only comments may remain. 5) tests/views/inspector/multiNodeActionsHelpers.test.ts: run it; repair only what fails.",
+      "repairs": [
+        {"file": "tests/views/inspector/multiNodeActionsHelpers.ts", "change": "selectMultiNodeLevel body"},
+        {"file": "tests/views/inspector/multiNodeLevel.test.ts", "change": "two lines (read of #multiNodeLevelSelect value and selectedIndex)"},
+        {"file": "source/views/inspector/multiNodeInspectorFields.test.ts", "change": "level choice check commented out"},
+        {"file": "source/actions/edit/editorCommitNodeProps.test.ts", "change": "the updateNodeLevel test is commented out (step 4)"}
+      ],
+      "tests": [
+        "the existing tests, repaired as listed",
+        "regressionFiles (single-file runs): tests/views/inspector/multiNodeDecoratorPickers.test.ts, tests/views/inspector/multiNodeLevel.test.ts, source/actions/edit/editorMultiNode.test.ts, tests/views/inspector/multiNodeStyle.test.ts, source/views/inspector/multiNodeInspector.test.ts, source/views/inspector/multiNodeInspectorFields.test.ts, tests/views/inspector/multiNodeActionsHelpers.test.ts, tests/views/inspector/multiNodeRemoveSwap.test.ts, tests/views/inspector/multiNodeLink.test.ts, tests/views/inspector/multiNodeDetach.test.ts, tests/views/inspector/multiNodeMerge.test.ts, tests/actions/edit/multiSelectBadgePosition.test.ts, source/views/inspector/inspectorMultiNodeStyle.test.ts, source/actions/edit/editorMultiNodeApply.test.ts, tests/views/inspector/decoratorPickers.test.ts, source/views/inspector/inspectorMarkup.test.ts"
+      ]
+    }
+  ],
+  "oldTestsThisPhaseBreaks": [
+    "multiNodeLevel.test.ts (two reads of #multiNodeLevelSelect), multiNodeActionsHelpers.ts selectMultiNodeLevel (used by editorMultiNode.test.ts too, which stays green after the helper repair), multiNodeInspectorFields.test.ts (level choice check), editorCommitNodeProps.test.ts (updateNodeLevel test): all repaired in step 6 and step 4"
+  ],
+  "masterFileIssues": [
+    "1. Master 'files' for phase 16 lack source/app/domInspectorElements.ts (the new element constant multiDecoratorPickers, and the removal of multiNodeLevelSelect), source/actions/edit/editorDecoratorPickEvents.ts and source/actions/edit/editorCommitNodeProps.ts.",
+    "2. Multi layout: a picker inside #multiNodeAlignRow would break renderAlignButtons and writeAlignOfSelectedNodes (both read every <button> there). This plan adds the wrapper #multiNodeAlignAndPickersRow with the pickers beside, not inside. The master wording 'to the right of the alignment buttons' is kept.",
+    "3. Master phase 16 says 'The Class picker keeps working through writeClassOfSelectedNodes'. True. But the multi class list has no 'new...' row; that is phase 17.",
+    "4. See phase 15 masterFileIssues 2 and 3 (interim Level options, (number | null)[]).",
+    "5. Master 'files' for phase 16 also lack source/actions/edit/editorCommit.ts: its line 1 re-exports updateNodeLevel (step 4).",
+    "6. The master sharedNames needs these names of this phase: multiDecoratorPickers (DOM id and element constant in domInspectorElements.ts), multiNodeAlignAndPickersRow, and getMultiDecoratorPickerStyle() only if step 5 needs the new function."
+  ]
+}

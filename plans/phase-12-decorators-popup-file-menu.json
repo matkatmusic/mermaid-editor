@@ -1,0 +1,638 @@
+{
+  "phase": 12,
+  "title": "Decorators popup, group order, and the File menu",
+  "intent": "Give the user the one place that lists the decorator groups (in block order), moves them, and sets where the marks sit on a block; and make it the only way to reach the Classes popup.",
+  "dependsOn": [3, 7, 8],
+  "userWords": {
+    "popupTitle": "Decorators",
+    "topRow": "Position: Top (o ) Bottom   Placement: Left (o ) Right",
+    "positionControl": "a two-state switch, 34 px wide (inside the 20 to 40 px of the user)",
+    "placementControl": "a slider with 3 positions (left, center, right), 40 px wide; the center position has no label",
+    "groupRow": "Name: <Label> <Up> <Down> <Edit button> <Delete button>   (Up and Down from user answer Q2; no Delete button on the 3 built-in rows from user answer Q5)",
+    "bottom": "'New...' and 'Close', plain buttons with no size rule: same size as in the Classes popup"
+  },
+  "files": [
+    "source/views/decorators-window/decoratorsWindowMarkup.ts (new)",
+    "source/views/decorators-window/editorDecoratorsRender.ts (new)",
+    "source/actions/edit/editorDecoratorsDialog.ts (new)",
+    "source/app/domInspectorElements.ts (8 new lookups; the old classesMenuBtn lookup is commented out)",
+    "source/app/pageShell.ts",
+    "source/views/header-bar/headerBarMarkup.ts (Decorators... in; Classes... out)",
+    "source/actions/edit/editorClassesDialog.ts (export openClassesDialog; comment out the classesMenuBtn binding)",
+    "source/actions/edit/editorEvents.ts",
+    "source/actions/file/pathExportAll.ts",
+    "tests/decoratorPopupHelpers.ts (new)",
+    "tests/classHelpers.ts (new helpers getOpenClassesPopupExpression, openClassesPopup)",
+    "tests: tests/decoratorPopupHelpers.test.ts (new), source/views/decorators-window/decoratorsWindowMarkup.test.ts (new), tests/actions/edit/decoratorsPopup.test.ts (new), tests/actions/edit/decoratorsPopupActions.test.ts (new)",
+    "old tests that click classesMenuBtn (step 8)"
+  ],
+  "newSharedNames": {
+    "note": "Names that the master does not list. Phases after phase 12 must use them exactly.",
+    "domIdsAndLookups": [
+      "decoratorsMenuBtn, decoratorsDialog, decoratorsList, decoratorsError, decoratorsNewBtn, decoratorsCloseBtn, decoratorsPositionSwitch, decoratorsPlacementSlider (all exported from source/app/domInspectorElements.ts, the file that holds every page lookup; a test there needs one unique id per export)"
+    ],
+    "cssClasses": ["decorators-placement, decorators-row, decorators-name, decorators-move-up, decorators-move-down, decorators-edit, decorators-delete, decorator-slider (decorator-switch is in the master)"],
+    "dataAttribute": "A group row carries data-group-id=\"<group id>\".",
+    "functions": [
+      "getDecoratorsWindowStyle(), getDecoratorsWindowMarkup(), insertDecoratorsWindow(parent)  in decoratorsWindowMarkup.ts",
+      "renderDecoratorsDialog(), getHorizontalPlacementsInSliderOrder(), isBuiltInGroupId(groupId)  in editorDecoratorsRender.ts",
+      "openDecoratorsDialog() (not exported)  in editorDecoratorsDialog.ts",
+      "openClassesDialog()  exported from editorClassesDialog.ts"
+    ],
+    "testHelpers": [
+      "tests/decoratorPopupHelpers.ts: getDecoratorTestDiagramText(), buildSourceWithDefaultDecoratorGroups(diagramText), buildSourceWithOwnerGroup(diagramText), openDecoratorsPopupWithSource(source), closeAllDialogs(), readDecoratorRowNames(), dispatchDecoratorRowButtonClick(groupName, buttonClass)",
+      "tests/classHelpers.ts: getOpenClassesPopupExpression(), openClassesPopup()"
+    ]
+  },
+  "assumedFromOtherPhases": [
+    "phase 8 (phase file phase 8, checked): state.decoratorPlacement always holds a placement (start value getDefaultDecoratorPlacement()), a loaded diagram sets it from its footer, and saveEditorViewState writes it into the footer (phase 8 follows every place where drawerFontSizePx appears).",
+    "phase 1 (phase file phase 1, checked): the enums DecoratorVertical { Top = 'top', Bottom = 'bottom' } and DecoratorHorizontal { Left = 'left', Center = 'center', Right = 'right' }; the enum BuiltInGroupId { Level = 1, Badge = 2, Class = 3 }; DecoratorItemKeyword; getDefaultDecoratorPlacement(). The enum for the controls is DecoratorComponentName (phase 1 and the master agree).",
+    "phase 2 (checked): parseDecoratorModel(lines: string[]): { model, problems } adds the Class group itself when no line names it (so the Class row always exists), and skips every line that is not a decorator line (so it accepts the full text with the footer).",
+    "phase 3 (phase file phase 3, checked): GroupMoveDirection { Up = 'up', Down = 'down' } is exported from source/model/decorators/decoratorEdit.ts; buildSourceWithGroupMoved(source, groupId, direction: GroupMoveDirection): string (a move past the first or last place throws, so the popup disables those buttons; a built-in group can be moved); buildSourceWithGroupDeleted(source, groupId): string (throws for the ids 1 to 3); buildSourceWithDecoratorModel(source, model): string.",
+    "phase 1: buildDefaultDecoratorModel(): DecoratorModel (new objects on each call).",
+    "phase 7 (phase file phase 7, checked): its tests open the Classes popup with the helper openClassesWindow(PLAIN_CLASS_LINE) in tests/views/classes-window/classLevelColorsHelpers.ts (and a similar one in classLevelsToggleHelpers.ts), which click classesMenuBtn. Step 8 repairs them.",
+    "Placement and drawing: this phase only writes the placement (state.decoratorPlacement and the footer) and starts a redraw. How the marks are drawn is phase 10 and phase 11, which run after this phase (waves 6 and 7). This phase uses no mark class, no mark selector and no drawn result."
+  ],
+  "testsThisPhaseBreaksAndRepairs": {
+    "cause": "User answer Q3 removes the File menu item 'Classes...' (id classesMenuBtn). Every test that opens the Classes popup by a click on classesMenuBtn then fails from step 3 on.",
+    "repair": "Step 8. The popup is opened from the Class row of the Decorators popup. The tests get one helper, openClassesPopup (tests/classHelpers.ts), and use it in place of the click on classesMenuBtn.",
+    "doesNotBreak": "source/app/pageShell.test.ts and source/app/domInspectorElements.test.ts stay green (the fake page of the first has createElement, head.append and insertAdjacentHTML, which is all that insertDecoratorsWindow uses; the second asks for one unique id per export)."
+  },
+  "regressionFiles": [
+    "source/app/pageShell.test.ts",
+    "source/app/domInspectorElements.test.ts",
+    "source/views/header-bar/headerBarMarkup.test.ts",
+    "source/views/classes-window/classesWindowMarkup.test.ts",
+    "tests/actions/file/fileMenu.test.ts",
+    "tests/actions/file/pathExportAll.test.ts",
+    "tests/actions/edit/historyButtons.test.ts",
+    "all test files of step 8"
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "intent": "Test helpers first: build the editor text and open the popup the same way in every test of this phase.",
+      "where": "tests/decoratorPopupHelpers.ts (new). Style model: tests/editorHelpers.ts (setEditorSource, resetEditorFixture) and tests/classHelpers.ts.",
+      "how": [
+        "The tests run in Node, so they import the pure model functions of phase 1 and phase 3 and build text; the page only receives text through setEditorSource.",
+        "Write the test of the first helper first (below), see it fail, then write these exports:",
+        {
+          "snippet": [
+            "import { executeExpression } from './cdp.ts';",
+            "import { resetEditorFixture, setEditorSource } from './editorHelpers.ts';",
+            "import { buildDefaultDecoratorModel } from '../source/model/decorators/decoratorDefaults.ts';",
+            "import { buildSourceWithDecoratorModel } from '../source/model/decorators/decoratorSource.ts';",
+            "import { DecoratorComponentName, DecoratorItemKeyword } from '../source/model/decorators/decoratorTypes.ts';",
+            "",
+            "export function getDecoratorTestDiagramText(): string {",
+            "    return 'flowchart TD\\n  B_A[\"A\"]\\n  B_B[\"B\"]\\n  B_A --> B_B';",
+            "}",
+            "export function buildSourceWithDefaultDecoratorGroups(diagramText: string): string {",
+            "    return buildSourceWithDecoratorModel(diagramText, buildDefaultDecoratorModel());",
+            "}",
+            "export function buildSourceWithOwnerGroup(diagramText: string): string {",
+            "    const model = buildDefaultDecoratorModel();",
+            "    model.groups.push({ id: 4, name: 'Owner', fields: [{ property: 'title', component: DecoratorComponentName.TextEditor }, { property: 'color', component: DecoratorComponentName.ColorPicker }], drawnProperty: 'title' });",
+            "    model.items.push({ keyword: DecoratorItemKeyword.Item, id: 7, decoratorGroup: 4, values: { title: 'Ann', color: '#ff0000' } });",
+            "    model.assignments.push({ keyword: DecoratorItemKeyword.Item, itemId: 7, nodes: ['B_A'], blockedBy: {} });",
+            "    return buildSourceWithDecoratorModel(diagramText, model);",
+            "}",
+            "export async function closeAllDialogs() {",
+            "    await executeExpression(\"document.querySelectorAll('dialog[open]').forEach(function closeDialog(dialog) { dialog.close(); })\");",
+            "}",
+            "export async function openDecoratorsPopupWithSource(source: string) {",
+            "    await closeAllDialogs();",
+            "    await resetEditorFixture();",
+            "    await setEditorSource(source);",
+            "    await executeExpression(\"document.getElementById('decoratorsMenuBtn').click()\");",
+            "}",
+            "export async function readDecoratorRowNames(): Promise<string[]> {",
+            "    const namesJson = await executeExpression<string>(\"JSON.stringify([...document.querySelectorAll('#decoratorsList .decorators-name')].map(function readName(each) { return each.textContent; }))\");",
+            "    return JSON.parse(namesJson) as string[];",
+            "}",
+            "export async function dispatchDecoratorRowButtonClick(groupName: string, buttonClass: string) {",
+            "    await executeExpression(`[...document.querySelectorAll('#decoratorsList .decorators-row')].find(function findRow(row) { return row.querySelector('.decorators-name').textContent === ${JSON.stringify(groupName)}; }).querySelector('.${buttonClass}').click()`);",
+            "}"
+          ]
+        },
+        "The inline functions are inside strings that run in the page, so the 'named function' lint rule does not see them; they are written as named function expressions anyway.",
+        "The helper test file runs in Node with no browser. It needs only the phase 1 and phase 3 model files.",
+        "Each test body starts with one // Scenario: line and holds one comment line for each step of its behavior text, before the code of that step (the style of classesWindowMarkup.test.ts)."
+      ],
+      "tests": [
+        {
+          "name": "test_the_default_decorator_text_holds_the_three_group_lines_in_order",
+          "behavior": "buildSourceWithDefaultDecoratorGroups on the test diagram gives text with a ==DecoratorGroup== line for Level, then Badge, then Class, in that order, and the diagram lines before them.",
+          "file": "tests/decoratorPopupHelpers.test.ts"
+        },
+        {
+          "name": "test_the_owner_text_holds_the_owner_group_item_and_assignment_lines",
+          "behavior": "buildSourceWithOwnerGroup gives text that holds the Owner group line, one '%% ==item==' line for the item 7 and one '%% item' assignment line for B_A.",
+          "file": "tests/decoratorPopupHelpers.test.ts"
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "intent": "Write the markup, the style and the insert function of the popup, so the page has the dialog and every later step can find its ids.",
+      "where": "source/views/decorators-window/decoratorsWindowMarkup.ts (new). Model to copy: source/views/classes-window/classesWindowMarkup.ts (getClassesWindowStyle, getClassesWindowMarkup, insertClassesWindow) and its test classesWindowMarkup.test.ts.",
+      "how": [
+        "Test first: copy classesWindowMarkup.test.ts to decoratorsWindowMarkup.test.ts, change the names and the id list, add the word test below. Run it: it fails because the file does not exist.",
+        "Then write the file. The shared switch look is a copy of the rules of #decisionShapeSwitch (source/views/inspector/inspectorSingleNodeStyle.ts), written for a class. Do not change the old rules.",
+        {
+          "snippet": [
+            "export function getDecoratorsWindowStyle(): string {",
+            "    return `  .decorators-placement { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 4px 0 8px; }",
+            "  .decorators-placement label { display: flex; align-items: center; gap: 6px; }",
+            "  .decorators-row { display: flex; align-items: center; gap: 8px; padding: 4px 0; }",
+            "  .decorators-row .decorators-name { flex: 1; min-width: 120px; }",
+            "  .decorator-switch { appearance: none; flex: none; width: 34px; height: 18px; margin: 0; border-radius: 9px; background: var(--border-input); position: relative; cursor: pointer; }",
+            "  .decorator-switch::after { content: \"\"; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--bg); transition: left 0.15s; }",
+            "  .decorator-switch:checked::after { left: 18px; }",
+            "  .decorator-switch:focus-visible { outline: 2px solid var(--select-stroke); outline-offset: 2px; }",
+            "  .decorator-slider { flex: none; width: 40px; margin: 0; }`;",
+            "}",
+            "",
+            "export function getDecoratorsWindowMarkup(): string {",
+            "    return `<dialog id=\"decoratorsDialog\">",
+            "  <h3>Decorators</h3>",
+            "  <div class=\"decorators-placement\">",
+            "    <label><span>Position:</span><span>Top</span><input id=\"decoratorsPositionSwitch\" class=\"decorator-switch\" type=\"checkbox\" role=\"switch\" aria-label=\"Position: top, or bottom when on\"><span>Bottom</span></label>",
+            "    <label><span>Placement:</span><span>Left</span><input id=\"decoratorsPlacementSlider\" class=\"decorator-slider\" type=\"range\" min=\"0\" max=\"2\" step=\"1\" value=\"1\" aria-label=\"Placement: left, center or right\"><span>Right</span></label>",
+            "  </div>",
+            "  <div id=\"decoratorsList\"></div>",
+            "  <div id=\"decoratorsError\" class=\"dialog-error\"></div>",
+            "  <menu>",
+            "    <button id=\"decoratorsNewBtn\" type=\"button\">New...</button>",
+            "    <button id=\"decoratorsCloseBtn\" type=\"button\">Close</button>",
+            "  </menu>",
+            "</dialog>`;",
+            "}",
+            "",
+            "export function insertDecoratorsWindow(parent: Element) {",
+            "    const style = document.createElement(\"style\");",
+            "    style.textContent = getDecoratorsWindowStyle();",
+            "    document.head.append(style);",
+            "    parent.insertAdjacentHTML(\"beforeend\", getDecoratorsWindowMarkup());",
+            "}"
+          ]
+        },
+        "The 'New...' and 'Close' buttons get no size rule. The 'dialog menu' rule in pageShell.ts (getFormStyle) lays them out, as for the Classes popup.",
+        "The two controls are in a label each, so a click on the word 'Top' or 'Left' focuses the control."
+      ],
+      "tests": [
+        {
+          "name": "test_insertDecoratorsWindow_adds_its_style_and_its_elements",
+          "behavior": "With a stand-in document, insertDecoratorsWindow adds one style element that holds getDecoratorsWindowStyle() to document.head, and one markup block at 'beforeend' of the parent that holds each id: decoratorsDialog, decoratorsPositionSwitch, decoratorsPlacementSlider, decoratorsList, decoratorsError, decoratorsNewBtn, decoratorsCloseBtn.",
+          "file": "source/views/decorators-window/decoratorsWindowMarkup.test.ts"
+        },
+        {
+          "name": "test_the_decorators_markup_holds_the_words_of_the_user",
+          "behavior": "The markup string holds the title 'Decorators' and the words 'Position:', 'Top', 'Bottom', 'Placement:', 'Left', 'Right', and the labels 'New...' and 'Close'. It holds no word 'Center'.",
+          "file": "source/views/decorators-window/decoratorsWindowMarkup.test.ts"
+        }
+      ]
+    },
+    {
+      "step": 3,
+      "intent": "Put the popup on the page, give the File menu its 'Decorators...' item, take 'Classes...' out (user answer Q3), and switch the new item off during an export, so every code user of the old button changes in one step and the app stays loadable.",
+      "where": "source/app/pageShell.ts function insertPageShell; source/views/header-bar/headerBarMarkup.ts function getFileMenuOpeningMarkup; source/app/domInspectorElements.ts; source/actions/edit/editorClassesDialog.ts; source/actions/file/pathExportAll.ts (functions disableDiagramEdits and enableDiagramEdits and its import line); source/views/header-bar/headerBarMarkup.test.ts.",
+      "how": [
+        "Test first, in this order. (1) headerBarMarkup.test.ts: the id list of assertHeaderBarStyleAndElements is one string literal (const headerBarIds = ... .split(\" \"), line 8), so comment out the whole const headerBarIds = ... line with // Q3: the Classes... item moved into the Decorators popup, and write it again under it with decoratorsMenuBtn in place of classesMenuBtn. (2) the two browser tests below. Run them: all three fail. Only then write the edits.",
+        "Why so many files in one step: the Classes... button is gone from the page after the markup edit, so every code user of classesMenuBtn must change in the same step, or the app throws at load. Old tests that click classesMenuBtn fail from here until step 8 repairs them: run no old Classes test in between.",
+        "headerBarMarkup.ts: in getFileMenuOpeningMarkup comment out the classesMenuBtn line and add the new one. The template string must still end with the back tick, so the old line is commented as an HTML comment:",
+        {
+          "snippet": [
+            "      <button id=\"resetBtn\">Reset</button>",
+            "      <!-- <button id=\"classesMenuBtn\">Classes...</button> -->",
+            "      <button id=\"decoratorsMenuBtn\">Decorators...</button>`;"
+          ]
+        },
+        "pageShell.ts: add the import and the call after insertClassesWindow:",
+        {
+          "snippet": [
+            "import { insertDecoratorsWindow } from \"../views/decorators-window/decoratorsWindowMarkup.ts\";",
+            "    insertClassesWindow(document.body);",
+            "    insertDecoratorsWindow(document.body);"
+          ]
+        },
+        "domInspectorElements.ts: after the classesCloseBtn line add the 8 lookups, and comment out the classesMenuBtn line with the one-line reason '// Q3: the Classes... item is gone':",
+        {
+          "snippet": [
+            "export const decoratorsMenuBtn = document.getElementById('decoratorsMenuBtn')!;",
+            "export const decoratorsDialog = document.getElementById('decoratorsDialog') as HTMLDialogElement;",
+            "export const decoratorsList = document.getElementById('decoratorsList')!;",
+            "export const decoratorsError = document.getElementById('decoratorsError')!;",
+            "export const decoratorsNewBtn = document.getElementById('decoratorsNewBtn')!;",
+            "export const decoratorsCloseBtn = document.getElementById('decoratorsCloseBtn')!;",
+            "export const decoratorsPositionSwitch = document.getElementById('decoratorsPositionSwitch') as HTMLInputElement;",
+            "export const decoratorsPlacementSlider = document.getElementById('decoratorsPlacementSlider') as HTMLInputElement;"
+          ]
+        },
+        "editorClassesDialog.ts: (a) change `function openClassesDialog` to `export function openClassesDialog` (step 6 uses it); (b) comment out the old import line and write it again without classesMenuBtn; (c) comment out the line  classesMenuBtn.addEventListener('click', openClassesDialog);  in the constructor of ClassesDialogEvents. Each with the reason '// Q3: the Classes... item is gone'.",
+        "pathExportAll.ts, edit 1, the import line (line 1): comment out the whole old line with the same reason and write it again with decoratorsMenuBtn in place of classesMenuBtn (same order of the other names).",
+        "pathExportAll.ts, edit 2, disableDiagramEdits: comment out  (classesMenuBtn as HTMLButtonElement).disabled = true;  and add under it:",
+        {
+          "snippet": [
+            "    (decoratorsMenuBtn as HTMLButtonElement).disabled = true;"
+          ]
+        },
+        "pathExportAll.ts, edit 3, enableDiagramEdits: comment out  (classesMenuBtn as HTMLButtonElement).disabled = false;  and add under it:",
+        {
+          "snippet": [
+            "    (decoratorsMenuBtn as HTMLButtonElement).disabled = false;"
+          ]
+        },
+        "While a modal dialog is open the page behind it is inert, so the Class row of the Decorators popup cannot be clicked during an export either.",
+        "The export test clicks #exportAllPathsBtn and reads #decoratorsMenuBtn.disabled in the same expression (disableDiagramEdits runs before the first await, so the read is not a race)."
+      ],
+      "tests": [
+        {
+          "name": "test_insertHeaderBar_adds_its_style_and_its_elements",
+          "behavior": "Old test, edited: the id list now holds decoratorsMenuBtn and no longer holds classesMenuBtn.",
+          "file": "source/views/header-bar/headerBarMarkup.test.ts"
+        },
+        {
+          "name": "test_the_file_menu_has_a_decorators_item_and_no_classes_item",
+          "behavior": "In the page, #fileMenuItems holds a button #decoratorsMenuBtn with the text 'Decorators...' after #resetBtn, and holds no #classesMenuBtn.",
+          "file": "tests/actions/edit/decoratorsPopup.test.ts"
+        },
+        {
+          "name": "test_the_decorators_item_is_disabled_during_export",
+          "behavior": "One expression clicks #exportAllPathsBtn and returns #decoratorsMenuBtn.disabled: it is true. After waitForExpression(\"!document.getElementById('exportAllPathsBtn').disabled\") the button is enabled again.",
+          "file": "tests/actions/edit/decoratorsPopup.test.ts"
+        },
+        {
+          "name": "test_each_exported_element_is_the_page_element_with_the_same_id",
+          "behavior": "Old test, unchanged: it stays green with the 8 new lookups (unique ids).",
+          "file": "source/app/domInspectorElements.test.ts"
+        },
+        {
+          "name": "test_insertPageShell_adds_shared_style_and_nests_main_workspace_and_center_column",
+          "behavior": "Old test, unchanged: it stays green with the new insert call.",
+          "file": "source/app/pageShell.test.ts"
+        }
+      ]
+    },
+    {
+      "step": 4,
+      "intent": "Open and close the popup, and draw one row per group in the order of the groups, so the user sees the groups.",
+      "where": "source/actions/edit/editorDecoratorsDialog.ts (new), source/views/decorators-window/editorDecoratorsRender.ts (new), source/actions/edit/editorEvents.ts. Models to copy: editorClassesDialog.ts (openClassesDialog, closeClassesDialog, the ClassesDialogEvents class with a static instance) and editorClassesRender.ts (renderClassesDialog).",
+      "how": [
+        "Test first (tests/actions/edit/decoratorsPopup.test.ts, browser): write the tests below, run, see them fail (no code yet).",
+        "editorClassesRender.ts builds rows from HTML text. This render builds rows with createElement and textContent, because a group name is free user text (C5 reasoning: no user text into HTML).",
+        {
+          "snippet": [
+            "import { codeBox, decoratorsError, decoratorsList } from '../../app/dom.ts';",
+            "import { BuiltInGroupId } from '../../model/decorators/decoratorTypes.ts';",
+            "import type { DecoratorGroup } from '../../model/decorators/decoratorTypes.ts';",
+            "import { parseDecoratorModel } from '../../model/decorators/decoratorParse.ts';",
+            "",
+            "export function isBuiltInGroupId(groupId: number): boolean {",
+            "    return groupId in BuiltInGroupId;",
+            "}",
+            "function buildRowButton(className: string, text: string): HTMLButtonElement {",
+            "    const button = document.createElement('button');",
+            "    button.type = 'button';",
+            "    button.className = className;",
+            "    button.textContent = text;",
+            "    return button;",
+            "}",
+            "function buildMoveButton(className: string, text: string, label: string, isDisabled: boolean): HTMLButtonElement {",
+            "    const button = buildRowButton(className, text);",
+            "    button.setAttribute('aria-label', label);",
+            "    button.disabled = isDisabled;",
+            "    return button;",
+            "}",
+            "function buildGroupRow(group: DecoratorGroup, isFirst: boolean, isLast: boolean): HTMLElement {",
+            "    const row = document.createElement('div');",
+            "    row.className = 'decorators-row';",
+            "    row.dataset.groupId = String(group.id);",
+            "    const nameLabel = document.createElement('span');",
+            "    nameLabel.textContent = 'Name:';",
+            "    const name = document.createElement('span');",
+            "    name.className = 'decorators-name';",
+            "    name.textContent = group.name;",
+            "    const moveUpButton = buildMoveButton('decorators-move-up', '\\u25B2', 'Move up', isFirst);",
+            "    const moveDownButton = buildMoveButton('decorators-move-down', '\\u25BC', 'Move down', isLast);",
+            "    row.append(nameLabel, name, moveUpButton, moveDownButton, buildRowButton('decorators-edit', 'Edit'));",
+            "    if (!isBuiltInGroupId(group.id))",
+            "        row.append(buildRowButton('decorators-delete', 'Delete'));",
+            "    return row;",
+            "}",
+            "export function renderDecoratorsDialog() {",
+            "    const { model } = parseDecoratorModel(codeBox.value.split('\\n'));",
+            "    decoratorsList.replaceChildren();",
+            "    for (const [index, group] of model.groups.entries())",
+            "        decoratorsList.append(buildGroupRow(group, index === 0, index === model.groups.length - 1));",
+            "    decoratorsError.textContent = '';",
+            "}"
+          ]
+        },
+        "`groupId in BuiltInGroupId` works because BuiltInGroupId is a numeric enum (it has reverse keys '1', '2', '3'). Up is disabled on the first row, Down on the last row (phase 3 throws for a move past the end). A built-in row has NO Delete button (user answer Q5).",
+        "editorDecoratorsDialog.ts, first version: open and close, bound by the same static-instance class that editorClassesDialog.ts uses (an import runs the class, so the listeners load):",
+        {
+          "snippet": [
+            "import { decoratorsCloseBtn, decoratorsDialog, decoratorsMenuBtn } from '../../app/dom.ts';",
+            "import { renderDecoratorsDialog } from '../../views/decorators-window/editorDecoratorsRender.ts';",
+            "",
+            "function openDecoratorsDialog() {",
+            "    document.getElementById('fileMenu')!.removeAttribute('open');",
+            "    renderDecoratorsDialog();",
+            "    decoratorsDialog.showModal();",
+            "}",
+            "function closeDecoratorsDialog() {",
+            "    decoratorsDialog.close();",
+            "}",
+            "class DecoratorsDialogEvents {",
+            "    private static instance = new DecoratorsDialogEvents();",
+            "    private constructor() {",
+            "        decoratorsMenuBtn.addEventListener('click', openDecoratorsDialog);",
+            "        decoratorsCloseBtn.addEventListener('click', closeDecoratorsDialog);",
+            "    }",
+            "}"
+          ]
+        },
+        "editorEvents.ts: add the line  import './editorDecoratorsDialog.ts';  next to the line  import './editorClassesDialog.ts';  (line 17).",
+        "Order of the rows = order of model.groups = order of the ==DecoratorGroup== lines (user decision D7, supervisor default D11)."
+      ],
+      "tests": [
+        {
+          "name": "test_the_decorators_item_opens_the_popup",
+          "behavior": "Open the menu with document.getElementById('fileMenu').setAttribute('open',''). Then, after a click on #decoratorsMenuBtn, #decoratorsDialog is open, and #fileMenu has no 'open' attribute.",
+          "file": "tests/actions/edit/decoratorsPopup.test.ts"
+        },
+        {
+          "name": "test_the_close_button_closes_the_popup",
+          "behavior": "A click on #decoratorsCloseBtn closes #decoratorsDialog.",
+          "file": "tests/actions/edit/decoratorsPopup.test.ts"
+        },
+        {
+          "name": "test_the_popup_lists_the_groups_in_group_order",
+          "behavior": "Text with the default groups plus the Owner group (buildSourceWithOwnerGroup) shows the names 'Level', 'Badge', 'Class', 'Owner'. Text whose group lines are in the order Badge, Level, Class (the test swaps model.groups before buildSourceWithDecoratorModel) shows 'Badge', 'Level', 'Class'.",
+          "file": "tests/actions/edit/decoratorsPopup.test.ts"
+        },
+        {
+          "name": "test_a_diagram_with_no_decorator_lines_shows_the_class_row",
+          "behavior": "With the plain test diagram (no decorator lines) the popup shows exactly one row, 'Class' (C4: the Class group is always in the model).",
+          "file": "tests/actions/edit/decoratorsPopup.test.ts"
+        },
+        {
+          "name": "test_each_row_starts_with_the_word_name_and_holds_the_group_name",
+          "behavior": "Each row shows the text 'Name:' before the group name, and holds the buttons Edit, Up and Down.",
+          "file": "tests/actions/edit/decoratorsPopup.test.ts"
+        },
+        {
+          "name": "test_the_built_in_rows_have_no_delete_button",
+          "behavior": "The rows of Level, Badge and Class have no .decorators-delete button. The row of Owner has one.",
+          "file": "tests/actions/edit/decoratorsPopup.test.ts"
+        },
+        {
+          "name": "test_a_group_name_with_html_characters_is_shown_as_text",
+          "behavior": "A group named '<b>x</b>' shows the 8 characters as text and makes no <b> element in the row.",
+          "file": "tests/actions/edit/decoratorsPopup.test.ts"
+        },
+        {
+          "name": "test_the_placement_slider_has_three_positions",
+          "behavior": "The slider has type 'range', min '0', max '2', step '1'.",
+          "file": "tests/actions/edit/decoratorsPopup.test.ts"
+        },
+        {
+          "name": "test_the_two_controls_are_between_twenty_and_forty_pixels_wide",
+          "behavior": "With the popup open, the width of #decoratorsPositionSwitch and the width of #decoratorsPlacementSlider (getBoundingClientRect) are each at least 20 and at most 40.",
+          "file": "tests/actions/edit/decoratorsPopup.test.ts"
+        },
+        {
+          "name": "test_the_popup_shows_the_position_and_placement_words",
+          "behavior": "The text of #decoratorsDialog (innerText) holds 'Position:', 'Top', 'Bottom', 'Placement:', 'Left', 'Right' and does not hold 'Center'.",
+          "file": "tests/actions/edit/decoratorsPopup.test.ts"
+        },
+        {
+          "name": "test_up_is_disabled_on_the_first_row_and_down_on_the_last_row",
+          "behavior": "In the default popup, the Up button of 'Level' is disabled and the Down button of 'Class' is disabled; the other Up and Down buttons are enabled.",
+          "file": "tests/actions/edit/decoratorsPopup.test.ts"
+        }
+      ]
+    },
+    {
+      "step": 5,
+      "intent": "Show the stored values in the Position switch and the Placement slider.",
+      "where": "source/views/decorators-window/editorDecoratorsRender.ts function renderDecoratorsDialog (add renderPlacementControls); the element lookups come from dom.ts.",
+      "how": [
+        "Test first: the tests below set getState().decoratorPlacement in the page (window.state is exposed in source/app/viewer.ts) and open the popup.",
+        "Merge each import below into the existing import line of the same module. Do not add a second import line for one module.",
+        "Add to editorDecoratorsRender.ts. The slider holds the index in the list below. One function returns the list so the dialog (step 7) uses the same order. The values come from the enums of phase 1:",
+        {
+          "snippet": [
+            "import { decoratorsPlacementSlider, decoratorsPositionSwitch } from '../../app/dom.ts';",
+            "import { getState } from '../../app/state.ts';",
+            "import { DecoratorHorizontal, DecoratorVertical } from '../../model/decorators/decoratorTypes.ts';",
+            "import type { DecoratorPlacement } from '../../model/decorators/decoratorTypes.ts';",
+            "",
+            "export function getHorizontalPlacementsInSliderOrder(): DecoratorHorizontal[] {",
+            "    return [DecoratorHorizontal.Left, DecoratorHorizontal.Center, DecoratorHorizontal.Right];",
+            "}",
+            "function renderPlacementControls(placement: DecoratorPlacement) {",
+            "    decoratorsPositionSwitch.checked = placement.vertical === DecoratorVertical.Bottom;",
+            "    decoratorsPlacementSlider.value = String(getHorizontalPlacementsInSliderOrder().indexOf(placement.horizontal));",
+            "}"
+          ]
+        },
+        "In renderDecoratorsDialog add the call  renderPlacementControls(getState().decoratorPlacement);  before the line that clears decoratorsError.",
+        "Switch off = Top, switch on = Bottom. Slider 0 = left, 1 = center, 2 = right. The center position has no label: the markup of step 2 has only the words 'Left' and 'Right'."
+      ],
+      "tests": [
+        {
+          "name": "test_the_popup_shows_the_default_placement",
+          "behavior": "With state.decoratorPlacement = {vertical:'top', horizontal:'center'}: the switch is not checked and the slider value is '1'.",
+          "file": "tests/actions/edit/decoratorsPopup.test.ts"
+        },
+        {
+          "name": "test_the_popup_shows_the_current_placement",
+          "behavior": "With state.decoratorPlacement = {vertical:'bottom', horizontal:'right'}: the switch is checked and the slider value is '2'. With {vertical:'top', horizontal:'left'}: the switch is not checked and the slider value is '0'.",
+          "file": "tests/actions/edit/decoratorsPopup.test.ts"
+        }
+      ]
+    },
+    {
+      "step": 6,
+      "intent": "Make the Edit, Up, Down and Delete buttons of a row work, so the user reaches the Classes popup, changes the group order and removes a user group, each as one undo step.",
+      "where": "source/actions/edit/editorDecoratorsDialog.ts (openClassesDialog is exported since step 3). Write pattern: source/actions/edit/classDefs.ts (an async function that calls applyEditorSource with a builder result) and the Delete handler removeClassFromRow in editorClassesDialog.ts.",
+      "how": [
+        "Test first: the tests below, in tests/actions/edit/decoratorsPopupActions.test.ts. They fail: the buttons do nothing.",
+        "Merge each import below into the existing import line of the same module. Do not add a second import line for one module.",
+        "Edit on the Class row calls openClassesDialog (stacked over the Decorators popup, which stays open). Edit on every other row does nothing in this phase: phase 13 adds the call of openDecoratorEditor(groupId) in the same handler. (The master names phase 12 as a user of openDecoratorEditor, but that file does not exist before phase 13: see masterFileIssues 2.)",
+        {
+          "snippet": [
+            "import { codeBox, decoratorsList } from '../../app/dom.ts';",
+            "import { BuiltInGroupId } from '../../model/decorators/decoratorTypes.ts';",
+            "import { GroupMoveDirection } from '../../model/decorators/decoratorEdit.ts';",
+            "import { buildSourceWithGroupDeleted, buildSourceWithGroupMoved } from '../../model/decorators/decoratorSource.ts';",
+            "import { applyEditorSource, setEditorActionPromise } from './editorActions.ts';",
+            "import { openClassesDialog } from './editorClassesDialog.ts';",
+            "import { renderDecoratorsDialog } from '../../views/decorators-window/editorDecoratorsRender.ts';",
+            "",
+            "function readGroupIdOfRowButton(button: HTMLButtonElement): number {",
+            "    return Number(button.closest<HTMLElement>('.decorators-row')!.dataset.groupId);",
+            "}",
+            "function openEditorOfGroupRow(event: MouseEvent) {",
+            "    const button = (event.target as HTMLElement).closest<HTMLButtonElement>('.decorators-edit');",
+            "    if (!button)",
+            "        return;",
+            "    const groupId = readGroupIdOfRowButton(button);",
+            "    if (groupId === BuiltInGroupId.Class)",
+            "        openClassesDialog();",
+            "}",
+            "async function moveGroup(groupId: number, direction: GroupMoveDirection) {",
+            "    await applyEditorSource(buildSourceWithGroupMoved(codeBox.value, groupId, direction));",
+            "}",
+            "function moveGroupOfRow(event: MouseEvent) {",
+            "    const button = (event.target as HTMLElement).closest<HTMLButtonElement>('.decorators-move-up, .decorators-move-down');",
+            "    if (!button)",
+            "        return;",
+            "    const direction = button.classList.contains('decorators-move-up') ? GroupMoveDirection.Up : GroupMoveDirection.Down;",
+            "    setEditorActionPromise(moveGroup(readGroupIdOfRowButton(button), direction).finally(renderDecoratorsDialog));",
+            "}",
+            "async function removeGroup(groupId: number) {",
+            "    await applyEditorSource(buildSourceWithGroupDeleted(codeBox.value, groupId));",
+            "}",
+            "function removeGroupOfRow(event: MouseEvent) {",
+            "    const button = (event.target as HTMLElement).closest<HTMLButtonElement>('.decorators-delete');",
+            "    if (!button)",
+            "        return;",
+            "    setEditorActionPromise(removeGroup(readGroupIdOfRowButton(button)).finally(renderDecoratorsDialog));",
+            "}"
+          ]
+        },
+        "In the constructor of DecoratorsDialogEvents add three listeners on decoratorsList: click -> openEditorOfGroupRow, click -> moveGroupOfRow, click -> removeGroupOfRow. (One handler per button kind, as editorClassesDialog.ts does with removeClassFromRow.)",
+        "Delete has no 'are you sure' (user answer Q5). The write is one applyEditorSource call, so it is one undo step and one save (C12). renderDecoratorsDialog runs in .finally, so the rows always match the text."
+      ],
+      "tests": [
+        {
+          "name": "test_edit_on_the_class_row_opens_the_classes_popup",
+          "behavior": "A click on .decorators-edit in the row 'Class' opens #classesDialog, and #decoratorsDialog stays open.",
+          "file": "tests/actions/edit/decoratorsPopupActions.test.ts"
+        },
+        {
+          "name": "test_down_on_the_first_row_swaps_the_first_two_group_lines",
+          "behavior": "With the default groups, a click on Down in the row 'Level' makes the popup show Badge, Level, Class and makes the text hold the Badge group line before the Level group line, as ONE new undo step (editorHistory.length grows by 1). Undo gives Level, Badge, Class again.",
+          "file": "tests/actions/edit/decoratorsPopupActions.test.ts"
+        },
+        {
+          "name": "test_delete_of_a_user_group_removes_its_lines_in_one_undo_step",
+          "behavior": "With the Owner group in the text, a click on Delete in the row 'Owner' removes the Owner group line, its item line and its assignment line from the text (no line holds '\"decoratorGroup\":4' or '%% item {'), removes the row, and adds ONE undo step. Undo brings all three lines back.",
+          "file": "tests/actions/edit/decoratorsPopupActions.test.ts"
+        }
+      ]
+    },
+    {
+      "step": 7,
+      "intent": "A change of the placement redraws the main view and saves the footer, and adds no undo step, because the placement is a view setting like the font size (C12).",
+      "where": "source/actions/edit/editorDecoratorsDialog.ts. Patterns: applyDrawerFontSize in source/actions/navigation/viewToggles.ts (sets state, saves view state); saveEditorViewState in source/actions/file/editorViewState.ts; appendEditorAction in editorActions.ts; render() in source/views/main-diagram/render.ts.",
+      "how": [
+        "Test first, then write the handler. Do NOT call applyEditorSource: it would add a history entry.",
+        "The click handler runs inside appendEditorAction(...).then(...), so state.decoratorPlacement changes after the click, not at once. In each test end the expression with window.editorActionPromise (the pattern of executeEditorAction in tests/editorHelpers.ts) so executeExpression waits for the queued action before the read.",
+        "Merge each import below into the existing import line of the same module. Do not add a second import line for one module.",
+        {
+          "snippet": [
+            "import { decoratorsPlacementSlider, decoratorsPositionSwitch } from '../../app/dom.ts';",
+            "import { getState } from '../../app/state.ts';",
+            "import { DecoratorVertical } from '../../model/decorators/decoratorTypes.ts';",
+            "import { saveEditorViewState } from '../file/editorViewState.ts';",
+            "import { render } from '../../views/main-diagram/render.ts';",
+            "import { appendEditorAction } from './editorActions.ts';",
+            "import { getHorizontalPlacementsInSliderOrder } from '../../views/decorators-window/editorDecoratorsRender.ts';",
+            "",
+            "async function applyPlacementOfControls() {",
+            "    const state = getState();",
+            "    const vertical = decoratorsPositionSwitch.checked ? DecoratorVertical.Bottom : DecoratorVertical.Top;",
+            "    const horizontal = getHorizontalPlacementsInSliderOrder()[Number(decoratorsPlacementSlider.value)]!;",
+            "    state.decoratorPlacement = { vertical, horizontal };",
+            "    await render();",
+            "    await saveEditorViewState();",
+            "}",
+            "function updatePlacementFromControls() {",
+            "    appendEditorAction(applyPlacementOfControls);",
+            "}"
+          ]
+        },
+        "In the constructor add: decoratorsPositionSwitch.addEventListener('change', updatePlacementFromControls); decoratorsPlacementSlider.addEventListener('change', updatePlacementFromControls);  (the slider event is 'change', not 'input': one save per release).",
+        "render() runs first, so the drawing uses the new state; saveEditorViewState then rewrites the footer (it returns at once when the diagram has no file, like the font size).",
+        "This phase proves that a redraw starts (state.renderId grows) and that the state and the footer change. That the marks move is proved later, by the tests of phase 10."
+      ],
+      "tests": [
+        {
+          "name": "test_changing_the_placement_sets_the_state",
+          "behavior": "Check the switch and fire 'change': state.decoratorPlacement.vertical is 'bottom'. Set the slider to '2' and fire 'change': horizontal is 'right'. Set it to '0': 'left'. Set it to '1': 'center'. Uncheck the switch and fire 'change': vertical is 'top'.",
+          "file": "tests/actions/edit/decoratorsPopupActions.test.ts"
+        },
+        {
+          "name": "test_changing_the_placement_starts_a_redraw",
+          "behavior": "state.renderId is larger after the change than before it (createDiagramDraw adds 1 for each render, even for a kept drawing).",
+          "file": "tests/actions/edit/decoratorsPopupActions.test.ts"
+        },
+        {
+          "name": "test_changing_the_placement_is_saved_in_the_footer",
+          "behavior": "With a loaded file, after the change to bottom/right, codeBox.value holds the text '\"decoratorPlacement\":{\"vertical\":\"bottom\",\"horizontal\":\"right\"}' and the file on disk (assertEditorSourceIsSavedAndValid from tests/editorHelpers.ts) equals codeBox.value.",
+          "file": "tests/actions/edit/decoratorsPopupActions.test.ts"
+        },
+        {
+          "name": "test_changing_the_placement_adds_no_undo_step",
+          "behavior": "editorHistory.length is equal before and after the change.",
+          "file": "tests/actions/edit/decoratorsPopupActions.test.ts"
+        }
+      ]
+    },
+    {
+      "step": 8,
+      "intent": "Repair every old test that opens the Classes popup by the removed File menu item, and prove that the Decorators popup buttons have the size of the Classes popup buttons.",
+      "where": "tests/classHelpers.ts (new helpers); the old tests and helpers listed in 'how'.",
+      "how": [
+        "Test first for the helper (tests/classHelpers.test.ts already exists; add the test below), and the size test of tests/actions/edit/decoratorsPopup.test.ts. Both fail now. Then add the helper:",
+        {
+          "snippet": [
+            "export function getOpenClassesPopupExpression(): string {",
+            "    return \"document.getElementById('decoratorsMenuBtn').click(); document.querySelector('#decoratorsList .decorators-row[data-group-id=\\\"3\\\"] .decorators-edit').click(); document.getElementById('decoratorsDialog').close()\";",
+            "}",
+            "export async function openClassesPopup() {",
+            "    await executeExpression(getOpenClassesPopupExpression());",
+            "}"
+          ]
+        },
+        "The Decorators popup is closed again in the same expression, so the page is not left inert (an open modal makes the rest of the page inert, and later tests could not focus anything). The Class row always exists (C4, phase 2 adds it), also in a text with no decorator lines. The group id 3 is BuiltInGroupId.Class (D10).",
+        "phase 7 (merged before this phase) may have added tests or helpers that click classesMenuBtn: its phase file says its tests use openClassesWindow(PLAIN_CLASS_LINE) of tests/views/classes-window/classLevelColorsHelpers.ts. Run  rg \"classesMenuBtn\"  in the editor folder first: the output, not the list below, is the list to repair. List found at the time of writing (11 files):",
+        "  source/actions/edit/editorClassEvents.test.ts (1), source/actions/edit/classDefs.test.ts (1), source/actions/edit/editorClassesDialog.test.ts (1), tests/actions/edit/classesDialog.test.ts (2: openClassesDialogWithMineClass and removeFirstClassInClassesDialog), tests/actions/edit/classesPopupNewClass.test.ts (1), tests/actions/edit/classesPopupUnsavedDocument.test.ts (1), tests/views/classes-window/classNameError.test.ts (1), tests/views/editor-drawer/classNameError.test.ts (2), tests/views/classes-window/classLevelColorsHelpers.ts (1, the function openClassesWindow, in an expression that first closes #classesDialog), tests/views/classes-window/classLevelsToggleHelpers.ts (1, same shape), tests/views/classes-window/classLevelsToggleLevelList.test.ts (1).",
+        "Each replacement: the call  executeExpression(\"document.getElementById('classesMenuBtn').click()\")  is commented out with the line  // Q3: the Classes... item is gone,  and the new call  await openClassesPopup();  is written under it (import it from tests/classHelpers.ts; the path depends on the file). Where the old expression first closes #classesDialog, write two calls under the commented line: executeExpression(\"document.getElementById('classesDialog').close()\") and then openClassesPopup().",
+        "If phase 7 already commented out a test or helper of the list (the 'classLevel' files belong to the Levels column that phase 7 removes), leave it commented and do not repair it.",
+        "Run each repaired file alone. Run source/app/domInspectorElements.test.ts and source/app/pageShell.test.ts. Then run the files of regressionFiles. The full suite is left to phase 18."
+      ],
+      "tests": [
+        {
+          "name": "test_openClassesPopup_opens_the_classes_popup_and_leaves_the_decorators_popup_closed",
+          "behavior": "After openClassesPopup, #classesDialog is open and #decoratorsDialog is not open.",
+          "file": "tests/classHelpers.test.ts"
+        },
+        {
+          "name": "test_the_new_and_close_buttons_have_the_same_size_as_in_the_classes_popup",
+          "behavior": "Open the Classes popup with openClassesPopup and measure #classesNewBtn and #classesCloseBtn (width and height by getBoundingClientRect). Close it. Open the Decorators popup and measure #decoratorsNewBtn and #decoratorsCloseBtn. The widths are equal and the heights are equal (button by button).",
+          "file": "tests/actions/edit/decoratorsPopup.test.ts"
+        },
+        {
+          "name": "(old tests, unchanged names)",
+          "behavior": "Each repaired old test keeps its name and its checks. Only the way the Classes popup is opened changes.",
+          "file": "the files listed in 'how'"
+        }
+      ]
+    }
+  ],
+  "masterFileIssues": [
+    "1. sharedNames names GroupMoveDirection (decoratorEdit.ts) and gives names, not parameter lists; this plan uses the forms of the phase 3 file.",
+    "2. sharedNames says openDecoratorEditor, openNewGroupEditor and openNewItemEditor are used in phase 12. They are created in phase 13, which depends on phase 12, so phase 12 cannot import them. This plan: phase 12 writes only the Class branch of Edit; phase 13 adds the calls (Edit on other rows, and 'New...').",
+    "3. Files missing in the master list of phase 12: source/app/domInspectorElements.ts (every page lookup lives there), tests/classHelpers.ts and the 11 old test files of step 8. The master list names editorClassesDialog.ts as 'export openClassesDialog only', but Q3 also needs the classesMenuBtn binding commented out there.",
+    "4. Q3 (Classes... removed from the File menu) breaks about 11 old test files, among them two helpers that phase 7 uses. The master text of phase 12 and of D2 does not say this. Step 8 is the repair. phase 9 (same wave, no file in common) does not repair them: the phase 9 file has no word about classesMenuBtn. If the phase 9 helpers repair 'Classes' tests by another route, they must not repair the same files twice.",
+    "5. Q5 says built-in rows have no Delete button; the master (and the draft) say 'disabled'. This plan follows the answer: no button.",
+    "6. phase 13 and phase 15 both add lines to source/app/domInspectorElements.ts in wave 6 (and phase 12 in wave 5). Each phase adds its own lines at the end of the file or after its neighbor lines; a merge of two branches needs a look at that file.",
+    "7. Closed: the enum for the controls is DecoratorComponentName (phase 1 and the master agree). This plan and the test helpers use that name.",
+    "8. The slider order list getHorizontalPlacementsInSliderOrder() is a plain list of the DecoratorHorizontal members: it is an order, not a set of names."
+  ]
+}

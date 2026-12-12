@@ -1,0 +1,358 @@
+{
+  "phase": 9,
+  "intent": "Switch the whole app from the props level to the Level items in one phase: version 3 and the load conversion, the automatic save of the converted text, the parser, the level writer, the old badge reader, the new diagram text, and the repair of the old tests. It cannot be split green (C13): after the conversion the old reader, the old writer and the new lines would disagree.",
+  "dependsOn": [4, 6, 7, 8],
+  "files": [
+    "source/model/editorMetadata.ts",
+    "source/model/fileFormat.ts",
+    "source/actions/file/diagramLoadSave.ts (new)",
+    "source/actions/file/diagramLoad.ts",
+    "source/actions/file/openFile.ts",
+    "source/actions/file/diagramNew.ts",
+    "source/command-line/printPath.ts",
+    "source/command-line/checkDiagram.ts",
+    "source/model/nodeProps.ts",
+    "source/model/editorGraphParse.ts",
+    "source/model/editorGraphParseChecks.ts",
+    "source/model/nodeLevel.ts",
+    "source/actions/edit/editorCommitNodeProps.ts",
+    "source/views/inspector/nodeInspectorFields.ts",
+    "source/views/inspector/multiNodeInspectorFields.ts",
+    "tests/editorHelpers.ts",
+    "tests/actions/file/loadConversionSave.test.ts (new)",
+    "tests/actions/file/loadConversionSaveHelpers.ts (new)",
+    "tests/model/legacyLevelLoad.test.ts (new)",
+    "tests/app/newDocumentDecoratorLines.test.ts (new)",
+    "source/model/editorMetadata.test.ts",
+    "the old tests listed in step 10"
+  ],
+  "fileNotEdited": "source/actions/file/diagramWatcher.ts: it already calls buildSourceInCurrentFileFormat and does not save. A test proves that (step 1). The master lists the file; no code change is needed there.",
+  "testFiles": [
+    "tests/actions/file/loadConversionSave.test.ts (new, browser)",
+    "tests/model/legacyLevelLoad.test.ts (new, browser)",
+    "tests/app/newDocumentDecoratorLines.test.ts (new, browser)",
+    "source/model/editorMetadata.test.ts",
+    "source/model/nodeProps.test.ts",
+    "source/model/nodeLevel.test.ts",
+    "source/model/editorGraphParse.test.ts",
+    "source/command-line/printPathLevel.test.ts",
+    "source/command-line/checkDiagram.test.ts",
+    "source/actions/edit/editorCommitNodeProps.test.ts",
+    "tests/views/inspector/inspectorLevel.test.ts",
+    "tests/views/inspector/multiNodeLevel.test.ts",
+    "tests/model/fileFormatVersion.test.ts"
+  ],
+  "regressionFiles": "ALL browser test files that load or set text (248 files, list them with the command of step 10) and the pure files of source/model, source/command-line, source/actions and source/views. phase 9 is the cutover, so it is the one phase besides phase 18 that must run almost every file. The 3 helpers of step 10 run them by folder.",
+  "dependsOnNames": [
+    "phase 1 to phase 3: findLevelIdOfNode (decoratorMarks.ts), parseDecoratorModel and isDecoratorLine and containsDecoratorLine (decoratorParse.ts), buildSourceWithItemAssigned (decoratorSource.ts), the enums BuiltInGroupId and DecoratorItemKeyword (decoratorTypes.ts), buildDefaultDecoratorModel, buildDecoratorBlockLines",
+    "phase 8: buildSourceWithDecoratorLinesFromOldLevels, buildSourceWithDefaultDecoratorLines, buildNewDiagramText (decoratorConvert.ts; see masterFileIssues 1 of phase 8), isFileFormatBelowCurrent (editorMetadata.ts), state.decoratorPlacement",
+    "phase 6: the shade and border code is already switched off. phase 7: buildSourceWithoutClassLevelKeys is kept, the level controls of the Classes popup are switched off."
+  ],
+  "styleOfTheTestFiles": "Pure tests: small assertXxx() functions with step comments, registered with test('test_<behavior>', assertXxx). Browser tests: registerBrowserHooks(import.meta.url) and the helpers of tests/editorHelpers.ts and tests/cdp.ts, as in tests/model/fileFormatVersion.test.ts.",
+  "oldTestsThisPhaseBreaks": "About 70 test files (see step 10 for the lists). Reasons: (a) every loaded old file now gets 13 decorator lines at the end and a version 3 footer; (b) the load saves the converted text; (c) renderOpenedFile with a path that the server does not allow now fails at the save; (d) exported and printed path text now holds the decorator definition lines; (e) tests that write or read a props level; (f) tests of levels:off, level colors and the footer version 2; (g) tests whose old text has a Q_ diamond with a props level: the conversion makes it a hexagon (user rule: a Q_ block with a decorator becomes a hexagon). Checked with rg: only tests/views/main-diagram/levelMarksHelpers.ts has such a block (Q_DIAMOND{\"Ask?\"} with level 1), used by levelMarksHelpers.test.ts, levelMarks.test.ts, levelMarksBadge.test.ts and levelMarksViews.test.ts. The 11 leveled Q_ blocks of tests/puzzle-solver-rules-v2.1.fixture.mmd (users: openStartBlock.test.ts, openStartBlockScroll.test.ts) are already hexagons, so they change nothing.",
+  "steps": [
+    {
+      "intent": "Write the tests of the load first, so each hazard of the automatic save is proven before the wiring exists.",
+      "where": "source/model/editorMetadata.test.ts (pure tests of buildSourceInCurrentFileFormat), tests/actions/file/loadConversionSaveHelpers.ts (new), tests/actions/file/loadConversionSave.test.ts (new, browser), tests/model/legacyLevelLoad.test.ts (new, browser)",
+      "how": "1. Pure tests (editorMetadata.test.ts, same style as its neighbors): the old text is flowchart TD, a props line {\"blockId\":\"B_A\",\"level\":3}, B_A, a props line {\"blockId\":\"B_B\",\"level\":5,\"note\":\"n\"}, B_B, the edge B_A --> B_B, classDef red fill:#f00,stroke:#000,level1:#400,level5:#f00,levels:off, class B_A red, then a footer with fileFormatVersion getFileFormatVersion() - 1. 2. Helpers file: getOldVersion2Source(): string (the text above, footer version 2 written as a literal number); installSaveCounter(): executeExpression of an IIFE that installs only when window.putCount === undefined, sets window.putCount = 0, saves const fetchBeforeCounter = window.fetch (tests/browserHarness.ts:32-37 already wraps window.fetch) and replaces window.fetch by a function that adds 1 to window.putCount for a call whose options.method is PUT and then calls fetchBeforeCounter; readSaveCount(); loadOldFileFromDisk(text): writeFixtureOnDisk(text) then executeExpression('loadDiagram(...)') with getEditorFixtureName(), then waitForExpression('pendingSaveCount === 0'); readDiskText(): fetch of /api/diagrams/<fixture name>. 3. Write every test below and see each fail for the right reason (the conversion and the save do not exist yet).",
+      "tests": [
+        "test_a_version_2_file_with_a_props_level_is_converted_to_level_lines (pure: the result has '%% level {\"id\":3,\"nodes\":[\"B_A\"]}' and '%% level {\"id\":5,\"nodes\":[\"B_B\"]}', the props line of B_B keeps the note and has no level, the props line of B_A is gone, and the footer lines are the same as the input)",
+        "test_a_file_with_the_current_version_is_not_converted (pure: the same text with the footer version getFileFormatVersion(): the result equals the input: use a text with no classDef line that has several names, so no class conversion applies)",
+        "test_a_file_without_a_version_gets_the_old_note_lines_converted_and_the_decorator_lines (pure: a text with an old size line and no footer gets a props line and the decorator block)",
+        "test_the_classDef_level_keys_are_gone_after_the_conversion (pure: classDef red fill:#f00,stroke:#000)",
+        "test_a_converted_text_has_no_parse_problem (pure: parseEditorGraph(result).problems is empty)",
+        "test_loading_an_old_file_shows_the_levels_in_level_lines_and_not_in_props (browser: after loadOldFileFromDisk, codeBox.value has the two level lines and no props line with a level key)",
+        "test_loading_an_old_file_with_a_leveled_q_diamond_opens_a_hexagon_and_saves_double_braces (browser: the old text of this step plus a props line {\"blockId\":\"Q_ASK\",\"level\":2} and Q_ASK{\"Ask?\"} with an edge B_B --> Q_ASK; after loadOldFileFromDisk codeBox.value and readDiskText() have Q_ASK{{\"Ask?\"}}, the save count is 1, and the drawn node of Q_ASK is a hexagon)",
+        "test_a_q_diamond_without_a_level_stays_a_diamond_on_load (browser: a Q_PLAIN{\"Plain?\"} with no props line next to a leveled block: after the load and the save it is still Q_PLAIN{\"Plain?\"})",
+        "test_opening_the_converted_hexagon_file_again_changes_nothing (browser: write the disk text of the Q_ASK test back, loadDiagram: the text still has Q_ASK{{\"Ask?\"}} once, the save count is 0)",
+        "test_loading_an_old_file_saves_the_converted_text_once (browser: installSaveCounter before the load; after the load readSaveCount() is 1 and readDiskText() equals codeBox.value)",
+        "test_loading_the_converted_file_again_changes_nothing_and_saves_nothing (browser: write the disk text of the previous test back with writeFixtureOnDisk, installSaveCounter, loadDiagram: save count 0 and codeBox.value equals the disk text)",
+        "test_a_file_with_problems_still_loads_and_is_not_saved (browser: a props line {\"blockId\":\"B_X\",\"level\":2} for an undeclared block: after the load the error box shows the problem text and the save count is 0)",
+        "test_a_file_that_mermaid_rejects_still_loads_and_is_not_saved (browser: an old file with a props level and the broken line B_A[\"unclosed: loadDiagram does not reject, the error box is not empty, the save count is 0)",
+        "test_opening_a_converted_file_opens_no_save_window (browser: set window.showSaveFilePicker to a function that adds 1 to a counter; renderOpenedFile with a path that the test made allowed, import setServerLastOpenedPath from tests/actions/file/tabOwnFileHelpers.ts:96, as tabOwnFile.test.ts does, and an old text: the counter is 0)",
+        "test_the_disk_watcher_does_not_start_a_reload_loop_after_the_conversion_save (browser: after the load wait 1500 ms with waitMilliseconds; the save count is still 1 and state.editorHistoryIndex is 0)",
+        "test_the_disk_watcher_converts_an_external_old_file_edit_and_does_not_save (browser: after a normal load, installSaveCounter, write an old text on disk with fetch PUT and wait for the editor text to change: codeBox.value has the level lines and the save count is 0)",
+        "test_the_level_mark_of_each_block_is_the_same_before_and_after_the_conversion (browser, tests/model/legacyLevelLoad.test.ts: after loadOldFileFromDisk the drawn node of B_A holds a .level-badge with the text '⇧3' and B_B one with '⇧5')"
+      ]
+    },
+    {
+      "intent": "Run the conversion on every path that reads a file, and set the file format version to 3.",
+      "where": "source/model/editorMetadata.ts function buildSourceInCurrentFileFormat; source/model/fileFormat.ts function getFileFormatVersion; source/command-line/printPath.ts function readConvertedGraph; source/command-line/checkDiagram.ts function main",
+      "how": "0. Write the tests of this step (below, with test_converting_a_converted_text_changes_nothing) first, run them, and see each fail. Then do items 1 to 5. 1. buildSourceInCurrentFileFormat: the two class conversions stay as they are. Replace the early return for any version by the gate: comment out the old early return (editorMetadata.ts:76-78) and keep it under the new code. Code shape in the snippet. ORDER MATTERS: the old levels are converted FIRST, then the old note/size/align lines, then the defaults. buildSourceWithPropsLines rewrites props lines through buildPropsLine, and item 4 of step 5 removes the level key from buildPropsLine: if the props lines ran first, a block with an old note line and a props level would lose its level silently (riskMap: convert first). Phase 8 has no function that joins the two steps, so the snippet calls the two parts itself. The three loaders (loadDiagram, renderOpenedFile, the disk watcher) already call this function: do not add a second call anywhere. 2. fileFormat.ts: getFileFormatVersion returns 3. 3. printPath.ts: readConvertedGraph passes the file text to buildSourceInCurrentFileFormat (import it from '../model/editorMetadata.ts') instead of the hand-made chain of 3 conversions. Comment out the three imports that the chain used (buildSourceWithPropsLines, buildSourceWithClassLinesForClassMarks, buildSourceWithOneClassPerClassDef) and the old chain line; keep its comment line. 4. checkDiagram.ts: main reads `const source = buildSourceInCurrentFileFormat(readFileSync(file, 'utf8'))` (comment out the old line, checkDiagram.ts:66, and keep it under the new one) and uses that text for parseEditorGraph and for the Mermaid check (it converted nothing before: a version 2 file with a props level would now report the old-format problem). 5. Update the tests that name the version: tests/model/fileFormatVersion.test.ts line 'assertSaveWritesFileFormatVersion2InTheFooter' expects '\"fileFormatVersion\":3' (rename the test to test_save_writes_file_format_version_3_in_the_footer and its function) and comment out test_a_version_2_file_is_left_unchanged (assertAVersion2FileIsLeftUnchanged, lines 118-122, registered at line 133: it asserts codeBox === source, which is false after the cutover) with the line 'a version 2 file is converted now, phase 9'. Do not delete it. Add test_a_version_3_file_is_left_unchanged: the same text with the footer fileFormatVersion 3 loads with codeBox.value equal to the text. Comment out the old expectation line and keep it under the new one.",
+      "snippet": "export function buildSourceInCurrentFileFormat(text: string) {\n    const { metadata } = splitEditorMetadata(text);\n    const splitText = buildSourceWithClassLinesForClassMarks(buildSourceWithOneClassPerClassDef(text));\n    if (!isFileFormatBelowCurrent(metadata))\n        return splitText;\n    const textWithOldLevelsConverted = buildSourceWithDecoratorLinesFromOldLevels(splitText);\n    const hasNoVersion = metadata?.fileFormatVersion === undefined;\n    const textWithPropsLines = hasNoVersion ? buildSourceWithPropsLines(textWithOldLevelsConverted) : textWithOldLevelsConverted;\n    return buildSourceWithDefaultDecoratorLines(textWithPropsLines);\n}",
+      "tests": [
+        "test_a_file_with_no_version_keeps_the_level_of_a_block_that_also_has_an_old_note_line (pure, source/model/editorMetadata.test.ts: a text with no footer, a props line {\"blockId\":\"B_A\",\"level\":3} and an old note line '%% ==note:[B_A]==: some text' for B_A: the result has the level assignment for B_A AND the note or size in its props line; this fails if the props conversion runs before the level conversion)",
+        "test_printPath_fromLevel_works_on_a_version_2_file_with_a_props_level (source/command-line/printPathLevel.test.ts: the text of getLevelSource() plus a footer with version 2; the printed ids are the same as in the existing tests)",
+        "test_checkDiagram_reports_no_problem_for_a_version_2_file_with_a_props_level (source/command-line/checkDiagram.test.ts, in the style of its neighbors)",
+        "test_a_saved_file_has_the_version_3_footer (tests/model/fileFormatVersion.test.ts, the renamed test)",
+        "test_a_version_3_file_is_left_unchanged (tests/model/fileFormatVersion.test.ts: the text of the switched-off version 2 test with the footer fileFormatVersion 3 loads with codeBox.value equal to the text)",
+        "test_converting_a_converted_text_changes_nothing (source/model/editorMetadata.test.ts: three texts: no footer, a footer with version 2 plus a props level and an old note line, a footer with version 3; buildSourceInCurrentFileFormat of the result returns the same text. The R3 wrap in step 10 depends on this)"
+      ],
+      "testFile": "tests above plus the pure tests of step 1"
+    },
+    {
+      "intent": "Level 'from level N' of printPath uses the order of the Level lines (supervisor default Q4).",
+      "dependsOnQuestion": "Q4",
+      "where": "source/command-line/printPath.ts function findLastPlaceWithLevel (and a new private function findLevelRankOfBlock in the same file)",
+      "how": "1. Write the test and see it fail. 2. findLevelRankOfBlock(graph, blockId): number returns 0 when the block has no level. Else it walks graph.decorators.items in order, counts only the items whose keyword is DecoratorItemKeyword.Level, and returns the 1-based place of the item whose id equals graph.nodes.get(blockId).level; when no Level item has that id, throw new Error(`The block ${blockId} names the level ${level}, which no Level item has.`). 3. findLastPlaceWithLevel compares findLevelRankOfBlock(graph, routeIds[place]) with lowestLevel instead of the node level. With the 5 default items (ids 1 to 5 in order) the result is the same as before, so the existing printPathLevel tests pass unchanged. 4. validateFromLevel (the 1 to 5 range) is not changed: nothing asked for it. A user who makes more than 5 levels cannot reach them with --fromLevel; that is a limit of the range check, not of the order.",
+      "tests": [
+        "test_print_path_from_level_uses_the_position_of_the_level_item (source/command-line/printPathLevel.test.ts: a version 3 text with the 3 group lines, then the Level item lines in the order 3, 1, 2 (each with \"decoratorGroup\":1), the block B_TOP and '%% level {\"id\":3,\"nodes\":[\"B_TOP\"]}': --fromLevel 1 treats B_TOP as level 1, because its item is the first Level line)"
+      ]
+    },
+    {
+      "intent": "Save the converted text once after a load, with every hazard closed.",
+      "where": "source/actions/file/diagramLoadSave.ts (new): exported function saveConvertedDiagramText(rawText: string, convertedText: string): Promise<void>. Edits: source/actions/file/diagramLoad.ts function loadDiagram, source/actions/file/openFile.ts function renderOpenedFile.",
+      "how": "1. The tests of step 1 are the red tests. 2. New file, code shape in the snippet. Two checks in this order, one if each: nothing changed; the page shows an error. There is no save-target check: loadDiagram always sets state.currentName (diagramLoad.ts:39) and renderOpenedFile always sets state.loadedPath (openFile.ts:39), so such a guard would be a dead path and a silent skip. Imports of diagramLoadSave.ts: codeBox and errorBox from '../../app/dom.ts'; applyEditorSource from '../edit/editorActions.ts'. The error check is one condition because render() clears errorBox first and fills it for both an editor problem and a Mermaid failure (reportEditorValidationError), so it covers both. No try/catch: a failing save stays loud. applyEditorSource parses with Mermaid first, stamps the footer with the current view values and records no history step. 3. loadDiagram: keep the raw text (const rawText = await diagramResponse.text(); const text = buildSourceInCurrentFileFormat(rawText)); comment out the old conversion line (diagramLoad.ts:93) and keep it under the new one. Call `await saveConvertedDiagramText(rawText, text)` right after selectSavedNodeAndApplyViewport(metadata, graph) (the view values are then the restored ones, so the stamped footer keeps them) and before loadList() and createDiagramWatcher(name). 4. renderOpenedFile: const rawText = text; then the existing conversion line (openFile.ts:81: comment out the old line and keep it under the new one). Call `await saveConvertedDiagramText(rawText, text)` AFTER storeOpenedFile(...) and after applyMainViewport(metadata, graph), before selectPhonePathToSelectedBlock. Reason (differs from the master draft): storeOpenedFile sets lastSavedDiagramText to the unstamped converted text and creates the watcher. If the save ran before it, the watcher would see the stamped disk text as an outside change and reload once. After it, the save sets lastSavedDiagramText itself and the watcher ignores its own save. 5. diagramWatcher.ts is not edited. Run every test of step 1 except the last one, test_the_level_mark_of_each_block_is_the_same_before_and_after_the_conversion. That test passes only after step 7 (collectBlockLevels reads props.level until then, nodeLevel.ts:94-102).",
+      "snippet": "export async function saveConvertedDiagramText(rawText: string, convertedText: string) {\n    if (convertedText === rawText)\n        return;\n    if (errorBox.textContent !== '')\n        return;\n    await applyEditorSource(codeBox.value, { recordHistory: false });\n}",
+      "tests": ["the load tests of step 1"]
+    },
+    {
+      "intent": "Level numbers come from the Level items only, and an old level in a props line is a problem.",
+      "where": "source/model/editorGraphParse.ts function buildNodes (the line that sets level of the node, put there by phase 2), source/model/editorGraphParseChecks.ts function getPropsLineProblem, source/model/nodeProps.ts (interface NodeProps, function buildPropsLine)",
+      "how": "1. Write the tests and see them fail. 2. buildNodes (editorGraphParse.ts:114): replace `findLevelIdOfNode(decorators, id) ?? props?.level` with `findLevelIdOfNode(decorators, id)`; keep the old expression in a comment. 3. getPropsLineProblem: after the two existing checks add `const hasOldLevel = 'level' in props; if (hasOldLevel) return ...` with the problem text of the master dataFormat, exactly: `Line ${lineIndex + 1}: old level format in a props line: load the file again, or move the level into a '%% level' line.` The check uses the in operator because item 4 of this step removes level from the interface. 4. nodeProps.ts: comment out `level?: number;` and its comment line in NodeProps, and comment out `level` in the destructuring and in the object of buildPropsLine (keep the old lines as comments). parsePropsLine is not edited: JSON.parse still returns the key, so the check sees it. 5. Fix the compile errors that the removal shows (rg -n 'level' source -g '*.ts' | rg -i 'props'): the converter of phase 8 already uses its own OldLevelProps type; the writer is step 6. 6. phase 2 wrote two tests for the transition: test_a_props_level_still_sets_node_level_when_no_level_line_names_the_block and test_the_level_line_wins_over_the_props_level (in source/model/editorGraphParse.test.ts). Comment both out with one line: 'fallback removed in phase 9'.",
+      "dependsOnQuestion": "Q15",
+      "tests": [
+        "test_a_props_line_with_a_level_is_a_problem_with_the_old_format_text (source/model/editorGraphParseChecks.test.ts: the problems of parseEditorGraph hold the exact text, with the 1-based line number)",
+        "test_a_props_level_does_not_set_node_level (a props level and no level line: node.level is undefined)",
+        "test_node_level_comes_from_the_level_item_id (an assignment of item 3 to B_A: node.level is 3)",
+        "test_a_note_change_does_not_write_a_level_into_the_props_line (source/model/nodeProps.test.ts: buildSourceWithNodeProps with a note on a block whose props line came from a converted file keeps no level key; buildPropsLine({blockId, note}) has no level key)"
+      ]
+    },
+    {
+      "intent": "The level select writes a Level assignment, not a props level.",
+      "where": "source/actions/edit/editorCommitNodeProps.ts function updateNodeLevel (called from editorNodeNoteEvents.ts for one block and from editorMultiNode.ts for many blocks)",
+      "how": "1. Write the tests and see them fail. 2. Add these imports to editorCommitNodeProps.ts: buildSourceWithItemAssigned from '../../model/decorators/decoratorSource.ts'; buildSourceWithDefaultDecoratorLines from '../../model/decorators/decoratorConvert.ts'; BuiltInGroupId from '../../model/decorators/decoratorTypes.ts'. In applyNodeLevelUpdate replace the buildSourceWithNodeProps call (line 54): levelItemId is null for the empty choice and Number(choice) otherwise. First make sure the text has the default lines: a text that a user typed into the drawer has none, and an assignment to a missing item would be a problem. Then call buildSourceWithItemAssigned (code in the snippet). Comment out only the old call on line 54 and keep it under the new code. Keep the import of buildSourceWithNodeProps: updateNodeNote (line 39) still uses it. 3. The select still holds none and 1 to 5 (phase 15 changes the pickers). The multi path keeps calling updateNodeLevel once per block inside applyNodeEditsAsOneStep: each call reads the text that the call before wrote (isCollectingEdits sets only codeBox.value), so it stays one undo step. 4. Rewrite the old browser test in source/actions/edit/editorCommitNodeProps.test.ts: 'assertUpdateNodeLevelWritesChosenLevelIntoPropsLine' expects '%% level {\"id\":3,\"nodes\":[\"B_A\"]}' and no '\"level\":3' (rename it to ...WritesChosenLevelIntoLevelAssignment). That test uses setEditorSource with a text that has no decorator lines, so it also proves the default-lines call.",
+      "dependsOnQuestion": "Q19",
+      "snippet": "const levelItemId = choice ? Number(choice) : null;\nconst sourceWithDefaults = buildSourceWithDefaultDecoratorLines(graph.lines.join('\\n'));\nawait applyEditorSource(buildSourceWithItemAssigned(sourceWithDefaults, BuiltInGroupId.Level, levelItemId, [node.id]));",
+      "tests": [
+        "test_choosing_level_3_in_the_inspector_writes_a_level_assignment_and_no_props_level (tests/views/inspector/inspectorLevel.test.ts: five tests read the props line today, at lines 75-81 (line 80 lines.includes(getLevelLine())), 83-87 (86), 89-94, 96-106 (99, 101), and the fixtures getLevelLine and getBody at 8-20. Rewrite these 5: assertHandWrittenLevelLineIsUnchangedAfterALoadAndASave (expect '%% level {\"id\":1,\"nodes\":[\"B_USER_SELECTS_TIME\"]}'); assertChoosingALevelWritesThePropsLineToTheFile, renamed for the level assignment (expect '%% level {\"id\":3,\"nodes\":[\"B_PLAIN\"]}'); assertChoosingNoneRemovesTheLevelProperty (assert that no line starting '%% level {' names B_USER_SELECTS_TIME; the test at lines 89-94 would be vacuous otherwise, because the conversion removed the props line); assertOneUndoTakesALevelChangeBack (level line id 5, after the undo id 1); and the helper getLevelLine. Rename the three tests to the names of this step)",
+        "test_choosing_a_level_on_a_q_diamond_makes_it_a_hexagon (source/actions/edit/editorCommitNodeProps.test.ts: its text has the block Q_D{\"Pick?\"} (line 8 of that file); choose level 3 for Q_D through updateNodeLevel; the new text has Q_D{{\"Pick?\"}} and the level assignment lists Q_D. No extra call is written in step 6: buildSourceWithItemAssigned of phase 3 turns a Q_ diamond into a hexagon itself when the group draws a mark)",
+        "test_choosing_none_removes_the_block_from_the_level_assignment (same file)",
+        "test_choosing_a_level_on_a_text_without_decorator_lines_writes_the_default_lines_too (source/actions/edit/editorCommitNodeProps.test.ts: the text has the 3 group lines and the 5 level lines after the choice)",
+        "Run the existing 5 tests of tests/views/inspector/multiNodeLevel.test.ts (it already has test_a_level_for_three_blocks_is_one_undo_step, line 44, so no new undo test is written). Fix a failure only."
+      ]
+    },
+    {
+      "intent": "The old level badge builder and the two level selects read the Level items and ignore the dropped levels:off key (user answer Q14: every block with a level shows its mark).",
+      "where": "source/model/nodeLevel.ts functions collectBlockLevels and buildBadgedLine (and buildSourceWithLevelBadges); source/views/inspector/nodeInspectorFields.ts function renderNodeRowVisibility; source/views/inspector/multiNodeInspectorFields.ts functions findAnyClassWithLevelsOff and renderLevelSelect",
+      "how": "1. Write the tests and see them fail. 2. collectBlockLevels(lines) returns Map<string, number>: it takes parseDecoratorModel(lines).model and, for every assignment whose keyword is DecoratorItemKeyword.Level, sets levels.set(blockId, assignment.itemId) for each block of the assignment. buildSourceWithLevelBadges keeps its signature and shape: the badge text still shows the number of the item id (phase 10 draws the names). 3. buildBadgedLine (nodeLevel.ts:104, not exported): drop its classIndex parameter. Comment out the lines 112-115 (className, classDefinition and the isLevelsOff return) and the call buildClassStyleIndex(source) in buildSourceWithLevelBadges (line 123); drop the argument in the call. Comment out the imports parsePropsLine and buildClassStyleIndex when nothing else in the file uses them. Add imports parseDecoratorModel (from './decorators/decoratorParse.ts') and DecoratorItemKeyword (from './decorators/decoratorTypes.ts'). In collectBlockLevels, comment out the old loop body (lines 94-102) and keep it under the new code. 4. nodeInspectorFields.ts: comment out the `nodeLevelSelect.disabled = ...isLevelsOff` line and the lines that only fed it (source, findClassDef, findClassOfNode imports if no longer used); set nodeLevelSelect.disabled = false. 5. multiNodeInspectorFields.ts: comment out findAnyClassWithLevelsOff; renderLevelSelect keeps its signature and sets multiNodeLevelSelect.disabled = false. 6. Tests that assert the disabled select for a class with levels off are switched off with a comment 'levels:off dropped, D5': source/views/inspector/multiNodeInspectorFields.test.ts and source/views/inspector/inspectorMarkup.test.ts (check each for such a case), tests/views/classes-window/classLevelsToggleHelpers.ts users (phase 7 already switched most off; run them to see). 7. Run the last test of step 1, test_the_level_mark_of_each_block_is_the_same_before_and_after_the_conversion (tests/model/legacyLevelLoad.test.ts): the badge text '⇧3' passes only after this step.",
+      "tests": [
+        "test_the_level_badge_comes_from_the_level_assignment (source/model/nodeLevel.test.ts: buildLeveledSource(level, declaration) returns buildSourceWithDecoratorLinesFromOldLevels(the old text with the props line) (R4), because a '%% level' line without the Level group and item lines is a parse problem and the badge would be skipped. readDeclaration(source) returns the first line that trims to start with the declaration block id (B_A), because the decorator block is now the last lines; switch all 10 tests that call readDeclaration; the badge for N is in the result)",
+        "test_a_block_in_a_class_with_levels_off_is_not_special_any_more (a classDef with levels:off and a leveled block of that class: the badge is still there)",
+        "test_the_level_select_stays_enabled_for_a_block_of_a_class_with_levels_off (browser, tests/views/inspector/inspectorLevel.test.ts)"
+      ]
+    },
+    {
+      "intent": "A new diagram has the default decorator lines.",
+      "where": "source/actions/file/diagramNew.ts function resetEditorToNewDiagram",
+      "how": "1. Write the browser test (tests/app/newDocumentDecoratorLines.test.ts, in the style of tests/app/newDocumentDefaultClasses.test.ts: resetEditorFixture, then click #newBtn and wait for the render) and see it fail. 2. Replace the line that sets codeBox.value by `codeBox.value = buildNewDiagramText();` (import from '../../model/decorators/decoratorConvert.ts'). Comment out the old line and the import of getDefaultClassLines that is no longer used. 3. Run tests/app/newDocumentDefaultClasses.test.ts and tests/app/newDocumentShowsNode.test.ts: they read the classDef lines and the first node, and must pass unchanged.",
+      "tests": [
+        "test_a_new_diagram_has_the_decorator_lines (the code box holds 3 '==DecoratorGroup==' lines, 5 '==level==' lines and 5 '==badge==' lines, the error box is empty, and the 8 classDef lines are still in the old order)"
+      ]
+    },
+    {
+      "intent": "Two helpers keep the old tests working with the fewest edits, and one helper builds the expected decorator text.",
+      "where": "tests/editorHelpers.ts functions setEditorSource (edit) and getDefaultDecoratorBlockText (new)",
+      "how": "1. Write the tests of these two helpers first in tests/editorHelpers.test.ts (it exists). 2. getDefaultDecoratorBlockText(): string returns buildDecoratorBlockLines(buildDefaultDecoratorModel()).join('\\n') (imports from the model files; bun can import them). Tests use it for the expected text of a whole-text compare (Rule R5 of step 10). 3. setEditorSource(source) (tests/editorHelpers.ts lines 70-72): add the import { buildSourceWithDecoratorLinesFromOldLevels } from '../source/model/decorators/decoratorConvert.ts'. Replace ${JSON.stringify(source)} by ${JSON.stringify(buildSourceWithDecoratorLinesFromOldLevels(source))} and comment out the old line, keeping it under the new one. In words: run source through buildSourceWithDecoratorLinesFromOldLevels (phase 8) before it goes into codeBox. That function returns a text with no old level and no classDef level key unchanged, so the 176 test files that use setEditorSource change only when their text has a props level. It does NOT add the default lines. This keeps all old browser tests that feed a props level to setEditorSource working without a text edit, because the real loader would have converted such a text too. Reason for helper level and not per test: 12 test files and helpers write the props level into setEditorSource text. The editor never writes that form any more, and the only way a text with it reaches the page is a load.",
+      "tests": [
+        "test_setEditorSource_converts_a_props_level_into_a_level_assignment (tests/editorHelpers.test.ts)",
+        "test_setEditorSource_leaves_a_text_without_old_levels_unchanged",
+        "test_getDefaultDecoratorBlockText_has_three_groups_five_levels_and_five_badges"
+      ]
+    },
+    {
+      "intent": "Repair the old tests with the fewest edits, never loosening an assertion, and never deleting a test.",
+      "dependsOnQuestion": "Q17",
+      "where": "the files found by the commands below, divided among 3 helpers (see 'divisionOfStep10' below)",
+      "how": "Production code and the helpers of steps 1 to 9 are fixed first (one helper does steps 1 to 9). Then the 3 helpers repair tests in parallel. Each helper runs one test file per bun test command (bun test --timeout=120000 ./<path of the file>, from the mermaid-editor folder; viewportMenuHover*, actionMenuPictures* and actionMenuHover run apart, as the master rulesForHelpers say), over the files of its own folders, and edits only files in its own folders. No helper edits production code: a production fault goes to the supervisor chat. RULES. R1 A browser test that gets its text through loadDiagram, resetEditorFixture or writeFixtureOnDisk needs no edit for old level lines: the app converts and saves on load. R2 A browser test that gets its text through setEditorSource needs no edit for old level lines (step 9). R3 A browser test that calls renderOpenedFile with a path that the server does not allow (every '/tmp/<name>.mmd' call; the server answers 400 to the save, and renderOpenedFile now throws) and a text in the old format: wrap the text on the test side: JSON.stringify(buildSourceInCurrentFileFormat(text)) (import it from the model file). The converted text equals what the page converts, so no save runs. A call that reads a real file from a folder that the test made allowed (tabOwnFile, tabSaveTarget, tabHeldReload) saves normally: run it and read the failure, if any. R4 A pure test that calls parseEditorGraph, buildSourceWithLevelBadges or a source builder on a text with a props level: change the text to the new form ('%% level {\"id\":N,\"nodes\":[\"B_A\"]}') or call buildSourceWithDecoratorLinesFromOldLevels(text) in the test. R5 A test that compares a whole text after a load or an undo to the first state with the fixture text: the expected text is buildSourceInCurrentFileFormat(original) (undo goes back to the converted text, not to the bytes on disk) or the old text plus getDefaultDecoratorBlockText(). Example: tests/actions/edit/insertBefore.test.ts lines that compare with loadEditorFixtureSource(). R6 A test of exported or printed path text (printPath stdout, buildChosenPathSource, Write path files, the copy command text): the expected text gains the definition lines of the decorator block; use getDefaultDecoratorBlockText() in the expected text (a path file has the block after its class lines). R7 A test that reads the first lines of the text by line number: unchanged (the block is at the end). A test that reads the last lines or the line count: read by content. R8 A test of the level colors, of levels:off, of the shade or the border: phase 6 and phase 7 already switched most off; switch off the rest with a comment 'levels:off dropped, D5' or 'level look removed, D5'. R9 A test of the footer version 2: expect version 3 where the test saves (the footer that the app writes); keep 2 where the test is the old file. R10 Never loosen an assertion to make it pass, and never delete a test: switch off with comment marks and one line why. R11 A test text with a Q_ diamond and a props level (tests/views/main-diagram/levelMarksHelpers.ts: Q_DIAMOND, level 1): setEditorSource converts it (step 9), so the block is now a hexagon that is still named Q_DIAMOND. A test that reads the look or the shape of Q_DIAMOND (readLook('Q_DIAMOND') in levelMarks.test.ts, the badge loops of levelMarksBadge.test.ts, levelMarksViews.test.ts, levelMarksHelpers.test.ts) expects the hexagon shape now. If a test needs a diamond that has a level mark, it cannot exist any more: switch that test off with the comment 'a Q_ block with a decorator is a hexagon, phase 9'. If it needs a plain diamond, add a Q_ diamond without a level to the helper text. HOW TO FIND THE FILES. (a) Browser files that load or set text: rg -l -e 'resetEditorFixture|writeFixtureOnDisk|loadDiagram|renderOpenedFile|writeEditorFixtureFile|setEditorSource' source tests -g '*.test.ts' (248 files today). Run all of them once, one file per command, and repair each failure with the rules. (b) Candidate list by cause is in 'candidateLists'. Open each candidate even if it passes. (c) Pure files: run every file of source/model, source/command-line, source/actions and source/views that is not in (a), one file per command (267 files), because a pure test can read a props level too.",
+      "candidateLists": {
+        "propsLevelText (R4 or R2)": [
+          "source/model/nodeLevel.test.ts",
+          "source/model/nodeProps.test.ts (the tests with level in buildPropsLine: switch off or rewrite)",
+          "source/model/sourceEditSwap.test.ts",
+          "tests/model/nodeSwap.test.ts",
+          "source/command-line/printPathTestHelpers.ts (CLI converts: expected unchanged; run it)",
+          "tests/views/main-diagram/codeBlockLastSemicolon.test.ts",
+          "tests/views/main-diagram/drawnBlockText.test.ts",
+          "tests/views/main-diagram/hardNodeText.test.ts",
+          "tests/views/main-diagram/hardNodeTextEmpty.test.ts",
+          "tests/views/main-diagram/keptDrawingHelpers.ts",
+          "tests/views/main-diagram/labelSpaces.test.ts",
+          "tests/views/main-diagram/levelBadge.test.ts",
+          "tests/views/main-diagram/levelMarksHelpers.ts",
+          "tests/views/main-diagram/randomNodeTextHelpers.ts and randomNodeTextHelpers.test.ts (the test compares a generated text with the props line: switch the generator to the new form or keep it and let setEditorSource convert, then fix the compare)",
+          "tests/views/main-diagram/selectedClassBorder.test.ts (renderOpenedFile: R3)",
+          "tests/views/main-diagram/levelMarksViews.test.ts",
+          "tests/views/inspector/inspectorLevel.test.ts",
+          "tests/views/classes-window/classLevelColorsHelpers.ts and classLevelsToggleHelpers.ts (phase 7 switched the tests off; check)"
+        ],
+        "levelSelectAndWriters": [
+          "source/actions/edit/editorCommitNodeProps.test.ts",
+          "source/actions/edit/editorMultiNode.test.ts",
+          "source/actions/edit/editorMultiNodeApply.test.ts",
+          "source/views/inspector/inspectorMarkup.test.ts",
+          "source/views/inspector/multiNodeInspectorFields.test.ts",
+          "tests/views/inspector/multiNodeActionsHelpers.ts and multiNodeActionsHelpers.test.ts",
+          "tests/views/inspector/multiNodeLevel.test.ts"
+        ],
+        "levelKeysAndLevelsOff (R8)": [
+          "source/model/classDefStyles.test.ts",
+          "source/model/classLines.test.ts",
+          "source/views/classes-window/editorClassesRender.test.ts",
+          "tests/views/classes-window/classLevelColors.test.ts",
+          "tests/views/classes-window/classLevelColorsBlockFill.test.ts",
+          "tests/views/classes-window/classLevelColorsHelpers.test.ts",
+          "source/views/main-diagram/nodeLevelMarks.test.ts",
+          "tests/views/main-diagram/keptDrawingHelpers.test.ts (line 8 asserts 'level1:#123456,level5:#123456': switch off with the comment 'levels:off dropped, D5' or repair per R8)"
+        ],
+        "wholeTextCompares (R5)": [
+          "source/actions/edit/editorCommitDestination.test.ts",
+          "source/actions/edit/editorKeys.test.ts",
+          "source/views/editor-drawer/sourceEditor.test.ts",
+          "tests/actions/edit/destination.test.ts",
+          "tests/actions/edit/historyButtonsCommandZ.test.ts",
+          "tests/actions/edit/insertAfterNewStatic.test.ts",
+          "tests/actions/edit/insertBefore.test.ts",
+          "tests/actions/edit/newDecision.test.ts",
+          "tests/actions/file/fileMenu.test.ts",
+          "tests/actions/file/missingPreviousFile.test.ts",
+          "tests/actions/navigation/filteredRouteViewOnePath.test.ts",
+          "tests/actions/navigation/filteredRouteViewOnePathHelpers.test.ts",
+          "tests/model/backslashNLineBreak.test.ts",
+          "tests/views/editor-drawer/sourceEditorTyping.test.ts",
+          "tests/views/inspector/subgraphInspectorEdit.test.ts",
+          "tests/views/inspector/subgraphInspectorKeys.test.ts",
+          "tests/views/inspector/subgraphPrefixSave.test.ts",
+          "tests/views/main-diagram/actionMenuConvertToLeading.test.ts",
+          "tests/views/main-diagram/actionMenuRuleRefusal.test.ts"
+        ],
+        "renderOpenedFileWithAnUnknownPath (R3, 36 files; list made with: rg -l renderOpenedFile tests source -g '*.ts', minus openFile.ts and viewer.ts)": [
+          "tests/filteredRouteViewHelpers.ts",
+          "tests/actions/navigation/filteredRouteViewCopyHelpers.ts",
+          "tests/actions/navigation/filteredRouteViewOnePathTurnOff.test.ts",
+          "tests/actions/navigation/filteredRouteViewEditRulesReadOnlySource.test.ts",
+          "tests/views/main-diagram/openStartBlock.test.ts",
+          "tests/views/main-diagram/openStartBlockScroll.test.ts",
+          "tests/views/main-diagram/singleColumnCentering.test.ts",
+          "tests/views/header-bar/headerOneLine.test.ts",
+          "tests/actions/file/viewStatePersistence.test.ts",
+          "tests/actions/file/networkSaveLabel.test.ts",
+          "source/actions/file/openFile.test.ts",
+          "tests/model/fileFormatVersion.test.ts",
+          "tests/views/phone/phoneBlockClickCenter.test.ts",
+          "tests/views/phone/phoneBlockClickCenterChosenChoice.test.ts",
+          "tests/views/phone/phoneButtonArrows.test.ts",
+          "tests/views/phone/phoneButtonArrowsColor.test.ts",
+          "tests/views/phone/phoneButtonHeights.test.ts",
+          "tests/views/phone/phoneClickedPathHistory.test.ts",
+          "tests/views/phone/phoneClickPathHelpers.ts",
+          "tests/views/phone/phoneLabelledArrow.test.ts",
+          "tests/views/phone/phoneNodeNameHelpers.ts",
+          "tests/views/phone/phoneNotesHelpers.ts",
+          "tests/views/phone/phoneNotesScroll.test.ts",
+          "tests/views/phone/phoneOpenSidePathRow.test.ts",
+          "tests/views/phone/phonePastTextContrastHelpers.ts",
+          "tests/views/phone/phonePathAfterLoad.test.ts",
+          "tests/views/phone/phoneRouteFillsHeight.test.ts",
+          "tests/views/phone/phoneRowGaps.test.ts",
+          "tests/views/phone/phoneRowGapsDecision.test.ts",
+          "tests/views/phone/phoneSidePathsFocus.test.ts",
+          "tests/views/phone/phoneSidePathsHelpers.ts",
+          "tests/views/phone/phoneTwoStartNodes.test.ts"
+        ],
+        "pathTextCompares (R6)": [
+          "source/command-line/printPath.test.ts",
+          "source/command-line/printPathRoute.test.ts",
+          "source/command-line/printPathRefusals.test.ts",
+          "source/model/pathExport.test.ts",
+          "source/model/subsetSourceRoutes.test.ts (check: phase 4 may have covered it)",
+          "tests/actions/file/writePath.test.ts",
+          "tests/actions/navigation/filteredRouteViewOnePathExport.test.ts",
+          "tests/actions/navigation/filteredRouteViewCopyOnePath.test.ts",
+          "tests/actions/navigation/filteredRouteViewCopyDownstream.test.ts",
+          "tests/actions/edit/decisionShapesWrittenPath.test.ts",
+          "tests/model/writePathDecodedLabels.test.ts",
+          "source/actions/navigation/filteredRouteViewDownstreamSource.test.ts",
+          "source/actions/navigation/filteredRouteViewSource.test.ts"
+        ],
+        "footerVersion (R9)": [
+          "tests/fixtures.test.ts (the fixture helper still writes version 2: no change expected; in tests/fixtures.ts:12 only the comment 'Every save writes the file format version' needs a fix at the same time: the helper writes the old version on purpose)",
+          "tests/actions/file/viewStatePersistence.test.ts",
+          "tests/views/header-bar/headerTweaksHelpers.ts (replaces a version 2 text: no change expected)"
+        ]
+      },
+      "countOfFilesThatNeedAnEdit": "About 70 (the candidate lists hold about 90 names with overlaps; the exact number comes from the runs). This is above the limit of 40 in Q17, so the work is divided from the start.",
+      "divisionOfStep10": {
+        "note": "Division by test folder (user answer Q17: by folders; the supervisor may change it). Production code is fixed. Each helper owns the files of its folders and runs only them, one file per bun test command (viewportMenuHover*, actionMenuPictures* and actionMenuHover apart).",
+        "helperA": {
+          "folders": "source/** (all pure and browser tests under source/), tests/model, tests/scripts, tests/app, the root files of tests/ (editorHelpers.test.ts, fixtures.test.ts, other root tests)",
+          "browserFilesToRun": "about 52 (source/actions 45, source/views 5, source/model 1, tests/model 13, tests/app 4, root 8)",
+          "knownEdits": "nodeLevel, nodeProps, sourceEditSwap, nodeSwap, editorCommitNodeProps, editorMultiNode*, inspectorMarkup, multiNodeInspectorFields, classDefStyles, classLines, editorClassesRender, nodeLevelMarks, printPath*, pathExport, subsetSourceRoutes, openFile.test, filteredRouteViewSource tests, fileFormatVersion, backslashNLineBreak, nodeSwap"
+        },
+        "helperB": {
+          "folders": "tests/views/** (main-diagram, inspector, phone, header-bar, editor-drawer, classes-window)",
+          "browserFilesToRun": "about 108 (main-diagram 30, inspector 29, phone 25, header-bar 16, editor-drawer 7, classes-window 1)",
+          "knownEdits": "the propsLevelText files of tests/views, the 14 phone files and 5 other files of R3, the R5 files of tests/views, levelSelect files of tests/views/inspector, classLevel* tests"
+        },
+        "helperC": {
+          "folders": "tests/actions/** (edit, navigation, file)",
+          "browserFilesToRun": "about 66 (edit 40, navigation 14, file 12)",
+          "knownEdits": "the R5 files of tests/actions, the R3 files of tests/actions (tabs, networkSaveLabel, filteredRouteView helpers), the R6 files of tests/actions, viewStatePersistence, insertBefore"
+        },
+        "afterTheHelpers": "One helper runs the 13 testFiles of this phase once more and the three new browser files together, to prove that the repairs of the 3 helpers did not change the new tests. No full suite run (phase 18 does that)."
+      },
+      "tests": ["the existing tests, repaired by the rules above"]
+    },
+    {
+      "intent": "Prove that the phase leaves the suite green without a full run.",
+      "where": "the files of testFiles, then the files of regressionFiles that the helpers of step 10 ran",
+      "how": "Each helper reports to the supervisor chat: the list of files it ran, the list of files it edited with the rule number, and every file it could not repair with the exact error. A file that cannot be repaired by the rules is a production fault or a design question: the helper stops and tells the supervisor, and does not loosen the test.",
+      "tests": []
+    }
+  ],
+  "buildOrder": [
+    {
+      "stage": 1,
+      "who": "one helper",
+      "work": "steps 1 to 9 (production code and the new tests of this phase), in step order",
+      "folders": []
+    },
+    {
+      "stage": 2,
+      "who": "three helpers at the same time, after stage 1 is committed",
+      "work": "step 10 (repair of the old tests by the rules R1 to R9). Each helper edits and runs only the files of its folders, one file per bun test command (viewportMenuHover*, actionMenuPictures* and actionMenuHover apart).",
+      "folders": {
+        "helperA": "source/** (all tests under source/), tests/model, tests/scripts, tests/app, the root files of tests/ (editorHelpers.test.ts, fixtures.test.ts, other root tests)",
+        "helperB": "tests/views/** (main-diagram, inspector, phone, header-bar, editor-drawer, classes-window)",
+        "helperC": "tests/actions/** (edit, navigation, file)"
+      }
+    },
+    {
+      "stage": 3,
+      "who": "one helper, after the 3 helpers of stage 2 are done",
+      "work": "run the 13 testFiles of this phase and the three new browser files together once more, to prove that the repairs did not change the new tests (step 11). No full suite run: phase 18 does that.",
+      "folders": []
+    }
+  ],
+  "notes": [
+    "The auto save adds one PUT and one Mermaid parse to every browser test that loads an old file. The suite runs a little longer.",
+    "Rule R3 exists because renderOpenedFile saves to the path it is given, and the server only writes a path that the dialog or a test made allowed (serverOpenedFileRoutes.ts, getRequestedOpenedPath). This is a test-only problem: the real Open File dialog always allows its path.",
+    "A text that holds an old 'level' key and is typed into the drawer after phase 9 shows the old-format problem and the level is not read (user default Q15). A converted file never shows it.",
+    "A props line with bad JSON and a level key throws in the loader (the converter reads it before the parser), and one without a level key still reaches the parser and shows its line number in the page (phase 8 step 1)."
+  ],
+  "masterFileIssues": [
+    "1. Master step 3 says to run the save in renderOpenedFile before storeOpenedFile. That makes one needless reload by the watcher (storeOpenedFile overwrites lastSavedDiagramText with the unstamped text). This plan saves after storeOpenedFile. Please correct the master text.",
+    "2. Master rule 1 of the repair step names 'loadSourceIntoEditor'. That helper does not exist. The real helpers are setEditorSource (puts text into the page with NO conversion), resetEditorFixture and writeFixtureOnDisk plus loadDiagram (these convert). This plan converts old levels inside setEditorSource (step 9) and lists the setEditorSource users in R2.",
+    "3. The master does not mention that renderOpenedFile with a path that the server does not allow now fails at the save (36 files, rule R3). Checked in the code: the server writes a path only after the Open dialog or the last-opened file allowed it (AllowedOpenedPaths in serverOpenedFileRoutes.ts), so a PUT for '/tmp/x.mmd' answers 400 and writeTextToLoadedPath throws. Today those tests still pass because their edits run inside appendEditorAction, which swallows a failed save; the direct call executeExpression('renderOpenedFile(...)') awaits the promise and would now throw (tests/cdpEvaluate.ts, awaitPromise: true). If you want fewer edits, the alternative is a test server that allows every /tmp path: that is a change of production server code and I did not plan it. Settled by master decision (d): the 36 test files are edited by rule R3, and the production server is not changed.",
+    "4. Exported and printed path text (printPath, Write path, copy command) gets all definition lines of the decorator block (phase 4 step 3). Every old test that compares such text breaks (rule R6, about 13 files). The master counted 21 whole-text files; these are extra.",
+    "5. printPath --fromLevel: user default Q4 says the order of the Level lines. The master text of D15 and C2 says the id. This plan follows Q4 (step 3, dependsOnQuestion Q4). With the 5 default items both give the same result.",
+    "6. phase 2 tests 'test_a_props_level_still_sets_node_level_when_no_level_line_names_the_block' and 'test_the_level_line_wins_over_the_props_level' are for the transition (C13) and break in phase 9 on purpose: step 5 switches them off.",
+    "7. Writing a level into a text that has no decorator lines (a text typed or pasted into the drawer) would give a problem (assignment to a missing item) because only the Class group is added by the parser (C4, Q19). Step 6 calls buildSourceWithDefaultDecoratorLines before the assignment. If phase 2/phase 3 make the builders seed the built-in groups themselves, this call can go. Same risk for phase 12, phase 13 and phases 15 to 17: every builder that assigns an item. Settled by the supervisor: this is a rule for phase 12, phase 13 and phases 15 to 17. A builder that writes a decorator line into a text with no decorator lines calls buildSourceWithDefaultDecoratorLines first.",
+    "8. phase 8 puts buildNewDiagramText in decoratorConvert.ts, not in diagramNew.ts (see phase 8 masterFileIssues 1). Step 8 imports it from there.",
+    "9. Check for a circular import when you wire step 2: editorMetadata.ts now imports decoratorConvert.ts, which imports decoratorSource.ts (phase 3). The phase 3 phase file keeps the footer cutting private in decoratorSource.ts (findFooterStart) and it should not import editorMetadata.ts. If the phase 3 build does import it, the import is a cycle: tell the supervisor chat.",
+    "9b. Enums (supervisor message): this plan uses the phase 1 enums BuiltInGroupId and DecoratorItemKeyword. The old as-const function names are gone from the plan.",
+    "11. The save condition differs from the master step 3. The master says: save only when parseEditorGraph(converted).problems is empty. This plan checks that the error box is empty after the render (step 4). That covers the editor problems AND a Mermaid failure (applyEditorSource parses with Mermaid and would otherwise reject loadDiagram for a file that Mermaid refuses).",
+    "12. The conversion order in buildSourceInCurrentFileFormat differs from the master draft: old levels first, then the old note/size/align lines, then the defaults (step 2). Reason in the step. buildSourceWithDecoratorLinesFromOldFormat is removed from the plan (supervisor ruling: no dead code): the master must drop that name from sharedNames. Done in sharedNames: the loaders call buildSourceInCurrentFileFormat.",
+    "10. New file names of this phase that are not in sharedNames (they are used only inside phase 9): source/actions/file/diagramLoadSave.ts (saveConvertedDiagramText), tests/actions/file/loadConversionSaveHelpers.ts. Done in sharedNames."
+  ]
+}

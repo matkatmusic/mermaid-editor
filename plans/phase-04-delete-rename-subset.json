@@ -1,0 +1,131 @@
+{
+  "phase": 4,
+  "intent": "Stop three existing code paths from leaving dead block ids in decorator lines, from changing the text of a definition, or from dropping the decorator lines in exports and views.",
+  "dependsOn": [3],
+  "files": [
+    "source/model/sourceEditLinesReplaced.ts",
+    "source/model/nodeRenamePlan.ts",
+    "source/model/subsetSource.ts",
+    "source/model/sourceEditLinesReplaced.test.ts",
+    "source/model/nodeRenamePlan.test.ts",
+    "source/model/subsetSource.test.ts"
+  ],
+  "testFiles": [
+    "source/model/sourceEditLinesReplaced.test.ts",
+    "source/model/nodeRenamePlan.test.ts",
+    "source/model/subsetSource.test.ts",
+    "tests/actions/edit/deleteWithBadDecoratorLine.test.ts (new)",
+    "tests/actions/edit/renameWithBadDecoratorLine.test.ts (new)"
+  ],
+  "regressionFiles": [
+    "source/model/sourceEditRemoveBlock.test.ts",
+    "source/model/sourceEditNodesRemoved.test.ts",
+    "source/model/sourceEditRemoveQuestion.test.ts",
+    "source/model/sourceEditRemoveChoices.test.ts",
+    "source/model/sourceEditDisconnect.test.ts",
+    "source/model/sourceEditOutgoing.test.ts",
+    "source/model/sourceEditInsertAfter.test.ts",
+    "source/model/sourceEditInsertBefore.test.ts",
+    "source/model/sourceEditClassLines.test.ts",
+    "source/model/sourceEdit.test.ts",
+    "source/model/subsetSourceRoutes.test.ts",
+    "source/model/pathExport.test.ts",
+    "source/model/nodeSize.test.ts",
+    "source/model/nodeAlign.test.ts",
+    "source/command-line/printPath.test.ts",
+    "source/command-line/printPathRoute.test.ts",
+    "tests/actions/edit/nodeRename.test.ts",
+    "tests/actions/edit/nodeRenameApply.test.ts",
+    "tests/actions/edit/deleteKey.test.ts",
+    "tests/actions/edit/nodeRemovalConnect.test.ts",
+    "tests/actions/navigation/filteredRouteViewOnePathTurnOff.test.ts",
+    "source/command-line/printPathLevel.test.ts",
+    "source/command-line/printPathRefusals.test.ts",
+    "source/model/labelArrowText.test.ts",
+    "tests/actions/file/pathExportAll.test.ts",
+    "tests/actions/file/writePath.test.ts",
+    "tests/actions/navigation/filteredRouteViewCopyOnePath.test.ts",
+    "tests/actions/navigation/filteredRouteViewCopyDownstream.test.ts",
+    "tests/actions/edit/deleteRemovesClassNames.test.ts",
+    "tests/actions/edit/nodeRemovalChoices.test.ts",
+    "tests/actions/edit/nodeRemovalDisconnect.test.ts",
+    "tests/actions/edit/nodeRenameRejected.test.ts"
+  ],
+  "oldTestsThisPhaseBreaks": "None. Every new branch runs only when the text has a decorator line, and no old fixture has one before phase 9. The regression files prove it.",
+  "dependsOnNames": [
+    "phase 1/phase 2/phase 3 names used here: isDecoratorLine and parseDecoratorModel (decoratorParse.ts), EditorGraph.decorators (editorTypes.ts), buildModelWithNodesRemoved, buildModelWithNodesRenamed, buildModelKeepingNodes (decoratorEdit.ts), buildSourceWithDecoratorModel (decoratorSource.ts), buildDecoratorBlockLines (decoratorSerialize.ts)",
+    "containsDecoratorLine(lines: string[]): boolean in decoratorParse.ts. Source: step 1 of the phase 2 phase file creates it. Import it. Do not write a second copy."
+  ],
+  "styleOfTheTestFiles": "Each existing test file has small functions named assertXxx() with step comments, and registers them with test('test_<behavior>', assertXxx). Copy that style. Each test file gets its own local function that returns the decorated text as an array of lines (no shared test helper in this phase).",
+  "steps": [
+    {
+      "intent": "A deleted block must leave every nodes array, and an assignment that has no block left must go; the items stay.",
+      "where": "source/model/sourceEditLinesReplaced.ts, function buildSourceWithLinesReplaced (every remove path calls it: sourceEditRemoveBlock, sourceEditRemoveQuestion, sourceEditRemoveChoices, sourceEditDisconnect, sourceEditOutgoing, sourceEditInsert*). New private function buildSourceWithDecoratorsOfDeletedNodesRemoved in the same file.",
+      "how": "1. Write the 5 tests below in source/model/sourceEditLinesReplaced.test.ts. Tests 1, 2, 3 must fail first. Tests 4 and 5 pass before and after: they guard the no-change paths. 2. Add these imports to source/model/sourceEditLinesReplaced.ts: containsDecoratorLine and parseDecoratorModel from './decorators/decoratorParse.ts'; buildModelWithNodesRemoved from './decorators/decoratorEdit.ts'; buildSourceWithDecoratorModel from './decorators/decoratorSource.ts'. 3. Add the private function (shape below). 4. In buildSourceWithLinesReplaced, comment out the old lines 120-122 (the if and both returns): do not delete them. Below them write: if (classBlockStart === -1) { const textWithoutClassBlock = [...kept, ...newLines].join('\\n'); return buildSourceWithDecoratorsOfDeletedNodesRemoved(textWithoutClassBlock, kept, deletedNodeIds); } const textWithClassBlock = [...kept.slice(0, classBlockStart), ...newLines, ...kept.slice(classBlockStart)].join('\\n'); return buildSourceWithDecoratorsOfDeletedNodesRemoved(textWithClassBlock, kept, deletedNodeIds); Do not change collectKeptLines, isLineOfDeletedNode or the insertion before the class block: decorator lines are comments and none of them equals a bare block id. The model comes from `kept` (the lines that stay) and not from the old text, so no deleted line is read again. A decorator line with a problem is skipped by the parser and a rewrite would lose it: that is why the function throws new Error(problems.join('\\n')) when parseDecoratorModel reports a problem (loud, no silent fallback; user rule). Add a test: test_deleting_a_block_throws_when_a_decorator_line_has_a_problem (one decorator line with bad JSON; the call throws and the message holds the line number).",
+      "snippet": "function buildSourceWithDecoratorsOfDeletedNodesRemoved(text: string, keptLines: string[], deletedNodeIds: Set<string>) {\n    if (deletedNodeIds.size === 0)\n        return text;\n    if (!containsDecoratorLine(keptLines))\n        return text;\n    const { model, problems } = parseDecoratorModel(keptLines);\n    if (problems.length > 0)\n        throw new Error(problems.join('\\n'));\n    return buildSourceWithDecoratorModel(text, buildModelWithNodesRemoved(model, [...deletedNodeIds]));\n}",
+      "tests": [
+        "test_deleting_a_block_removes_it_from_the_level_assignment (fixture for tests 1 to 3: a flowchart with the blocks B_A and B_B and an edge line from B_A to B_B, then the 3 built-in group lines, '%% ==level==: {\"id\":3,\"name\":\"3\",\"decoratorGroup\":1}', '%% level {\"id\":3,\"nodes\":[\"B_A\",\"B_B\"]}', and for test 3 the badge lines; removedLineIndexes = new Set([index of the B_A declaration line, index of its edge line]), newLines = []; assert that no decorator line holds \"B_A\" any more) (source: 3 group lines, a level item 3, '%% level {\"id\":3,\"nodes\":[\"B_A\",\"B_B\"]}'; remove the declaration line of B_A with its edges; the text has the level assignment with only B_B and no B_A in any decorator line)",
+        "test_deleting_the_only_block_of_an_assignment_removes_that_assignment_line_but_keeps_the_item (the '%% level' line is gone, the '%% ==level==:' item line stays)",
+        "test_deleting_a_blocker_removes_the_blocked_node_from_the_badge_assignment (badge item 2 with asksForBlock; assignment {\"id\":2,\"nodes\":[\"B_A\"],\"blockedBy\":{\"B_A\":\"B_X\"}}; delete B_X; the blocked block B_A leaves the assignment, so the assignment line is gone; B_A still has its declaration). This is user answer Q8: the badge leaves in the same text edit, so it is the same undo step.",
+        "test_a_block_declared_again_in_the_new_lines_keeps_its_assignment (remove the declaration line of B_A and pass newLines that declare B_A again: the assignment still lists B_A)",
+        "test_deleting_a_block_without_decorator_lines_changes_nothing_new (same output as the existing tests of the file; compare with the old expected text)"
+      ],
+      "testFile": "source/model/sourceEditLinesReplaced.test.ts"
+    },
+    {
+      "intent": "A renamed block must change in the assignment lines, and the text of a definition must not change.",
+      "where": "source/model/nodeRenamePlan.ts, functions renameSourceLine and buildRenamedSource. New private function buildSourceWithRenamedDecoratorNodes in the same file.",
+      "how": "1. Write the 5 tests in source/model/nodeRenamePlan.test.ts. Test 3 (the description that holds the old id) must fail first: buildRenamedSource already renames ids in the nodes arrays and in blockedBy (nodeRenamePlan.ts:79-105). Tests 1, 2, 4, 5 guard the result. Add these imports to nodeRenamePlan.ts: isDecoratorLine, containsDecoratorLine and parseDecoratorModel from './decorators/decoratorParse.ts'; buildModelWithNodesRenamed from './decorators/decoratorEdit.ts'; buildSourceWithDecoratorModel from './decorators/decoratorSource.ts'. 2. In renameSourceLine, as the first check, return the line unchanged when isDecoratorLine(line) is true (same idea as the props line branch; one if, one condition). The whole-word replace would also change a description that holds the old id and the 'nodes' arrays are changed later by the model. 3. buildRenamedSource: keep the loop. Comment out the old line `return renamedLines.join('\\n');` (nodeRenamePlan.ts:104): do not delete it. Below it write: return buildSourceWithRenamedDecoratorNodes(renamedLines.join('\\n'), renames). The model is parsed from the renamed lines. Their decorator lines still hold the old ids, so buildModelWithNodesRenamed(model, renames) renames them in the 'nodes' arrays and in the keys and values of 'blockedBy', and buildSourceWithDecoratorModel writes the block again with the item text as it was. Same two guards as step 1 (no decorator line: return the text; a parse problem: throw new Error(problems.join('\\n'))). Add a test: test_renaming_a_block_throws_when_a_decorator_line_has_a_problem.",
+      "snippet": "function buildSourceWithRenamedDecoratorNodes(text: string, renames: Map<string, string>) {\n    const lines = text.split('\\n');\n    if (!containsDecoratorLine(lines))\n        return text;\n    const { model, problems } = parseDecoratorModel(lines);\n    if (problems.length > 0)\n        throw new Error(problems.join('\\n'));\n    return buildSourceWithDecoratorModel(text, buildModelWithNodesRenamed(model, renames));\n}",
+      "tests": [
+        "test_renaming_a_block_changes_its_id_in_the_assignment_lines (level and item assignments both list B_A; after the rename to B_NEW they list B_NEW; the item lines are the same)",
+        "test_renaming_a_block_changes_the_keys_and_values_of_blockedBy (blockedBy {\"B_A\":\"B_X\"}: rename B_A gives key B_NEW; rename B_X gives value B_Y)",
+        "test_a_badge_description_that_contains_the_old_id_is_not_changed (a badge item with description 'waits for B_A'; rename B_A; the item line has the same description)",
+        "test_renaming_with_no_decorator_lines_gives_the_same_text_as_before (compare with the expected text of the existing rename tests)",
+        "test_renaming_a_question_also_renames_its_choice_in_the_assignment_lines (renames holds Q_X and Q_CHOICE_X_YES from buildRenamePlan; both are changed in the lines)"
+      ],
+      "testFile": "source/model/nodeRenamePlan.test.ts"
+    },
+    {
+      "intent": "A part of the diagram that is shown or exported keeps its marks: all definitions, and only the assignments of the kept blocks.",
+      "where": "source/model/subsetSource.ts, function buildSubsetSource. New private function listDecoratorLines in the same file. Users of the function (do not edit them): buildPathSource, buildOnePathSource, buildDownstreamSource, buildChosenPathSource (pathExport.ts), printPath.ts.",
+      "how": "1. Write the 7 tests in source/model/subsetSource.test.ts. Tests 1, 2, 3, 5 must fail first. Tests 4 and 6 guard the no-decorator path and the parse result. Add these imports to subsetSource.ts: containsDecoratorLine from './decorators/decoratorParse.ts'; buildModelKeepingNodes from './decorators/decoratorEdit.ts'; buildDecoratorBlockLines from './decorators/decoratorSerialize.ts'. 2. After the line `lines.push(...buildClassLines(...))` add `lines.push(...listDecoratorLines(graph, nodeIds))`. 3. listDecoratorLines uses graph.decorators (phase 2 put the model into the graph), so nothing is parsed again. It returns [] when graph.lines has no decorator line, because the parser always adds the Class group (C4) and a subset of an old diagram must stay the same as before. listNodeLines stays as it is (props lines). 4. Do not touch filterToFunctions in functionRouting.ts: the 'Functions only' view builds its own text and has no props lines and no classDef lines today.",
+      "snippet": "function listDecoratorLines(graph: EditorGraph, nodeIds: string[]): string[] {\n    if (!containsDecoratorLine(graph.lines))\n        return [];\n    const keptModel = buildModelKeepingNodes(graph.decorators, nodeIds);\n    return buildDecoratorBlockLines(keptModel);\n}",
+      "tests": [
+        "test_a_subset_keeps_all_definition_lines (3 groups, 2 level items, 1 badge item: all appear in the subset of one block)",
+        "test_a_subset_cuts_the_assignment_lines_to_the_kept_blocks (level assignment nodes [B_START,B_HIDDEN], kept B_START: the subset line lists only B_START)",
+        "test_a_subset_drops_a_blocked_by_entry_whose_blocker_is_not_kept (B_A blocked by B_X; keep B_A only: B_A leaves that assignment, so no badge assignment line)",
+        "test_a_subset_of_a_diagram_without_decorator_lines_is_the_same_as_before (the existing expected text of the file)",
+        "test_the_level_mark_stays_in_the_view_of_one_path (buildPathSource of a path that holds a leveled block: the text has the '%% level' line of that block; this is the view that draws the mark)",
+        "test_a_subset_text_parses_without_problems (parseEditorGraph(subset).problems is empty: assignments name only declared blocks)",
+        "test_a_decorator_line_with_a_problem_is_left_out_of_the_subset (one decorator line with bad JSON: the subset has no such line, on purpose, because graph.decorators holds only the lines that parsed; the editor shows that problem in the source text, not in a view or an export)"
+      ],
+      "testFile": "source/model/subsetSource.test.ts"
+    },
+    {
+      "intent": "Prove that the user SEES the problem when a Delete or a Rename meets a bad decorator line, and that the text does not change.",
+      "where": "tests/actions/edit/deleteWithBadDecoratorLine.test.ts (new, browser), tests/actions/edit/renameWithBadDecoratorLine.test.ts (new, browser). No production code: the display exists today.",
+      "how": "How the app shows this error today (real code): removeBlock (source/actions/edit/editorRemove.ts:25-31) and renameNodeOrSubgraphToTypedName (source/actions/edit/editorRename.ts:42-46) both start with getEditorGraph() (source/model/editorGraph.ts:11-18). It parses the code box. When parseEditorGraph returns problems (phase 2 puts the problems of a bad decorator line into that list, with the line number), getEditorGraph calls reportEditorValidationError (source/views/main-diagram/renderHelpers.ts:43-49), which writes the message into the error box and opens the error log, and then throws. So a Delete or a Rename stops BEFORE the builders of steps 1 and 2 run, the text does not change, and the user sees the problem text with its line number. No new mechanism is needed. The throw in the two builders of steps 1 and 2 is a second guard for callers that skip getEditorGraph: no click path reaches it. A diagram with a problem is not drawn, so the tests cannot click a block: open a good source, select the block with executeExpression('selectEditorNode(\"B_B\")'), then put the bad text into the page with setEditorSource, then press the key. 1. Write the 2 tests, run them, and see them fail only if phase 2 is missing (they pass once phase 2 is done: they guard the display). 2. Run each file alone.",
+      "tests": [
+        "test_delete_key_on_a_text_with_a_bad_decorator_line_leaves_the_text_and_shows_the_problem (source: 4 blocks, the 3 group lines and the broken line '%% level {\"id\":3,' (bad JSON) at line N; select B_B; dispatchKeyPress(KeyName.Delete); codeBox.value equals the text from before; the error box text holds 'Line N' and the problem text of phase 2; the error log has the class 'open')",
+        "test_rename_on_a_text_with_a_bad_decorator_line_leaves_the_text_and_shows_the_problem (same text; select B_B; dispatchNodeNameThenKeyPress('NEW', KeyName.Tab) as tests/actions/edit/nodeRenameHelpers.ts does; codeBox.value equals the text from before; the error box holds 'Line N' and the problem text)"
+      ]
+    },
+    {
+      "intent": "Prove that the three changes break no user of these functions.",
+      "where": "the files of regressionFiles",
+      "how": "Run each file alone, one file per command, from the mermaid-editor folder: bun test --timeout=120000 ./<path of the file> (the './' makes bun read the argument as one file and not as a name filter: tests/runTestGroups.ts:21 and :61). The browser files (tests/...) start Chrome: run them one at a time. If a file fails, the cause is in this phase: fix the code of the step, not the test. Do not run the full suite.",
+      "tests": []
+    }
+  ],
+  "notes": [
+    "A delete or rename of a block throws when a decorator line holds a problem: the rewrite would lose that line, and the user rule is a loud error, not a silent fallback. The export of a subset leaves a problem line out on purpose (step 3).",
+    "The block of decorator lines moves to the end of the body on the first delete or rename (C1). That is the planned behavior, not a defect.",
+    "Search, drawer highlight and the footer are not in this phase (phase 5, phase 8)."
+  ],
+  "masterFileIssues": [
+    "0. Signatures checked against the phase 3 phase file: buildModelWithNodesRemoved takes a string[] (this plan passes [...deletedNodeIds]); buildModelKeepingNodes takes a string[]; buildModelWithNodesRenamed takes a Map. phase 3 keeps the footer bytes itself (private findFooterStart in decoratorSource.ts).",
+    "1. Settled by the supervisor: containsDecoratorLine(lines: string[]): boolean is now in step 1 of the phase 2 phase file (decoratorParse.ts). The master file lists it in sharedNames.functions (createdIn phase 2, usedIn phase 4 phase 8 phase 9) after the last pass of helper 6.",
+    "2. phase 4 step 3 of the master says 'parse the model from graph.lines'. EditorGraph.decorators (sharedNames, phase 2) already holds the parsed model, so this phase uses graph.decorators. Same result, one parse less."
+  ]
+}

@@ -1,0 +1,127 @@
+{
+  "phase": 5,
+  "intent": "Show the new reserved keywords in color in the drawer, and make a search hit on an assignment line select the right block.",
+  "dependsOn": [2],
+  "files": [
+    "source/views/editor-drawer/sourceHighlightReaders.ts",
+    "source/views/editor-drawer/sourceHighlight.test.ts",
+    "source/model/sourceSearch.ts",
+    "source/model/sourceSearch.test.ts"
+  ],
+  "testFiles": [
+    "source/views/editor-drawer/sourceHighlight.test.ts",
+    "source/model/sourceSearch.test.ts"
+  ],
+  "regressionFiles": [
+    "source/views/editor-drawer/sourceHighlightReaders.test.ts",
+    "source/views/editor-drawer/sourceFindMatch.test.ts",
+    "source/model/decisionSearch.test.ts"
+  ],
+  "testStyle": "Existing files, existing shape. sourceHighlight.test.ts: double quotes, a listTokens(source) helper at the top that returns strings 'tokenName:tokenText'; one named assertXxx function with Scenario/Step comments per behavior; the registration lines test(\"test_...\", assertXxx) at the bottom. Add the new functions above the registration block and the new registration lines at its end. sourceSearch.test.ts: read its first 30 lines and copy its helpers (it builds a graph with parseEditorGraph and a match with findSourceMatches). Run one file: bun test --cwd <repo root of the checkout you build in> <file> (the hook runs it in the background: run the monitor command it prints, then read the log).",
+  "oldTestsBrokenByThisPhase": "None. The study text says that sourceHighlight.test.ts asserts '==level== is not highlighted': that is not so (all 12 tests of the file were read; none names ==level==). The one existing marker test, test_props_marker_inside_comment_is_a_keyword ('%% a ==props== b' gives [\"comment:%% a \", \"keyword:==props==\", \"comment:b\"]), must still pass without an edit: it is the proof that the new code keeps the old output.",
+  "masterFileIssues": [
+    "1. Step 2 of the master reads the hit only against ids 'of the nodes array'. The test test_a_hit_on_a_blockedBy_target_selects_the_block_that_the_hit_is_on needs ids in blockedBy too. This plan uses one rule for the whole line: the quoted text under the hit if it is a block id (nodes entry, blockedBy key or blockedBy target); otherwise the first quoted block id of the line.",
+    "2. Step 1 of the master says 'Match each in order' and 'skipTo' for each marker. With five markers a skipTo per marker in list order can jump over an earlier marker (the line '%% a ==level== b ==props== c' would lose the color of ==level==). This plan stops the skip at the nearest marker of the rest of the line (snippet in step 1)."
+  ],
+  "settledMasterFileIssues": [
+    "3. phase 5 uses isDecoratorAssignmentLine from decoratorParse.ts (phase 2 step 1 creates it). It is now in sharedNames (usedIn phase 5): settled."
+  ],
+  "exports": {
+    "sourceHighlightReaders.ts": ["getReservedCommentMarkers(): string[]", "(private) findNearestMarkerOffset(restOfLine: string): number"],
+    "sourceSearch.ts": ["(private) findNodeIdOfAssignmentLine; findNodeIdAtMatch keeps its signature"]
+  },
+  "steps": [
+    {
+      "intent": "Color the four new keywords like ==props==, and stop at the nearest marker of a comment line.",
+      "where": "source/views/editor-drawer/sourceHighlightReaders.ts: function readCommentToken (today: stream.match('==props==') and stream.skipTo('==props==')). Add the exported function getReservedCommentMarkers next to getKeyWords. readCommentToken is called from readSourceToken in sourceHighlight.ts when state.isInComment is true: that file does not change.",
+      "how": [
+        "Write the tests first in sourceHighlight.test.ts and see the 3 failing tests fail: test_each_reserved_marker_in_a_comment_line_is_a_keyword, test_two_markers_in_one_line_are_both_keywords_in_the_order_of_the_line, test_a_definition_line_has_a_keyword_then_the_json_as_comment (only ==props== is a keyword now). The other 3 tests of step 1 (test_the_word_level_without_marks_in_a_comment_is_a_comment, test_an_assignment_line_has_no_keyword, test_a_marker_in_a_line_that_is_not_a_comment_is_not_a_keyword) pass before the change: they guard the old output. Then change the reader.",
+        "Add 'export function getReservedCommentMarkers(): string[]'. Start the list with '==props==' and '==DecoratorGroup==' (single quotes: follow the file). Then loop with a for loop over Object.values(DecoratorItemKeyword) and push '==' + keyword + '==' for each keyword. Do not use map. Import DecoratorItemKeyword from the model decorators decoratorTypes.ts (source/model/decorators/decoratorTypes.ts, phase 1) into sourceHighlightReaders.ts.",
+        "readCommentToken, new body: (a) loop over the markers: if stream.match(marker) matches at the position, return 'keyword'. (b) Otherwise set restOfLine = stream.string.slice(stream.pos) and call stream.pos += findNearestMarkerOffset(restOfLine); return 'comment'. The old behavior is kept for ==props==: text before the marker is one comment token, the marker is one keyword token, the text after it is one comment token.",
+        "findNearestMarkerOffset(restOfLine: string): number is a private function in the same file. Its body: nearestMarkerOffset starts at restOfLine.length; for each marker, markerOffset = restOfLine.indexOf(marker); when markerOffset is not -1, and then when it is smaller than nearestMarkerOffset, set nearestMarkerOffset to it (two nested ifs); return nearestMarkerOffset.",
+        "Comment out the old lines from const isPropsMarker through return 'comment' (the 7 lines of the old readCommentToken body); write the new body below them; do not delete them.",
+        "Do not color the plain words level, badge or item: only the text with the == marks is a marker.",
+        "One condition per if."
+      ],
+      "snippet": [
+        "export function getReservedCommentMarkers(): string[] {",
+        "    const markers = ['==props==', '==DecoratorGroup=='];",
+        "    for (const keyword of Object.values(DecoratorItemKeyword))",
+        "        markers.push('==' + keyword + '==');",
+        "    return markers;",
+        "}",
+        "",
+        "function findNearestMarkerOffset(restOfLine: string): number {",
+        "    let nearestMarkerOffset = restOfLine.length;",
+        "    for (const marker of getReservedCommentMarkers()) {",
+        "        const markerOffset = restOfLine.indexOf(marker);",
+        "        if (markerOffset !== -1) {",
+        "            if (markerOffset < nearestMarkerOffset)",
+        "                nearestMarkerOffset = markerOffset;",
+        "        }",
+        "    }",
+        "    return nearestMarkerOffset;",
+        "}",
+        "",
+        "export function readCommentToken(stream: StringStream) {",
+        "    for (const marker of getReservedCommentMarkers()) {",
+        "        const isMarker = stream.match(marker);",
+        "        if (isMarker)",
+        "            return 'keyword';",
+        "    }",
+        "    const restOfLine = stream.string.slice(stream.pos);",
+        "    stream.pos += findNearestMarkerOffset(restOfLine);",
+        "    return 'comment';",
+        "}"
+      ],
+      "commentedOutTests": [
+        { "name": "test_props_is_still_a_keyword", "reason": "It repeats the existing test test_props_marker_inside_comment_is_a_keyword (same input '%% a ==props== b', same tokens), which must still pass without an edit." }
+      ],
+      "tests": [
+        { "name": "test_each_reserved_marker_in_a_comment_line_is_a_keyword", "behavior": "For each of ==props==, ==DecoratorGroup==, ==level==, ==badge==, ==item==: listTokens('%% ' + marker + ' x') equals ['comment:%% ', 'keyword:' + marker, 'comment:x'].", "file": "source/views/editor-drawer/sourceHighlight.test.ts" },
+        { "name": "test_the_word_level_without_marks_in_a_comment_is_a_comment", "behavior": "listTokens('%% level badge item props') equals ['comment:%% level badge item props'].", "file": "source/views/editor-drawer/sourceHighlight.test.ts" },
+        { "name": "test_two_markers_in_one_line_are_both_keywords_in_the_order_of_the_line", "behavior": "listTokens('%% a ==level== b ==props== c') equals ['comment:%% a ', 'keyword:==level==', 'comment:b ', 'keyword:==props==', 'comment:c'] (the marker that comes first is not jumped over).", "file": "source/views/editor-drawer/sourceHighlight.test.ts" },
+        { "name": "test_a_definition_line_has_a_keyword_then_the_json_as_comment", "behavior": "listTokens('%% ==badge==: {\"id\":1}') equals ['comment:%% ', 'keyword:==badge==', 'comment:: {\"id\":1}'].", "file": "source/views/editor-drawer/sourceHighlight.test.ts" },
+        { "name": "test_an_assignment_line_has_no_keyword", "behavior": "listTokens('%% level {\"id\":3,\"nodes\":[\"B_A\"]}') equals ['comment:%% level {\"id\":3,\"nodes\":[\"B_A\"]}'] (an assignment line has no == marker: it stays a comment).", "file": "source/views/editor-drawer/sourceHighlight.test.ts" },
+        { "name": "test_a_marker_in_a_line_that_is_not_a_comment_is_not_a_keyword", "behavior": "listTokens('A --> B') still equals ['variableName:A', 'keyword:-->', 'variableName:B'] (the change does not touch other lines).", "file": "source/views/editor-drawer/sourceHighlight.test.ts" }
+      ]
+    },
+    {
+      "intent": "A search hit on an assignment line must select a block, not nothing.",
+      "where": "source/model/sourceSearch.ts: function findNodeIdAtMatch (today: props line first, then 'a comment line draws nothing', then node parts). Add the private function findNodeIdOfAssignmentLine next to findNodeIdOfPropsLine. Import isDecoratorAssignmentLine from './decorators/decoratorParse.ts' (phase 2).",
+      "how": [
+        "Write the tests first in sourceSearch.test.ts and see the 3 failing tests fail: test_a_hit_on_a_block_id_in_a_level_assignment_selects_that_block, test_a_hit_on_the_item_id_of_an_assignment_selects_the_first_block_of_the_line, test_a_hit_on_a_blockedBy_target_selects_the_block_that_the_hit_is_on (today any hit on a comment line returns undefined). The other 4 tests of step 2 pass before the change: they guard the old output. Then write the code.",
+        "findNodeIdOfAssignmentLine(line: string, offsetInLine: number, graph: EditorGraph): string | undefined. Step 1: if isDecoratorAssignmentLine(line) is false, return undefined. Step 2: loop over [...line.matchAll(/\"([^\"]*)\"/g)] (all quoted texts, with their index). Step 3: for each quoted text that is the id of a node (graph.nodes.has(quoted)): when offsetInLine is inside the quoted text including its quotes (index <= offsetInLine and offsetInLine < index + match length), return that id; otherwise remember the first such id. Step 4: after the loop return the first remembered id, or undefined when the line holds no block id. The keys 'id', 'nodes' and 'blockedBy' are quoted too but are never block ids, so they are skipped by the graph.nodes check. One condition per if (nest them).",
+        "findNodeIdAtMatch: add exactly these 3 lines after the 'if (propsNodeId) return propsNodeId;' lines and before 'const isLineCommented = isCommented(line);': 'const assignmentNodeId = findNodeIdOfAssignmentLine(line, match.start - lineStart, graph);' then 'if (assignmentNodeId)' then (indented) 'return assignmentNodeId;'. The order is: props line, assignment line, comment rule, node parts (the master text). The function has 12 lines today (lines 86 to 97 of sourceSearch.ts), so with the 3 new lines it has 15: that is the limit. The function stays at 15 lines or fewer: add no other line to it, and leave the existing comment line as it is.",
+        "A hit on a group line or an item line (a definition) stays 'no block': those lines are comments and do not start with an assignment prefix, so the comment rule returns undefined.",
+        "Test setup: source = ['flowchart TD', '  B_ONE[\"one\"]', '  B_TWO[\"two\"]', '  B_X[\"x\"]', '  B_ONE --> B_TWO', '  B_TWO --> B_X', ...decorator lines].join('\\n'), where the decorator lines are exactly these 5 lines, in this order: (1) '%% ==DecoratorGroup==: {\"id\":1,\"name\":\"Level\"}' (the group line), (2) '%% ==level==: {\"id\":3,\"name\":\"3\",\"decoratorGroup\":1}' (the level item line), (3) '%% level {\"id\":3,\"nodes\":[\"B_ONE\",\"B_TWO\"]}' (the level assignment line), (4) '%% ==badge==: {\"id\":2,\"description\":\"being built\",\"icon\":\"x\",\"decoratorGroup\":2}' (the badge item line), (5) '%% badge {\"id\":2,\"nodes\":[\"B_ONE\"],\"blockedBy\":{\"B_ONE\":\"B_X\"}}' (the badge assignment line). Take the match with findSourceMatches(source, query)[0] and call findNodeIdAtMatch(source, parseEditorGraph(source).graph, match). Use queries that occur only once. The text with its quotes, such as '\"B_TWO\"' (the declaration line has B_TWO[ and the arrow lines have no quotes). '\"id\":3,\"nodes\"' (line 3 only: line 2 has no \"nodes\"). 'being built' (line 4 only). '\"B_X\"' (line 5 only). '\"name\":\"Level\"' (the group line, line 1 only): use it for the group-line check of test_a_hit_on_a_definition_line_selects_no_block."
+      ],
+      "snippet": [
+        "function findNodeIdOfAssignmentLine(line: string, offsetInLine: number, graph: EditorGraph) {",
+        "    if (!isDecoratorAssignmentLine(line))",
+        "        return undefined;",
+        "    let firstNodeId: string | undefined;",
+        "    for (const quoted of line.matchAll(/\"([^\"]*)\"/g)) {",
+        "        if (!graph.nodes.has(quoted[1]))",
+        "            continue;",
+        "        const isHitInsideQuoted = offsetInLine >= quoted.index! && offsetInLine < quoted.index! + quoted[0].length;",
+        "        if (isHitInsideQuoted)",
+        "            return quoted[1];",
+        "        if (firstNodeId === undefined)",
+        "            firstNodeId = quoted[1];",
+        "    }",
+        "    return firstNodeId;",
+        "}"
+      ],
+      "tests": [
+        { "name": "test_a_hit_on_a_block_id_in_a_level_assignment_selects_that_block", "behavior": "The first match of '\"B_TWO\"' in the source: findNodeIdAtMatch gives 'B_TWO' (the second block of the nodes list, not the first).", "file": "source/model/sourceSearch.test.ts" },
+        { "name": "test_a_hit_on_the_item_id_of_an_assignment_selects_the_first_block_of_the_line", "behavior": "The first match of '\"id\":3,\"nodes\"' (only the level assignment line holds it: the level item line has no \"nodes\") gives 'B_ONE' (the first block id of that line).", "file": "source/model/sourceSearch.test.ts" },
+        { "name": "test_a_hit_on_a_definition_line_selects_no_block", "behavior": "The match of 'being built' (the description in the badge item line) gives undefined; the match of '\"name\":\"Level\"' (inside the group line) gives undefined.", "file": "source/model/sourceSearch.test.ts" },
+        { "name": "test_a_hit_on_a_blockedBy_target_selects_the_block_that_the_hit_is_on", "behavior": "The first match of '\"B_X\"' (only the target in the blockedBy part of the badge assignment line) gives 'B_X'. The badge line also holds \"B_ONE\" as nodes entry and as key, so a hit on B_ONE would pass through the first-block fallback: do not assert on the '\"B_ONE\":' key with this fixture.", "file": "source/model/sourceSearch.test.ts" },
+        { "name": "test_a_hit_on_an_assignment_that_names_no_declared_block_selects_no_block", "behavior": "A line %% level {\"id\":3,\"nodes\":[\"B_NONE\"]} and a match on 'B_NONE' give undefined.", "file": "source/model/sourceSearch.test.ts" },
+        { "name": "test_a_hit_on_a_props_line_still_selects_its_block", "behavior": "A source with the props line %% ==props==: {\"blockId\":\"B_ONE\",\"note\":\"zzz\"} and a match on 'zzz' gives 'B_ONE' (the props rule runs first).", "file": "source/model/sourceSearch.test.ts" },
+        { "name": "test_a_hit_on_an_ordinary_comment_line_still_selects_no_block", "behavior": "A source with the line '%% B_ONE is a note' and a match on 'note' gives undefined.", "file": "source/model/sourceSearch.test.ts" }
+      ]
+    }
+  ]
+}

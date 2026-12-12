@@ -1,0 +1,123 @@
+{
+  "phase": 6,
+  "title": "Level look: only the mark stays",
+  "intent": "Remove the shade, the thicker border, the text color and the level 5 fill that a level gives to a block (user decision D5), so that only the level mark is left.",
+  "dependsOn": [],
+  "runOrder": "Run phase 6 BEFORE phase 7. Both phases break tests in classLevelColorsBlockFill.test.ts and classLevelsToggleDiagram.test.ts. phase 6 edits these tests first, phase 7 then comments them out. See masterFileIssues 1.",
+  "files": [
+    "tests/views/main-diagram/levelLooksPlain.test.ts (new)",
+    "source/views/main-diagram/render.ts",
+    "source/views/main-diagram/nodeLevelMarks.ts",
+    "source/views/main-diagram/mainDiagramMarkup.ts",
+    "source/model/nodeLevel.ts",
+    "tests/views/main-diagram/levelMarks.test.ts",
+    "tests/views/main-diagram/levelMarksViews.test.ts",
+    "tests/views/main-diagram/selectedClassBorder.test.ts",
+    "tests/views/main-diagram/keptDrawingRedraws.test.ts",
+    "tests/views/classes-window/classLevelColorsBlockFill.test.ts",
+    "tests/views/classes-window/classLevelsToggleDiagram.test.ts",
+    "source/views/main-diagram/nodeLevelMarks.test.ts",
+    "source/model/nodeLevel.test.ts"
+  ],
+  "mustStayExported": {
+    "why": "phase 7 (same wave), stripePattern.ts and the test helpers still import these names. If phase 6 comments one out, the import fails at load time.",
+    "names": [
+      "source/model/nodeLevel.ts: type Rgb, computeLevelShade (phase 7 comments it out later), computeContrastRatio, buildSourceWithLevelBadges (phase 10 replaces it)",
+      "source/views/main-diagram/nodeLevelMarks.ts: readRgb (phase 7 comments it out later)"
+    ]
+  },
+  "oldTestsBroken": [
+    { "file": "tests/views/main-diagram/levelMarks.test.ts", "tests": ["test_each_larger_level_has_a_brighter_fill", "test_each_larger_level_has_a_thicker_border_than_no_level", "test_a_hatched_block_keeps_its_hatch_in_the_level_shade"], "repair": "comment out each, one line 'level look removed, D5'", "step": 3 },
+    { "file": "tests/views/main-diagram/levelMarks.test.ts", "tests": ["test_a_diamond_gets_the_level_shade_and_border"], "repair": "comment out: it still passes, but its name is now false. Step 1 covers the plain look.", "step": 3 },
+    { "file": "tests/views/main-diagram/levelMarksViews.test.ts", "tests": ["test_a_filtered_route_view_shows_the_level_marks"], "repair": "edit one assertion: strokeWidth of B_L1 from 2 to 1", "step": 3 },
+    { "file": "tests/views/main-diagram/selectedClassBorder.test.ts", "tests": ["test_the_class_border_of_a_level_block_comes_back_when_the_selection_goes_away"], "repair": "edit getNodeKinds: the unselected width of B_LEVEL from 3px to 2px (the class stroke-width)", "step": 3 },
+    { "file": "tests/views/main-diagram/keptDrawingRedraws.test.ts", "tests": ["test_a_new_level_color_draws_once_and_shows_the_color"], "repair": "comment out: a level color is not drawn any more", "step": 3 },
+    { "file": "tests/views/classes-window/classLevelColorsBlockFill.test.ts", "tests": ["test_block_fill_is_an_even_mix_of_the_two_level_colors"], "repair": "comment out", "step": 3 },
+    { "file": "tests/views/classes-window/classLevelColorsBlockFill.test.ts", "tests": ["test_default_level_colors_follow_a_later_fill_change"], "repair": "edit: the two fill assertions of B_ONE and B_FIVE both become 'rgb(0, 0, 255)'. The two readPicker assertions stay: phase 7 comments out the whole test later.", "step": 3 },
+    { "file": "tests/views/classes-window/classLevelsToggleDiagram.test.ts", "tests": ["test_each_block_of_an_off_class_has_the_picked_level_5_fill_with_readable_text"], "repair": "comment out", "step": 3 },
+    { "file": "tests/views/classes-window/classLevelsToggleDiagram.test.ts", "tests": ["test_toggle_on_brings_the_level_marks_back"], "repair": "edit: strokeWidth 4 becomes 1. phase 7 comments out the whole test later.", "step": 3 },
+    { "file": "source/views/main-diagram/nodeLevelMarks.test.ts", "tests": ["test_applyNodeLevelMarks_does_not_touch_a_block_with_no_level", "test_applyNodeLevelMarks_gives_a_level_five_block_the_class_fill_and_a_six_pixel_border"], "repair": "comment out both: applyNodeLevelMarks is commented out", "step": 3 },
+    { "file": "source/model/nodeLevel.test.ts", "tests": ["test_the_level_fill_is_an_even_mix_of_the_two_level_colors", "test_with_no_picked_colors_level_1_is_the_shade_and_level_5_the_class_color", "test_black_text_is_chosen_on_a_light_color", "test_white_text_is_chosen_on_a_dark_color"], "repair": "comment out the four tests and remove selectLevelTextColor and computeLevelFill from the import line (comment the old import line, write a new one)", "step": 3 }
+  ],
+  "testsThatMustStayGreenWithoutAnEdit": [
+    "tests/views/main-diagram/levelMarks.test.ts: test_a_selected_block_with_a_level_keeps_the_selected_border, test_a_block_with_no_level_looks_as_before, test_block_text_is_readable_on_every_level",
+    "tests/views/main-diagram/levelMarksBadge.test.ts, levelBadge.test.ts (the mark is unchanged until phase 10)",
+    "tests/views/main-diagram/keptDrawing.test.ts: test_clicks_keep_one_notes_dot_and_the_same_level_color",
+    "tests/views/classes-window/classLevelColorsBlockFill.test.ts: the other 4 tests",
+    "tests/views/classes-window/classLevelsToggleDiagram.test.ts: test_an_off_block_has_the_class_fill_a_thin_border_and_no_badge, test_an_off_class_leaves_the_marks_of_an_on_class, test_the_levels_toggle_puts_no_unknown_style_on_a_drawn_block"
+  ],
+  "regressionFiles": [
+    "tests/views/main-diagram/levelLooksPlain.test.ts",
+    "tests/views/main-diagram/levelMarks.test.ts",
+    "tests/views/main-diagram/levelMarksBadge.test.ts",
+    "tests/views/main-diagram/levelMarksViews.test.ts",
+    "tests/views/main-diagram/levelMarksHelpers.test.ts",
+    "tests/views/main-diagram/levelBadge.test.ts",
+    "tests/views/main-diagram/selectedClassBorder.test.ts",
+    "tests/views/main-diagram/keptDrawing.test.ts",
+    "tests/views/main-diagram/keptDrawingRedraws.test.ts",
+    "tests/views/main-diagram/hardNodeText.test.ts",
+    "tests/views/main-diagram/hardNodeTextEmpty.test.ts",
+    "tests/views/classes-window/classLevelColorsBlockFill.test.ts",
+    "tests/views/classes-window/classLevelsToggleDiagram.test.ts",
+    "source/model/nodeLevel.test.ts",
+    "source/views/main-diagram/nodeLevelMarks.test.ts",
+    "source/views/main-diagram/render.test.ts",
+    "source/views/main-diagram/renderDraw.test.ts",
+    "source/views/main-diagram/mainDiagramMarkup.test.ts"
+  ],
+  "steps": [
+    {
+      "intent": "Prove first, with a new browser test, that a leveled block no longer differs from a block without a level, and that the mark stays.",
+      "where": "tests/views/main-diagram/levelLooksPlain.test.ts (new). The blocks stand in one chain because the editor allows one arrow out of a block (see arrowLimit.test.ts). Pattern to copy: tests/views/main-diagram/levelMarksHelpers.ts (openLevels, readLook) and levelMarks.test.ts (registerBrowserHooks, describe). Put the helpers in the same file; a helper for one test file needs no own file.",
+      "how": "1. Write the diagram text below as two functions of at most 15 lines each (the style rule max-lines-per-function is 15): getLooksBlockLines() returns the first 9 lines of the snippet ('flowchart TD' to the B_TOP arrow line) and getLooksClassLines() returns the 4 classDef and class lines; getLooksDiagramText() returns [...getLooksBlockLines(), ...getLooksClassLines()].join('\\n'). 2. openLooksDiagram(): PUT the text to /api/diagrams/<getEditorFixtureName()> and run loadDiagram(...) in the page, exactly like openLevels in levelMarksHelpers.ts. The old props form is right here: the load path of phase 9 converts it later and these tests must still pass then. 3. readLook(id): do NOT write it again. Import readLook from './levelMarksHelpers.ts' (it already returns { fill, strokeWidth, textColor, badgeText } of the first rect/path/polygon and the .nodeLabel p of the block). 4. Each test body starts with a comment line 'Scenario: ...' and has one comment line before each step (open, act, check). Write the comments first, then the failing assert. 5. readLevelMarkText(id) returns the textContent of '.level-badge' in the block, or null. This is the only place that names the old selector: phase 10 changes it to one new selector.",
+      "snippet": [
+        "flowchart TD",
+        "  B_TOP[\"Top\"]",
+        "  %% ==props==: {\"blockId\":\"B_LEVELED\",\"level\":1}",
+        "  B_LEVELED[\"Leveled\"]",
+        "  B_PLAIN[\"Plain\"]",
+        "  %% ==props==: {\"blockId\":\"B_OFF_LEVELED\",\"level\":3}",
+        "  B_OFF_LEVELED[\"Off leveled\"]",
+        "  B_OFF_PLAIN[\"Off plain\"]",
+        "  B_TOP --> B_LEVELED --> B_PLAIN --> B_OFF_LEVELED --> B_OFF_PLAIN",
+        "  classDef dark fill:#1a237e,stroke:#000000",
+        "  classDef offClass fill:#ffc0cb,stroke:#000000,level1:#000000,level5:#ffffff,levels:off",
+        "  class B_LEVELED,B_PLAIN dark",
+        "  class B_OFF_LEVELED,B_OFF_PLAIN offClass"
+      ],
+      "tests": [
+        { "name": "test_a_leveled_block_has_the_class_fill_of_a_block_without_a_level", "behavior": "The fill of B_LEVELED equals the fill of B_PLAIN and is 'rgb(26, 35, 126)'.", "redNow": true },
+        { "name": "test_a_leveled_block_has_the_border_width_of_a_block_without_a_level", "behavior": "The border width of B_LEVELED equals that of B_PLAIN (both 1).", "redNow": true },
+        { "name": "test_a_leveled_block_has_the_text_color_of_a_block_without_a_level", "behavior": "The label color of B_LEVELED equals that of B_PLAIN. Today B_LEVELED gets a computed text color (the --level-text rule) and B_PLAIN gets the Mermaid default, so the test is red now.", "redNow": true },
+        { "name": "test_a_block_of_a_levels_off_class_has_the_class_fill", "behavior": "The fill of B_OFF_PLAIN is 'rgb(255, 192, 203)' (the class fill, not the level5 color white).", "redNow": true },
+        { "name": "test_a_leveled_block_still_draws_the_level_mark", "behavior": "readLevelMarkText('B_LEVELED') is '⇧1'.", "redNow": false },
+        { "name": "test_a_block_without_a_level_draws_no_mark", "behavior": "readLevelMarkText('B_PLAIN') is null.", "redNow": false }
+      ],
+      "testFile": "tests/views/main-diagram/levelLooksPlain.test.ts",
+      "run": "bun test --cwd <mermaid-editor folder> tests/views/main-diagram/levelLooksPlain.test.ts: the 4 'redNow: true' tests must fail with a fill, width or color that differs. If another one fails, fix the test first."
+    },
+    {
+      "intent": "Stop painting the shade, the thicker border, the text color and the level 5 fill on a block.",
+      "where": "render.ts applyMarksToNewDrawing; nodeLevelMarks.ts; mainDiagramMarkup.ts getBlockMarkStyle; nodeLevel.ts. All four files exist.",
+      "how": "0. Red before green: do the 4 edits (a) to (d) of step 3 now, then run these 4 files, one per command: levelMarksViews.test.ts, selectedClassBorder.test.ts, classLevelColorsBlockFill.test.ts, classLevelsToggleDiagram.test.ts. Each edited test must fail with the OLD value (the code of A to E is not written yet). Then do A to E. A. render.ts: comment out the import of applyNodeLevelMarks and the line 'applyNodeLevelMarks(draw.graph);' in applyMarksToNewDrawing. phase 10 puts the new call at this place. B. nodeLevelMarks.ts: comment out applyNodeLevelMarks, markNode, markLeveledNode, buildPlainFill, buildHatchedFill, applyLevelFiveFill, getLevelBorderBasePx, buildCssColor and the imports that only these use (EditorGraph, ClassDef, selectLevelTextColor, computeLevelFill, computeLevelShade, codeBox, diagramBox, buildClassStyleIndex, ClassStyleIndex, getNodeId, getUnclassedStripeColors, addStripePattern). Keep the type import Rgb, parseRgb and 'export function readRgb': editorClassesRender.ts imports readRgb until phase 7. C. mainDiagramMarkup.ts getBlockMarkStyle: comment out the rule '#diagram g.node[data-level] rect, ... { stroke-width: var(--level-border) !important; }' and the live rule whose first selector is '#diagram g.node:is([data-level], [data-levels-off]) .nodeLabel' (wrap it in /* */ like the already commented line above it; that line, the one with '[data-level] .nodeLabel' and '--level-text', is already a comment). Keep the editor-selected and menu-dimmed and editor-preview rules. Keep getLevelBadgeStyle whole: the mark stays. D. nodeLevel.ts: comment out computeLevelFill, selectLevelTextColor and computeLowestContrast (only selectLevelTextColor uses it). Keep computeLevelShade with getHighestLevel, getDilutingColor, getLowestLevelColorShare, getColorShareStep (phase 7 needs computeLevelShade), keep computeContrastRatio with computeLuminance and computeLinearChannel, keep type Rgb, keep buildSourceWithLevelBadges and its helpers (they draw the mark; phase 10 replaces them). Do NOT touch buildBadgedLine: a block of a levels:off class keeps showing no mark until phase 9 (answer Q14). E. Run: rg -n \"\\-\\-level-border|\\-\\-level-text|data-level\\]|data-levels-off|dataset\\.level(sOff)?\\b|unclassed-stripe-pattern-level\" source tests --glob '*.ts'. Every hit must be a comment or a test that step 3 repairs. (The words data-level-key in editorClassesRender.ts and levelsOffValue in classLines.ts are live code that must stay: the pattern does not match them.)",
+      "tests": [
+        "The tests of step 1 turn green. No new test is written here."
+      ]
+    },
+    {
+      "intent": "Repair every old test that checks the removed look, so the full suite stays green. Never delete a test: comment it out with one line 'level look removed, D5'.",
+      "where": "The files and tests of oldTestsBroken above.",
+      "how": "The edits (a) to (d) are done in step 2 point 0 (red before green). Here only the comment-outs are left. For the record, the edits: (a) levelMarksViews.test.ts: replace 'assert.equal((await readLook(\"B_L1\")).strokeWidth, 2)' with the same line and 1. (b) selectedClassBorder.test.ts: in getNodeKinds change [\"level_block\", \"B_LEVEL\", \"3px\"] to \"2px\". (c) classLevelColorsBlockFill.test.ts test_default_level_colors_follow_a_later_fill_change: the 2 fill lines end with rgb(0, 0, 255). (d) classLevelsToggleDiagram.test.ts test_toggle_on_brings_the_level_marks_back: 'strokeWidth, 4' becomes 'strokeWidth, 1'. Comment out: the other tests of oldTestsBroken. In nodeLevelMarks.test.ts every test is commented out. A file with every test commented out runs with exit code 0 in bun (checked by helper 9: '0 pass 0 fail'). Keep the file and go on; do not invent a placeholder test. In levelMarks.test.ts leave the imports (getLevels, getShapeTargets, measureBrightness): an unused import is no error. For nodeLevel.test.ts the import line must name only exports that exist: new line 'import { buildSourceWithLevelBadges, computeContrastRatio, computeLevelShade } from \"./nodeLevel.ts\";'.",
+      "tests": [
+        "No new test. Run every file of regressionFiles, one file per command."
+      ]
+    }
+  ],
+  "masterFileIssues": [
+    "2. The levels:off readers have no owner: buildBadgedLine in nodeLevel.ts (phase 10 comments it out with the badge builder), nodeInspectorFields.ts line 48 (nodeLevelSelect.disabled when the class has isLevelsOff) and multiNodeInspectorFields.ts line 33, and the parser in classLines.ts (the converter of phase 8 needs the parser). After phase 9 removes levels:off from every file the two inspector readers are dead code: give them to phase 15 or phase 16 ('comment out the isLevelsOff check').",
+    "3. After phase 7 the functions computeLevelShade (nodeLevel.ts) and readRgb (nodeLevelMarks.ts) have no user. phase 7 comments them out (see the phase 7 file). After phase 7 the file nodeLevelMarks.ts holds only comments. phase 10 must replace the fake entry './nodeLevelMarks.ts' in renderTestModuleFakes.ts (see the phase 10 file).",
+    "4. The master file holds no steps for the phases (the howToRead line speaks of 'short steps'). I used the steps of the draft file and checked each one against the code. The draft step 'comment out the shade functions of nodeLevel.ts' was wrong: computeLevelShade and Rgb are imported by phase 7 files and by stripePattern.ts.",
+    "5. The level text color rule in mainDiagramMarkup.ts (the line with --level-text) also covered [data-levels-off]. It is commented out with the shade. Nothing else read data-levels-off."
+  ]
+}

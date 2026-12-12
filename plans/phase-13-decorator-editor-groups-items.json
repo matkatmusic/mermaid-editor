@@ -1,0 +1,1109 @@
+{
+  "phase": 13,
+  "title": "Decorator editor: groups, items, fields (no emoji picker yet)",
+  "intent": "Let the user make a decorator group with its fields, and add, edit and delete the items of any group (Level, Badge or user group), like the Classes popup does for classes.",
+  "dependsOn": [12],
+  "userWords": {
+    "editor": "A 'Name' text field at the top, the item list in the center (same kind of list as the Classes editor: one row per item, edited in place, each row has a Delete button), 'New...' and 'Close' at the bottom.",
+    "newGroup": "'New...' in the Decorators popup asks for the name, lets the user add fields (property name plus control: colorPicker, textEditor, toggleButton, emojiPicker), and lets the user pick which field is drawn on the block.",
+    "badgeCreate": "A 'description' field, an emoji picker and the toggle 'asks for a block' (user answer, relayed by editor enhancements 2). In this phase the emoji picker is a plain text field; phase 14 makes it a picker."
+  },
+  "files": [
+    "source/model/decorators/decoratorFieldChecks.ts (new)",
+    "source/model/decorators/decoratorLookup.ts (phase 1 file, NOT changed here: this phase imports findGroupOfId, findGroupOfName, findItemOfId, listItemsOfGroup)",
+    "source/views/decorators-window/decoratorFieldControls.ts (new)",
+    "source/views/decorators-window/decoratorEditorMarkup.ts (new)",
+    "source/views/decorators-window/editorDecoratorEditorRender.ts (new)",
+    "source/views/decorators-window/editorDecoratorsRender.ts (phase 12 file: isBuiltInGroupId is already exported by phase 12; no change)",
+    "source/actions/edit/editorDecoratorEditorDialog.ts (new)",
+    "source/actions/edit/editorDecoratorsDialog.ts (phase 12 file: connect Edit and New...)",
+    "source/actions/edit/editorEvents.ts (one import line)",
+    "source/app/pageShell.ts (one insert line)",
+    "source/app/domInspectorElements.ts (19 new lookups)",
+    "tests/decoratorPopupHelpers.ts (phase 12 file: new helpers)",
+    "tests: source/model/decorators/decoratorFieldChecks.test.ts (new), source/views/decorators-window/decoratorFieldControls.test.ts, source/views/decorators-window/decoratorEditorMarkup.test.ts, tests/actions/edit/decoratorEditor.test.ts, tests/actions/edit/decoratorNewItem.test.ts, tests/actions/edit/decoratorNewGroup.test.ts (all new)"
+  ],
+  "newSharedNames": {
+    "note": "Names that the master does not list. phase 14, phase 15 and phase 17 must use them exactly.",
+    "domIds": [
+      "Editor: decoratorEditorDialog, decoratorEditorName, decoratorEditorList, decoratorEditorError, decoratorEditorNewBtn, decoratorEditorCloseBtn",
+      "New group: decoratorNewGroupDialog, decoratorNewGroupName, decoratorNewGroupFields, decoratorNewGroupAddFieldBtn, decoratorNewGroupError, decoratorNewGroupCancelBtn, decoratorNewGroupCreateBtn",
+      "New item: decoratorNewItemDialog, decoratorNewItemTitle, decoratorNewItemFields, decoratorNewItemError, decoratorNewItemCancelBtn, decoratorNewItemCreateBtn",
+      "(each is also a named export of source/app/domInspectorElements.ts)"
+    ],
+    "cssClasses": [
+      "decorator-item-row (data-item-id), decorator-field, decorator-item-delete, decorator-new-field-row, decorator-new-field-property, decorator-new-field-component, decorator-new-field-drawn",
+      "Each field control carries data-property=\"<property name>\" on its root element."
+    ],
+    "functions": [
+      "decoratorLookup.ts (phase 1 file, imported here, not written here): findGroupOfId(model, groupId): DecoratorGroup (throws), findGroupOfName(model, name): DecoratorGroup (throws), findItemOfId(model, groupId, itemId): DecoratorItem (throws), listItemsOfGroup(model, groupId): DecoratorItem[].",
+      "decoratorFieldControls.ts: buildLabeledFieldControl(field, value, onChange): HTMLElement, getDefaultFieldValue(component): value, and the master's buildFieldControl(component, value, onChange)",
+      "editorDecoratorEditorRender.ts: renderDecoratorEditor(groupId, onFieldChange)",
+      "editorDecoratorsRender.ts: isBuiltInGroupId(groupId) (exported by phase 12)"
+    ],
+    "testHelpers": [
+      "tests/decoratorPopupHelpers.ts: openDecoratorEditorOf(groupName), setDecoratorControlValue(scopeSelector, property, value), readDecoratorControlValues(scopeSelector), fillNewGroupDialog(name, fieldRows)"
+    ]
+  },
+  "assumedFromOtherPhases": [
+    "phase 1 (phase file phase 1, checked): DecoratorItem.values is Record<string, DecoratorValue>. This plan writes the value type as DecoratorItem['values'][string]; no new type name.",
+    "phase 1 (checked): DecoratorSchema { itemKeyword: DecoratorItemKeyword | null; fields; drawnProperty: string | null; drawnPrefix; tooltipProperty; asksForBlockProperty: string | null }. Level: fields [name textEditor], drawnProperty 'name'. Badge: fields [description textEditor, icon emojiPicker, asksForBlock toggleButton], drawnProperty 'icon', asksForBlockProperty 'asksForBlock'. Class: itemKeyword null, no fields, drawnProperty null (never opened in this editor). User group: itemKeyword 'item', fields and drawnProperty from the group line.",
+    "Decision of the user (answer relayed by editor enhancements 2): the editor rows and the new item popup show EVERY schema field, the Badge field asksForBlock included. The control is a toggle with the caption 'asks for a block'. The start value of the toggle is off (false), so a new badge line holds \"asksForBlock\":false. The decision replaces an earlier choice that hid this field. No function leaves a field out.",
+    "phase 3 (phase file phase 3, checked) signatures: buildSourceWithGroupCreated(source, name, fields, drawnProperty), buildSourceWithGroupRenamed(source, groupId, name), buildSourceWithItemCreated(source, groupId, values), buildSourceWithItemEdited(source, keyword, itemId, values) (phase 3 merges values into the item), buildSourceWithItemDeleted(source, keyword, itemId). The keyword comes from the item (item.keyword). A deleted item leaves every assignment in the same write.",
+    "phase 3 (checked): getNextItemId(model, keyword): number in decoratorEdit.ts gives the id that buildSourceWithItemCreated gives to a new item. This phase calls it BEFORE the write to know the id for onCreated.",
+    "phase 3 (checked): the group builders throw for the built-in group ids 1 to 3 when renamed or deleted (user answer Q5), so this phase gives the built-in groups a read-only Name field. A new group gets the next group id; the tests use id 4 for the first user group.",
+    "phase 1 (checked): the enum of the controls is DecoratorComponentName (phase 1 and the master agree), and the reserved property names are the enum ReservedPropertyName.",
+    "phase 12: the Decorators popup, its Edit button on every row and its 'New...' button exist; Edit on a non-Class row does nothing yet."
+  ],
+  "testsThisPhaseBreaksAndRepairs": {
+    "breaks": "None. phase 12 has no test that expects Edit or New... to do nothing.",
+    "regressionFiles": [
+      "source/app/pageShell.test.ts",
+      "source/app/domInspectorElements.test.ts",
+      "tests/actions/edit/decoratorsPopup.test.ts",
+      "tests/actions/edit/decoratorsPopupActions.test.ts",
+      "source/views/decorators-window/decoratorsWindowMarkup.test.ts"
+    ]
+  },
+  "steps": [
+    {
+      "step": 1,
+      "intent": "Test helpers first, so every test of this phase opens the editor, sets a control and reads the rows in the same way.",
+      "where": "tests/decoratorPopupHelpers.ts (phase 12 file). Style model: tests/classHelpers.ts (fillClassEditor, openClassPickerNew).",
+      "how": [
+        "Add these exports. They run page code with executeExpression. The control of a field is found by data-property inside the scope (a css selector of a row or a dialog). A checkbox takes .checked; every other input takes .value; both then get a bubbling 'change' event.",
+        {
+          "snippet": [
+            "export async function openDecoratorEditorOf(groupName: string) {",
+            "    await dispatchDecoratorRowButtonClick(groupName, 'decorators-edit');",
+            "}",
+            "export async function setDecoratorControlValue(scopeSelector: string, property: string, value: string | boolean) {",
+            "    await executeExpression(`(() => {",
+            "    const control = document.querySelector(${JSON.stringify(scopeSelector)} + ' [data-property=${JSON.stringify(property)}]');",
+            "    if (control.type === 'checkbox')",
+            "        control.checked = ${JSON.stringify(value)};",
+            "    else",
+            "        control.value = ${JSON.stringify(value)};",
+            "    control.dispatchEvent(new Event('change', { bubbles: true }));",
+            "  })()`);",
+            "}",
+            "export async function readDecoratorControlValues(scopeSelector: string): Promise<Record<string, string | boolean>> {",
+            "    const valuesJson = await executeExpression<string>(`(() => {",
+            "    const values = {};",
+            "    for (const control of document.querySelectorAll(${JSON.stringify(scopeSelector)} + ' [data-property]'))",
+            "        values[control.dataset.property] = control.type === 'checkbox' ? control.checked : control.value;",
+            "    return JSON.stringify(values);",
+            "  })()`);",
+            "    return JSON.parse(valuesJson) as Record<string, string | boolean>;",
+            "}"
+          ]
+        },
+        "Note on the selector: the property name sits inside a quoted attribute value, so JSON.stringify gives the double quotes that the attribute selector needs. A property name that holds a quote is not used in any test.",
+        "fillNewGroupDialog is written in step 8 (it needs the dialog)."
+      ],
+      "tests": [
+        {
+          "name": "test_setDecoratorControlValue_and_readDecoratorControlValues_agree_on_a_control",
+          "behavior": "After the new item popup of step 7 is open, setDecoratorControlValue sets a text control, and readDecoratorControlValues returns that value for the property. (Written with step 7; the helper has no test of its own before the dialog exists.)",
+          "file": "tests/actions/edit/decoratorNewItem.test.ts"
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "intent": "Check what the user types before it is written, so a bad name, a bad field list or a bad value never reaches the text.",
+      "where": "source/model/decorators/decoratorFieldChecks.ts (new). Style model: source/model/classNameRules.ts findClassNameProblem (returns a problem text, or null).",
+      "how": [
+        "Test first: source/model/decorators/decoratorFieldChecks.test.ts. Copy the layout of source/model/classNameRules.test.ts: one assert function per behavior, then test(name, function).",
+        "Write the exported functions findGroupNameProblem, findFieldListProblem and findItemValueProblem, and the private helpers findFieldProblem, findFirstFieldProblem and findDrawnFieldProblem. Each returns the problem text or null. The texts are exact (the tests compare them). findFieldListProblem checks the empty list, then calls findFirstFieldProblem, then findDrawnFieldProblem.",
+        {
+          "snippet": [
+            "import { DecoratorComponentName, ReservedPropertyName } from './decoratorTypes.ts';",
+            "import type { DecoratorField, DecoratorItem, DecoratorModel } from './decoratorTypes.ts';",
+            "import type { DecoratorSchema } from './decoratorSchemas.ts';",
+            "import { isValueValidForComponent } from './decoratorChecks.ts';",
+            "",
+            "export function findGroupNameProblem(model: DecoratorModel, name: string, ownGroupId?: number): string | null {",
+            "    if (name === '')",
+            "        return 'Name is required.';",
+            "    for (const group of model.groups) {",
+            "        if (group.id !== ownGroupId) {",
+            "            if (group.name === name)",
+            "                return `Group \"${name}\" already exists.`;",
+            "        }",
+            "    }",
+            "    return null;",
+            "}",
+            "",
+            "function findFieldProblem(field: DecoratorField, seenProperties: string[]): string | null {",
+            "    if (field.property === '')",
+            "        return 'Each field needs a property name.';",
+            "    const reservedNames: string[] = Object.values(ReservedPropertyName);",
+            "    if (reservedNames.includes(field.property))",
+            "        return `\"${field.property}\" is a reserved name. Use another property name.`;",
+            "    if (seenProperties.includes(field.property))",
+            "        return `The property name \"${field.property}\" is used twice.`;",
+            "    return null;",
+            "}",
+            "",
+            "function findFirstFieldProblem(fields: DecoratorField[]): string | null {",
+            "    const seenProperties: string[] = [];",
+            "    for (const field of fields) {",
+            "        const fieldProblem = findFieldProblem(field, seenProperties);",
+            "        if (fieldProblem)",
+            "            return fieldProblem;",
+            "        seenProperties.push(field.property);",
+            "    }",
+            "    return null;",
+            "}",
+            "",
+            "function findDrawnFieldProblem(fields: DecoratorField[], drawnProperty: string | undefined): string | null {",
+            "    if (drawnProperty === undefined)",
+            "        return 'Pick the field that is drawn on the block.';",
+            "    for (const field of fields) {",
+            "        if (field.property === drawnProperty) {",
+            "            if (field.component === DecoratorComponentName.ToggleButton)",
+            "                return 'The field that is drawn on the block cannot be a toggleButton.';",
+            "            return null;",
+            "        }",
+            "    }",
+            "    return 'The field that is drawn on the block is not in the field list.';",
+            "}",
+            "",
+            "export function findFieldListProblem(fields: DecoratorField[], drawnProperty: string | undefined): string | null {",
+            "    if (fields.length === 0)",
+            "        return 'Add at least one field.';",
+            "    const firstFieldProblem = findFirstFieldProblem(fields);",
+            "    if (firstFieldProblem)",
+            "        return firstFieldProblem;",
+            "    return findDrawnFieldProblem(fields, drawnProperty);",
+            "}",
+            "",
+            "export function findItemValueProblem(schema: DecoratorSchema, values: DecoratorItem['values']): string | null {",
+            "    if (schema.drawnProperty !== null) {",
+            "        if (values[schema.drawnProperty] === '')",
+            "            return `${schema.drawnProperty} is required.`;",
+            "    }",
+            "    for (const field of schema.fields) {",
+            "        const value = values[field.property];",
+            "        if (value !== undefined) {",
+            "            if (!isValueValidForComponent(field.component, value))",
+            "                return `${field.property} has a wrong value for ${field.component}.`;",
+            "        }",
+            "    }",
+            "    return null;",
+            "}"
+          ]
+        },
+        "The drawn field of an item may not be empty, because an empty drawn field draws nothing. A name is compared after trim: the callers trim before they call (the function takes the final text).",
+        "This phase writes NO value rule of its own: isValueValidForComponent (phase 2, decoratorChecks.ts) judges one value against its component (colorPicker: #rrggbb text; textEditor: text; toggleButton: true or false; emojiPicker: exactly one emoji through isSingleEmoji of phase 2). A missing value is not judged here (a badge line without the asksForBlock key is valid: it means off); only the drawn field is checked for empty text, and that check runs FIRST so an empty drawn emoji says 'icon is required.' (isSingleEmoji refuses '' too). An empty emoji field that is not drawn is refused by phase 2's function: 'face has a wrong value for emojiPicker.'. Test first: if isValueValidForComponent is not in decoratorChecks.ts yet, phase 2 is not merged: stop and tell the supervisor."
+      ],
+      "tests": [
+        {
+          "name": "test_an_empty_group_name_is_a_problem",
+          "behavior": "findGroupNameProblem(model, '') returns 'Name is required.'.",
+          "file": "source/model/decorators/decoratorFieldChecks.test.ts"
+        },
+        {
+          "name": "test_a_used_group_name_is_a_problem",
+          "behavior": "With the default model, findGroupNameProblem(model, 'Badge') returns 'Group \"Badge\" already exists.'.",
+          "file": "source/model/decorators/decoratorFieldChecks.test.ts"
+        },
+        {
+          "name": "test_the_own_name_of_a_group_is_no_problem",
+          "behavior": "With the default model, findGroupNameProblem(model, 'Badge', 2) returns null.",
+          "file": "source/model/decorators/decoratorFieldChecks.test.ts"
+        },
+        {
+          "name": "test_an_empty_field_list_is_a_problem",
+          "behavior": "findFieldListProblem([], undefined) returns 'Add at least one field.'.",
+          "file": "source/model/decorators/decoratorFieldChecks.test.ts"
+        },
+        {
+          "name": "test_an_empty_property_name_is_a_problem",
+          "behavior": "A field list with one field whose property is '' returns 'Each field needs a property name.'.",
+          "file": "source/model/decorators/decoratorFieldChecks.test.ts"
+        },
+        {
+          "name": "test_a_reserved_property_name_is_a_problem",
+          "behavior": "For each of id, decoratorGroup, nodes, blockedBy, a field list with that property returns '\"<name>\" is a reserved name. Use another property name.'.",
+          "file": "source/model/decorators/decoratorFieldChecks.test.ts"
+        },
+        {
+          "name": "test_a_property_name_used_twice_is_a_problem",
+          "behavior": "Two fields named 'title' return 'The property name \"title\" is used twice.'.",
+          "file": "source/model/decorators/decoratorFieldChecks.test.ts"
+        },
+        {
+          "name": "test_a_missing_drawn_field_is_a_problem",
+          "behavior": "A valid field list with drawnProperty undefined returns 'Pick the field that is drawn on the block.'.",
+          "file": "source/model/decorators/decoratorFieldChecks.test.ts"
+        },
+        {
+          "name": "test_a_toggle_cannot_be_the_drawn_field",
+          "behavior": "A list with one toggleButton field named 'done' and drawnProperty 'done' returns 'The field that is drawn on the block cannot be a toggleButton.'.",
+          "file": "source/model/decorators/decoratorFieldChecks.test.ts"
+        },
+        {
+          "name": "test_a_drawn_field_that_is_not_in_the_list_is_a_problem",
+          "behavior": "A list with the field 'title' and drawnProperty 'other' returns 'The field that is drawn on the block is not in the field list.'.",
+          "file": "source/model/decorators/decoratorFieldChecks.test.ts"
+        },
+        {
+          "name": "test_a_valid_field_list_has_no_problem",
+          "behavior": "Fields title (textEditor) and color (colorPicker) with drawnProperty 'title' return null.",
+          "file": "source/model/decorators/decoratorFieldChecks.test.ts"
+        },
+        {
+          "name": "test_a_color_that_is_not_hex_is_a_problem",
+          "behavior": "For the Owner schema, values {title:'Ann', color:'red'} return 'color has a wrong value for colorPicker.'.",
+          "file": "source/model/decorators/decoratorFieldChecks.test.ts"
+        },
+        {
+          "name": "test_an_empty_drawn_value_is_a_problem",
+          "behavior": "For the Owner schema, values {title:'', color:'#ff0000'} return 'title is required.'. An empty value of a field that is not drawn is no problem.",
+          "file": "source/model/decorators/decoratorFieldChecks.test.ts"
+        },
+        {
+          "name": "test_a_toggle_value_must_be_a_boolean",
+          "behavior": "For a schema with a toggleButton field 'done', the value 'yes' returns 'done has a wrong value for toggleButton.'; true and false return null.",
+          "file": "source/model/decorators/decoratorFieldChecks.test.ts"
+        },
+        {
+          "name": "test_a_missing_toggle_value_is_no_problem",
+          "behavior": "For the Badge schema (findSchemaOfGroup of the Badge group), values {description:'being built', icon:'🛠️'} with no asksForBlock key return null.",
+          "file": "source/model/decorators/decoratorFieldChecks.test.ts"
+        },
+        {
+          "name": "test_an_emoji_value_must_be_one_emoji",
+          "behavior": "For the Badge schema, values {description:'x', icon:'ab'} return 'icon has a wrong value for emojiPicker.'; icon '🛠️' returns null; icon 'done' returns 'icon has a wrong value for emojiPicker.'.",
+          "file": "source/model/decorators/decoratorFieldChecks.test.ts"
+        },
+        {
+          "name": "test_an_empty_icon_of_a_badge_says_it_is_required",
+          "behavior": "For the Badge schema, values {description:'x', icon:''} return 'icon is required.' (the drawn-field rule runs before the value check).",
+          "file": "source/model/decorators/decoratorFieldChecks.test.ts"
+        },
+        {
+          "name": "test_an_empty_emoji_that_is_not_drawn_is_a_problem",
+          "behavior": "For a user group schema with the drawn field 'title' and a second field 'face' (emojiPicker), values {title:'a', face:''} return 'face has a wrong value for emojiPicker.' (phase 2 refuses an empty emoji).",
+          "file": "source/model/decorators/decoratorFieldChecks.test.ts"
+        },
+        {
+          "name": "test_valid_item_values_have_no_problem",
+          "behavior": "For the Owner schema, values {title:'Ann', color:'#ff0000'} return null.",
+          "file": "source/model/decorators/decoratorFieldChecks.test.ts"
+        }
+      ]
+    },
+    {
+      "step": 3,
+      "intent": "Find a group or an item by its id or name with the functions of phase 1, so no dialog writes its own loop.",
+      "where": "source/model/decorators/decoratorLookup.ts (a phase 1 file). This step writes NO code and NO test: phase 1 owns findGroupOfId, findGroupOfName, findItemOfId and listItemsOfGroup and their tests.",
+      "how": [
+        "Import findGroupOfId, findGroupOfName, findItemOfId and listItemsOfGroup from '../../model/decorators/decoratorLookup.ts' in the files of steps 6 to 9. Do not write a second copy.",
+        "The signatures (phase 1): findGroupOfId(model, groupId): DecoratorGroup (throws for an unknown id), findGroupOfName(model, name): DecoratorGroup (throws), findItemOfId(model, groupId, itemId): DecoratorItem (throws), listItemsOfGroup(model, groupId): DecoratorItem[]. findGroupById (returns undefined) is not used here.",
+        "Check before step 6: open decoratorLookup.ts. If one of the four functions is missing, phase 1 is not merged: stop and ask the supervisor."
+      ],
+      "tests": []
+    },
+    {
+      "step": 4,
+      "intent": "One control for each component name, in one file, so the item rows, the new item popup and (in phase 14) the emoji picker all use the same code.",
+      "where": "source/views/decorators-window/decoratorFieldControls.ts (new). phase 12 already made the class 'decorator-switch' (decoratorsWindowMarkup.ts style).",
+      "how": [
+        "Test first: decoratorFieldControls.test.ts, a pure test of getDefaultFieldValue (the controls need a page and are proven in the browser tests of step 7).",
+        "The markup and the control of each component name:",
+        {
+          "table": [
+            { "component": "colorPicker", "markup": "<input type=\"color\" value=\"#rrggbb\" data-property=\"P\">", "value": "string #rrggbb", "start value": "#ffffff" },
+            { "component": "textEditor", "markup": "<input type=\"text\" value=\"...\" data-property=\"P\">", "value": "string", "start value": "" },
+            { "component": "toggleButton", "markup": "<input type=\"checkbox\" role=\"switch\" class=\"decorator-switch\" data-property=\"P\">", "value": "boolean", "start value": false },
+            { "component": "emojiPicker", "markup": "(this phase) <input type=\"text\" value=\"...\" data-property=\"P\">; phase 14 replaces it by the picker", "value": "string", "start value": "" }
+          ]
+        },
+        "Every control calls onChange(value) on the 'change' event only (a color input fires 'change' when the picker closes, a text input when it loses focus or on Enter; the Classes popup does the same).",
+        {
+          "snippet": [
+            "import { DecoratorComponentName } from '../../model/decorators/decoratorTypes.ts';",
+            "import type { DecoratorField, DecoratorItem } from '../../model/decorators/decoratorTypes.ts';",
+            "",
+            "type FieldValue = DecoratorItem['values'][string];",
+            "",
+            "export function getDefaultFieldValue(component: DecoratorField['component']): FieldValue {",
+            "    if (component === DecoratorComponentName.ColorPicker)",
+            "        return '#ffffff';",
+            "    if (component === DecoratorComponentName.ToggleButton)",
+            "        return false;",
+            "    return '';",
+            "}",
+            "function buildInputControl(type: 'color' | 'text', value: string, onChange: (value: FieldValue) => void): HTMLInputElement {",
+            "    const input = document.createElement('input');",
+            "    input.type = type;",
+            "    input.value = value;",
+            "    function notifyTextChange() {",
+            "        onChange(input.value);",
+            "    }",
+            "    input.addEventListener('change', notifyTextChange);",
+            "    return input;",
+            "}",
+            "function buildSwitchControl(value: boolean, onChange: (value: FieldValue) => void): HTMLInputElement {",
+            "    const input = document.createElement('input');",
+            "    input.type = 'checkbox';",
+            "    input.setAttribute('role', 'switch');",
+            "    input.className = 'decorator-switch';",
+            "    input.checked = value;",
+            "    function notifySwitchChange() {",
+            "        onChange(input.checked);",
+            "    }",
+            "    input.addEventListener('change', notifySwitchChange);",
+            "    return input;",
+            "}",
+            "export function buildFieldControl(component: DecoratorField['component'], value: FieldValue, onChange: (value: FieldValue) => void): HTMLElement {",
+            "    if (component === DecoratorComponentName.ColorPicker)",
+            "        return buildInputControl('color', value as string, onChange);",
+            "    if (component === DecoratorComponentName.ToggleButton)",
+            "        return buildSwitchControl(value as boolean, onChange);",
+            "    return buildInputControl('text', value as string, onChange);",
+            "}",
+            "export function buildLabeledFieldControl(field: DecoratorField, value: FieldValue, onChange: (value: FieldValue) => void): HTMLElement {",
+            "    const wrapper = document.createElement('div');",
+            "    wrapper.className = 'decorator-field';",
+            "    const caption = document.createElement('span');",
+            "    caption.textContent = field.property === 'asksForBlock' ? 'asks for a block' : field.property;",
+            "    const control = buildFieldControl(field.component, value, onChange);",
+            "    control.dataset.property = field.property;",
+            "    wrapper.append(caption, control);",
+            "    return wrapper;",
+            "}"
+          ]
+        },
+        "The caption is the property name, set with textContent (user text). The one exception is the property 'asksForBlock': its caption is 'asks for a block' (user answer). A div wraps caption and control, not a label: phase 14 puts buttons inside the emoji control, and a label would forward clicks to the first button."
+      ],
+      "tests": [
+        {
+          "name": "test_getDefaultFieldValue_gives_the_start_value_of_each_component",
+          "behavior": "colorPicker gives '#ffffff', textEditor gives '', toggleButton gives false, emojiPicker gives ''.",
+          "file": "source/views/decorators-window/decoratorFieldControls.test.ts"
+        }
+      ]
+    },
+    {
+      "step": 5,
+      "intent": "Put the three dialogs (editor, new group, new item) on the page, so the next steps can find their ids.",
+      "where": "source/views/decorators-window/decoratorEditorMarkup.ts (new), source/app/pageShell.ts function insertPageShell, source/app/domInspectorElements.ts. Model: classesWindowMarkup.ts (+ its test) and classEditorDialogMarkup.ts (the 'New class' dialog: Name, Fill, Stroke, Cancel, Create).",
+      "how": [
+        "Test first: decoratorEditorMarkup.test.ts, copy of classesWindowMarkup.test.ts with the 19 ids below.",
+        "The three dialogs, with the user's words ('Name' at the top, the list in the center, 'New...' and 'Close' at the bottom for the editor). getDecoratorEditorMarkup, getDecoratorNewGroupMarkup and getDecoratorNewItemMarkup each build one dialog. getDecoratorEditorWindowMarkup joins the three:",
+        {
+          "snippet": [
+            "export function getDecoratorEditorWindowStyle(): string {",
+            "    return `  .decorator-item-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 4px 0; }",
+            "  .decorator-field { display: flex; align-items: center; gap: 4px; }",
+            "  .decorator-field input[type=\"text\"], .decorator-new-field-row input[type=\"text\"] { min-width: 0; padding: 4px 6px; font: inherit; }",
+            "  .decorator-new-field-row { display: flex; align-items: center; gap: 8px; padding: 4px 0; }",
+            "  #decoratorEditorList { max-height: 50vh; overflow: auto; }`;",
+            "}",
+            "export function getDecoratorEditorMarkup(): string {",
+            "    return `<dialog id=\"decoratorEditorDialog\">",
+            "  <h3>Decorator group</h3>",
+            "  <label class=\"inspector-text-row\"><span>Name</span><input id=\"decoratorEditorName\" type=\"text\"></label>",
+            "  <div id=\"decoratorEditorList\"></div>",
+            "  <div id=\"decoratorEditorError\" class=\"dialog-error\"></div>",
+            "  <menu>",
+            "    <button id=\"decoratorEditorNewBtn\" type=\"button\">New...</button>",
+            "    <button id=\"decoratorEditorCloseBtn\" type=\"button\">Close</button>",
+            "  </menu>",
+            "</dialog>`;",
+            "}",
+            "export function getDecoratorNewGroupMarkup(): string {",
+            "    return `<dialog id=\"decoratorNewGroupDialog\">",
+            "  <h3>New decorator group</h3>",
+            "  <label class=\"inspector-text-row\"><span>Name</span><input id=\"decoratorNewGroupName\" type=\"text\"></label>",
+            "  <div id=\"decoratorNewGroupFields\"></div>",
+            "  <button id=\"decoratorNewGroupAddFieldBtn\" type=\"button\">Add field</button>",
+            "  <div id=\"decoratorNewGroupError\" class=\"dialog-error\"></div>",
+            "  <menu>",
+            "    <button id=\"decoratorNewGroupCancelBtn\" type=\"button\">Cancel</button>",
+            "    <button id=\"decoratorNewGroupCreateBtn\" type=\"button\">Create</button>",
+            "  </menu>",
+            "</dialog>`;",
+            "}",
+            "export function getDecoratorNewItemMarkup(): string {",
+            "    return `<dialog id=\"decoratorNewItemDialog\">",
+            "  <h3 id=\"decoratorNewItemTitle\"></h3>",
+            "  <div id=\"decoratorNewItemFields\"></div>",
+            "  <div id=\"decoratorNewItemError\" class=\"dialog-error\"></div>",
+            "  <menu>",
+            "    <button id=\"decoratorNewItemCancelBtn\" type=\"button\">Cancel</button>",
+            "    <button id=\"decoratorNewItemCreateBtn\" type=\"button\">Create</button>",
+            "  </menu>",
+            "</dialog>`;",
+            "}",
+            "export function getDecoratorEditorWindowMarkup(): string {",
+            "    return `${getDecoratorEditorMarkup()}\\n${getDecoratorNewGroupMarkup()}\\n${getDecoratorNewItemMarkup()}`;",
+            "}",
+            "export function insertDecoratorEditorWindow(parent: Element) {",
+            "    const style = document.createElement(\"style\");",
+            "    style.textContent = getDecoratorEditorWindowStyle();",
+            "    document.head.append(style);",
+            "    parent.insertAdjacentHTML(\"beforeend\", getDecoratorEditorWindowMarkup());",
+            "}"
+          ]
+        },
+        "pageShell.ts: import insertDecoratorEditorWindow and call it after insertDecoratorsWindow(document.body).",
+        "domInspectorElements.ts: after the 8 decorators lookups add one line per id of the three dialogs. A dialog is cast with `as HTMLDialogElement`, the name inputs with `as HTMLInputElement`. Export names equal the ids: decoratorEditorDialog, decoratorEditorName, decoratorEditorList, decoratorEditorError, decoratorEditorNewBtn, decoratorEditorCloseBtn, decoratorNewGroupDialog, decoratorNewGroupName, decoratorNewGroupFields, decoratorNewGroupAddFieldBtn, decoratorNewGroupError, decoratorNewGroupCancelBtn, decoratorNewGroupCreateBtn, decoratorNewItemDialog, decoratorNewItemTitle, decoratorNewItemFields, decoratorNewItemError, decoratorNewItemCancelBtn, decoratorNewItemCreateBtn."
+      ],
+      "tests": [
+        {
+          "name": "test_insertDecoratorEditorWindow_adds_its_style_and_its_elements",
+          "behavior": "With a stand-in document, one style element holds getDecoratorEditorWindowStyle() and one markup block at 'beforeend' holds each of the 19 ids.",
+          "file": "source/views/decorators-window/decoratorEditorMarkup.test.ts"
+        },
+        {
+          "name": "test_the_editor_markup_puts_name_first_and_new_and_close_last",
+          "behavior": "In the markup of the editor dialog the text 'Name' comes before id=\"decoratorEditorList\", and the list comes before the 'New...' and 'Close' buttons.",
+          "file": "source/views/decorators-window/decoratorEditorMarkup.test.ts"
+        },
+        {
+          "name": "test_each_exported_element_is_the_page_element_with_the_same_id",
+          "behavior": "Old test, unchanged: it stays green (19 more unique ids).",
+          "file": "source/app/domInspectorElements.test.ts"
+        }
+      ]
+    },
+    {
+      "step": 6,
+      "intent": "Open the editor of one group and edit its items in place, like the Classes popup edits classes.",
+      "where": "source/views/decorators-window/editorDecoratorEditorRender.ts (new), source/actions/edit/editorDecoratorEditorDialog.ts (new), source/actions/edit/editorEvents.ts (add the line  import './editorDecoratorEditorDialog.ts';  after the line of editorDecoratorsDialog.ts). Models: editorClassesRender.ts, editorClassesDialog.ts.",
+      "how": [
+        "Test first: tests/actions/edit/decoratorEditor.test.ts, written from the list below. The tests open the editor by a click on Edit in the Decorators popup. Edit is connected in step 9 (a 6 line change): do step 9 right after you write the first test of this step. The tests then fail for the right reason (rows not drawn), not because Edit does nothing. Add no test hook to the page.",
+        "The open group id lives on the dialog element (dataset.groupId), not in a module variable.",
+        {
+          "snippet": [
+            "import { codeBox, decoratorEditorList, decoratorEditorName } from '../../app/dom.ts';",
+            "import { parseDecoratorModel } from '../../model/decorators/decoratorParse.ts';",
+            "import { findSchemaOfGroup } from '../../model/decorators/decoratorSchemas.ts';",
+            "import { findGroupOfId, listItemsOfGroup } from '../../model/decorators/decoratorLookup.ts';",
+            "import type { DecoratorField, DecoratorItem } from '../../model/decorators/decoratorTypes.ts';",
+            "import { buildLabeledFieldControl, getDefaultFieldValue } from './decoratorFieldControls.ts';",
+            "import { isBuiltInGroupId } from './editorDecoratorsRender.ts';",
+            "",
+            "type FieldValue = DecoratorItem['values'][string];",
+            "type FieldChangeHandler = (itemId: number, property: string, value: FieldValue) => void;",
+            "",
+            "function buildItemFieldControl(item: DecoratorItem, field: DecoratorField, onFieldChange: FieldChangeHandler): HTMLElement {",
+            "    function notifyFieldChange(value: FieldValue) {",
+            "        onFieldChange(item.id, field.property, value);",
+            "    }",
+            "    const value = item.values[field.property] ?? getDefaultFieldValue(field.component);",
+            "    return buildLabeledFieldControl(field, value, notifyFieldChange);",
+            "}",
+            "function buildItemDeleteButton(): HTMLButtonElement {",
+            "    const deleteButton = document.createElement('button');",
+            "    deleteButton.type = 'button';",
+            "    deleteButton.className = 'decorator-item-delete';",
+            "    deleteButton.textContent = 'Delete';",
+            "    return deleteButton;",
+            "}",
+            "function buildItemRow(item: DecoratorItem, fields: DecoratorField[], onFieldChange: FieldChangeHandler): HTMLElement {",
+            "    const row = document.createElement('div');",
+            "    row.className = 'decorator-item-row';",
+            "    row.dataset.itemId = String(item.id);",
+            "    for (const field of fields)",
+            "        row.append(buildItemFieldControl(item, field, onFieldChange));",
+            "    row.append(buildItemDeleteButton());",
+            "    return row;",
+            "}",
+            "export function renderDecoratorEditor(groupId: number, onFieldChange: FieldChangeHandler) {",
+            "    const { model } = parseDecoratorModel(codeBox.value.split('\\n'));",
+            "    const group = findGroupOfId(model, groupId);",
+            "    const schema = findSchemaOfGroup(group);",
+            "    decoratorEditorName.value = group.name;",
+            "    decoratorEditorName.disabled = isBuiltInGroupId(group.id);",
+            "    decoratorEditorList.replaceChildren();",
+            "    for (const item of listItemsOfGroup(model, groupId))",
+            "        decoratorEditorList.append(buildItemRow(item, schema.fields, onFieldChange));",
+            "}"
+          ]
+        },
+        "The loop body always lives in buildItemFieldControl(item, field, onFieldChange). It holds the named function notifyFieldChange, which sends the item id and the property name with the new value.",
+        "renderDecoratorEditor does not touch the error line: the dialog keeps the error text (it is set after a problem, cleared at the start of each edit).",
+        "The dialog file imports (write them with the first part): codeBox and the decoratorEditor* and decoratorNewItem* and decoratorNewGroup* elements from '../../app/dom.ts'; decoratorsDialog; parseDecoratorModel; findSchemaOfGroup; findGroupOfId, findGroupOfName, findItemOfId from decoratorLookup.ts; findGroupNameProblem, findFieldListProblem, findItemValueProblem from decoratorFieldChecks.ts; getNextItemId from '../../model/decorators/decoratorEdit.ts'; buildSourceWithGroupCreated, buildSourceWithGroupRenamed, buildSourceWithItemCreated, buildSourceWithItemEdited, buildSourceWithItemDeleted from decoratorSource.ts; applyEditorSource and setEditorActionPromise from './editorActions.ts'; renderDecoratorsDialog and renderDecoratorEditor; buildLabeledFieldControl and getDefaultFieldValue; DecoratorComponentName, DecoratorField, DecoratorGroup, DecoratorItem from decoratorTypes.ts; buildSourceWithDefaultDecoratorLines from '../../model/decorators/decoratorConvert.ts'; type FieldValue = DecoratorItem['values'][string].",
+        "The dialog file, first part (open, close, edit a value, delete an item, rename the group). The write pattern is applyEditorSource inside setEditorActionPromise, as classDefs.ts and editorClassesDialog.ts do:",
+        {
+          "snippet": [
+            "function readOpenGroupId(): number {",
+            "    return Number(decoratorEditorDialog.dataset.groupId);",
+            "}",
+            "function renderOpenDecoratorEditor() {",
+            "    renderDecoratorEditor(readOpenGroupId(), writeFieldOfItem);",
+            "}",
+            "export function openDecoratorEditor(groupId: number) {",
+            "    decoratorEditorDialog.dataset.groupId = String(groupId);",
+            "    decoratorEditorError.textContent = '';",
+            "    renderOpenDecoratorEditor();",
+            "    decoratorEditorDialog.showModal();",
+            "}",
+            "function closeDecoratorEditor() {",
+            "    decoratorEditorDialog.close();",
+            "    if (decoratorsDialog.open)",
+            "        renderDecoratorsDialog();",
+            "}",
+            "async function applyItemFieldEdit(itemId: number, property: string, value: FieldValue) {",
+            "    decoratorEditorError.textContent = '';",
+            "    const groupId = readOpenGroupId();",
+            "    const { model } = parseDecoratorModel(codeBox.value.split('\\n'));",
+            "    const item = findItemOfId(model, groupId, itemId);",
+            "    const values = { ...item.values, [property]: value };",
+            "    const problem = findItemValueProblem(findSchemaOfGroup(findGroupOfId(model, groupId)), values);",
+            "    if (problem) {",
+            "        decoratorEditorError.textContent = problem;",
+            "        return;",
+            "    }",
+            "    await applyEditorSource(buildSourceWithItemEdited(codeBox.value, item.keyword, itemId, values));",
+            "}",
+            "function writeFieldOfItem(itemId: number, property: string, value: FieldValue) {",
+            "    setEditorActionPromise(applyItemFieldEdit(itemId, property, value).finally(renderOpenDecoratorEditor));",
+            "}",
+            "async function removeItemFromGroup(itemId: number) {",
+            "    decoratorEditorError.textContent = '';",
+            "    const { model } = parseDecoratorModel(codeBox.value.split('\\n'));",
+            "    const item = findItemOfId(model, readOpenGroupId(), itemId);",
+            "    await applyEditorSource(buildSourceWithItemDeleted(codeBox.value, item.keyword, itemId));",
+            "}",
+            "function removeItemOfRow(event: MouseEvent) {",
+            "    const button = (event.target as HTMLElement).closest<HTMLButtonElement>('.decorator-item-delete');",
+            "    if (!button)",
+            "        return;",
+            "    const itemId = Number(button.closest<HTMLElement>('.decorator-item-row')!.dataset.itemId);",
+            "    setEditorActionPromise(removeItemFromGroup(itemId).finally(renderOpenDecoratorEditor));",
+            "}",
+            "async function renameOpenGroup() {",
+            "    decoratorEditorError.textContent = '';",
+            "    const groupId = readOpenGroupId();",
+            "    const { model } = parseDecoratorModel(codeBox.value.split('\\n'));",
+            "    const group = findGroupOfId(model, groupId);",
+            "    const name = decoratorEditorName.value.trim();",
+            "    if (name === group.name)",
+            "        return;",
+            "    const problem = findGroupNameProblem(model, name, groupId);",
+            "    if (problem) {",
+            "        decoratorEditorError.textContent = problem;",
+            "        return;",
+            "    }",
+            "    await applyEditorSource(buildSourceWithGroupRenamed(codeBox.value, groupId, name));",
+            "}",
+            "function renameGroupOfEditor() {",
+            "    setEditorActionPromise(renameOpenGroup().finally(renderOpenDecoratorEditor));",
+            "}"
+          ]
+        },
+        "The rows are rebuilt in .finally, after a write or a refused value: the controls then show the stored text again (a refused value is thrown away, the old value comes back). The error text stays because renderDecoratorEditor does not clear it.",
+        "The events class (same pattern as ClassesDialogEvents; an import runs it):",
+        {
+          "snippet": [
+            "class DecoratorEditorEvents {",
+            "    private static instance = new DecoratorEditorEvents();",
+            "    private constructor() {",
+            "        decoratorEditorCloseBtn.addEventListener('click', closeDecoratorEditor);",
+            "        decoratorEditorName.addEventListener('change', renameGroupOfEditor);",
+            "        decoratorEditorList.addEventListener('click', removeItemOfRow);",
+            "    }",
+            "}"
+          ]
+        },
+        "Q13: no row selection is built. Q5: the built-in groups have a disabled Name field, and no Delete button on a group exists in this dialog (group delete is in the Decorators popup)."
+      ],
+      "tests": [
+        {
+          "name": "test_the_editor_of_the_level_group_lists_the_five_levels_with_names",
+          "behavior": "Open the editor of 'Level' (default groups, no assignments): the Name field holds 'Level', there are 5 rows, and their 'name' controls hold '1' to '5'.",
+          "file": "tests/actions/edit/decoratorEditor.test.ts"
+        },
+        {
+          "name": "test_the_editor_of_the_badge_group_shows_an_asks_for_a_block_toggle_in_each_row",
+          "behavior": "Open the editor of 'Badge' on the default model: it has 5 rows; each row has the controls 'description', 'icon' and 'asksForBlock'; the asksForBlock toggle is on only in the row of the built-in 'blocked by' badge (the other four badge lines have no asksForBlock key, so their toggles show off and the lines stay unchanged until the user switches one); the caption next to each toggle reads 'asks for a block'.",
+          "file": "tests/actions/edit/decoratorEditor.test.ts"
+        },
+        {
+          "name": "test_switching_the_asks_for_a_block_toggle_of_a_badge_writes_the_flag_in_its_line",
+          "behavior": "In the editor of 'Badge', switch the toggle of a badge that has it off to on: the line of that badge holds \"asksForBlock\":true, no other badge line changes, and the row shows the toggle on after the redraw. Switch it off again: the line holds \"asksForBlock\":false.",
+          "file": "tests/actions/edit/decoratorEditor.test.ts"
+        },
+        {
+          "name": "test_the_editor_puts_the_name_field_above_the_list_and_the_buttons_below",
+          "behavior": "By getBoundingClientRect: the top of #decoratorEditorName is smaller than the top of #decoratorEditorList, whose bottom is not larger than the top of #decoratorEditorNewBtn and #decoratorEditorCloseBtn.",
+          "file": "tests/actions/edit/decoratorEditor.test.ts"
+        },
+        {
+          "name": "test_the_name_field_of_a_built_in_group_is_read_only",
+          "behavior": "The Name field of the editors of Level, and of Badge, is disabled. The Name field of the editor of Owner is not disabled.",
+          "file": "tests/actions/edit/decoratorEditor.test.ts",
+          "dependsOnQuestion": "Q5"
+        },
+        {
+          "name": "test_renaming_a_level_writes_the_new_name_in_its_level_line",
+          "behavior": "Set the 'name' control of the row of level 3 to 'high': codeBox.value holds the line '%% ==level==: {\"id\":3,\"name\":\"high\",\"decoratorGroup\":1}' and no longer holds the old level 3 line. The row shows 'high'.",
+          "file": "tests/actions/edit/decoratorEditor.test.ts"
+        },
+        {
+          "name": "test_renaming_a_level_keeps_the_assignments_of_that_level",
+          "behavior": "With the assignment line '%% level {\"id\":3,\"nodes\":[\"B_A\"]}' in the text, the same rename leaves that line as it was.",
+          "file": "tests/actions/edit/decoratorEditor.test.ts"
+        },
+        {
+          "name": "test_an_empty_level_name_is_refused_and_writes_nothing",
+          "behavior": "Set the 'name' control of a level row to '': the text is equal before and after, the error line shows 'name is required.', and the row shows the old name again.",
+          "file": "tests/actions/edit/decoratorEditor.test.ts"
+        },
+        {
+          "name": "test_deleting_a_level_removes_its_line_and_its_assignment",
+          "behavior": "With level 3 assigned to B_A, a click on Delete in the row of level 3 removes the level 3 line and the level 3 assignment line from the text, and the editor shows 4 rows.",
+          "file": "tests/actions/edit/decoratorEditor.test.ts"
+        },
+        {
+          "name": "test_changing_the_name_field_of_a_user_group_renames_the_group_line",
+          "behavior": "In the editor of Owner, set the Name field to 'Boss' and fire 'change': the text holds the group line with \"name\":\"Boss\" for the id 4 and no line with \"name\":\"Owner\".",
+          "file": "tests/actions/edit/decoratorEditor.test.ts"
+        },
+        {
+          "name": "test_a_group_name_that_is_in_use_is_refused",
+          "behavior": "In the editor of Owner, set the Name field to 'Badge': the text is equal before and after, and the error line shows 'Group \"Badge\" already exists.'.",
+          "file": "tests/actions/edit/decoratorEditor.test.ts"
+        },
+        {
+          "name": "test_a_user_group_item_is_edited_in_place_with_one_control_per_field",
+          "behavior": "The row of the Owner item shows a text control 'title' ('Ann') and a color control 'color' ('#ff0000'). Setting 'color' to '#00ff00' writes {\"id\":7,\"decoratorGroup\":4,\"title\":\"Ann\",\"color\":\"#00ff00\"} into the item line.",
+          "file": "tests/actions/edit/decoratorEditor.test.ts"
+        },
+        {
+          "name": "test_each_write_of_the_editor_is_one_undo_step",
+          "behavior": "editorHistory.length grows by exactly 1 for: one level rename, one delete of an item, one rename of a user group. After an undo the old text is back.",
+          "file": "tests/actions/edit/decoratorEditor.test.ts"
+        },
+        {
+          "name": "test_close_in_the_editor_refreshes_the_group_names_in_the_popup",
+          "behavior": "After the rename of Owner to 'Boss' in the editor, a click on #decoratorEditorCloseBtn closes the editor and the Decorators popup (still open under it) lists 'Boss' and no 'Owner'.",
+          "file": "tests/actions/edit/decoratorEditor.test.ts"
+        },
+        {
+          "name": "test_a_group_name_with_html_characters_is_shown_as_text_in_the_editor",
+          "behavior": "Build the text with buildSourceWithDecoratorModel in Node, with a user group named '<b>x</b>'. Open its editor. Assert decoratorEditorName.value === '<b>x</b>' and that #decoratorEditorDialog b does not exist.",
+          "file": "tests/actions/edit/decoratorEditor.test.ts"
+        }
+      ]
+    },
+    {
+      "step": 7,
+      "intent": "Make a new item with the controls of its group (for a badge: the 'description' field, the emoji field and the 'asks for a block' toggle), so the user can add a level, a badge or an item of a user group.",
+      "where": "source/actions/edit/editorDecoratorEditorDialog.ts (same file, second part). Model: source/actions/edit/editorClassEvents.ts (openClassEditor, createClassFromEditor, ClassEditorEvents with a field that holds the assign target).",
+      "how": [
+        "Test first: tests/actions/edit/decoratorNewItem.test.ts.",
+        "The values the user types are kept in a small singleton, like ClassEditorEvents.assignToNodeId: it is the lifetime of one popup and needs no module variable. A control calls setDraftValue on 'change'; the Create button reads the record. The browser fires 'change' on the text control before the click on Create, so the last typed value is in the record.",
+        {
+          "snippet": [
+            "class NewItemDraft {",
+            "    private static readonly instance = new NewItemDraft();",
+            "    public static getInstance(): NewItemDraft {",
+            "        return NewItemDraft.instance;",
+            "    }",
+            "    private constructor() {}",
+            "    public groupId = 0;",
+            "    public values: DecoratorItem['values'] = {};",
+            "    public onCreated: ((itemId: number) => void) | null = null;",
+            "}",
+            "function buildNewItemField(field: DecoratorField): HTMLElement {",
+            "    const draft = NewItemDraft.getInstance();",
+            "    function setDraftValue(value: FieldValue) {",
+            "        draft.values[field.property] = value;",
+            "    }",
+            "    return buildLabeledFieldControl(field, draft.values[field.property]!, setDraftValue);",
+            "}",
+            "function fillNewItemFields(group: DecoratorGroup) {",
+            "    const draft = NewItemDraft.getInstance();",
+            "    decoratorNewItemFields.replaceChildren();",
+            "    for (const field of findSchemaOfGroup(group).fields) {",
+            "        draft.values[field.property] = getDefaultFieldValue(field.component);",
+            "        decoratorNewItemFields.append(buildNewItemField(field));",
+            "    }",
+            "}",
+            "export function openNewItemEditor(groupId: number, onCreated: (itemId: number) => void) {",
+            "    const { model } = parseDecoratorModel(codeBox.value.split('\\n'));",
+            "    const group = findGroupOfId(model, groupId);",
+            "    const draft = NewItemDraft.getInstance();",
+            "    draft.groupId = groupId;",
+            "    draft.values = {};",
+            "    draft.onCreated = onCreated;",
+            "    fillNewItemFields(group);",
+            "    decoratorNewItemTitle.textContent = `New ${group.name}`;",
+            "    decoratorNewItemError.textContent = '';",
+            "    decoratorNewItemDialog.showModal();",
+            "}",
+            "async function createItem(groupId: number, values: DecoratorItem['values'], onCreated: (itemId: number) => void) {",
+            "    const { model } = parseDecoratorModel(codeBox.value.split('\\n'));",
+            "    const keyword = findSchemaOfGroup(findGroupOfId(model, groupId)).itemKeyword!;",
+            "    const newItemId = getNextItemId(model, keyword);",
+            "    await applyEditorSource(buildSourceWithItemCreated(codeBox.value, groupId, values));",
+            "    onCreated(newItemId);",
+            "}",
+            "function createItemOfPopup() {",
+            "    const draft = NewItemDraft.getInstance();",
+            "    const { model } = parseDecoratorModel(codeBox.value.split('\\n'));",
+            "    const problem = findItemValueProblem(findSchemaOfGroup(findGroupOfId(model, draft.groupId)), draft.values);",
+            "    if (problem) {",
+            "        decoratorNewItemError.textContent = problem;",
+            "        return;",
+            "    }",
+            "    decoratorNewItemDialog.close();",
+            "    setEditorActionPromise(createItem(draft.groupId, draft.values, draft.onCreated!));",
+            "}",
+            "function closeNewItemPopup() {",
+            "    decoratorNewItemDialog.close();",
+            "}",
+            "function renderEditorAfterItemCreated() {",
+            "    renderOpenDecoratorEditor();",
+            "}",
+            "function openNewItemEditorOfOpenGroup() {",
+            "    openNewItemEditor(readOpenGroupId(), renderEditorAfterItemCreated);",
+            "}"
+          ]
+        },
+        "In DecoratorEditorEvents add: decoratorEditorNewBtn click -> openNewItemEditorOfOpenGroup; decoratorNewItemCreateBtn click -> createItemOfPopup; decoratorNewItemCancelBtn click -> closeNewItemPopup.",
+        "'New...' in the editor opens this popup (the user's 'Badge create popup'); it does not write an item with default values. A refused value keeps the popup open and writes nothing.",
+        "openNewItemEditor(groupId, onCreated) is the function that phase 17 calls from the inspector picker: onCreated gets the id of the new item (computed with getNextItemId of phase 3 before the write, see masterFileIssues 2). The write is one applyEditorSource call; the caller's own assign step is a second edit (phase 17 decides how to treat that)."
+      ],
+      "tests": [
+        {
+          "name": "test_the_new_item_popup_of_the_badge_group_has_a_description_field_an_emoji_field_and_an_asks_for_a_block_toggle",
+          "behavior": "Open the editor of 'Badge', click New...: #decoratorNewItemTitle says 'New Badge'; the controls with data-property are exactly 'description' (a text control), 'icon' (a text control in this phase) and 'asksForBlock' (a checkbox with role switch, unchecked); the caption next to the asksForBlock control reads 'asks for a block'.",
+          "file": "tests/actions/edit/decoratorNewItem.test.ts"
+        },
+        {
+          "name": "test_setDecoratorControlValue_and_readDecoratorControlValues_agree_on_a_control",
+          "behavior": "After setting 'description' to 'x' in the popup, readDecoratorControlValues('#decoratorNewItemDialog') returns description 'x'.",
+          "file": "tests/actions/edit/decoratorNewItem.test.ts"
+        },
+        {
+          "name": "test_creating_a_badge_writes_a_badge_line_and_adds_a_row",
+          "behavior": "Set description 'on hold' and icon '⏸️', click Create: the text holds a line that matches /%% ==badge==: \\{\"id\":6,\"description\":\"on hold\",\"icon\":\"⏸️\",\"decoratorGroup\":2,\"asksForBlock\":false\\}/ (the default model has the badge ids 1 to 5; the toggle was left off), the popup is closed, and the editor shows one more row.",
+          "file": "tests/actions/edit/decoratorNewItem.test.ts"
+        },
+        {
+          "name": "test_creating_a_badge_with_the_asks_for_a_block_toggle_on_writes_asksForBlock_true",
+          "behavior": "Set description 'needs input', icon '❓', switch the 'asks for a block' toggle on, click Create: the text holds a line that matches /%% ==badge==: \\{\"id\":6,\"description\":\"needs input\",\"icon\":\"❓\",\"decoratorGroup\":2,\"asksForBlock\":true\\}/.",
+          "file": "tests/actions/edit/decoratorNewItem.test.ts"
+        },
+        {
+          "name": "test_creating_a_badge_with_no_icon_is_refused",
+          "behavior": "New... in the Badge editor, set only the description, click Create: the popup stays open, the error line shows 'icon is required.', and the text is equal before and after.",
+          "file": "tests/actions/edit/decoratorNewItem.test.ts"
+        },
+        {
+          "name": "test_creating_an_item_with_an_empty_emoji_field_that_is_not_drawn_is_refused",
+          "behavior": "Use a user group with 'title' drawn and 'face' as emojiPicker. Open its New popup, set only title, click Create: the popup stays open, the error line shows 'face has a wrong value for emojiPicker.', and the text is equal before and after.",
+          "file": "tests/actions/edit/decoratorNewItem.test.ts"
+        },
+        {
+          "name": "test_adding_a_level_adds_a_row_and_a_level_line",
+          "behavior": "In the editor of 'Level', New..., name 'urgent', Create: the text holds '%% ==level==: {\"id\":6,\"name\":\"urgent\",\"decoratorGroup\":1}' and the editor shows 6 rows.",
+          "file": "tests/actions/edit/decoratorNewItem.test.ts"
+        },
+        {
+          "name": "test_creating_an_item_with_an_empty_drawn_field_is_refused",
+          "behavior": "In the new Level popup with the name empty, Create keeps the popup open, shows 'name is required.' and leaves the text equal.",
+          "file": "tests/actions/edit/decoratorNewItem.test.ts"
+        },
+        {
+          "name": "test_cancel_of_the_new_item_popup_writes_nothing",
+          "behavior": "Cancel closes the popup; the text and editorHistory.length are equal before and after.",
+          "file": "tests/actions/edit/decoratorNewItem.test.ts"
+        },
+        {
+          "name": "test_creating_an_item_is_one_undo_step",
+          "behavior": "editorHistory.length grows by 1 for one Create; one undo removes the new line.",
+          "file": "tests/actions/edit/decoratorNewItem.test.ts"
+        },
+        {
+          "name": "test_each_component_builds_the_right_input_type",
+          "behavior": "Make a group with 4 fields, one per component (use buildSourceWithDecoratorModel in Node, with fields color/colorPicker, text/textEditor, flag/toggleButton, face/emojiPicker, drawnProperty 'text'). Open its New popup: color is input type 'color'; text is input type 'text'; flag is input type 'checkbox' with role 'switch' and class 'decorator-switch'; face is input type 'text' (this line is changed by phase 14).",
+          "file": "tests/actions/edit/decoratorNewItem.test.ts"
+        },
+        {
+          "name": "test_the_new_item_takes_the_value_of_each_control",
+          "behavior": "In that 4-field popup set color '#00ff00', text 'Ann', flag true, face '😀', and Create: the item line holds those four values, in the field order, as \"color\":\"#00ff00\",\"text\":\"Ann\",\"flag\":true,\"face\":\"😀\".",
+          "file": "tests/actions/edit/decoratorNewItem.test.ts"
+        },
+        {
+          "name": "test_openNewItemEditor_calls_onCreated_with_the_new_item_id",
+          "behavior": "No window hook calls openNewItemEditor. Its onCreated is proved through the editor, which passes its own onCreated (renderEditorAfterItemCreated): after Create in the editor of 'Level' the row list has a row with data-item-id=\"6\", the id that getNextItemId gave before the write. (phase 17 proves the callback with the inspector, where onCreated assigns the new item to the selected blocks.)",
+          "file": "tests/actions/edit/decoratorNewItem.test.ts"
+        }
+      ]
+    },
+    {
+      "step": 8,
+      "intent": "Make a new group with its fields and the field that is drawn, so the user can build groups the app does not know.",
+      "where": "source/actions/edit/editorDecoratorEditorDialog.ts (third part): openNewGroupEditor(). Models: openClassEditor and createClassFromEditor in editorClassEvents.ts.",
+      "how": [
+        "Test first: tests/actions/edit/decoratorNewGroup.test.ts, and add fillNewGroupDialog to tests/decoratorPopupHelpers.ts:",
+        {
+          "snippet": [
+            "export interface NewGroupFieldRow { property: string; component: string; drawn?: boolean }",
+            "export async function fillNewGroupName(name: string) {",
+            "    await executeExpression(`document.getElementById('decoratorNewGroupName').value = ${JSON.stringify(name)};`);",
+            "}",
+            "export async function addNewGroupFieldRows(count: number) {",
+            "    await executeExpression(`(() => {",
+            "    while (document.querySelectorAll('.decorator-new-field-row').length < ${count})",
+            "        document.getElementById('decoratorNewGroupAddFieldBtn').click();",
+            "  })()`);",
+            "}",
+            "export async function fillNewGroupFieldRow(index: number, fieldRow: NewGroupFieldRow) {",
+            "    await executeExpression(`(() => {",
+            "    const fieldRow = ${JSON.stringify(fieldRow)};",
+            "    const row = document.querySelectorAll('.decorator-new-field-row')[${index}];",
+            "    row.querySelector('.decorator-new-field-property').value = fieldRow.property;",
+            "    const select = row.querySelector('.decorator-new-field-component');",
+            "    select.value = fieldRow.component;",
+            "    select.dispatchEvent(new Event('change', { bubbles: true }));",
+            "    if (fieldRow.drawn)",
+            "        row.querySelector('.decorator-new-field-drawn').checked = true;",
+            "  })()`);",
+            "}",
+            "export async function fillNewGroupDialog(name: string, fieldRows: NewGroupFieldRow[]) {",
+            "    await fillNewGroupName(name);",
+            "    await addNewGroupFieldRows(fieldRows.length);",
+            "    for (const [index, fieldRow] of fieldRows.entries())",
+            "        await fillNewGroupFieldRow(index, fieldRow);",
+            "}"
+          ]
+        },
+        "The dialog code. A row is a text field (property name), a select with the 4 component names as the visible words, and a radio 'drawn on the block'. All radios share the name 'decoratorNewGroupDrawn', so one is picked at most. A toggleButton row cannot be drawn: its radio is disabled.",
+        {
+          "snippet": [
+            "function buildPropertyInput(): HTMLInputElement {",
+            "    const propertyInput = document.createElement('input');",
+            "    propertyInput.type = 'text';",
+            "    propertyInput.className = 'decorator-new-field-property';",
+            "    propertyInput.placeholder = 'property name';",
+            "    propertyInput.setAttribute('aria-label', 'Property name');",
+            "    return propertyInput;",
+            "}",
+            "function buildComponentSelect(): HTMLSelectElement {",
+            "    const componentSelect = document.createElement('select');",
+            "    componentSelect.className = 'decorator-new-field-component';",
+            "    componentSelect.setAttribute('aria-label', 'Control');",
+            "    for (const componentName of Object.values(DecoratorComponentName))",
+            "        componentSelect.add(new Option(componentName, componentName));",
+            "    return componentSelect;",
+            "}",
+            "function buildDrawnLabel(): HTMLLabelElement {",
+            "    const drawnLabel = document.createElement('label');",
+            "    const drawnRadio = document.createElement('input');",
+            "    drawnRadio.type = 'radio';",
+            "    drawnRadio.name = 'decoratorNewGroupDrawn';",
+            "    drawnRadio.className = 'decorator-new-field-drawn';",
+            "    drawnLabel.append(drawnRadio, ' drawn on the block');",
+            "    return drawnLabel;",
+            "}",
+            "function appendNewGroupFieldRow() {",
+            "    const row = document.createElement('div');",
+            "    row.className = 'decorator-new-field-row';",
+            "    row.append(buildPropertyInput(), buildComponentSelect(), buildDrawnLabel());",
+            "    decoratorNewGroupFields.append(row);",
+            "}",
+            "export function openNewGroupEditor() {",
+            "    decoratorNewGroupName.value = '';",
+            "    decoratorNewGroupFields.replaceChildren();",
+            "    appendNewGroupFieldRow();",
+            "    decoratorNewGroupError.textContent = '';",
+            "    decoratorNewGroupDialog.showModal();",
+            "}",
+            "function updateDrawnRadioOfRow(event: Event) {",
+            "    const select = event.target as HTMLSelectElement;",
+            "    if (!select.matches('.decorator-new-field-component'))",
+            "        return;",
+            "    const drawnRadio = select.closest<HTMLElement>('.decorator-new-field-row')!.querySelector<HTMLInputElement>('.decorator-new-field-drawn')!;",
+            "    const isToggle = select.value === DecoratorComponentName.ToggleButton;",
+            "    drawnRadio.disabled = isToggle;",
+            "    if (isToggle)",
+            "        drawnRadio.checked = false;",
+            "}",
+            "function readNewGroupFields(): { fields: DecoratorField[]; drawnProperty: string | undefined } {",
+            "    const fields: DecoratorField[] = [];",
+            "    let drawnProperty: string | undefined;",
+            "    for (const row of decoratorNewGroupFields.querySelectorAll<HTMLElement>('.decorator-new-field-row')) {",
+            "        const property = row.querySelector<HTMLInputElement>('.decorator-new-field-property')!.value.trim();",
+            "        const component = row.querySelector<HTMLSelectElement>('.decorator-new-field-component')!.value as DecoratorField['component'];",
+            "        fields.push({ property, component });",
+            "        if (row.querySelector<HTMLInputElement>('.decorator-new-field-drawn')!.checked)",
+            "            drawnProperty = property;",
+            "    }",
+            "    return { fields, drawnProperty };",
+            "}",
+            "async function createGroup(name: string, fields: DecoratorField[], drawnProperty: string) {",
+            "    await applyEditorSource(buildSourceWithGroupCreated(buildSourceWithDefaultDecoratorLines(codeBox.value), name, fields, drawnProperty));",
+            "    const { model } = parseDecoratorModel(codeBox.value.split('\\n'));",
+            "    if (decoratorsDialog.open)",
+            "        renderDecoratorsDialog();",
+            "    openDecoratorEditor(findGroupOfName(model, name).id);",
+            "}",
+            "function createGroupOfPopup() {",
+            "    const { model } = parseDecoratorModel(buildSourceWithDefaultDecoratorLines(codeBox.value).split('\\n'));",
+            "    const name = decoratorNewGroupName.value.trim();",
+            "    const { fields, drawnProperty } = readNewGroupFields();",
+            "    const problem = findGroupNameProblem(model, name) ?? findFieldListProblem(fields, drawnProperty);",
+            "    if (problem) {",
+            "        decoratorNewGroupError.textContent = problem;",
+            "        return;",
+            "    }",
+            "    decoratorNewGroupDialog.close();",
+            "    setEditorActionPromise(createGroup(name, fields, drawnProperty!));",
+            "}",
+            "function closeNewGroupPopup() {",
+            "    decoratorNewGroupDialog.close();",
+            "}"
+          ]
+        },
+        "createGroup and createGroupOfPopup call buildSourceWithDefaultDecoratorLines (made in phase 8, imported from '../../model/decorators/decoratorConvert.ts') on the text first. The master rule puts this call on the caller, and buildSourceWithGroupCreated of phase 3 does not make it. Without it, a text with no decorator lines would get a group line with no built-in group lines.",
+        "In DecoratorEditorEvents add: decoratorNewGroupAddFieldBtn click -> appendNewGroupFieldRow; decoratorNewGroupFields change -> updateDrawnRadioOfRow; decoratorNewGroupCreateBtn click -> createGroupOfPopup; decoratorNewGroupCancelBtn click -> closeNewGroupPopup.",
+        "There is no 'remove field' button (not asked for): a wrong row is dropped by Cancel. Group names and property names are user text: they only go into .value and JSON, never into HTML.",
+        "After Create the editor of the new group opens, so the user can add items at once."
+      ],
+      "tests": [
+        {
+          "name": "test_new_in_the_decorators_popup_opens_the_new_group_dialog",
+          "behavior": "A click on #decoratorsNewBtn opens #decoratorNewGroupDialog with an empty Name field and exactly one field row. (Needs step 9.)",
+          "file": "tests/actions/edit/decoratorNewGroup.test.ts"
+        },
+        {
+          "name": "test_add_field_adds_a_row",
+          "behavior": "A click on #decoratorNewGroupAddFieldBtn changes the row count from 1 to 2.",
+          "file": "tests/actions/edit/decoratorNewGroup.test.ts"
+        },
+        {
+          "name": "test_a_field_row_offers_the_four_component_names",
+          "behavior": "The select of a row has the 4 options colorPicker, textEditor, toggleButton, emojiPicker (the text of each option equals its value).",
+          "file": "tests/actions/edit/decoratorNewGroup.test.ts"
+        },
+        {
+          "name": "test_the_drawn_radio_of_a_toggle_row_is_disabled",
+          "behavior": "Choose toggleButton in a row whose radio is checked: the radio is unchecked and disabled. Choose textEditor again: the radio is enabled.",
+          "file": "tests/actions/edit/decoratorNewGroup.test.ts"
+        },
+        {
+          "name": "test_only_one_drawn_radio_can_be_picked",
+          "behavior": "With two rows, checking the radio of row 2 unchecks the radio of row 1.",
+          "file": "tests/actions/edit/decoratorNewGroup.test.ts"
+        },
+        {
+          "name": "test_creating_a_group_writes_a_group_line_with_the_fields_and_the_drawn_field",
+          "behavior": "fillNewGroupDialog('Owner', [{property:'title', component:'textEditor', drawn:true}, {property:'color', component:'colorPicker'}]) and Create: the text holds exactly the line '%% ==DecoratorGroup==: {\"id\":4,\"name\":\"Owner\",\"fields\":[{\"property\":\"title\",\"component\":\"textEditor\"},{\"property\":\"color\",\"component\":\"colorPicker\"}],\"drawnProperty\":\"title\"}'.",
+          "file": "tests/actions/edit/decoratorNewGroup.test.ts"
+        },
+        {
+          "name": "test_creating_a_group_in_a_text_with_no_decorator_lines_writes_the_default_lines_too",
+          "behavior": "With the plain test diagram (no decorator lines) and the Decorators popup open, create the group 'Owner' (one text field 'title', drawn). The text then holds the three built-in group lines (Level, Badge, Class), the 5 level lines and the 5 default badge lines, and the Owner group line, in that order. This follows the rule of the supervisor: a builder that writes a decorator line into a text with no decorator lines calls buildSourceWithDefaultDecoratorLines first. phase 13's createGroup calls it first (buildSourceWithDefaultDecoratorLines is made in phase 8); this test proves that phase 13 meets the rule, and the Owner id is then 4.",
+          "file": "tests/actions/edit/decoratorNewGroup.test.ts"
+        },
+        {
+          "name": "test_creating_a_group_is_one_undo_step",
+          "behavior": "editorHistory.length grows by 1; one undo removes the group line.",
+          "file": "tests/actions/edit/decoratorNewGroup.test.ts"
+        },
+        {
+          "name": "test_creating_a_group_with_a_bad_name_shows_the_problem_and_writes_nothing",
+          "behavior": "Name '' shows 'Name is required.'; name 'Badge' shows 'Group \"Badge\" already exists.'. The dialog stays open and the text is equal before and after.",
+          "file": "tests/actions/edit/decoratorNewGroup.test.ts"
+        },
+        {
+          "name": "test_creating_a_group_with_a_bad_field_list_shows_the_problem_and_writes_nothing",
+          "behavior": "A field named 'id' shows '\"id\" is a reserved name. Use another property name.'; no radio picked shows 'Pick the field that is drawn on the block.'; two fields 'a' show 'The property name \"a\" is used twice.'. The text is equal each time.",
+          "file": "tests/actions/edit/decoratorNewGroup.test.ts"
+        },
+        {
+          "name": "test_cancel_of_the_new_group_dialog_writes_nothing",
+          "behavior": "Cancel closes the dialog; the text and editorHistory.length are equal before and after.",
+          "file": "tests/actions/edit/decoratorNewGroup.test.ts"
+        },
+        {
+          "name": "test_the_new_group_appears_in_the_decorators_popup_and_its_editor_opens",
+          "behavior": "After Create, #decoratorEditorDialog is open for the new group (dataset.groupId '4', Name field 'Owner', 0 rows) and the popup under it lists 'Owner' as the last row.",
+          "file": "tests/actions/edit/decoratorNewGroup.test.ts"
+        },
+        {
+          "name": "test_an_item_of_a_new_group_is_written_with_its_fields_in_field_order",
+          "behavior": "In the editor of the new Owner group, New..., title 'Ann', color '#ff0000', Create: the text matches /%% ==item==: \\{\"id\":1,\"decoratorGroup\":4,\"title\":\"Ann\",\"color\":\"#ff0000\"\\}/.",
+          "file": "tests/actions/edit/decoratorNewGroup.test.ts"
+        }
+      ]
+    },
+    {
+      "step": 9,
+      "intent": "Connect the Edit and New... buttons of the Decorators popup (phase 12) to the editor and to the new group dialog.",
+      "where": "source/actions/edit/editorDecoratorsDialog.ts function openEditorOfGroupRow, and the DecoratorsDialogEvents constructor (phase 12 file).",
+      "how": [
+        "Do this step right after the first test of step 6 is written (the editor tests need it).",
+        "Edit: the Class branch stays and the other rows open the editor. Each if has one condition:",
+        {
+          "snippet": [
+            "import { openDecoratorEditor, openNewGroupEditor } from './editorDecoratorEditorDialog.ts';",
+            "",
+            "    if (groupId === BuiltInGroupId.Class) {",
+            "        openClassesDialog();",
+            "        return;",
+            "    }",
+            "    openDecoratorEditor(groupId);",
+            "",
+            "        decoratorsNewBtn.addEventListener('click', openNewGroupEditor);"
+          ]
+        },
+        "The second snippet line group goes inside openEditorOfGroupRow (replacing the single if of phase 12). The last line goes into the DecoratorsDialogEvents constructor; decoratorsNewBtn comes from dom.ts (add it to the import of that file).",
+        "Import cycle check: editorDecoratorEditorDialog.ts imports renderDecoratorsDialog from the views folder, and editorDecoratorsDialog.ts imports the editor dialog. Neither imports the other's file in the opposite direction, so there is no cycle."
+      ],
+      "tests": [
+        {
+          "name": "test_edit_on_a_user_group_opens_its_editor",
+          "behavior": "A click on Edit in the row 'Owner' opens #decoratorEditorDialog, whose Name field holds 'Owner'; the Decorators popup stays open under it.",
+          "file": "tests/actions/edit/decoratorEditor.test.ts"
+        },
+        {
+          "name": "test_edit_on_the_level_row_opens_the_editor_of_the_level_group",
+          "behavior": "A click on Edit in the row 'Level' opens the editor with 5 rows.",
+          "file": "tests/actions/edit/decoratorEditor.test.ts"
+        },
+        {
+          "name": "test_edit_on_the_class_row_still_opens_the_classes_popup",
+          "behavior": "Old test of phase 12, unchanged: Edit on 'Class' opens #classesDialog and not the editor.",
+          "file": "tests/actions/edit/decoratorsPopupActions.test.ts"
+        }
+      ]
+    },
+    {
+      "step": 10,
+      "intent": "Prove that the phase leaves the suite green, and name the tests that move to later phases.",
+      "where": "The test files of this phase and the regressionFiles.",
+      "how": [
+        "Run each new test file alone, then each file of regressionFiles. Run source/views/main-diagram/viewportMenuHover*.test.ts apart from viewportMenu.test.ts only if a file of this phase touches the viewport menu (none does).",
+        "Tests that need the drawn marks are NOT in this phase, because phase 10 and phase 15 are merged in the same wave as phase 13: 'a level rename shows in the mark of every block' and 'an item of a new group draws its drawn field when assigned'. phase 14 has them (its last step)."
+      ],
+      "tests": []
+    }
+  ],
+  "masterFileIssues": [
+    "1. sharedNames gives names, not parameter lists, for the phase 3 builders. This plan assumes: buildSourceWithGroupCreated(source, name, fields, drawnProperty), buildSourceWithGroupRenamed(source, groupId, name), buildSourceWithItemCreated(source, groupId, values), buildSourceWithItemEdited(source, keyword, itemId, values), buildSourceWithItemDeleted(source, keyword, itemId). Checked: the phase 3 phase file uses these forms.",
+    "2. getNextItemId(model, keyword) of phase 3 (decoratorEdit.ts) is not in sharedNames; this phase and phase 17 use it. The tests assume the first new level has the id 6, the first new badge the id 6, the first user group the id 4 and its first item the id 1 (phase 3 gives the next free number).",
+    "3. openNewItemEditor(groupId, onCreated) is listed in sharedNames with no description. This plan: it opens the 'new item' popup of the group (the user's 'badge create popup'), and calls onCreated(newItemId) after the write. phase 17 must call it that way. The master lists phase 12 as a user of openDecoratorEditor, but phase 12 cannot import it (phase 13 creates the file): phase 13 connects Edit and New... (step 9).",
+    "4. Files missing in the master list of phase 13: source/app/domInspectorElements.ts (19 lookups), source/app/pageShell.ts, source/actions/edit/editorEvents.ts, source/actions/edit/editorDecoratorsDialog.ts and editorDecoratorsRender.ts (phase 12 files), decoratorLookup.ts (a phase 1 file: this phase only imports findGroupOfId, findGroupOfName, findItemOfId, listItemsOfGroup; phase 15 may import them too), the 4 dialog ids lists, and the test files.",
+    "5. The master test list of the draft for phase 13 had two tests that need drawn marks. They move to phase 14, whose dependsOn should add phase 10 and phase 11 (wave 7 is after wave 6, so the order already holds).",
+    "6. Q5 (built-in groups cannot be renamed) makes the Name field of Level and Badge read-only. The master data format says a built-in group line 'must hold only id and name', which is still true.",
+    "7. Closed: phase 2 exports isValueValidForComponent(component, value): boolean (decoratorChecks.ts). findItemValueProblem calls it, so the file check and the dialog check agree. It judges a present value only; this plan skips a missing value (a badge line without asksForBlock is valid) and checks the drawn field for empty text itself. The problem text is '<property> has a wrong value for <component>.' (the boolean carries no reason).",
+    "9. Closed: the master and phase 1 agree. The enum is DecoratorComponentName, the reserved names are Object.values(ReservedPropertyName), and the lookups (findGroupOfId, findGroupOfName, findItemOfId, listItemsOfGroup) live in phase 1's decoratorLookup.ts. This plan uses those names and writes no lookup.",
+    "10. USER ANSWER (relayed by editor enhancements 2, for helper 6 to record in the master file): the badge editor and the badge create popup SHOW the asksForBlock toggle. The popup of a badge holds 'description', the emoji field and a toggle with the caption 'asks for a block'. The toggle starts off, so a new badge line holds \"asksForBlock\":false. The editor rows show the same toggle (a badge line without the key shows the toggle off). This replaces the earlier choice that hid the field: this plan has no listEditableFields; renderDecoratorEditor, openNewItemEditor and findItemValueProblem use schema.fields. The master text of the badge create popup ('description' and emoji only) must change to the three controls.",
+    "11. Phase 3 writes asksForBlock only when true (phase 3 test_asksForBlock_false_is_not_written_and_true_is). Q20 says a new badge line holds \"asksForBlock\":false. Phase 3 must write asksForBlock when its value is true or false and omit it when the key is absent. The tests of this phase assume that fix.",
+    "12. The master sharedNames lacks the 19 DOM ids, the CSS classes, getDefaultFieldValue, buildLabeledFieldControl, renderDecoratorEditor and the 4 test helpers of newSharedNames of this file. Add them (createdIn 13).",
+    "8. Closed: isSingleEmoji is created in phase 2 (emojiCheck.ts) and isValueValidForComponent already uses it for emojiPicker, so the emoji value is strict from phase 13 on. phase 14 writes no emoji check.",
+    "13. Q30 to Q32 (a Q_ diamond that gets a drawing decorator becomes a hexagon): this phase has no edit that gives an existing group a drawn property. The editor changes only the group name (read-only for the built-in groups), the values of items and the number of items; the New group window makes a group with no items, and its drawn property is fixed at creation. A created or edited item is assigned to no block, so no block changes shape here. The hexagon call (buildSourceWithDiamondsAsHexagons of phase 3) happens in phase 3's buildSourceWithItemAssigned and so in phases 15 to 17. No test of phases 12 to 14 gives a drawn item to a Q_ diamond: they use B_A and B_B rect blocks."
+  ]
+}

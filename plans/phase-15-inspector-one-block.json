@@ -1,0 +1,394 @@
+{
+  "phase": 15,
+  "title": "Inspector (one block): pickers on the top row",
+  "intent": "Replace the Level and Class pickers of the bottom row by one picker per decorator group on the top row, to the right of the align buttons, and give the Destination picker the whole width.",
+  "dependsOn": [9],
+  "conventions": "All paths are under mermaid-editor/. 'source/' is mermaid-editor/source/. 'tests/' is mermaid-editor/tests/. A file marked (new) does not exist yet. A step may carry 'testFile' (the file of its tests), 'snippet' (the code shape, one array entry per line) and 'dependsOnQuestion'. A test string reads 'name: behavior in plain words'. All names of the master file 'sharedNames' are used as they are. Names that this phase adds are in 'newNames'. Every edit of existing code or tests: comment the old line out with one line why, and write the new line under it. Never delete it. Each test body starts with comment lines, one per step: setup, action, check (the implementer writes them from the behavior text). No test reads source text. Function names start with a verb of FUNCTION_VERBS and a function has at most 15 lines.",
+  "files": [
+    "source/model/decorators/decoratorPickerItems.ts (new)",
+    "source/model/decorators/decoratorPickerItems.test.ts (new)",
+    "source/views/inspector/decoratorPicker.ts (new)",
+    "source/actions/edit/editorDecoratorPickEvents.ts (new)",
+    "source/views/inspector/inspectorBodyMarkup.ts",
+    "source/views/inspector/nodeInspector.ts",
+    "source/views/inspector/nodeInspectorFields.ts",
+    "source/views/inspector/nodeInspectorClass.ts (read only: no edit planned, renderClassPicker and buildClassPickerRows stay as they are)",
+    "source/views/inspector/inspectorSingleNodeStyle.ts",
+    "source/views/inspector/inspectorSingleNodeControlsStyle.ts",
+    "source/actions/edit/editorNodeNoteEvents.ts",
+    "tests/inspectorHelpers.ts",
+    "tests/views/inspector/decoratorPickers.test.ts (new)",
+    "NOT IN THE MASTER LIST, but this phase must edit them (see masterFileIssues 1 and 2): source/views/inspector/nodeInspectorSubgraph.ts, source/app/domInspectorElements.ts, source/app/pageListeners.ts, source/actions/file/pathExportAll.ts, source/actions/edit/editorCommitNodeProps.ts, source/views/inspector/multiNodeInspector.ts (one line)"
+  ],
+  "newNames": [
+    "source/model/decorators/decoratorPickerItems.ts: findItemIdOfNodeInGroup(model, group, nodeId): number | null; findItemDrawnText(group, item): string. (listItemsOfGroup is NOT made here: it lives in phase 1's source/model/decorators/decoratorLookup.ts, with findItemOfId and findGroupOfName. Import it from there. phase 15 does not depend on phase 13 for it.)",
+    "source/views/inspector/decoratorPicker.ts: renderDecoratorPickers(container, classRow, graph, nodeIds); toggleDecoratorPickerList(button); closeDecoratorPickerListsOutside(event); enum DecoratorPickerClass { Picker = 'decorator-picker', Name = 'decorator-picker-name', Button = 'decorator-picker-btn', List = 'decorator-picker-list', Row = 'decorator-picker-row' }. (renderDecoratorPicker is the master name.)",
+    "source/actions/edit/editorDecoratorPickEvents.ts: registerDecoratorPickEvents(); applyDecoratorPick(groupId, itemId) (master name); private applyDecoratorPickerClick(event) and applyDecoratorRowClick(row) (the old names pickDecoratorRow and assignItemToSelectedNodes are gone: 'pick' and 'assign' are not in FUNCTION_VERBS)",
+    "source/app/domInspectorElements.ts: decoratorPickers (element #decoratorPickers)",
+    "DOM classes: decorator-picker (data-group-id), decorator-picker-name, decorator-picker-btn, decorator-picker-list, decorator-picker-row (data-item-id | data-none | data-new)",
+    "tests/inspectorHelpers.ts: selectItemInInspector(groupId, itemId | null), selectLevelInInspector(levelItemId) (master name), readPickerButtonText(groupId), buildDecoratorFixtureText(bodyLines, assignmentLines)"
+  ],
+  "decisionsOfThisPhase": [
+    "The top row is #nodeKindRow. The new container #decoratorPickers is its last child, after #nodeAlignRow. The row already has flex-wrap: wrap, so a very narrow inspector wraps the pickers to a second line instead of overflowing.",
+    "One picker per group of graph.decorators.groups, in the order of the groups (D7, D11, Q2 answer). Group 3 (Class) is not drawn by the generic picker: the existing #nodeClassRow element (label + #classPicker, all ids kept) is moved into the container at the place of the Class group. Why: renderClassPicker, selectClassPickerRow, the class editor and four old test files keep working with no change.",
+    "A subgraph has no top row (nodeInspectorSubgraph.ts hides #nodeKindRow) but it has a class picker today. Default: for a subgraph, #nodeClassRow moves back to the bottom row (before #nodeInspectorControls). The Class picker therefore leaves the bottom row for blocks only. Decorators do not apply to subgraphs.",
+    "Rule of the supervisor: a builder that writes a decorator line into a text with no decorator lines calls buildSourceWithDefaultDecoratorLines first. The caller carries the rule (master rulesForHelpers; phase 9 does the same): applyItemToNodes calls buildSourceWithDefaultDecoratorLines(codeBox.value) and then buildSourceWithItemAssigned (phase 3). The page text has the default lines after the load conversion, and the test fixtures write the default block explicitly.",
+    "Row text of a picker = the drawn text of the item (findItemDrawnText): Level shows '⇧3', Badge shows the emoji. The button shows the drawn text of the common item, '(none)' when no selected block has an item, and an empty text when the blocks disagree (same rule as the multi inspector today).",
+    "All user text (item text, group name) goes into the DOM with textContent. Never innerHTML (C5 spirit: an item name like '<b>x' must show as text).",
+    "A pick writes ONE source edit: buildSourceWithItemAssigned(source, groupId, itemId | null, nodeIds). One edit = one undo step = one save, for one block and for many blocks. phase 16 only adds the container of the multi inspector; applyDecoratorPick already handles many blocks here.",
+    "The New... row is drawn here. Its click for the Level, Badge and user groups is wired in phase 17. For the Class group, 'new...' keeps opening the class editor (existing code)."
+  ],
+  "steps": [
+    {
+      "intent": "Prove the layout and the behavior first, with tests that fail before any code exists.",
+      "where": "tests/views/inspector/decoratorPickers.test.ts (new, browser test, node:test, same scaffold as tests/views/inspector/inspectorLevel.test.ts: registerBrowserHooks(import.meta.url, openEditorDrawer); openAndSelect(blockId) = PUT fixture, loadDiagram, dispatchNodeClick, await window.editorActionPromise)",
+      "how": "Write the file with all tests below and run it: every test must fail because #decoratorPickers does not exist (red for the right reason). Fixture text = buildDecoratorFixtureText(bodyLines, assignmentLines): the body, then getDefaultDecoratorBlockText() (phase 9 helper in tests/editorHelpers.ts), then the assignment lines. Writing the default block explicitly makes the fixture true under default A and default B of Q1. Body: flowchart TD, B_ONE['One'], B_TWO['Two'], B_ONE --> B_TWO. Assignment line for a level: '  %% level {\"id\":3,\"nodes\":[\"B_ONE\"]}'. Wide window: call setDrawerState('closed') the way tests/views/inspector/inspectorLayout.test.ts does, so the pickers fit on the row of the align buttons. Save count: copy the fetch counter of tests/views/inspector/multiNodeLevel.test.ts (window.saveCount, count PUT calls). History length: readHistoryLength() from tests/views/inspector/multiNodeActionsHelpers.ts. FIRST add these helpers to tests/inspectorHelpers.ts (the tests below and the repairs of step 9 use them; they are test helpers, not code under test): buildDecoratorFixtureText(bodyLines: string[], assignmentLines: string[]): string (body + getDefaultDecoratorBlockText() + assignment lines, joined with newline); selectItemInInspector(groupId: number, itemId: number | null): clicks the button of the visible picker of that group (selector '#multiNodeInspector:not([hidden]) .decorator-picker[data-group-id=\"G\"] .decorator-picker-btn' when the multi panel is visible, else '#decoratorPickers .decorator-picker[data-group-id=\"G\"] .decorator-picker-btn') with dispatchClickWithMouse(selector) from tests/filteredRouteViewHelpers.ts, then clicks the row ('[data-item-id=\"N\"]' or '[data-none]') the same way, then awaits executeExpression('window.editorActionPromise'); selectLevelInInspector(levelItemId: number) = selectItemInInspector(1, levelItemId); readPickerButtonText(groupId): reads the button text. The multi branch of the selector is used by phase 16; write both now.",
+      "testFile": "tests/views/inspector/decoratorPickers.test.ts",
+      "tests": [
+        "test_the_top_row_has_one_picker_for_each_group_in_group_order: select B_ONE; the children of #decoratorPickers show the names Level:, Badge:, Class: in this order",
+        "test_the_pickers_sit_right_of_the_align_buttons_on_the_same_row: the left edge of the Level picker is at or right of the right edge of #nodeAlignRow, and the two boxes share a vertical range",
+        "test_each_picker_shows_the_group_name_then_a_colon_before_its_button: the text before the Level button is 'Level:'",
+        "test_the_bottom_row_has_no_class_picker_and_no_level_picker_for_a_block: #inspectorBottomRow contains no #classPickerBtn and no .decorator-picker, and there is no #nodeLevelSelect on the page",
+        "test_the_destination_picker_is_as_wide_as_the_inspector: the width of #destinationRow is within 2 px of the content width of #inspectorBottomRow",
+        "test_the_level_picker_lists_none_the_five_levels_and_new: the rows of the Level picker read '(none)', '⇧1' to '⇧5', 'New...'",
+        "test_the_badge_picker_lists_none_the_five_badges_and_new: the rows read '(none)', the five default emoji, 'New...'",
+        "test_the_picker_shows_none_when_the_block_has_no_item: B_TWO selected, Level button reads '(none)'",
+        "test_the_picker_shows_the_item_text_of_the_block: B_ONE has level 3, Level button reads '⇧3'",
+        "test_choosing_an_item_writes_one_assignment_line_and_no_props_level: pick '⇧4' for B_TWO; codeBox holds a '%% level' line with id 4 and nodes B_TWO; no line holds '==props==' with a level key",
+        "test_choosing_an_item_is_one_undo_step_and_one_save: history length grows by 1 and saveCount is 1",
+        "test_undo_after_a_pick_gives_the_old_item_back: pick '⇧5' on B_ONE (had 3), undo, select B_ONE again, the button reads '⇧3'",
+        "test_choosing_none_clears_the_group_of_the_block: B_ONE had level 3, pick '(none)', no level line names B_ONE, the button reads '(none)'",
+        "test_a_pick_in_one_group_leaves_the_other_groups_of_the_block_alone: B_ONE has level 3 and a badge; pick level 2; the badge assignment still names B_ONE",
+        "test_clicking_outside_a_picker_closes_its_list: open the Level list, click the title of the inspector, the list is hidden",
+        "test_opening_a_second_picker_closes_the_first: open Level, then open Badge, the Level list is hidden",
+        "test_item_text_with_html_characters_is_shown_as_text: a level named '<b>x' (written as a level line in the fixture) shows as the literal text in the row and the button; the row has no child element",
+        "test_a_badge_that_asks_for_a_block_is_refused_with_a_notice_until_the_dialog_exists: the fixture holds a user-made badge line %% ==badge==: {\"id\":6,\"description\":\"needs review\",\"icon\":\"🔎\",\"decoratorGroup\":2,\"asksForBlock\":true}. Pick that row for B_ONE; #inspectorNotice is visible and codeBox is unchanged. (The built-in 'blocked by' badge is not the only one that asks, Q20.) TEMPORARY: phase 17 comments this test out and replaces it with the dialog tests",
+        "test_a_badge_with_asksForBlock_false_is_assigned_at_once: the fixture holds a badge line with \"asksForBlock\":false (the built-in 'blocked by' badge with the switch off, id 2). Pick it for B_ONE; no notice shows and its assignment line is written",
+        "test_a_pick_after_the_decorator_lines_were_removed_from_the_text_writes_the_default_lines_first: select B_ONE, then set codeBox.value to the fixture text without any decorator line (the page has not rendered again), pick level '⇧3' by a click on its row; codeBox now holds the three group lines, the level lines and the assignment of B_ONE to level 3",
+        "test_the_class_picker_works_from_the_top_row: open #classPickerBtn, click the row of class 'blue'; the file has the class line for B_ONE",
+        "test_new_in_the_class_picker_still_opens_the_class_editor: click the 'new...' row of the Class picker; #classEditorDialog is open",
+        "test_the_class_label_follows_the_group_name: the label before the class button reads 'Class:'",
+        "test_the_pickers_are_locked_while_all_paths_are_written: click #exportAllPathsBtn; #decoratorPickers has an inert ancestor-or-self (copy of the old test_level_box_is_locked_while_all_paths_are_written)",
+        "test_a_decision_block_has_the_same_pickers: select Q_ block in a fixture with a decision; the three pickers show",
+        "test_picking_a_level_for_a_decision_block_gives_a_hexagon_in_the_text: the fixture holds the diamond line Q_ONE{Pick?} (a diamond, no decorator). Select Q_ONE and pick the Level '⇧2' by a click on its row. codeBox now holds Q_ONE{{Pick?}} (double braces) and the level line that names Q_ONE. Phase 3 (buildSourceWithItemAssigned, Q30) owns the code, so this test needs no new code in this phase: it proves the page path. If it is red, the fault is in phase 3: repair it there and tell the supervisor chat",
+        "test_picking_a_class_for_a_decision_block_keeps_the_diamond_in_the_text: the same fixture; pick the class 'blue' for Q_ONE. codeBox still holds Q_ONE{Pick?} (single braces), because a Class draws no mark (Q32)",
+        "test_a_decision_block_stays_a_hexagon_after_a_second_pick: Q_ONE{{Pick?}} already holds a Level; pick the Level '⇧4'. codeBox holds Q_ONE{{Pick?}} (not {{{{ and not one brace) and only one level line names Q_ONE (Q31)",
+        "test_a_block_in_removal_preview_hides_the_pickers: start a removal preview (as tests/views/inspector/inspectorBasic.test.ts does); #decoratorPickers is hidden"
+      ]
+    },
+    {
+      "intent": "Give the pickers pure answers first: which items a group has, which item a block has, and which text an item draws.",
+      "where": "source/model/decorators/decoratorPickerItems.ts (new) and source/model/decorators/decoratorPickerItems.test.ts (new, node:test, no browser). First run: rg -n 'findItemDrawnText|findItemIdOfNodeInGroup' source. If phase 1 or phase 2 already made one of them, reuse it and drop this step for that name. listItemsOfGroup is imported from source/model/decorators/decoratorLookup.ts (phase 1); do not write it again.",
+      "how": "Types come from source/model/decorators/decoratorTypes.ts (DecoratorModel, DecoratorGroup, DecoratorItem). The schema comes from findSchemaOfGroup(group) in decoratorSchemas.ts. Test fixtures: parseDecoratorModel(lines).model with literal decorator lines from the master dataFormat.lines (built-in group lines, five level lines, one badge line, one level assignment, one user group with one user item and one assignment). Write the tests, see them fail, then write the two functions. findItemIdOfNodeInGroup calls findNodeAssignmentInGroup(model, groupId, nodeId) of phase 1 (source/model/decorators/decoratorLookup.ts), which returns { assignment, item } | undefined: do not write a second loop. Phase 1 types the schema as drawnProperty: string | null and drawnPrefix: string (a user group with no fields has no drawn property, then the drawn text is '').",
+      "testFile": "source/model/decorators/decoratorPickerItems.test.ts",
+      "snippet": [
+        "export function findItemIdOfNodeInGroup(model: DecoratorModel, group: DecoratorGroup, nodeId: string): number | null {",
+        "    const found = findNodeAssignmentInGroup(model, group.id, nodeId);",
+        "    if (found === undefined)",
+        "        return null;",
+        "    return found.item.id;",
+        "}",
+        "",
+        "export function findItemDrawnText(group: DecoratorGroup, item: DecoratorItem): string {",
+        "    const schema = findSchemaOfGroup(group);",
+        "    if (schema.drawnProperty === null)",
+        "        return '';",
+        "    return `${schema.drawnPrefix}${String(item.values[schema.drawnProperty])}`;",
+        "}"
+      ],
+      "tests": [
+        "test_findItemIdOfNodeInGroup_returns_the_id_of_the_item_whose_assignment_names_the_node: node B_A in the assignment of level 3 gives 3 for group 1",
+        "test_findItemIdOfNodeInGroup_returns_null_when_no_assignment_names_the_node: node B_Z gives null",
+        "test_findItemIdOfNodeInGroup_ignores_assignments_of_items_of_other_groups: B_A has badge 2 and level 3; group 2 gives 2 and group 1 gives 3",
+        "test_findItemDrawnText_puts_the_arrow_before_the_name_of_a_level: level named '3' gives '⇧3'",
+        "test_findItemDrawnText_returns_the_emoji_of_a_badge: badge icon gives exactly the icon",
+        "test_findItemDrawnText_returns_the_drawn_property_of_a_user_group: the user group draws 'title'; the text of title is returned",
+        "test_findItemDrawnText_returns_an_empty_text_for_a_user_group_with_no_drawn_property: a user group { id: 5, name: 'Empty' } with one item gives ''"
+      ]
+    },
+    {
+      "intent": "Build the picker widget once, so the single inspector (this phase) and the multi inspector (phase 16) use the same code.",
+      "where": "source/views/inspector/decoratorPicker.ts (new). Import setClassPickerListPositionInsideWindow from ./nodeInspectorClass.ts (it takes two HTMLElements, so it fits any list), the enum BuiltInGroupId from model/decorators/decoratorTypes.ts, listItemsOfGroup from source/model/decorators/decoratorLookup.ts (phase 1), the two functions of the step before, EditorGraph from model/editorTypes.ts.",
+      "how": "Four exported functions (renderDecoratorPicker, renderDecoratorPickers, toggleDecoratorPickerList, closeDecoratorPickerListsOutside) and the exported enum DecoratorPickerClass (string values, defined once here, imported by editorDecoratorPickEvents.ts; the style text and the tests may name the class strings). renderDecoratorPicker(group, selectedItemIds, items) is the master name; selectedItemIds is (number | null)[], one entry per selected block, null = no item (see masterFileIssues 3). The button text is: '' when the entries differ; '(none)' when they all are null; the drawn text of the common item otherwise. The list holds buttons: '(none)' (data-none), one per item (data-item-id), 'New...' (data-new). The class row of the Class group is moved, not copied. The tests of this step are the browser tests of step 1 (they drive this code through the page): do not add a second unit test with a fake document.",
+      "testFile": "tests/views/inspector/decoratorPickers.test.ts (already written in step 1)",
+      "snippet": [
+        "export enum DecoratorPickerClass {",
+        "    Picker = 'decorator-picker',",
+        "    Name = 'decorator-picker-name',",
+        "    Button = 'decorator-picker-btn',",
+        "    List = 'decorator-picker-list',",
+        "    Row = 'decorator-picker-row',",
+        "}",
+        "",
+        "function buildPickerNameElement(group: DecoratorGroup): HTMLElement {",
+        "    const name = document.createElement('span');",
+        "    name.className = DecoratorPickerClass.Name;",
+        "    name.textContent = `${group.name}:`;",
+        "    return name;",
+        "}",
+        "",
+        "function buildPickerButton(buttonText: string): HTMLButtonElement {",
+        "    const button = document.createElement('button');",
+        "    button.type = 'button';",
+        "    button.className = DecoratorPickerClass.Button;",
+        "    button.textContent = buttonText;",
+        "    return button;",
+        "}",
+        "",
+        "function buildPickerList(group: DecoratorGroup, items: DecoratorItem[]): HTMLElement {",
+        "    const list = document.createElement('div');",
+        "    list.className = DecoratorPickerClass.List;",
+        "    list.hidden = true;",
+        "    list.append(buildPickerRow('(none)', { none: '' }));",
+        "    for (const item of items)",
+        "        list.append(buildPickerRow(findItemDrawnText(group, item), { itemId: String(item.id) }));",
+        "    list.append(buildPickerRow('New...', { new: '' }));",
+        "    return list;",
+        "}",
+        "",
+        "export function renderDecoratorPicker(group: DecoratorGroup, selectedItemIds: (number | null)[], items: DecoratorItem[]): HTMLElement {",
+        "    const picker = document.createElement('div');",
+        "    picker.className = DecoratorPickerClass.Picker;",
+        "    picker.dataset.groupId = String(group.id);",
+        "    const buttonText = buildPickerButtonText(group, selectedItemIds, items);",
+        "    picker.append(buildPickerNameElement(group), buildPickerButton(buttonText), buildPickerList(group, items));",
+        "    return picker;",
+        "}",
+        "",
+        "export function renderDecoratorPickers(container: HTMLElement, classRow: HTMLElement, graph: EditorGraph, nodeIds: string[]) {",
+        "    container.replaceChildren();",
+        "    for (const group of graph.decorators.groups) {",
+        "        if (group.id === BuiltInGroupId.Class) {",
+        "            classRow.querySelector(':scope > span')!.textContent = `${group.name}:`;",
+        "            container.append(classRow);",
+        "            continue;",
+        "        }",
+        "        const selectedItemIds: (number | null)[] = [];",
+        "        for (const nodeId of nodeIds)",
+        "            selectedItemIds.push(findItemIdOfNodeInGroup(graph.decorators, group, nodeId));",
+        "        container.append(renderDecoratorPicker(group, selectedItemIds, listItemsOfGroup(graph.decorators, group.id)));",
+        "    }",
+        "}",
+        "",
+        "export function toggleDecoratorPickerList(button: HTMLElement) {",
+        "    const list = button.parentElement!.querySelector<HTMLElement>(`.${DecoratorPickerClass.List}`)!;",
+        "    list.hidden = !list.hidden;",
+        "    if (!list.hidden)",
+        "        setClassPickerListPositionInsideWindow(button, list);",
+        "}",
+        "",
+        "export function closeDecoratorPickerListsOutside(event: MouseEvent) {",
+        "    const clickedPicker = (event.target as HTMLElement).closest(`.${DecoratorPickerClass.Picker}`);",
+        "    for (const list of document.querySelectorAll<HTMLElement>(`.${DecoratorPickerClass.List}`)) {",
+        "        if (list.parentElement !== clickedPicker)",
+        "            list.hidden = true;",
+        "    }",
+        "}"
+      ],
+      "helperNote": "buildPickerButtonText(group, selectedItemIds, items) and buildPickerRow(text, dataset) are small private functions in the same file, each at most 15 lines. buildPickerRow makes a button with the class DecoratorPickerClass.Row, sets textContent and copies the dataset keys with a for loop.",
+      "tests": [
+        "the tests of step 1 that read the pickers: test_the_picker_shows_none_when_the_block_has_no_item, test_the_picker_shows_the_item_text_of_the_block, test_the_level_picker_lists_none_the_five_levels_and_new, test_item_text_with_html_characters_is_shown_as_text"
+      ]
+    },
+    {
+      "intent": "Put the pickers on the top row of the page: markup, element constant, and the render call.",
+      "where": "source/views/inspector/inspectorBodyMarkup.ts (the single-node part), source/app/domInspectorElements.ts, source/views/inspector/nodeInspectorFields.ts function renderNodeRowVisibility, source/views/inspector/nodeInspector.ts function clearInspectorWithoutNode",
+      "how": "1) Markup: add <div id=\"decoratorPickers\"></div> directly after the </div> that follows the second .align-button-row block, the one that closes <div id=\"nodeAlignRow\" hidden>, and before the </div> that closes #nodeKindRow. 2) In #inspectorBottomRow comment out the whole #nodeLevelRow label (one HTML comment with one line why: 'Level is a picker in the top row now'). Keep #nodeClassRow where it is: renderDecoratorPickers moves it. 3) domInspectorElements.ts: add export const decoratorPickers = document.getElementById('decoratorPickers')!. Do NOT touch the lines of nodeLevelRow and nodeLevelSelect here: editorNodeNoteEvents.ts, editorCommitNodeProps.ts, multiNodeInspector.ts, pathExportAll.ts and nodeInspectorSubgraph.ts still import them until step 8 (the page must load after every step). Step 8 comments them out last. 4) renderNodeRowVisibility: after phase 9 its Level lines are nodeLevelRow.hidden = previewing, nodeLevelSelect.value = String(node.level ?? '') and nodeLevelSelect.disabled = false (phase 9 already commented out the source/findClassDef lines and the isLevelsOff check). Comment out those three lines and the import names that become unused (nodeLevelRow, nodeLevelSelect, and findClassDef and findClassOfNode if they are still imported); add the lines of the snippet. 5) clearInspectorWithoutNode: comment out nodeLevelSelect.value = '' and add decoratorPickers.replaceChildren() (the class row stays detached until the next render, and the next render moves it back). Keep the nodeLevelSelect import name until step 7.",
+      "testFile": "tests/views/inspector/decoratorPickers.test.ts",
+      "snippet": [
+        "// renderNodeRowVisibility, after nodeClassRow.hidden = previewing;",
+        "decoratorPickers.hidden = previewing;",
+        "nodeAlignRow.hidden = previewing;",
+        "nodeNotesRow.hidden = previewing;",
+        "if (!previewing) {",
+        "    renderDecoratorPickers(decoratorPickers, nodeClassRow, graph, [node.id]);",
+        "    renderClassPicker(node);",
+        "}"
+      ],
+      "tests": [
+        "green after this step: test_the_top_row_has_one_picker_for_each_group_in_group_order, test_each_picker_shows_the_group_name_then_a_colon_before_its_button, test_the_bottom_row_has_no_class_picker_and_no_level_picker_for_a_block, test_the_class_picker_works_from_the_top_row, test_new_in_the_class_picker_still_opens_the_class_editor, test_the_class_label_follows_the_group_name, test_a_block_in_removal_preview_hides_the_pickers, test_a_decision_block_has_the_same_pickers"
+      ]
+    },
+    {
+      "intent": "Make the row look right: pickers beside the align buttons, and the Destination picker across the whole width.",
+      "where": "source/views/inspector/inspectorSingleNodeControlsStyle.ts (new function getInspectorDecoratorPickerStyle; edit getInspectorAlignRowStyle), source/views/inspector/inspectorSingleNodeStyle.ts (add the new function to the styleSections list; edit getInspectorKindRowStyle and getInspectorBottomRowStyle)",
+      "how": "New rules (copy the look of #classPickerBtn and #classPickerList; the list opens upward like the class list). The .decorator-picker rules are shared with the multi inspector (phase 16): do not copy them there. Edits of old rules, each by commenting the old line out and writing the new line under it: (a) getInspectorAlignRowStyle: '#inspectorBottomRow #destinationRow:not([hidden]) { flex: 1 1 240px; ... }' becomes flex: 1 1 100%. (b) getInspectorBottomRowStyle: comment out the '#inspectorBottomRow #nodeLevelRow' rule, the '#nodeLevelRow[hidden]' rule and the '#nodeLevelSelect' rule. Keep '#inspectorBottomRow #nodeClassRow' (the subgraph still uses it). (c) getInspectorKindRowStyle: comment out '#nodeLevelRow[hidden]' inside the long hidden-rule selector list (keep the other ids). Existing style tests only check that certain rules are included, so they stay green; run inspectorSingleNodeStyle.test.ts and inspectorSingleNodeControlsStyle.test.ts to prove it.",
+      "testFile": "tests/views/inspector/decoratorPickers.test.ts",
+      "snippet": [
+        "export function getInspectorDecoratorPickerStyle(): string {",
+        "    return `  #decoratorPickers { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; flex: 1 1 auto; min-width: 0; }",
+        "  #decoratorPickers[hidden] { display: none; }",
+        "  .decorator-picker { position: relative; display: flex; align-items: center; gap: 4px; min-width: 0; }",
+        "  .decorator-picker-name { flex: none; }",
+        "  .decorator-picker-btn { min-width: 4.5em; min-height: 30px; box-sizing: border-box; padding: 6px 8px; border: 2px solid var(--border-input); border-radius: 4px; background: var(--bg); color: var(--text); font: inherit; text-align: left; cursor: pointer; }",
+        "  .decorator-picker-list { position: absolute; bottom: 100%; left: 0; min-width: 100%; width: max-content; z-index: 25; display: flex; flex-direction: column; overflow: auto; background: var(--bg); border: 1px solid var(--line); box-shadow: 0 2px 6px rgba(0,0,0,0.25); }",
+        "  .decorator-picker-list[hidden] { display: none; }",
+        "  .decorator-picker-row { display: flex; align-items: center; white-space: nowrap; padding: 6px 8px; border: none; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }",
+        "  .decorator-picker-row:hover { background: var(--bg-light); }",
+        "  #decoratorPickers #nodeClassRow { flex: 0 1 auto; display: flex; align-items: center; gap: 4px; }",
+        "  #decoratorPickers #classPicker { flex: 0 1 auto; }`;",
+        "}"
+      ],
+      "tests": [
+        "green after this step: test_the_pickers_sit_right_of_the_align_buttons_on_the_same_row, test_the_destination_picker_is_as_wide_as_the_inspector",
+        "must stay green: source/views/inspector/inspectorSingleNodeStyle.test.ts, source/views/inspector/inspectorSingleNodeControlsStyle.test.ts, tests/views/inspector/classPickerWidth.test.ts, tests/actions/edit/classPickerFits.test.ts, tests/views/inspector/inspectorAlignButtonsLayout.test.ts"
+      ]
+    },
+    {
+      "intent": "Write one pick as one source edit, for one block and (phase 16) for many blocks, and open and close the lists.",
+      "where": "source/actions/edit/editorDecoratorPickEvents.ts (new), source/app/pageListeners.ts (function listEditorRegistrations: add registerDecoratorPickEvents after registerNodeNoteEvents)",
+      "how": "applyDecoratorPick(groupId, itemId | null) reads the selection from getState(): two or more ids in multiSelectedNodeIds = many blocks, else selectedEditorNodeId. Both paths make ONE call of buildSourceWithItemAssigned and one applyEditorSource (the master draft wrote 'appendEditorAction(applyEditorSource(...))': appendEditorAction takes a function, so wrap it). The many-blocks path uses applySourceAndKeepSelection(source, ids) from actions/edit/editorMultiNodeApply.ts, which re-selects the blocks after the edit. An item with asksForBlock (the built-in 'blocked by' badge or any badge the user made with the switch on, Q20) gets a notice until phase 17. The code is generic: it reads asksForBlockProperty of the schema and never the id 2 or the text 'blocked by'. registerDecoratorPickEvents puts ONE click listener (applyDecoratorPickerClick) on #decoratorPickers (delegated) and ONE on document for closing. phase 16 adds the same listener for #multiDecoratorPickers. The class rows inside the container are .class-picker-row buttons: this listener ignores them.",
+      "testFile": "tests/views/inspector/decoratorPickers.test.ts",
+      "dependsOnQuestion": "Q7 (decoratorGroup is always written): buildSourceWithItemAssigned is the phase 3 function and takes the group id, so this phase needs no extra work for it",
+      "snippet": [
+        "function listSelectedNodeIds(): string[] {",
+        "    const state = getState();",
+        "    if (state.multiSelectedNodeIds.length >= 2)",
+        "        return [...state.multiSelectedNodeIds];",
+        "    return [state.selectedEditorNodeId!];",
+        "}",
+        "",
+        "async function applyItemToNodes(groupId: number, itemId: number | null, nodeIds: string[]) {",
+        "    const sourceWithDefaults = buildSourceWithDefaultDecoratorLines(codeBox.value);",
+        "    const source = buildSourceWithItemAssigned(sourceWithDefaults, groupId, itemId, nodeIds);",
+        "    await applySourceAndKeepSelection(source, nodeIds);",
+        "}",
+        "",
+        "export function applyDecoratorPick(groupId: number, itemId: number | null) {",
+        "    if (itemId !== null) {",
+        "        if (isAskingForBlock(groupId, itemId)) {",
+        "            renderInspectorNotice('This badge needs a blocking block. It is not ready yet.');",
+        "            return;",
+        "        }",
+        "    }",
+        "    const nodeIds = listSelectedNodeIds();",
+        "    function applyItemToSelectedNodes() {",
+        "        return applyItemToNodes(groupId, itemId, nodeIds);",
+        "    }",
+        "    appendEditorAction(applyItemToSelectedNodes);",
+        "}",
+        "",
+        "function applyDecoratorRowClick(row: HTMLElement) {",
+        "    const picker = row.closest<HTMLElement>(`.${DecoratorPickerClass.Picker}`)!;",
+        "    const groupId = Number(picker.dataset.groupId);",
+        "    row.closest<HTMLElement>(`.${DecoratorPickerClass.List}`)!.hidden = true;",
+        "    if (row.dataset.none !== undefined)",
+        "        applyDecoratorPick(groupId, null);",
+        "    if (row.dataset.itemId !== undefined)",
+        "        applyDecoratorPick(groupId, Number(row.dataset.itemId));",
+        "    // data-new: wired in phase 17",
+        "}",
+        "",
+        "function applyDecoratorPickerClick(event: MouseEvent) {",
+        "    const target = event.target as HTMLElement;",
+        "    const toggleButton = target.closest<HTMLElement>(`.${DecoratorPickerClass.Button}`);",
+        "    if (toggleButton) {",
+        "        toggleDecoratorPickerList(toggleButton);",
+        "        return;",
+        "    }",
+        "    const row = target.closest<HTMLElement>(`.${DecoratorPickerClass.Row}`);",
+        "    if (row)",
+        "        applyDecoratorRowClick(row);",
+        "}"
+      ],
+      "helperNote": "Every function above has at most 15 lines (the style hook counts them). The listener that registerDecoratorPickEvents puts on #decoratorPickers is applyDecoratorPickerClick (phase 16 adds the same function for #multiDecoratorPickers; phase 17 adds the data-new branch inside applyDecoratorRowClick). buildSourceWithDefaultDecoratorLines is imported from source/model/decorators/decoratorConvert.ts (phase 8): the caller of a decorator builder calls it first (master rule). isAskingForBlock(groupId, itemId) is private: const group = findGroupOfId(model, groupId); const item = findItemOfId(model, groupId, itemId) (both phase 1, in decoratorLookup.ts, both throw when missing); const property = findSchemaOfGroup(group).asksForBlockProperty; if (property === null) return false; return item.values[property] === true. Phase 1 types asksForBlockProperty as string | null. applyEditorSource ends with an empty selection for one block too, but saveAndReselectEditorNode re-selects it, so the single path needs no extra step; applySourceAndKeepSelection also handles the one-block case (it selects the single id).",
+      "tests": [
+        "green after this step: test_choosing_an_item_writes_one_assignment_line_and_no_props_level, test_choosing_an_item_is_one_undo_step_and_one_save, test_undo_after_a_pick_gives_the_old_item_back, test_choosing_none_clears_the_group_of_the_block, test_a_pick_in_one_group_leaves_the_other_groups_of_the_block_alone, test_clicking_outside_a_picker_closes_its_list, test_opening_a_second_picker_closes_the_first, test_a_badge_that_asks_for_a_block_is_refused_with_a_notice_until_the_dialog_exists, test_a_badge_with_asksForBlock_false_is_assigned_at_once, test_a_pick_after_the_decorator_lines_were_removed_from_the_text_writes_the_default_lines_first, test_picking_a_level_for_a_decision_block_gives_a_hexagon_in_the_text, test_picking_a_class_for_a_decision_block_keeps_the_diamond_in_the_text, test_a_decision_block_stays_a_hexagon_after_a_second_pick"
+      ]
+    },
+    {
+      "intent": "Stop the old Level select from working, and keep everything that still read it alive.",
+      "where": "source/actions/edit/editorNodeNoteEvents.ts, source/actions/edit/editorCommitNodeProps.ts function updateNodeLevel, source/views/inspector/multiNodeInspector.ts function initMultiNodeInspector, source/actions/file/pathExportAll.ts function setInspectorPanelsInert",
+      "how": "1) editorNodeNoteEvents.ts: comment out writeNodeLevelOnChange, its addEventListener line in registerNodeNoteEvents, and the names nodeLevelSelect and updateNodeLevel in the two imports. 2) editorCommitNodeProps.ts: the old head is export function updateNodeLevel(id = getState().selectedEditorNodeId, choice = nodeLevelSelect.value). Comment that head line out with one line why ('the select is gone') and write the new head under it: export function updateNodeLevel(id: string | null, choice: string). The body is the one that phase 9 wrote. Comment out the nodeLevelSelect import name only in step 8 (last item). The multi inspector still calls updateNodeLevel until phase 16. 3) multiNodeInspector.ts initMultiNodeInspector: the line multiNodeLevelSelect.innerHTML = nodeLevelSelect.innerHTML cannot stay (the source select is gone). Comment it out and write the six options as a constant string in the same function: '<option value=\"\">none</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option>'. One comment line: 'phase 16 removes this select'. Comment out the nodeLevelSelect import name in this file (keep multiNodeLevelSelect). 4) pathExportAll.ts setInspectorPanelsInert: comment out nodeLevelRow.inert = isInert and add decoratorPickers.inert = isInert; fix the import names (comment out the old name, add the new one). 5) Find any other user with: rg -n 'nodeLevelRow|nodeLevelSelect' source. The only ones left must be inside comments, in nodeInspectorSubgraph.ts (step 8), in the dom constants (commented out last, in step 8) or in tests that step 9 repairs.",
+      "testFile": "tests/views/inspector/decoratorPickers.test.ts and tests/actions/edit/editorCommitNodeProps.test.ts",
+      "tests": [
+        "green after this step: test_the_pickers_are_locked_while_all_paths_are_written",
+        "the multi inspector still sets a level: tests/views/inspector/multiNodeLevel.test.ts and source/actions/edit/editorMultiNode.test.ts stay green with no edit in this step"
+      ]
+    },
+    {
+      "intent": "Keep the subgraph inspector working: it still shows a class picker, and it has no top row.",
+      "where": "source/views/inspector/nodeInspectorSubgraph.ts functions hideSubgraphInspectorRows and renderSubgraphInspector; its test source/views/inspector/nodeInspectorSubgraph.test.ts (bun:test with a fake dom module)",
+      "how": "Write the test change first: in FakeSubgraphInspectorDom remove the nodeLevelRow row; give nodeInspectorControls a before(element) method that records its argument; add the new test below; the existing test line expect(fakeDom.nodeLevelRow.hidden).toBe(true) is commented out with one line why. Then the code: in hideSubgraphInspectorRows comment out nodeLevelRow.hidden = true and remove the import name; in renderSubgraphInspector, before nodeClassRow.hidden = false, add nodeInspectorControls.before(nodeClassRow). Why: renderDecoratorPickers moved #nodeClassRow into the top row for the last block; a subgraph must get it back in the bottom row. LAST item of this step (after rg shows no importer left): in source/app/domInspectorElements.ts comment out the two lines of nodeLevelRow and nodeLevelSelect, and in editorCommitNodeProps.ts comment out the nodeLevelSelect import name. The page loads after every step because these are the last users.",
+      "testFile": "source/views/inspector/nodeInspectorSubgraph.test.ts",
+      "snippet": [
+        "export function renderSubgraphInspector(subgraph: Subgraph, graph: EditorGraph) {",
+        "    nodeInspector.hidden = false;",
+        "    hideSubgraphInspectorRows();",
+        "    nodeInspectorControls.before(nodeClassRow);",
+        "    nodeClassRow.hidden = false;",
+        "    renderClassPicker(subgraph);",
+        "    // the rest stays as it is",
+        "}"
+      ],
+      "tests": [
+        "test_renderSubgraphInspector_puts_the_class_row_before_the_controls_in_the_bottom_row: after the render the fake nodeInspectorControls recorded one before() call with the class row",
+        "test_a_subgraph_inspector_has_its_class_picker_in_the_bottom_row_after_a_block_was_selected: browser test in tests/views/inspector/subgraphClass.test.ts: select a block, then select a subgraph; #classPickerBtn is inside #inspectorBottomRow and visible; select the block again; #classPickerBtn is inside #decoratorPickers"
+      ]
+    },
+    {
+      "intent": "Repair every old test that read the Level select or the old bottom row, with the fewest edits, and add the helpers that the repairs use.",
+      "where": "tests/inspectorHelpers.ts (new functions); the old tests in the table below",
+      "how": "Rule: change only the lines that name #nodeLevelSelect, #nodeLevelRow or the bottom-row class picker. Keep the phase 9 edits. Never loosen an assertion. Every edit of existing code or tests: comment the old line out with one line why, and write the new line under it. Never delete it. A test that no longer applies is commented out with one line why. The helpers of tests/inspectorHelpers.ts were written in step 1 (the old tests below use them).",
+      "repairs": [
+        {
+          "file": "tests/views/inspector/inspectorLevel.test.ts",
+          "change": "selectLevel(value) calls selectLevelInInspector (value '' = none = selectItemInInspector(1, null)); readShownLevel reads readPickerButtonText(1) and compares with '⇧N' / '(none)'; test_level_box_offers_none_and_1_to_5 reads the row texts of the Level picker and expects ['(none)','⇧1','⇧2','⇧3','⇧4','⇧5','New...']; test_level_box_is_in_the_row_of_the_class_box measures '.decorator-picker[data-group-id=\"1\"] .decorator-picker-btn' against #classPickerBtn; test_level_box_is_locked_while_all_paths_are_written closes over '.decorator-picker[data-group-id=\"1\"]'. Test names stay."
+        },
+        {
+          "file": "source/actions/edit/editorCommitNodeProps.test.ts",
+          "change": "the test that dispatches change on #nodeLevelSelect (line 'select.value = 3') calls selectLevelInInspector(3) instead"
+        },
+        {
+          "file": "source/views/inspector/inspectorMarkup.test.ts",
+          "change": "in getInspectorIds comment out the line (one string literal) with one line why and write it again under it without nodeLevelRow and nodeLevelSelect and with decoratorPickers added"
+        },
+        {
+          "file": "source/views/inspector/multiNodeInspectorFields.test.ts",
+          "change": "the check that compares multiNodeLevelSelect.options.length with nodeLevelSelect.options.length compares with the number 6 (the interim constant of step 7). phase 16 comments this part out."
+        },
+        {
+          "file": "tests/views/inspector/subgraphInspectorHelpers.ts and tests/views/inspector/subgraphInspectorClick.test.ts",
+          "change": "comment out each id list and expected array that names 'nodeLevelRow' (getShownInspectorParts and the expected arrays) with one line why, and write it again under it without 'nodeLevelRow' (the element is gone). The expected array for a block in a subgraph becomes ['nodeKindRow','nodeNotesRow','nodeClassRow','destinationRow','nodeInspectorActions']"
+        },
+        {
+          "file": "tests/views/inspector/inspectorLayout.test.ts (and tests/views/inspector/inspectorLayoutHelpers.ts if it needs a new measure)",
+          "change": "comment out assertRow3HoldsClassAndDestinationBelowRow2 and its call with one line why, and write assertRow3HoldsTheDestinationBelowRow2 under it: the destination box is below row 2 and its helper text and is as wide as the inspector; add one assertion in the same function: the class button is on the top row (its top is inside the vertical range of #nodeKindRow). In the test() call comment out the old name text 'class_and_destination' and write the new text with 'destination' under it; say so in the report"
+        },
+        {
+          "file": "tests/views/classes-window/classLevelsToggleHelpers.ts",
+          "change": "the function at line 98 reads #nodeLevelSelect disabled/value. Phase 7 leaves every helper function in place (phase 7 file, the helper rule), so this function is still there. Its callers are the 2 tests of classLevelsToggleLevelList.test.ts that the next row comments out; after that it has no caller. Leave the function as it is (unused helper, like phase 7 leaves the others)"
+        },
+        {
+          "file": "tests/views/classes-window/classLevelsToggleLevelList.test.ts",
+          "change": "phase 7 comments out test_the_level_list_and_pickers_follow_the_toggle_while_a_block_is_selected and leaves the other 2 for this phase (phase 7 file, its masterFileIssues 4 and its row for this file). Comment out the 2 remaining tests, each with one line why ('the levels:off switch is removed, Q14'): test_the_level_list_is_disabled_for_a_block_of_an_off_class_and_shows_the_saved_level and test_the_level_list_is_enabled_for_a_block_of_an_on_class (both read #nodeLevelSelect and the Levels toggle). Comment out their assert functions and the imports that nothing else uses"
+        },
+        {
+          "file": "any other file found by: rg -l 'nodeLevelSelect|nodeLevelRow' source tests",
+          "change": "the multi files (tests/views/inspector/multiNodeLevel.test.ts, tests/views/inspector/multiNodeActionsHelpers.ts, source/actions/edit/editorMultiNode.test.ts) are phase 16. Leave them: they use #multiNodeLevelSelect, which still exists after this phase"
+        }
+      ],
+      "tests": [
+        "the existing tests, repaired as listed",
+        "regressionFiles (run each as one single-file run, apart from each other): tests/views/inspector/decoratorPickers.test.ts, source/model/decorators/decoratorPickerItems.test.ts, tests/views/inspector/inspectorLevel.test.ts, tests/views/inspector/inspectorLayout.test.ts, tests/views/inspector/inspectorAlignButtonsLayout.test.ts, tests/views/inspector/classPickerWidth.test.ts, tests/actions/edit/classPickerFits.test.ts, tests/views/inspector/subgraphInspectorClick.test.ts, tests/views/inspector/subgraphClass.test.ts, source/views/inspector/nodeInspectorSubgraph.test.ts, source/views/inspector/inspectorMarkup.test.ts, source/views/inspector/multiNodeInspectorFields.test.ts, source/views/inspector/inspectorSingleNodeStyle.test.ts, source/views/inspector/inspectorSingleNodeControlsStyle.test.ts, source/views/inspector/nodeInspectorClass.test.ts, source/views/inspector/nodeInspectorClassFakes.test.ts, tests/views/inspector/multiNodeLevel.test.ts, tests/views/inspector/multiNodeStyle.test.ts, source/actions/edit/editorMultiNode.test.ts, source/actions/edit/editorCommitNodeProps.test.ts, tests/actions/edit/classes.test.ts, tests/app/newDocumentDefaultClasses.test.ts, tests/views/inspector/decisionShapeSwitch.test.ts, tests/actions/edit/nodeAlignInspector.test.ts, tests/views/inspector/destinationPickerLayout.test.ts, tests/views/inspector/inspectorBasic.test.ts"
+      ]
+    }
+  ],
+  "oldTestsThisPhaseBreaks": [
+    "Every test that reads #nodeLevelSelect or #nodeLevelRow: inspectorLevel.test.ts, editorCommitNodeProps.test.ts, inspectorMarkup.test.ts, multiNodeInspectorFields.test.ts, subgraphInspectorHelpers.ts, subgraphInspectorClick.test.ts, nodeInspectorSubgraph.test.ts (repaired in step 9, and step 8 for the subgraph test)",
+    "inspectorLayout.test.ts row 3 (Class beside Destination): the Class picker is on the top row now (step 9)",
+    "Possibly the tests that measure the position of #classPickerBtn against the bottom row: tests/views/inspector/inspectorLayoutHelpers.ts measures classPicker and destination boxes; run it and repair only what fails"
+  ],
+  "masterFileIssues": [
+    "1. The subgraph inspector (source/views/inspector/nodeInspectorSubgraph.ts) hides #nodeKindRow and shows #nodeClassRow in the bottom row. If the Class picker moves to the top row for good, a subgraph loses its class picker. This plan moves #nodeClassRow between the top row (blocks) and the bottom row (subgraphs). The master 'files' of phase 15 lack nodeInspectorSubgraph.ts, domInspectorElements.ts, pageListeners.ts, pathExportAll.ts, editorCommitNodeProps.ts.",
+    "2. Order phase 15/phase 16: the multi panel copies its Level options from #nodeLevelSelect (multiNodeInspector.ts initMultiNodeInspector). phase 15 removes that select, so the suite is red unless phase 15 keeps the multi Level select alive. This plan gives the multi select an interim constant list of options; phase 16 removes it. updateNodeLevel loses its default parameters in phase 15 and is commented out in phase 16.",
+    "3. renderDecoratorPicker(group, selectedItemIds: number[], items): a number[] cannot say 'no item'. Changed to (number | null)[] with one entry per selected block.",
+    "4. Names missing in sharedNames and used here: findItemIdOfNodeInGroup, findItemDrawnText, renderDecoratorPickers, toggleDecoratorPickerList, closeDecoratorPickerListsOutside, registerDecoratorPickEvents, the element constant decoratorPickers, the DOM classes of the pickers, and the test helpers selectItemInInspector, readPickerButtonText, buildDecoratorFixtureText. The master lists only selectLevelInInspector.",
+    "5. The draft step of phase 15 says 'appendEditorAction(applyEditorSource(...))': appendEditorAction takes a function, not a promise. The many-blocks case needs applySourceAndKeepSelection (editorMultiNodeApply.ts), because applyEditorSource ends with an empty selection.",
+    "6. RESOLVED by the supervisor: the master rule 'an enum does not compile' was false. This plan uses the enum BuiltInGroupId (Class = 3) of decoratorTypes.ts, defined once and imported, and adds no enum of its own.",
+    "7. The Q3 answer removes the File menu item 'Classes...'. Its button id classesMenuBtn is disabled in pathExportAll.ts (disableDiagramEdits). That line is a phase 12 matter, not phase 15.",
+    "8. The master sharedNames needs: DOM ids and classes decoratorPickers, multiDecoratorPickers, multiNodeAlignAndPickersRow and the enum DecoratorPickerClass (decoratorPicker.ts); getInspectorDecoratorPickerStyle() (inspectorSingleNodeControlsStyle.ts); renderDecoratorPickers(container, classRow, graph, nodeIds) (source/views/inspector/decoratorPicker.ts); findItemIdOfNodeInGroup(model, group, nodeId): number | null and findItemDrawnText(group, item): string (source/model/decorators/decoratorPickerItems.ts); applyDecoratorPick is async only from phase 17 (Promise<void>); test helpers selectItemInInspector, readPickerButtonText, buildDecoratorFixtureText usedIn 15, 16, 17.",
+    "9. The test test_a_pick_after_the_decorator_lines_were_removed_from_the_text_writes_the_default_lines_first is the only way to reach the buildSourceWithDefaultDecoratorLines call from the page: with no decorator lines the parser shows only the Class picker (Q19), so the call guards a text that changes between the render and the click."
+  ],
+  "regressionNote": "The one full suite run is phase 18. This phase runs only the single files of 'regressionFiles' (one run per file; viewportMenuHover* and actionMenuPictures* are not touched by this phase)."
+}

@@ -1,0 +1,154 @@
+{
+  "phase": 7,
+  "title": "Classes popup: no Levels column",
+  "intent": "Remove the level controls from the Classes popup (user spec), so the popup edits only fill, stroke and name, and remove the code that only these controls used.",
+  "dependsOn": [6],
+  "runOrder": "Run phase 7 AFTER phase 6 is merged. phase 6 edits two tests that phase 7 comments out (see the runOrder of the phase 6 file). phase 7 also comments out computeLevelShade and readRgb, which phase 6 keeps alive for phase 7.",
+  "files": [
+    "tests/views/classes-window/classesPopupHasNoLevelControls.test.ts (new)",
+    "source/views/classes-window/editorClassesRender.ts",
+    "source/views/classes-window/classesWindowMarkup.ts",
+    "source/actions/edit/editorClassesDialog.ts",
+    "source/actions/edit/classDefs.ts",
+    "source/model/classDefStyles.ts",
+    "source/model/nodeLevel.ts",
+    "source/views/main-diagram/nodeLevelMarks.ts",
+    "source/views/classes-window/editorClassesRender.test.ts",
+    "source/model/classDefStyles.test.ts",
+    "source/model/nodeLevel.test.ts",
+    "tests/views/classes-window/classLevelColors.test.ts",
+    "tests/views/classes-window/classLevelColorsBlockFill.test.ts",
+    "tests/views/classes-window/classLevelColorsHelpers.test.ts",
+    "tests/views/classes-window/classLevelsToggleWindow.test.ts",
+    "tests/views/classes-window/classLevelsToggleHelpers.test.ts",
+    "tests/views/classes-window/classLevelsToggleLevelList.test.ts",
+    "tests/views/classes-window/classLevelsToggleDiagram.test.ts"
+  ],
+  "mustStayInPlace": [
+    "classLines.ts: parseClassDefs, buildClassDef, getLevelColorKeys, getLevelsToggleKey, getLevelsOffValue and the level1/level5/isLevelsOff parser. The converter of phase 8 reads the keys.",
+    "classDefStyles.ts: buildSourceWithClassColors and buildSourceWithoutClassLevelKeys (the draw still strips the keys of old text; phase 8 may reuse it).",
+    "The helpers in tests/views/classes-window/classLevelColorsHelpers.ts and classLevelsToggleHelpers.ts: leave every helper function, also those that become unused. A test file that still imports a commented-out helper would fail at load time."
+  ],
+  "oldTestsBroken": [
+    { "file": "tests/views/classes-window/classLevelColors.test.ts", "tests": ["test_classes_window_shows_one_header_row_with_level_1_and_level_5", "test_each_level_picker_has_a_name_for_a_screen_reader", "test_level_pickers_start_with_the_default_colors", "test_picking_a_level_1_color_writes_only_that_value_to_the_class_line", "test_picking_a_level_5_color_writes_that_value_to_the_class_line"], "repair": "comment out (step 1 has the new header test)" },
+    { "file": "tests/views/classes-window/classLevelColors.test.ts", "tests": ["test_each_header_stands_above_its_column"], "repair": "edit: the columns array becomes ['classes-fill', 'classes-stroke'] (comment the old line)" },
+    { "file": "tests/views/classes-window/classLevelColorsBlockFill.test.ts", "tests": ["test_default_level_colors_follow_a_later_fill_change"], "repair": "comment out (phase 6 already edited its fill lines)" },
+    { "file": "tests/views/classes-window/classLevelColorsHelpers.test.ts", "tests": ["test_picked_class_line_has_level_colors"], "repair": "comment out (it reads the level 1 picker)" },
+    { "file": "tests/views/classes-window/classLevelsToggleWindow.test.ts", "tests": ["test_the_levels_toggle_starts_on_for_a_class_line_that_says_nothing", "test_the_levels_toggle_has_a_name_for_a_screen_reader", "test_toggle_off_hides_only_the_two_pickers_of_its_row", "test_toggle_off_writes_the_key_and_toggle_on_removes_it", "test_toggle_off_keeps_the_saved_level_of_a_block"], "repair": "comment out. Keep test_a_hand_written_levels_off_line_survives_a_load_a_fill_change_and_a_save (it uses only the fill input)." },
+    { "file": "tests/views/classes-window/classLevelsToggleHelpers.test.ts", "tests": ["test_flip_toggle_turns_the_toggle_of_the_class_off"], "repair": "comment out" },
+    { "file": "tests/views/classes-window/classLevelsToggleLevelList.test.ts", "tests": ["test_the_level_list_and_pickers_follow_the_toggle_while_a_block_is_selected"], "repair": "comment out. The other 2 tests stay: the inspector still disables the level list for a levels:off class until phase 9/phase 15 (phase 6 masterFileIssues 2)." },
+    { "file": "tests/views/classes-window/classLevelsToggleDiagram.test.ts", "tests": ["test_toggle_on_brings_the_level_marks_back"], "repair": "comment out (phase 6 already edited its border width)" },
+    { "file": "source/views/classes-window/editorClassesRender.test.ts", "tests": ["test_renderClassesDialog_uses_the_dark_shade_of_the_fill_when_level_1_has_no_picked_color", "test_renderClassesDialog_hides_the_level_pickers_when_levels_are_off"], "repair": "comment out. In the first test remove the mock of ../main-diagram/nodeLevelMarks.ts (comment out loadRenderWithFakeDom's getFakeNodeLevelMarksModule and its mock.module line) because editorClassesRender.ts no longer imports that file." },
+    { "file": "source/model/classDefStyles.test.ts", "tests": ["every test that calls buildSourceWithClassLevelsToggle or buildSourceWithClassLevelColor"], "repair": "comment out each, and take both names out of the import line (comment the old line, write a new one). Keep the tests of buildSourceWithClassColors, buildSourceWithoutClassLevelKeys and the parseClassDefs level tests." },
+    { "file": "source/model/nodeLevel.test.ts", "tests": ["test_level_5_keeps_the_class_color", "test_each_larger_level_is_brighter"], "repair": "comment out (they call computeLevelShade) and take computeLevelShade out of the import line" }
+  ],
+  "regressionFiles": [
+    "tests/views/classes-window/classesPopupHasNoLevelControls.test.ts",
+    "tests/views/classes-window/classLevelColors.test.ts",
+    "tests/views/classes-window/classLevelColorsBlockFill.test.ts",
+    "tests/views/classes-window/classLevelColorsHelpers.test.ts",
+    "tests/views/classes-window/classLevelsToggleWindow.test.ts",
+    "tests/views/classes-window/classLevelsToggleHelpers.test.ts",
+    "tests/views/classes-window/classLevelsToggleLevelList.test.ts",
+    "tests/views/classes-window/classLevelsToggleDiagram.test.ts",
+    "tests/views/classes-window/classNameError.test.ts",
+    "tests/actions/edit/classesDialog.test.ts",
+    "tests/actions/edit/classesPopupNewClass.test.ts",
+    "tests/actions/edit/classesPopupUnsavedDocument.test.ts",
+    "source/actions/edit/classDefs.test.ts",
+    "source/actions/edit/editorClassesDialog.test.ts",
+    "source/actions/edit/editorClassEvents.test.ts",
+    "source/views/classes-window/editorClassesRender.test.ts",
+    "source/views/classes-window/classesWindowMarkup.test.ts",
+    "source/model/classDefStyles.test.ts",
+    "source/model/classLines.test.ts",
+    "source/model/nodeLevel.test.ts"
+  ],
+  "steps": [
+    {
+      "intent": "Prove first what the popup must be after the change, and what must stay.",
+      "where": "tests/views/classes-window/classesPopupHasNoLevelControls.test.ts (new). Copy the pattern of classLevelColors.test.ts: registerBrowserHooks(import.meta.url) and the helpers openClassesWindow, setPickerColor, readClassLine, PLAIN_CLASS_LINE from classLevelColorsHelpers.ts. Use describe(...) like classLevelColors.test.ts.",
+      "how": "Each test calls openClassesWindow(PLAIN_CLASS_LINE) (it loads a diagram and opens #classesDialog), then reads the popup with executeExpression. Each test body starts with a comment line 'Scenario: ...' and has one comment line before each step (open, act, check). Write the comments first, then the failing assert. Helper readRowChildClassNames() in the same file: its browser expression uses a for loop over the children of '#classesList .classes-row' and pushes each child.className into an array, then returns the array (no map with a callback).",
+      "tests": [
+        { "name": "test_a_class_row_has_fill_stroke_name_and_delete_only", "behavior": "readRowChildClassNames() is ['classes-fill', 'classes-stroke', 'classes-name', 'classes-delete'].", "redNow": true },
+        { "name": "test_the_popup_header_has_fill_and_stroke_cells_only", "behavior": "The cell texts of '#classesList .classes-header' are ['fill', 'stroke'].", "redNow": true },
+        { "name": "test_the_popup_has_no_levels_checkbox_and_no_level_color_input", "behavior": "document.querySelectorAll('#classesList .classes-levels, #classesList .classes-level1, #classesList .classes-level5').length is 0.", "redNow": true },
+        { "name": "test_editing_the_stroke_writes_the_stroke_of_the_class_line", "behavior": "setPickerColor('classes-stroke', '#112233') makes readClassLine() equal '  classDef forwards fill:#c8f7c5,stroke:#112233'.", "redNow": false },
+        { "name": "test_editing_the_fill_of_a_class_line_with_level_keys_keeps_the_keys", "behavior": "openClassesWindow(PICKED_CLASS_LINE) (import it too), setPickerColor('classes-fill', '#ffeedd'): readClassLine() equals PICKED_CLASS_LINE with '#c8f7c5' replaced by '#ffeedd'. The keys stay until phase 8 converts them.", "redNow": false }
+      ],
+      "testFile": "tests/views/classes-window/classesPopupHasNoLevelControls.test.ts",
+      "run": "The first 3 tests must fail now with a differing list, header or count."
+    },
+    {
+      "intent": "Draw a class row and a header without the Levels column and without the two level color inputs.",
+      "where": "source/views/classes-window/editorClassesRender.ts: functions buildHexColor, buildClassRowMarkup, buildClassRowHtml and renderClassesDialog (header string). source/views/classes-window/classesWindowMarkup.ts: getClassesWindowStyle.",
+      "how": "1. Comment out buildHexColor, buildClassRowHtml and the old buildClassRowMarkup. 2. Write a new buildClassRowMarkup(def: ClassDef) (snippet). 3. In renderClassesDialog the loop calls buildClassRowMarkup(def) instead of buildClassRowHtml(def). 4. In renderClassesDialog replace the header string with the snippet value (comment out the old line). 5. Comment out the imports getLevelColorKeys, computeLevelShade, the type Rgb and readRgb; keep parseClassDefs and the type ClassDef. 6. classesWindowMarkup.ts: comment out the line '.classes-header span, .classes-row input[type=\"color\"], .classes-levels { ... }' and write the same line without '.classes-levels'. The widths stay 50px so the header cells stand above their columns.",
+      "snippet": [
+        "function buildClassRowMarkup(def: ClassDef) {",
+        "    return `",
+        "    <div class=\"classes-row\" data-class-name=\"${def.name}\">",
+        "      <input type=\"color\" class=\"classes-fill\" value=\"${def.fill}\">",
+        "      <input type=\"color\" class=\"classes-stroke\" value=\"${def.stroke}\">",
+        "      <input type=\"text\" class=\"classes-name\" value=\"${def.name}\">",
+        "      <button type=\"button\" class=\"classes-delete\">Delete</button>",
+        "    </div>",
+        "    <div class=\"dialog-error classes-name-error\"></div>`;",
+        "}",
+        "",
+        "const headerHtml = '<div class=\"classes-header\"><span>fill</span><span>stroke</span></div>';"
+      ],
+      "tests": [
+        "The first 3 tests of step 1 turn green.",
+        "Unit test first, in source/views/classes-window/editorClassesRender.test.ts: test_renderClassesDialog_draws_no_level_input_in_a_row: loadRenderWithFakeDom('classDef alpha fill:#112233,stroke:#445566,levels:off,level1:#010101,level5:#020202') (the mock of nodeLevelMarks.ts is removed in step 6), renderClassesDialog(); innerHTML contains neither 'classes-level1' nor 'type=\"checkbox\"' nor 'Levels'. And test_renderClassesDialog_starts_with_a_header_of_fill_and_stroke: innerHTML startsWith '<div class=\"classes-header\"><span>fill</span><span>stroke</span></div>'. Write both before this step's code and see them fail. Each test body starts with a comment line 'Scenario: ...' and has one comment line before each step (load, render, check); write the comments first, then the failing assert."
+      ]
+    },
+    {
+      "intent": "Take the level handlers out of the popup events. A change on a row now goes straight to the fill, stroke and name handling.",
+      "where": "source/actions/edit/editorClassesDialog.ts: updateClassFromRow, updateClassFromLevelsInput, updateClassFromColorInput, imports. The chain today is updateClassFromRow -> updateClassFromLevelsInput -> updateClassFromColorInput -> updateClassNameFromInput.",
+      "how": "1. Comment out updateClassFromRow and updateClassFromLevelsInput. 2. Write the new updateClassFromRow (snippet): it calls updateClassFromColorInput directly. updateClassFromColorInput, updateClassNameFromInput and the rest stay untouched. 3. Comment out the imports setClassLevelColor, setClassLevelsToggle and the type import LevelColorKey. Keep removeClass, renameClass, setClassColors.",
+      "snippet": [
+        "function updateClassFromRow(event: Event) {",
+        "    const row = (event.target as HTMLElement).closest<HTMLElement>('.classes-row');",
+        "    if (!row)",
+        "        return;",
+        "    const name = row.dataset.className!;",
+        "    const target = event.target as HTMLInputElement;",
+        "    updateClassFromColorInput(row, target, name);",
+        "}"
+      ],
+      "tests": [
+        "Covered by test_editing_the_stroke_writes_the_stroke_of_the_class_line and by the kept tests tests/views/classes-window/classNameError.test.ts, tests/actions/edit/classesDialog.test.ts (rename, delete), source/actions/edit/editorClassesDialog.test.ts. Run them before and after: they must stay green."
+      ]
+    },
+    {
+      "intent": "Comment out the writers that nobody calls any more, so no dead path stays alive.",
+      "where": "source/actions/edit/classDefs.ts: setClassLevelColor, setClassLevelsToggle and their imports (buildSourceWithClassLevelColor, buildSourceWithClassLevelsToggle, type LevelColorKey). source/model/classDefStyles.ts: buildClassLevelColorLine, buildSourceWithClassLevelColor, buildClassLevelsToggleLine, buildSourceWithClassLevelsToggle and the imports getLevelsOffValue, type LevelColorKey.",
+      "how": "Comment out exactly these functions. Keep filterOrderWithoutKeys (buildLineWithoutLevelKeys uses it), buildLineWithoutLevelKeys, buildSourceWithoutClassLevelKeys, buildSourceWithClassColors and their imports (getLevelsToggleKey and getLevelColorKeys are still used by buildSourceWithoutClassLevelKeys). source/actions/edit/classDefs.test.ts has no test of the level writers (checked): it needs no edit. Run: rg -n 'setClassLevel|buildSourceWithClassLevel' source tests: every hit is a comment or a test that the repair step comments out.",
+      "tests": [
+        "Test edits first: in source/model/classDefStyles.test.ts comment out every test that calls buildSourceWithClassLevelsToggle or buildSourceWithClassLevelColor (they test deleted code) and fix the import line. The remaining tests must pass before the code is commented out and after."
+      ]
+    },
+    {
+      "intent": "Comment out the two shade helpers that lost their last user (phase 6 kept them alive for this phase).",
+      "where": "source/model/nodeLevel.ts: computeLevelShade, getDilutingColor, getLowestLevelColorShare, getColorShareStep, getHighestLevel. source/views/main-diagram/nodeLevelMarks.ts: parseRgb, readRgb and the type import Rgb.",
+      "how": "First run: rg -n 'computeLevelShade|readRgb|getHighestLevel|getDilutingColor|getLowestLevelColorShare|getColorShareStep' source tests --glob '*.ts'. Every hit must be a comment in source/ and in the test files that steps 4 to 6 repair (editorClassesRender.test.ts still holds 'return { readRgb: getRedRgb }' until step 6). Run the guard again after step 6: then every hit is a comment. Then comment them out. Keep type Rgb and computeContrastRatio, computeLuminance, computeLinearChannel in nodeLevel.ts (stripePattern.ts and the level mark tests import them). After this step nodeLevelMarks.ts holds only comments: keep the file (renderTestModuleFakes.ts names it; phase 10 replaces that name).",
+      "tests": [
+        "source/model/nodeLevel.test.ts: comment out test_level_5_keeps_the_class_color and test_each_larger_level_is_brighter, and take computeLevelShade out of the import line, before the code change."
+      ]
+    },
+    {
+      "intent": "Repair the old tests that check the removed controls, so the full suite stays green. Comment out, never delete, with one line 'level controls removed from the Classes popup'.",
+      "where": "The files of oldTestsBroken above.",
+      "how": "Do the edits of oldTestsBroken for the tests of steps 2, 3 and 5 at the start of this step, before its code change, and run the files: the old tests go red, then green after the code. Work through oldTestsBroken. One edit, not a comment: in classLevelColors.test.ts change the columns array of test_each_header_stands_above_its_column to ['classes-fill', 'classes-stroke'] (the loop over offsets then checks 2 columns). A file with every test commented out runs with exit code 0 in bun (checked by helper 9: '0 pass 0 fail'). Keep the file and go on.",
+      "tests": [
+        "Run every file of regressionFiles, one file per command."
+      ]
+    }
+  ],
+  "masterFileIssues": [
+    "1. phase 7 must run after phase 6 (see the runOrder of the phase 6 file).",
+    "2. Q3 (File menu item 'Classes...' removed) is not in the file list of phase 7: phase 12 removes the menu item. Until phase 12, classesMenuBtn still opens the popup and the tests of this phase use it (document.getElementById('classesMenuBtn').click() in openClassesWindow). phase 12 must repair those helpers.",
+    "3. The popup row has no more level inputs, but a classDef line with level1/level5/levels:off keys still exists until phase 8/phase 9 convert it. test_editing_the_fill_of_a_class_line_with_level_keys_keeps_the_keys documents this; phase 9 may comment it out when the keys are removed on load.",
+    "4. classLevelsToggleLevelList.test.ts keeps 2 tests that read the inspector level list of a levels:off class. They die with the levels:off switch (answer Q14): phase 9 or phase 15 comments them out."
+  ]
+}

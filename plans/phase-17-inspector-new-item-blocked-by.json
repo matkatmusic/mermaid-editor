@@ -1,0 +1,220 @@
+{
+  "phase": 17,
+  "title": "Inspector: 'New...' item and the 'blocked by' dialog",
+  "intent": "Finish the pickers: 'New...' opens the new item editor of that group directly, and a badge that asks for a block asks which block.",
+  "dependsOn": [14, 16],
+  "conventions": "Same as phase 15. Names of phase 15 and phase 16 are used as they are. Answers of the master 'answers' section that touch this phase: Q8 (the badge leaves the blocked block in the same undo step when the other block is deleted: model work of phase 3/phase 4, proved end to end here), Q12 (a new item made from a picker is given to the selected blocks at once; supervisor default, so steps 2 and 3 carry dependsOnQuestion). Q20 (any badge can ask for a block: the switch 'asks for a block' of the badge item; the code reads asksForBlockProperty of the schema and never the id 2 or the text 'blocked by'). Every edit of existing code or tests: comment the old line out with one line why, and write the new line under it. Never delete it. Each test body starts with comment lines, one per step: setup, action, check (the implementer writes them from the behavior text). No test reads source text. Function names start with a verb of FUNCTION_VERBS and a function has at most 15 lines. The verbs 'ask', 'answer', 'give', 'assign', 'resolve' and 'pick' are not in FUNCTION_VERBS.",
+  "files": [
+    "source/views/inspector/decoratorPicker.ts (no edit planned: the New... row already exists since phase 15; read only)",
+    "source/actions/edit/editorDecoratorPickEvents.ts",
+    "source/views/inspector/blockedByDialogMarkup.ts (new)",
+    "source/actions/edit/editorBlockedByDialog.ts (new)",
+    "source/actions/edit/editorDecoratorEditorDialog.ts (phase 13 file: read only, phase 17 uses openNewItemEditor)",
+    "source/app/pageShell.ts",
+    "NOT IN THE MASTER LIST: source/app/domInspectorElements.ts (constants of the dialog), source/actions/edit/editorClassEvents.ts (new... in the multi class picker), source/views/inspector/inspectorBodyMarkup.ts (is not touched: the multi class list gets its new... row in code), source/views/inspector/multiNodeInspectorFields.ts (the multi class list gets its new... row), source/actions/edit/editorMultiNode.ts",
+    "tests/views/inspector/decoratorPickerNew.test.ts (new)",
+    "tests/views/inspector/blockedByDialog.test.ts (new)",
+    "tests/views/inspector/decoratorPickers.test.ts (phase 15 file: one test is commented out)",
+    "tests/inspectorHelpers.ts (phase 15 file: 2 helpers added in step 1)",
+    "tests/views/inspector/multiNodeDecoratorPickers.test.ts (phase 16 file: one test is commented out)"
+  ],
+  "newNames": [
+    "source/app/domInspectorElements.ts: blockedByDialog, blockedByBlockSelect, blockedByOkBtn (elements)",
+    "DOM ids: blockedByDialog (master name), blockedByBlockSelect, blockedByOkBtn, blockedByCancelBtn",
+    "source/views/inspector/blockedByDialogMarkup.ts: insertBlockedByDialog(parent: Element) (called in pageShell.ts after insertClassEditorDialog(document.body))",
+    "source/actions/edit/editorBlockedByDialog.ts: selectBlockedByBlock(selectedIds): Promise<string | null> (RENAMED from the master name askForBlockedByBlock: 'ask' is not in FUNCTION_VERBS; the master sharedNames must follow); private fillBlockedByOptions(selectedIds), sendDialogAnswer(resolve)",
+    "source/actions/edit/editorDecoratorPickEvents.ts: applyDecoratorPick(groupId, itemId): Promise<void> (async from this phase); private collectBlockedByEntries(nodeIds), readBlockedByOfPick(groupId, itemId, nodeIds); the inner function of the New... branch is applyNewItemToSelectedNodes(newItemId); phase 15's applyItemToNodes gets a 4th parameter blockedBy",
+    "source/actions/edit/editorClassEvents.ts: openClassEditorForSelectedNodes(); private resetClassEditorFields()",
+    "source/actions/edit/editorMultiNode.ts: writeClassNameToSelectedNodes(className: string | null) (the body of writeClassOfSelectedNodes after the button is read, exported)",
+    "tests/inspectorHelpers.ts: selectAnswerOfBlockedByDialog(blockId | null) (RENAMED from answerBlockedByDialog), readHoverOfMark(groupId, nodeId)"
+  ],
+  "decisionsOfThisPhase": [
+    "'New...' of the Level, Badge and user pickers calls openNewItemEditor(groupId, onCreated) of phase 13. onCreated receives the id of the new item and calls applyDecoratorPick(groupId, newItemId). The item is created first and given second: that is two undo steps (like the class picker today: createClass, then setNodeClass). See masterFileIssues 3.",
+    "'New...' of the Class picker for ONE block already opens the class editor (phase 15). For MANY blocks the multi class list had no new... row. This phase adds it, so every picker lists '(none)' and 'New...' as the user asked.",
+    "The dialog asks for the other block in a <dialog> with a <select>. All declared blocks, decisions and choices except the selected ones are listed, in source order (the Map order of graph.nodes). Subgraphs are not listed. The same other block goes to every selected block.",
+    "The question is asked BEFORE the edit is queued: applyDecoratorPick becomes async, awaits selectBlockedByBlock (through collectBlockedByEntries), and only then appends the edit action. Why: an action that waits for a dialog inside the action queue blocks every later action and makes window.editorActionPromise hang in tests.",
+    "OK is disabled when no other block exists (the list is empty). That is a valid state of the dialog, not a fallback."
+  ],
+  "steps": [
+    {
+      "intent": "Prove the 'New...' flow and the dialog flow first, with tests that fail before any code changes.",
+      "where": "tests/views/inspector/decoratorPickerNew.test.ts (new) and tests/views/inspector/blockedByDialog.test.ts (new). Browser tests, node:test, scaffold of tests/views/inspector/decoratorPickers.test.ts (phase 15). Helpers: buildDecoratorFixtureText, selectItemInInspector, readPickerButtonText from tests/inspectorHelpers.ts.",
+      "how": "Two new helpers go to tests/inspectorHelpers.ts: selectAnswerOfBlockedByDialog(blockId | null) selects the option with that value in #blockedByBlockSelect and clicks #blockedByOkBtn (null = click #blockedByCancelBtn), using dispatchClickWithMouse; readHoverOfMark(groupId, nodeId) reads the title of the mark slot of that group on that block in the main diagram ('.deco-slot[data-group=\"G\"]' that is a child of the g.node of the block; the mark sits half inside and half outside the block outline (Q28), so the test never checks a position, only the title) . These helpers need phase 10 (main view marks) and phase 11 (phone marks): phase 17 reaches both through phase 14 (dependsOn 14 gives 13, 10, 11). The tests of phase 13/phase 14 are the tests of the dialog fields: here only the picker flow is tested. Run both files: all tests fail.",
+      "testFile": "tests/views/inspector/decoratorPickerNew.test.ts and tests/views/inspector/blockedByDialog.test.ts",
+      "tests": [
+        "decoratorPickerNew.test.ts / test_new_in_the_badge_picker_opens_the_new_badge_dialog_with_description_and_emoji: click the New... row of the Badge picker; the new item dialog is open and shows a text field for the description and an emoji control",
+        "decoratorPickerNew.test.ts / test_creating_the_badge_gives_it_to_the_selected_block: fill the description and an emoji, click Create; the block holds the new badge, the Badge button shows its emoji",
+        "decoratorPickerNew.test.ts / test_creating_the_badge_gives_it_to_every_selected_block: the same with 2 blocks selected; both hold it; the multi panel is still open",
+        "decoratorPickerNew.test.ts / test_cancel_in_the_new_item_dialog_changes_nothing: codeBox is the same text before and after, history length is the same",
+        "decoratorPickerNew.test.ts / test_new_in_the_level_picker_asks_for_a_name: the dialog shows one text field (the name); creating level 'urgent' gives the block that level; the mark text is '⇧urgent'",
+        "decoratorPickerNew.test.ts / test_new_in_a_user_group_picker_opens_the_dialog_with_the_fields_of_that_group: a user group with fields title and color shows these two controls",
+        "decoratorPickerNew.test.ts / test_the_new_item_appears_in_the_list_of_the_picker_afterwards: open the list again; a row with the new text exists",
+        "decoratorPickerNew.test.ts / test_new_in_the_multi_class_picker_opens_the_class_editor: select 2 blocks, click the new... row of #multiClassPickerList; #classEditorDialog is open",
+        "decoratorPickerNew.test.ts / test_creating_a_class_from_the_multi_picker_gives_it_to_every_selected_block_in_one_undo_step: both blocks have the class line; history length after the whole flow is exactly 2 more than before (create + assign) and the assign part is one step for both blocks. Setup, action, check: wait for window.editorActionPromise twice (once after Create, once after the queued assign) before the check of the history length",
+        "blockedByDialog.test.ts / test_picking_a_badge_that_asks_for_a_block_opens_the_which_block_dialog: pick the built-in 'blocked by' badge; #blockedByDialog is open and shows the title 'Which block?'; codeBox is still unchanged",
+        "blockedByDialog.test.ts / test_a_user_made_badge_that_asks_for_a_block_opens_the_dialog: the fixture holds the badge line %% ==badge==: {\"id\":6,\"description\":\"review\",\"icon\":\"🔎\",\"decoratorGroup\":2,\"asksForBlock\":true}; pick it for B_ONE; #blockedByDialog opens; select B_TWO and OK; the assignment line holds blockedBy {B_ONE: B_TWO}",
+        "blockedByDialog.test.ts / test_the_built_in_blocked_by_badge_with_asksForBlock_off_writes_without_a_dialog: the fixture holds the built-in badge 2 with \"asksForBlock\":false; pick it for B_ONE; no dialog opens; the assignment line has no blockedBy",
+        "blockedByDialog.test.ts / test_a_new_badge_made_with_asks_for_a_block_asks_after_creation: New... in the Badge picker, switch on 'asks for a block', fill description and icon, Create; #blockedByDialog opens",
+        "blockedByDialog.test.ts / test_ok_writes_the_assignment_with_the_other_block: answer B_TWO for B_ONE; the badge assignment line holds nodes [B_ONE] and blockedBy {B_ONE: B_TWO}",
+        "blockedByDialog.test.ts / test_ok_writes_the_assignment_with_the_other_block_for_each_selected_block: B_ONE and B_THREE selected, answer B_TWO; blockedBy holds both entries with B_TWO",
+        "blockedByDialog.test.ts / test_the_pick_with_the_dialog_is_one_undo_step_and_one_save: history length + 1, saveCount 1; undo removes the badge",
+        "blockedByDialog.test.ts / test_cancel_changes_nothing: codeBox and history length unchanged; the Badge button text is unchanged",
+        "blockedByDialog.test.ts / test_escape_changes_nothing: press Escape in the dialog; same as cancel",
+        "blockedByDialog.test.ts / test_the_selected_blocks_are_not_in_the_list_of_other_blocks: with B_ONE selected, no option has the value B_ONE; B_TWO has one",
+        "blockedByDialog.test.ts / test_each_option_shows_the_block_id_and_its_text: the option text holds 'B_TWO' and 'Two'",
+        "blockedByDialog.test.ts / test_ok_is_disabled_when_there_is_no_other_block: a diagram with one block; the dialog opens with OK disabled",
+        "blockedByDialog.test.ts / test_a_block_text_with_html_characters_is_shown_as_text_in_the_list: a block labeled '<i>x' gives an option whose textContent is the literal text",
+        "blockedByDialog.test.ts / test_the_hover_in_the_main_view_names_the_other_block: after OK, the title of the mark of the badge holds the text of B_TWO",
+        "blockedByDialog.test.ts / test_the_hover_in_the_phone_view_names_the_other_block: the title of the '.phone-decorator' of that block holds the text of B_TWO",
+        "blockedByDialog.test.ts / test_deleting_the_other_block_removes_the_badge_from_the_blocked_block_in_the_same_undo_step: delete B_TWO through the right-click menu; B_ONE has no badge; one undo brings back B_TWO and the badge together",
+        "blockedByDialog.test.ts / test_a_badge_that_does_not_ask_for_a_block_is_written_without_a_dialog: pick 'being built'; no dialog opens; the assignment line has no blockedBy"
+      ]
+    },
+    {
+      "intent": "Wire 'New...' of the Level, Badge and user pickers to the new item editor of the group.",
+      "where": "source/actions/edit/editorDecoratorPickEvents.ts function applyDecoratorRowClick (phase 15); source/actions/edit/editorDecoratorEditorDialog.ts function openNewItemEditor(groupId, onCreated) (phase 13 name)",
+      "how": "This step only USES openNewItemEditor(groupId, onCreated). phase 13 (helper 5) builds it: the dialog with one control per field of the group, 'Create' and 'Cancel', one undo step for the create, and onCreated(newItemId: number) after Create. Cancel and Escape call nothing. This step builds no dialog and has no 'build it if missing' branch: if rg -n 'openNewItemEditor' source finds nothing, phase 13 is not merged; stop and tell the supervisor chat. In applyDecoratorRowClick replace the line '// data-new: wired in phase 17' by the branch of the snippet (comment the old comment line out). The Class group never reaches this branch: its list is the old class list.",
+      "dependsOnQuestion": "Q12",
+      "supervisorDefault": "New... then give-to-blocks stays 2 undo steps (create, then assign), the same as the class picker today. The user confirmed this.",
+      "testFile": "tests/views/inspector/decoratorPickerNew.test.ts",
+      "snippet": [
+        "    if (row.dataset.new !== undefined) {",
+        "        function applyNewItemToSelectedNodes(newItemId: number) {",
+        "            applyDecoratorPick(groupId, newItemId);",
+        "        }",
+        "        openNewItemEditor(groupId, applyNewItemToSelectedNodes);",
+        "    }"
+      ],
+      "tests": [
+        "green after this step: test_new_in_the_badge_picker_opens_the_new_badge_dialog_with_description_and_emoji, test_creating_the_badge_gives_it_to_the_selected_block, test_creating_the_badge_gives_it_to_every_selected_block, test_cancel_in_the_new_item_dialog_changes_nothing, test_new_in_the_level_picker_asks_for_a_name, test_new_in_a_user_group_picker_opens_the_dialog_with_the_fields_of_that_group, test_the_new_item_appears_in_the_list_of_the_picker_afterwards"
+      ]
+    },
+    {
+      "intent": "Give the multi class picker a 'new...' row, so that every picker offers '(none)' and 'New...'.",
+      "where": "source/views/inspector/multiNodeInspectorFields.ts function renderClassPicker (last line builds the list), source/actions/edit/editorMultiNode.ts function writeClassOfSelectedNodes, source/actions/edit/editorClassEvents.ts (class ClassEditorEvents, openClassEditor, createClassThenAssignToNode)",
+      "how": "1) The single list gets its new... row inside renderClassPicker (nodeInspectorClass.ts), because buildClassPickerRows is shared and has no such row. Do the same in multiNodeInspectorFields.renderClassPicker: after buildClassPickerRows(source).join('') append the same markup string as nodeInspectorClass.ts uses: <button type=\"button\" class=\"class-picker-row\" data-class-new>new...</button>. 2) editorMultiNode.ts: writeClassOfSelectedNodes reads the button; if button.dataset.classNew !== undefined call openClassEditorForSelectedNodes() and return (before the class name is read). Move the rest of the function body (hide list, collect, applyNodeEditsAsOneStep) into the exported writeClassNameToSelectedNodes(className). 3) editorClassEvents.ts (write exactly this; comment the old lines out): ClassEditorEvents gets a boolean field assignsToSelectedNodes (default false) next to assignToNodeId. A private function resetClassEditorFields() holds the 5 lines of openClassEditor that follow the assignToNodeId line (name, fill, stroke, error text reset). openClassEditor(assignToNodeId) sets assignToNodeId, sets assignsToSelectedNodes = false, calls resetClassEditorFields(), then classEditorDialog.showModal(). The new export openClassEditorForSelectedNodes() (snippet) sets assignToNodeId = null, assignsToSelectedNodes = true, calls resetClassEditorFields() and showModal(). createClassFromEditor (the only caller of createClassThenAssignToNode) reads const assignsToSelectedNodes = ClassEditorEvents.getInstance().assignsToSelectedNodes and passes it as the 3rd argument: createClassThenAssignToNode(name, assignToNodeId, assignsToSelectedNodes). In that function, after createClass, one condition per if: if (assignToNodeId) setNodeClass (as today); if (assignsToSelectedNodes) writeClassNameToSelectedNodes(name). That call queues one collected edit for all selected blocks, so the assign is one undo step. 4) Check import cycles: editorMultiNode.ts imports editorClassEvents.ts and the reverse is new. If the compiler or the page load shows a cycle, move writeClassNameToSelectedNodes to a new file source/actions/edit/editorMultiNodeClass.ts and import it in both.",
+      "testFile": "tests/views/inspector/decoratorPickerNew.test.ts",
+      "snippet": [
+        "export function openClassEditorForSelectedNodes() {",
+        "    const events = ClassEditorEvents.getInstance();",
+        "    events.assignToNodeId = null;",
+        "    events.assignsToSelectedNodes = true;",
+        "    resetClassEditorFields();",
+        "    classEditorDialog.showModal();",
+        "}"
+      ],
+      "helperNote": "Do not add a parameter to openClassEditor: the Classes popup calls openClassEditor(null) and must stay as it is.",
+      "tests": [
+        "green after this step: test_new_in_the_multi_class_picker_opens_the_class_editor, test_creating_a_class_from_the_multi_picker_gives_it_to_every_selected_block_in_one_undo_step",
+        "must stay green: tests/actions/edit/classes.test.ts, tests/actions/edit/classesPopupNewClass.test.ts, tests/views/inspector/multiNodeStyle.test.ts, source/actions/edit/editorMultiNode.test.ts, tests/views/inspector/classPickerWidth.test.ts"
+      ]
+    },
+    {
+      "intent": "Build the 'blocked by' dialog: markup, page insert, element constants, and the function that asks.",
+      "where": "source/views/inspector/blockedByDialogMarkup.ts (new), source/app/pageShell.ts (insert next to the other dialogs, same call style as the class editor dialog markup), source/app/domInspectorElements.ts, source/actions/edit/editorBlockedByDialog.ts (new)",
+      "how": "Markup: blockedByDialogMarkup.ts exports insertBlockedByDialog(parent: Element), written like insertClassEditorDialog in source/views/classes-window/classEditorDialogMarkup.ts (a template string, parent.insertAdjacentHTML('beforeend', ...)). The dialog is <dialog id=\"blockedByDialog\"><form method=\"dialog\"> with <h3>Which block?</h3>, <label class=\"inspector-text-row\"><span>Blocked by:</span><select id=\"blockedByBlockSelect\"></select></label>, and <menu> with <button id=\"blockedByCancelBtn\" value=\"cancel\">Cancel</button> and <button id=\"blockedByOkBtn\" value=\"ok\">OK</button>. Escape leaves returnValue empty. The title is 'Which block?' because the badge may be a user badge with any name. Style: none. The look of #classEditorDialog comes from the global 'dialog menu' layout in source/app/pageShell.ts, not from a class, so the new dialog gets no class and no rule. pageShell.ts: add the import of insertBlockedByDialog and the call insertBlockedByDialog(document.body) directly after insertClassEditorDialog(document.body). domInspectorElements.ts: add the constants blockedByDialog (HTMLDialogElement), blockedByBlockSelect (HTMLSelectElement), blockedByOkBtn (HTMLButtonElement). The option text is the block id, a colon, a space, and the node text with each line break replaced by a space (getNodeTextFieldText(node.label).replaceAll('\\n', ' ')); the test test_each_option_shows_the_block_id_and_its_text proves the one-line case.",
+      "testFile": "tests/views/inspector/blockedByDialog.test.ts",
+      "snippet": [
+        "function fillBlockedByOptions(selectedIds: string[]) {",
+        "    blockedByBlockSelect.replaceChildren();",
+        "    for (const node of getEditorGraph().nodes.values()) {",
+        "        if (selectedIds.includes(node.id))",
+        "            continue;",
+        "        const option = document.createElement('option');",
+        "        option.value = node.id;",
+        "        option.textContent = `${node.id}: ${getNodeTextFieldText(node.label).replaceAll('\\n', ' ')}`;",
+        "        blockedByBlockSelect.append(option);",
+        "    }",
+        "    blockedByOkBtn.disabled = blockedByBlockSelect.options.length === 0;",
+        "}",
+        "",
+        "function sendDialogAnswer(resolve: (blockId: string | null) => void) {",
+        "    function closeWithAnswer() {",
+        "        const isOk = blockedByDialog.returnValue === 'ok';",
+        "        resolve(isOk ? blockedByBlockSelect.value : null);",
+        "    }",
+        "    blockedByDialog.returnValue = '';",
+        "    blockedByDialog.addEventListener('close', closeWithAnswer, { once: true });",
+        "    blockedByDialog.showModal();",
+        "}",
+        "",
+        "export function selectBlockedByBlock(selectedIds: string[]): Promise<string | null> {",
+        "    fillBlockedByOptions(selectedIds);",
+        "    return new Promise(sendDialogAnswer);",
+        "}"
+      ],
+      "helperNote": "getNodeTextFieldText is imported from model/blockText.ts (already used by nodeInspectorFields.ts). The ternary picks a value; it is not control flow. 'ask' is not in FUNCTION_VERBS: the master name askForBlockedByBlock becomes selectBlockedByBlock (the supervisor changes sharedNames). sendDialogAnswer is passed to new Promise as a function name, so there is no inline callback.",
+      "tests": [
+        "green after this step with step 5: test_the_selected_blocks_are_not_in_the_list_of_other_blocks, test_each_option_shows_the_block_id_and_its_text, test_ok_is_disabled_when_there_is_no_other_block, test_a_block_text_with_html_characters_is_shown_as_text_in_the_list, test_escape_changes_nothing, test_cancel_changes_nothing"
+      ]
+    },
+    {
+      "intent": "Ask for the other block when the picked badge asks for one, and write the assignment with it.",
+      "where": "source/actions/edit/editorDecoratorPickEvents.ts functions applyDecoratorPick and applyItemToNodes (phase 15); tests/views/inspector/decoratorPickers.test.ts and tests/views/inspector/multiNodeDecoratorPickers.test.ts (one test each)",
+      "how": "1) Comment out the phase 15 lines of applyDecoratorPick that show the notice (the isAskingForBlock block with renderInspectorNotice) and comment out the two tests test_a_badge_that_asks_for_a_block_is_refused_with_a_notice_until_the_dialog_exists (phase 15 file) and test_picking_a_badge_that_asks_for_a_block_with_three_blocks_selected_is_refused_with_a_notice (phase 16 file) with one line why: 'the dialog replaces the notice'. Keep isAskingForBlock. 2) applyDecoratorPick becomes async and keeps its master name and groupId/itemId parameters; its type is Promise<void>. The asking sits in readBlockedByOfPick (snippet): it returns {} for none and for a badge that does not ask, the entries for a badge that asks, and null when the user cancels. A null answer returns with no edit. 3) The edit action is queued after the answer (decision above). applyItemToNodes (phase 15) gets the 4th parameter blockedBy: Record<string, string> and passes it to buildSourceWithItemAssigned(source, groupId, itemId, nodeIds, blockedBy) (phase 3: blockedBy is the {<node>: <other block>} map of C7 and defaults to {}). Do not change the call for items that do not ask: phase 3 omits an empty blockedBy, so no key is written. 4) applyDecoratorRowClick and the New... callback call applyDecoratorPick and ignore the promise: a rejected promise is an unhandled rejection, which is loud, by design (no try/catch). 5) A 'New...' badge that the user made with asksForBlock goes through the same function, so it asks as well (test in step 1).",
+      "testFile": "tests/views/inspector/blockedByDialog.test.ts",
+      "snippet": [
+        "async function collectBlockedByEntries(nodeIds: string[]): Promise<Record<string, string> | null> {",
+        "    const otherBlockId = await selectBlockedByBlock(nodeIds);",
+        "    if (otherBlockId === null)",
+        "        return null;",
+        "    const blockedBy: Record<string, string> = {};",
+        "    for (const nodeId of nodeIds)",
+        "        blockedBy[nodeId] = otherBlockId;",
+        "    return blockedBy;",
+        "}",
+        "",
+        "async function readBlockedByOfPick(groupId: number, itemId: number | null, nodeIds: string[]): Promise<Record<string, string> | null> {",
+        "    if (itemId === null)",
+        "        return {};",
+        "    if (!isAskingForBlock(groupId, itemId))",
+        "        return {};",
+        "    return collectBlockedByEntries(nodeIds);",
+        "}",
+        "",
+        "async function applyItemToNodes(groupId: number, itemId: number | null, nodeIds: string[], blockedBy: Record<string, string>) {",
+        "    const sourceWithDefaults = buildSourceWithDefaultDecoratorLines(codeBox.value);",
+        "    const source = buildSourceWithItemAssigned(sourceWithDefaults, groupId, itemId, nodeIds, blockedBy);",
+        "    await applySourceAndKeepSelection(source, nodeIds);",
+        "}",
+        "",
+        "export async function applyDecoratorPick(groupId: number, itemId: number | null) {",
+        "    const nodeIds = listSelectedNodeIds();",
+        "    const blockedBy = await readBlockedByOfPick(groupId, itemId, nodeIds);",
+        "    if (blockedBy === null)",
+        "        return;",
+        "    function applyItemToSelectedNodes() {",
+        "        return applyItemToNodes(groupId, itemId, nodeIds, blockedBy);",
+        "    }",
+        "    appendEditorAction(applyItemToSelectedNodes);",
+        "}"
+      ],
+      "helperNote": "Every function above has at most 15 lines. The master type of applyDecoratorPick becomes Promise<void>. Phase 3 omits an empty blockedBy (its test test_blockedBy_is_written_only_when_it_has_entries), so the call needs no special case.",
+      "tests": [
+        "green after this step: test_picking_a_badge_that_asks_for_a_block_opens_the_which_block_dialog, test_a_user_made_badge_that_asks_for_a_block_opens_the_dialog, test_the_built_in_blocked_by_badge_with_asksForBlock_off_writes_without_a_dialog, test_a_new_badge_made_with_asks_for_a_block_asks_after_creation, test_ok_writes_the_assignment_with_the_other_block, test_ok_writes_the_assignment_with_the_other_block_for_each_selected_block, test_the_pick_with_the_dialog_is_one_undo_step_and_one_save, test_a_badge_that_does_not_ask_for_a_block_is_written_without_a_dialog",
+        "end to end (phase 3, phase 4, phase 10, phase 11 own the code; this phase proves it through the page): test_the_hover_in_the_main_view_names_the_other_block, test_the_hover_in_the_phone_view_names_the_other_block, test_deleting_the_other_block_removes_the_badge_from_the_blocked_block_in_the_same_undo_step. If one of them fails, the fault is in that earlier phase: repair it there without asking (the user's rule for faults) and tell the supervisor chat."
+      ]
+    },
+    {
+      "intent": "Leave the inspector suite green and check that nothing of the placeholder stays.",
+      "where": "the files of the phases 15 to phase 17",
+      "how": "Run rg -n 'until phase 17|phase 17|not ready yet' source tests: only comments with a reason may remain. Run each file of regressionFiles as one single-file run.",
+      "tests": [
+        "regressionFiles (single-file runs): tests/views/inspector/decoratorPickerNew.test.ts, tests/views/inspector/blockedByDialog.test.ts, tests/views/inspector/decoratorPickers.test.ts, tests/views/inspector/multiNodeDecoratorPickers.test.ts, tests/actions/edit/classes.test.ts, tests/actions/edit/classesPopupNewClass.test.ts, tests/views/inspector/multiNodeStyle.test.ts, source/actions/edit/editorMultiNode.test.ts, source/views/inspector/multiNodeInspector.test.ts, tests/views/inspector/inspectorBasic.test.ts, tests/actions/edit/classPickerFits.test.ts, tests/views/inspector/classPickerWidth.test.ts, and the editor and badge dialog tests of phase 13 and phase 14"
+      ]
+    }
+  ],
+  "oldTestsThisPhaseBreaks": [
+    "tests/views/inspector/decoratorPickers.test.ts: test_a_badge_that_asks_for_a_block_is_refused_with_a_notice_until_the_dialog_exists is commented out, and tests/views/inspector/multiNodeDecoratorPickers.test.ts: test_picking_a_badge_that_asks_for_a_block_with_three_blocks_selected_is_refused_with_a_notice is commented out (step 5). Nothing else is expected to break: the old class tests keep their ids, and the multi class list gains one row (a test that counts the rows of #multiClassPickerList would change: run tests/views/inspector/multiNodeStyle.test.ts and source/actions/edit/editorMultiNode.test.ts to find out, and repair the count)."
+  ],
+  "masterFileIssues": [
+    "1. Master 'files' for phase 17 lack source/app/domInspectorElements.ts, source/actions/edit/editorClassEvents.ts, source/actions/edit/editorMultiNode.ts, source/views/inspector/multiNodeInspectorFields.ts, and the markup file of the new item dialog.",
+    "2. RESOLVED by the supervisor: phase 13 (helper 5) builds openNewItemEditor(groupId, onCreated) and passes the new item id. Step 2 only uses it.",
+    "3. RESOLVED by the user: 'New...' then give-to-blocks stays 2 undo steps (create, then assign), like the class picker. Marked supervisorDefault in step 2.",
+    "4. The Q12 default is used (a new item goes to the selected blocks at once). Marked with dependsOnQuestion in step 2.",
+    "5. The hover tests of this phase (main view and phone view) cross three phases (phase 3 delete, phase 10 draw, phase 11 phone). They are kept here as end to end tests as the master asks.",
+    "6. Multi 'New...' of the Class group: the master does not mention it. Added in step 3, because the user said every picker lists 'New...'.",
+    "7. See phase 15 masterFileIssues 2, 3 and 4.",
+    "8. The master sharedNames must follow these changes: askForBlockedByBlock becomes selectBlockedByBlock(selectedIds): Promise<string | null> ('ask' is not in FUNCTION_VERBS); applyDecoratorPick(groupId, itemId | null) is Promise<void> (async from phase 17); new names openClassEditorForSelectedNodes() (editorClassEvents.ts), writeClassNameToSelectedNodes(className: string | null) (editorMultiNode.ts), insertBlockedByDialog(parent) (blockedByDialogMarkup.ts), the DOM ids blockedByBlockSelect, blockedByOkBtn, blockedByCancelBtn, the test helpers selectAnswerOfBlockedByDialog(blockId | null) and readHoverOfMark(groupId, nodeId); testHelpers selectItemInInspector, readPickerButtonText, buildDecoratorFixtureText say usedIn phases 15, 16 and 17."
+  ]
+}

@@ -1,0 +1,443 @@
+{
+  "phase": 14,
+  "title": "Emoji picker and the badge editor",
+  "intent": "Let the user pick the emoji of a badge (or of any emojiPicker field) from a grid like a phone emoji keyboard, or type any single emoji, and prove that the badge editor and the edits of phase 13 show in both views.",
+  "dependsOn": [13, 10, 11],
+  "dependsOnNote": "The last step (drawn results) needs phase 10 and phase 11. The master lists the same three. phase 14 also needs isSingleEmoji from phase 2 (emojiCheck.ts).",
+  "userWords": {
+    "badgeCreatePopup": "A 'description' field, the toggle 'asks for a block' (phase 13, user answer) and an emoji picker like a phone emoji keyboard: a built-in grid of a fixed emoji list plus a text field. No new dependency."
+  },
+  "files": [
+    "source/model/decorators/emojiCheck.ts (phase 2 file, NOT changed here: this phase imports isSingleEmoji)",
+    "source/model/decorators/emojiList.ts (new)",
+    "source/views/decorators-window/emojiPickerControl.ts (new)",
+    "source/views/decorators-window/decoratorFieldControls.ts (phase 13 file: one branch)",
+    "source/views/decorators-window/decoratorEditorMarkup.ts (phase 13 file: picker style rules)",
+    "tests/decoratorPopupHelpers.ts (phase 13 file: the helpers learn the picker)",
+    "tests: source/model/decorators/emojiList.test.ts, tests/actions/edit/emojiPicker.test.ts, tests/actions/edit/decoratorEditorDrawn.test.ts (new); edited: tests/actions/edit/decoratorNewItem.test.ts"
+  ],
+  "newSharedNames": {
+    "functions": [
+      "emojiPickerControl.ts: buildEmojiPickerControl(value, onChange): HTMLElement"
+    ],
+    "cssClasses": [
+      "emoji-picker (root, carries data-property and data-value), emoji-picker-button, emoji-picker-panel, emoji-picker-input, emoji-picker-error, emoji-picker-grid, emoji-picker-cell (data-emoji)"
+    ],
+    "problemTexts": [
+      "'Use exactly one emoji.' (the picker, under its text field)",
+      "'<property> has a wrong value for emojiPicker.' (findItemValueProblem of phase 13, which calls isValueValidForComponent of phase 2; this phase writes no text for it)"
+    ]
+  },
+  "assumedFromOtherPhases": [
+    "phase 13: buildFieldControl, buildLabeledFieldControl (puts data-property on the root of the control), findItemValueProblem in decoratorFieldChecks.ts (it already judges an emoji value through isValueValidForComponent of phase 2), the helpers of tests/decoratorPopupHelpers.ts, the editor and the new item popup.",
+    "phase 2: isSingleEmoji(text: string): boolean in source/model/decorators/emojiCheck.ts, with its own tests (emojiCheck.test.ts). This plan imports it and writes no copy.",
+    "phase 1: the default Badge items hold the icons 🛠️ 🛑 🧪 ✅ 🚫 (ids 1 to 5). The 5 icons are the first 5 entries of the grid, in the same order, spelled with the same code points (🛠️ is U+1F6E0 U+FE0F).",
+    "phase 10: the main view draws each mark as an element .deco-slot with data-group=\"<group id>\" and the mark text as its text; the hover text is its title. phase 11: the phone view draws each mark as .phone-decorator with a title. (Names from sharedNames domIdsAndClasses.)",
+    "phase 2/phase 3: an assignment line '%% badge {\"id\":1,\"nodes\":[\"B_A\",\"B_B\"]}' gives badge 1 to both blocks; a deleted badge leaves every assignment in the same write."
+  ],
+  "testsThisPhaseBreaksAndRepairs": {
+    "breaks": [
+      "tests/actions/edit/decoratorNewItem.test.ts test_each_component_builds_the_right_input_type: its last line expects the emojiPicker control to be input type 'text'. It now expects a span .emoji-picker with a button .emoji-picker-button and an input .emoji-picker-input. Repair: comment out the old line with one line 'phase 14: the emoji field is a picker', add the new lines.",
+      "tests/actions/edit/decoratorNewItem.test.ts test_the_new_item_popup_of_the_badge_group_has_a_description_field_and_an_emoji_field: its 'icon (a text control)' check changes the same way.",
+      "tests/decoratorPopupHelpers.ts: setDecoratorControlValue and readDecoratorControlValues used the control itself. For a root with the class emoji-picker they use its .emoji-picker-input (set) and its data-value (read). Without this, every phase 13 test that sets an icon fails."
+    ],
+    "doesNotBreak": "The phase 13 tests that set an icon use real emoji ('⏸️', '😀') and go through the helper, so they stay green once the helper is changed. All three emoji pass isSingleEmoji.",
+    "regressionFiles": [
+      "source/model/decorators/decoratorFieldChecks.test.ts",
+      "tests/actions/edit/decoratorEditor.test.ts",
+      "tests/actions/edit/decoratorNewItem.test.ts",
+      "tests/actions/edit/decoratorNewGroup.test.ts",
+      "source/views/decorators-window/decoratorFieldControls.test.ts",
+      "source/views/decorators-window/decoratorEditorMarkup.test.ts"
+    ]
+  },
+  "steps": [
+    {
+      "step": 1,
+      "intent": "Use the one emoji check of phase 2, so a typed word, two emoji or an empty text never becomes an icon and no second copy of the check exists.",
+      "where": "source/model/decorators/emojiCheck.ts (a phase 2 file). This step writes NO code and NO test: phase 2 owns isSingleEmoji(text: string): boolean and its tests (emojiCheck.test.ts).",
+      "how": [
+        "Import isSingleEmoji from '../../model/decorators/emojiCheck.ts' in the picker control (step 3) and in the emoji list test (step 2).",
+        "Check before step 2: open emojiCheck.ts. If isSingleEmoji is missing, phase 2 is not merged: stop and ask the supervisor.",
+        "The caller trims first: ' 😀' (with a space) is two graphemes and phase 2 refuses it."
+      ],
+      "tests": []
+    },
+    {
+      "step": 2,
+      "intent": "Give the picker one fixed list of emoji, status and work themes first, so the grid has no network and no dependency (Q11: 100 emoji).",
+      "where": "source/model/decorators/emojiList.ts (new), function getEmojiGrid(): string[].",
+      "how": [
+        "Test first: emojiList.test.ts. The list was checked while this plan was written: 100 entries, no duplicate, each entry passes isSingleEmoji. The first 5 are the default badge icons.",
+        "Write the list exactly like this (a function that returns a new array each time, so no caller can change the list):",
+        {
+          "snippet": [
+            "export function getEmojiGrid(): string[] {",
+            "    return [",
+            "        '🛠️', '🛑', '🧪', '✅', '🚫', '⚠️', '❌', '⭕', '❗', '❓', '✔️', '⏳', '⌛', '🔒', '🔓', '🔑', '🔔', '📌', '📍', '🚧',",
+            "        '📝', '📄', '📁', '📅', '📎', '🔍', '🔧', '🔨', '⚙️', '💻', '📱', '📞', '✉️', '📦', '🧰', '🔗', '📊', '📈', '📉', '🗂️',",
+            "        '🎯', '🏁', '🚀', '💡', '🔥', '⭐', '🌟', '✨', '🎉', '🏆', '💎', '🧭',",
+            "        '➕', '➖', '➡️', '⬆️', '⬇️', '⬅️', '🔄', '🔁', '♻️', '🆕', '🆗', '🔴', '🟠', '🟡', '🟢', '🔵', '🟣', '⚫', '⚪',",
+            "        '👍', '👎', '👏', '🙏', '💪', '👀', '👋', '🤝', '✌️', '👌', '😀', '😄', '😅', '🙂', '😉', '😍', '😎', '🤔', '😐', '😮', '😢', '😡', '🥳', '😴', '❤️', '💛', '💚', '💙', '💜',",
+            "    ];",
+            "}"
+          ]
+        },
+        "Copy the emoji from this plan file as they are (do not retype them: a retyped 🛠️ may lose its U+FE0F). The test below is the judge."
+      ],
+      "tests": [
+        {
+          "name": "test_the_grid_has_no_duplicates_and_every_entry_is_one_emoji",
+          "behavior": "The grid has 100 entries, new Set(grid).size equals 100, and isSingleEmoji is true for each entry.",
+          "file": "source/model/decorators/emojiList.test.ts"
+        },
+        {
+          "name": "test_the_five_default_icons_are_the_first_five_entries_of_the_grid",
+          "behavior": "The first 5 entries are '🛠️', '🛑', '🧪', '✅', '🚫', each equal (===) to the icon of the default badge items 1 to 5 in buildDefaultDecoratorModel().",
+          "file": "source/model/decorators/emojiList.test.ts"
+        },
+        {
+          "name": "test_getEmojiGrid_returns_a_new_array_each_call",
+          "behavior": "Pushing into the first result does not change the second result.",
+          "file": "source/model/decorators/emojiList.test.ts"
+        },
+        {
+          "name": "test_isSingleEmoji_accepts_a_skin_tone_a_zwj_sequence_a_flag_and_a_variation_selector_emoji_and_refuses_a_keycap",
+          "behavior": "isSingleEmoji is true for '👍🏽', '👨‍👩‍👧', '🇺🇸' and '❤️', and false for '1️⃣'.",
+          "file": "source/model/decorators/emojiList.test.ts"
+        }
+      ]
+    },
+    {
+      "step": 3,
+      "intent": "Make the picker control, a button with the current emoji and a panel with a text field and the grid like a phone emoji keyboard, and use it for every emojiPicker field.",
+      "where": "source/views/decorators-window/emojiPickerControl.ts (new); the style rules go into getDecoratorEditorWindowStyle in decoratorEditorMarkup.ts (phase 13 file); decoratorFieldControls.ts function buildFieldControl (phase 13 file); tests/decoratorPopupHelpers.ts; tests/actions/edit/emojiPicker.test.ts (new).",
+      "how": [
+        "Test first: the tests below (the first four and the eight tests after them are new, the last two are phase 13 tests that change). They use the badge editor, the Badge group, and the new item popup. They fail now: the icon control is a text field. Each emojiPicker.test.ts test starts with closeAllDialogs and openDecoratorsPopupWithSource(buildSourceWithDefaultDecoratorGroups(getDecoratorTestDiagramText())), then openDecoratorEditorOf('Badge'); the test file is a browser test (registerBrowserHooks, openEditorDrawer, as tests/actions/edit/classesDialog.test.ts).",
+        "Helpers (in tests/actions/edit/emojiPicker.test.ts): dispatchEmojiCellClick(rowSelector, emoji): clicks .emoji-picker-button in the row, then the cell whose data-emoji is the emoji. setTypedEmojiText(rowSelector, text): opens the panel and uses setDecoratorControlValue(rowSelector, 'icon', text).",
+        "Markup and control of the component emojiPicker:",
+        {
+          "snippet": [
+            "<span class=\"emoji-picker\" data-property=\"icon\" data-value=\"🛠️\">",
+            "  <button type=\"button\" class=\"emoji-picker-button\">🛠️</button>",
+            "  <div class=\"emoji-picker-panel\" hidden>",
+            "    <input type=\"text\" class=\"emoji-picker-input\" placeholder=\"Type an emoji\" aria-label=\"Type an emoji\">",
+            "    <div class=\"dialog-error emoji-picker-error\"></div>",
+            "    <div class=\"emoji-picker-grid\"><button type=\"button\" class=\"emoji-picker-cell\" data-emoji=\"🛠️\">🛠️</button> ... one cell for each emoji of getEmojiGrid() ...</div>",
+            "  </div>",
+            "</span>"
+          ]
+        },
+        "The code (built with createElement, so no emoji or user text goes through HTML):",
+        {
+          "snippet": [
+            "import { getEmojiGrid } from '../../model/decorators/emojiList.ts';",
+            "import { isSingleEmoji } from '../../model/decorators/emojiCheck.ts';",
+            "",
+            "export function buildEmojiPickerControl(value: string, onChange: (value: string) => void): HTMLElement {",
+            "    const root = document.createElement('span');",
+            "    root.className = 'emoji-picker';",
+            "    root.dataset.value = value;",
+            "    const openButton = buildEmojiPickerButton(value);",
+            "    const typedInput = buildEmojiPickerInput();",
+            "    const typedError = document.createElement('div');",
+            "    typedError.className = 'dialog-error emoji-picker-error';",
+            "    const grid = buildEmojiPickerGrid();",
+            "    const panel = buildEmojiPickerPanel(typedInput, typedError, grid);",
+            "    registerEmojiPickerEvents(root, openButton, panel, typedInput, typedError, grid, onChange);",
+            "    root.append(openButton, panel);",
+            "    return root;",
+            "}",
+            "",
+            "function buildEmojiPickerButton(value: string): HTMLButtonElement {",
+            "    const openButton = document.createElement('button');",
+            "    openButton.type = 'button';",
+            "    openButton.className = 'emoji-picker-button';",
+            "    openButton.textContent = value === '' ? 'Pick...' : value;",
+            "    return openButton;",
+            "}",
+            "",
+            "function buildEmojiPickerInput(): HTMLInputElement {",
+            "    const typedInput = document.createElement('input');",
+            "    typedInput.type = 'text';",
+            "    typedInput.className = 'emoji-picker-input';",
+            "    typedInput.placeholder = 'Type an emoji';",
+            "    typedInput.setAttribute('aria-label', 'Type an emoji');",
+            "    return typedInput;",
+            "}",
+            "",
+            "function buildEmojiPickerGrid(): HTMLElement {",
+            "    const grid = document.createElement('div');",
+            "    grid.className = 'emoji-picker-grid';",
+            "    for (const emoji of getEmojiGrid()) {",
+            "        const cell = document.createElement('button');",
+            "        cell.type = 'button';",
+            "        cell.className = 'emoji-picker-cell';",
+            "        cell.dataset.emoji = emoji;",
+            "        cell.textContent = emoji;",
+            "        grid.append(cell);",
+            "    }",
+            "    return grid;",
+            "}",
+            "",
+            "function buildEmojiPickerPanel(typedInput: HTMLInputElement, typedError: HTMLElement, grid: HTMLElement): HTMLElement {",
+            "    const panel = document.createElement('div');",
+            "    panel.className = 'emoji-picker-panel';",
+            "    panel.hidden = true;",
+            "    panel.append(typedInput, typedError, grid);",
+            "    return panel;",
+            "}",
+            "",
+            "function registerEmojiPickerEvents(root: HTMLElement, openButton: HTMLButtonElement, panel: HTMLElement, typedInput: HTMLInputElement, typedError: HTMLElement, grid: HTMLElement, onChange: (value: string) => void): void {",
+            "    openButton.addEventListener('click', () => togglePanel(panel));",
+            "    grid.addEventListener('click', (event) => setEmojiOfClickedCell(event, root, openButton, panel, typedInput, typedError, onChange));",
+            "    typedInput.addEventListener('change', () => setEmojiFromTypedText(root, openButton, panel, typedInput, typedError, onChange));",
+            "}",
+            "",
+            "function togglePanel(panel: HTMLElement): void {",
+            "    panel.hidden = !panel.hidden;",
+            "}",
+            "",
+            "function setChosenEmoji(emoji: string, root: HTMLElement, openButton: HTMLButtonElement, panel: HTMLElement, typedInput: HTMLInputElement, typedError: HTMLElement, onChange: (value: string) => void): void {",
+            "    root.dataset.value = emoji;",
+            "    openButton.textContent = emoji;",
+            "    typedError.textContent = '';",
+            "    typedInput.value = '';",
+            "    panel.hidden = true;",
+            "    onChange(emoji);",
+            "}",
+            "",
+            "function setEmojiOfClickedCell(event: MouseEvent, root: HTMLElement, openButton: HTMLButtonElement, panel: HTMLElement, typedInput: HTMLInputElement, typedError: HTMLElement, onChange: (value: string) => void): void {",
+            "    const cell = (event.target as HTMLElement).closest<HTMLButtonElement>('.emoji-picker-cell');",
+            "    if (!cell)",
+            "        return;",
+            "    setChosenEmoji(cell.dataset.emoji!, root, openButton, panel, typedInput, typedError, onChange);",
+            "}",
+            "",
+            "function setEmojiFromTypedText(root: HTMLElement, openButton: HTMLButtonElement, panel: HTMLElement, typedInput: HTMLInputElement, typedError: HTMLElement, onChange: (value: string) => void): void {",
+            "    const typedText = typedInput.value.trim();",
+            "    if (typedText === '') {",
+            "        typedError.textContent = '';",
+            "        return;",
+            "    }",
+            "    if (!isSingleEmoji(typedText)) {",
+            "        typedError.textContent = 'Use exactly one emoji.';",
+            "        return;",
+            "    }",
+            "    setChosenEmoji(typedText, root, openButton, panel, typedInput, typedError, onChange);",
+            "}"
+          ]
+        },
+        "A typed value that is not one emoji shows 'Use exactly one emoji.' and does not call onChange; the old icon stays. A typed text that is empty clears the error and does nothing.",
+        "Style rules, appended to the string of getDecoratorEditorWindowStyle (the panel is placed under its button and sits above the rows; the dialog scrolls if the panel is longer than the dialog):",
+        {
+          "snippet": [
+            "  .emoji-picker { position: relative; display: inline-block; }",
+            "  .emoji-picker-button { min-width: 36px; padding: 2px 8px; font: inherit; font-size: 18px; }",
+            "  .emoji-picker-panel { position: absolute; top: 100%; left: 0; z-index: 5; width: 280px; padding: 8px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; }",
+            "  .emoji-picker-panel[hidden] { display: none; }",
+            "  .emoji-picker-input { width: 100%; box-sizing: border-box; }",
+            "  .emoji-picker-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px; max-height: 180px; overflow: auto; margin-top: 6px; }",
+            "  .emoji-picker-cell { padding: 2px; border: 0; background: none; font-size: 20px; cursor: pointer; }",
+            "  .emoji-picker-cell:hover { background: var(--bg-light); }"
+          ]
+        },
+        "Not built (not asked for): close on a click outside, close on Escape, search, recent emoji, skin tone menu. The button toggles the panel.",
+        "Use the picker for every emojiPicker field. In decoratorFieldControls.ts buildFieldControl (phase 13 file) add, before the last return (the text input), and add the import of buildEmojiPickerControl:",
+        {
+          "snippet": [
+            "    if (component === DecoratorComponentName.EmojiPicker)",
+            "        return buildEmojiPickerControl(value as string, onChange);"
+          ]
+        },
+        "Repair the test helpers of phase 13 (tests/decoratorPopupHelpers.ts): in setDecoratorControlValue the target of the value is the control itself, or the .emoji-picker-input inside it when the control has the class emoji-picker; the 'change' event goes to that target. In readDecoratorControlValues a control with the class emoji-picker gives its dataset.value.",
+        "Intent: set the value on the right element. These lines go into the page script of setDecoratorControlValue, in place of the lines that find and set the control:",
+        {
+          "snippet": [
+            "    const control = document.querySelector(${JSON.stringify(scopeSelector)} + ' [data-property=\"' + ${JSON.stringify(property)} + '\"]');",
+            "    const target = control.matches('.emoji-picker') ? control.querySelector('.emoji-picker-input') : control;",
+            "    if (target.type === 'checkbox')",
+            "        target.checked = ${JSON.stringify(value)};",
+            "    else",
+            "        target.value = ${JSON.stringify(value)};",
+            "    target.dispatchEvent(new Event('change', { bubbles: true }));"
+          ]
+        },
+        "Intent: read the value of a picker from its data-value, because the picker root has no value of its own. buildReadControlsScript returns the page script that readDecoratorControlValues runs; it replaces the map call of phase 13 (the page script uses a for loop):",
+        {
+          "snippet": [
+            "export function buildReadControlsScript(scopeSelector: string): string {",
+            "    return `(function () {",
+            "        function readControl(control) {",
+            "            if (control.classList.contains('emoji-picker')) return [control.dataset.property, control.dataset.value];",
+            "            return [control.dataset.property, control.type === 'checkbox' ? control.checked : control.value];",
+            "        }",
+            "        const values = {};",
+            "        for (const control of document.querySelectorAll(${JSON.stringify(scopeSelector)} + ' [data-property]')) {",
+            "            const [property, value] = readControl(control);",
+            "            values[property] = value;",
+            "        }",
+            "        return JSON.stringify(values);",
+            "    })()`;",
+            "}",
+            "",
+            "export async function readDecoratorControlValues(scopeSelector: string): Promise<Record<string, string | boolean>> {",
+            "    const valuesJson = await executeExpression<string>(buildReadControlsScript(scopeSelector));",
+            "    return JSON.parse(valuesJson);",
+            "}"
+          ]
+        },
+        "Repair the two phase 13 tests of 'testsThisPhaseBreaksAndRepairs' (comment out the old lines with 'phase 14: the emoji field is a picker', write the new ones) BEFORE you write the picker, run them: they fail for the right reason. Then run decoratorEditor.test.ts, decoratorNewItem.test.ts and decoratorNewGroup.test.ts one by one."
+      ],
+      "tests": [
+        {
+          "name": "test_the_picker_button_shows_the_current_icon",
+          "behavior": "In the editor of 'Badge', the row of badge 1 has a button .emoji-picker-button with the text '🛠️', and its root has data-value '🛠️'.",
+          "file": "tests/actions/edit/emojiPicker.test.ts"
+        },
+        {
+          "name": "test_an_empty_picker_shows_the_word_pick",
+          "behavior": "In the new item popup of a user group with an emojiPicker field, the button shows 'Pick...' and the root has data-value ''.",
+          "file": "tests/actions/edit/emojiPicker.test.ts"
+        },
+        {
+          "name": "test_a_click_on_the_button_opens_the_panel_and_a_second_click_closes_it",
+          "behavior": "The panel .emoji-picker-panel is hidden at first, visible after one click on the button, hidden after a second click.",
+          "file": "tests/actions/edit/emojiPicker.test.ts"
+        },
+        {
+          "name": "test_the_panel_shows_one_cell_for_each_emoji_of_the_grid",
+          "behavior": "The number of .emoji-picker-cell in the panel equals getEmojiGrid().length (imported in the Node test), and the text of the cells equals the list in order.",
+          "file": "tests/actions/edit/emojiPicker.test.ts"
+        },
+        {
+          "name": "test_a_click_on_a_grid_emoji_sets_the_icon_of_the_badge",
+          "behavior": "Red first. Click the button of badge 1, then the cell '🧪' (dispatchEmojiCellClick): the text holds '%% ==badge==: {\"id\":1,\"description\":\"being built\",\"icon\":\"🧪\",\"decoratorGroup\":2}', the panel is hidden, the button shows '🧪'.",
+          "file": "tests/actions/edit/emojiPicker.test.ts"
+        },
+        {
+          "name": "test_a_click_on_a_grid_emoji_is_one_undo_step",
+          "behavior": "Red first. editorHistory.length grows by 1; one undo gives the old icon line.",
+          "file": "tests/actions/edit/emojiPicker.test.ts"
+        },
+        {
+          "name": "test_a_typed_emoji_sets_the_icon",
+          "behavior": "Red first. Type '🦄' (not in the grid) into the panel field of badge 1 (setTypedEmojiText) and fire 'change': the text holds the badge 1 line with \"icon\":\"🦄\".",
+          "file": "tests/actions/edit/emojiPicker.test.ts"
+        },
+        {
+          "name": "test_a_typed_word_is_refused_and_the_icon_stays",
+          "behavior": "Red first. Type 'done' into the panel field: the error 'Use exactly one emoji.' shows in .emoji-picker-error, the text is equal before and after, and the button still shows '🛠️'.",
+          "file": "tests/actions/edit/emojiPicker.test.ts"
+        },
+        {
+          "name": "test_two_typed_emoji_are_refused",
+          "behavior": "Red first. Type '😀😀': the same error shows and the text is equal.",
+          "file": "tests/actions/edit/emojiPicker.test.ts"
+        },
+        {
+          "name": "test_the_badge_create_popup_has_the_description_field_the_emoji_picker_and_the_asks_for_a_block_toggle",
+          "behavior": "Red first. Click New... in the editor of 'Badge': the popup title is 'New Badge'; the controls with data-property are 'description' (a text input), 'icon' (an .emoji-picker) and 'asksForBlock' (an unchecked checkbox with role switch, caption 'asks for a block'), in that order.",
+          "file": "tests/actions/edit/emojiPicker.test.ts"
+        },
+        {
+          "name": "test_the_picker_in_the_create_popup_sets_the_icon_of_the_new_badge",
+          "behavior": "Red first. Set description 'on hold', click the picker button, click the grid cell '🚧', click Create: the text holds a badge line with \"description\":\"on hold\" and \"icon\":\"🚧\" (the new line ends ...\"icon\":\"🚧\",\"decoratorGroup\":2,\"asksForBlock\":false}), the popup is closed and the editor lists one more row.",
+          "file": "tests/actions/edit/emojiPicker.test.ts"
+        },
+        {
+          "name": "test_the_picker_create_popup_of_a_badge_with_no_icon_is_refused",
+          "behavior": "Red first. Set only the description and click Create: the popup stays open, shows 'icon is required.', and the text is equal.",
+          "file": "tests/actions/edit/emojiPicker.test.ts"
+        },
+        {
+          "name": "test_each_component_builds_the_right_input_type",
+          "behavior": "Edited phase 13 test: face is a span .emoji-picker with .emoji-picker-button and .emoji-picker-input.",
+          "file": "tests/actions/edit/decoratorNewItem.test.ts"
+        },
+        {
+          "name": "test_the_new_item_popup_of_the_badge_group_has_a_description_field_an_emoji_field_and_an_asks_for_a_block_toggle",
+          "behavior": "Edited phase 13 test (renamed in phase 13 after the user answer: the toggle shows): 'description' is a text input, 'icon' is an .emoji-picker, 'asksForBlock' is an unchecked switch captioned 'asks for a block'; no other control.",
+          "file": "tests/actions/edit/decoratorNewItem.test.ts"
+        }
+      ]
+    },
+    {
+      "step": 4,
+      "intent": "Keep a value that is not one emoji out of a written item, with no rule of this phase: phase 13's findItemValueProblem already calls isValueValidForComponent of phase 2, which uses isSingleEmoji.",
+      "where": "No file changes. source/model/decorators/decoratorFieldChecks.ts (a phase 13 file) stays as phase 13 wrote it.",
+      "how": [
+        "Write no code and no test. The unit tests for a word, an empty drawn icon and an empty emoji that is not drawn are in phase 13 (decoratorFieldChecks.test.ts). The Create test of the badge popup with no icon is in step 3 of this phase (emojiPicker.test.ts). The Create test of an empty emoji field that is not drawn is in phase 13 step 7 (decoratorNewItem.test.ts); this phase does not repeat it.",
+        "Consequence for the tests of steps 3 and 5: a typed value that is not one emoji is refused by the picker itself ('Use exactly one emoji.'); the dialog never calls the write. An empty emoji field that is not drawn is refused at Create with '<property> has a wrong value for emojiPicker.'."
+      ],
+      "tests": []
+    },
+    {
+      "step": 5,
+      "intent": "Prove that the picker works in the editor row and the create popup of a user group, and that an empty emoji field that is not drawn is refused at Create.",
+      "where": "tests/actions/edit/emojiPicker.test.ts (new in step 3), browser test with the helpers of step 3. Each test starts with closeAllDialogs and openDecoratorsPopupWithSource(buildSourceWithDecoratorModel(...)) of its own group, then openDecoratorEditorOf of that group.",
+      "how": [
+        "No new code is expected: steps 3 and 4 already make these two tests pass, so they are not red-first. If a test fails, fix the code of the step it belongs to."
+      ],
+      "tests": [
+        {
+          "name": "test_the_emoji_field_of_a_user_group_item_uses_the_picker_in_its_row",
+          "behavior": "Make a group with a text field 'title' (drawn) and an emojiPicker field 'face' (buildSourceWithDecoratorModel in Node, one item). Its editor row shows an .emoji-picker for 'face'; a click on a grid cell writes \"face\":\"<emoji>\" into the item line.",
+          "file": "tests/actions/edit/emojiPicker.test.ts"
+        }
+      ]
+    },
+    {
+      "step": 6,
+      "intent": "Prove that edits in the editors show in both views and in the text (the checks that phase 13 cannot make because phase 10 and phase 11 are not merged then).",
+      "where": "tests/actions/edit/decoratorEditorDrawn.test.ts (new). Use waitForRender from tests/cdp.ts after each write. Main view marks of one block (phase 10 checked: each mark is a span.deco-slot with data-group, textContent = mark text, title = hover text; the slot is a DOM child of the block node, and the css puts it half inside and half outside the block outline (Q28), so the test reads the text and the title, never the position): document.querySelector('[id*=\"flowchart-B_A-\"]').querySelectorAll('.deco-slot[data-group=\"<group id>\"]'). Phone marks of one block (phase 11 checked: span.phone-decorator with a title, inside .block-border > .decorator-container of the block holder .block-holder[data-node-id]; half outside the block like the main view): document.querySelectorAll('#phoneDiagram [data-node-id=\"B_A\"] .phone-decorator'). The Level mark text is '⇧' plus the name, and its title is 'Level: ⇧<name>'; the badge mark text is the icon and its title is the description. The test text uses two blocks, B_A and B_B, and assignment lines for both.",
+      "how": [
+        "No new code is expected. These tests may be green at first; they guard phase 10 and phase 11 and are not red-first. These tests prove phase 13 and phase 14 together with phase 10 and phase 11. If one fails, find out which phase is wrong before you edit; report it to the supervisor chat when the fault is in phase 10 or phase 11.",
+        "Build the text in Node: buildSourceWithDefaultDecoratorGroups plus assignment lines made with buildSourceWithItemAssigned(source, 1, 3, ['B_A', 'B_B']) (level 3 on both) and buildSourceWithItemAssigned(source, 2, 1, ['B_A', 'B_B']) (badge 1 on both)."
+      ],
+      "tests": [
+        {
+          "name": "test_renaming_a_level_changes_its_mark_on_every_block",
+          "behavior": "Rename level 3 to 'high' in the editor of 'Level': the main view marks of group 1 on B_A and B_B both contain 'high' and no longer contain the old name; the phone view marks of both blocks contain 'high'.",
+          "file": "tests/actions/edit/decoratorEditorDrawn.test.ts"
+        },
+        {
+          "name": "test_editing_a_badge_icon_changes_every_drawn_badge",
+          "behavior": "Set the icon of badge 1 to '🧪' in the editor of 'Badge': the main view marks of group 2 on B_A and B_B show '🧪', and the phone marks too; the hover text (title) is still 'being built'.",
+          "file": "tests/actions/edit/decoratorEditorDrawn.test.ts"
+        },
+        {
+          "name": "test_editing_a_badge_description_changes_the_hover_text",
+          "behavior": "Set the description of badge 1 to 'started': the title of the main marks and of the phone marks is 'started'; the mark shows the same icon.",
+          "file": "tests/actions/edit/decoratorEditorDrawn.test.ts"
+        },
+        {
+          "name": "test_deleting_a_badge_removes_it_from_all_blocks_in_both_views_and_the_text",
+          "behavior": "Delete badge 1 in the editor of 'Badge': no mark of group 2 is left on B_A and B_B in the main view and in the phone view, and the text holds no line with '\"id\":1' of the badge keyword (item line and assignment line).",
+          "file": "tests/actions/edit/decoratorEditorDrawn.test.ts"
+        },
+        {
+          "name": "test_deleting_a_level_removes_its_mark_from_all_blocks",
+          "behavior": "Delete level 3: the marks of group 1 are gone from B_A and B_B in both views.",
+          "file": "tests/actions/edit/decoratorEditorDrawn.test.ts"
+        },
+        {
+          "name": "test_an_item_of_a_new_group_draws_its_drawn_field_on_the_block_when_assigned",
+          "behavior": "With the Owner group and an assignment of the Owner item 7 (title 'Ann') to B_A (buildSourceWithOwnerGroup): the main view mark of group 4 on B_A shows 'Ann'; B_B has no mark of group 4. Editing the 'title' control of the item to 'Bob' in the editor of 'Owner' changes the mark to 'Bob'.",
+          "file": "tests/actions/edit/decoratorEditorDrawn.test.ts"
+        },
+        {
+          "name": "test_a_new_group_with_a_color_drawn_field_draws_a_mark_with_that_color",
+          "behavior": "A group with the one field 'tint' (colorPicker, drawn), an item '#00ff00' assigned to B_A: the mark of that group on B_A exists. (The exact way phase 10 shows a drawn color is phase 10's choice: this test checks only that exactly one mark of that group is on B_A and none on B_B.)",
+          "file": "tests/actions/edit/decoratorEditorDrawn.test.ts"
+        }
+      ]
+    }
+  ],
+  "masterFileIssues": [
+    "1. Closed: dependsOn is [phase 13, phase 10, phase 11] here and in the master.",
+    "2. Closed: isSingleEmoji and its tests are in phase 2 (emojiCheck.ts); isValueValidForComponent of phase 2 judges an emoji value strictly, and phase 13's findItemValueProblem calls it. Steps 1 and 4 of this plan write no code. Side effect: an empty emoji field that is not drawn is now refused at Create (phase 2 refuses an empty emoji).",
+    "3. Q11 gave 60 to 100 emoji; this plan has exactly 100 (checked: no duplicate, each passes the check). Keycaps (1️⃣) are refused by isSingleEmoji (known limit). Flags, skin tone, ZWJ and variation selector emoji are accepted.",
+    "4. The mark text and class names of phase 10 and phase 11 ('.deco-slot', '.phone-decorator', the level mark text) are only named in sharedNames. The drawn-result tests of step 6 use those names; if phase 10 or phase 11 change them, step 6 changes."
+  ]
+}
